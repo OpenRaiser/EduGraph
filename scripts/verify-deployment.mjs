@@ -1,4 +1,3 @@
-// Check the actual public deployment without credentials or a local preview server.
 import assert from 'node:assert/strict';
 import {readFile,appendFile} from 'node:fs/promises';
 import {execFileSync} from 'node:child_process';
@@ -41,8 +40,7 @@ assert.equal(manifest.expansion_status,configured.expansionStatus??sourceManifes
 const [graph,index,primary,standards]=await Promise.all(['data/graph.json','data/search.json','data/resources/mathematics/primary.json','data/standards.json'].map(json));
 const model=createModel(graph,index);
 assert.equal(model.nodes.length,manifest.counts.nodes_total);
-// The release counts all curriculum nodes, including themes without requirement text.
-// Verify their IDs and requirement text against the source archive instead of dropping themes.
+
 const sourceStandards=readSource('standards/nodes.jsonl').split(/\r?\n/).filter(Boolean).map(JSON.parse);
 assert.equal(standards.length,manifest.counts.standard_items);
 assert.deepEqual(standards.map(s=>({id:s.id,text:s.text})),sourceStandards.map(s=>({id:s.id,text:s.text})));
@@ -75,7 +73,7 @@ for(const scope of manifest.scopes){
 const coverSignatures=rows=>rows.map(({from,to,score,method,review_status})=>JSON.stringify({from,to,score,method,review_status})).sort();
 assert.equal(deployedCovers.length,manifest.counts.covers_edges);
 assert.deepEqual(coverSignatures(deployedCovers),coverSignatures(sourceCovers),'Curriculum links differ from the source release');
-for(const file of ['app.mjs','model.mjs','network.mjs','covers.mjs','hero.mjs','textbook-views.mjs','styles.css','learning.css','core/graph.mjs','core/bm25.mjs','core/tokenize.mjs','assets/figure-2.png','assets/figure-3.png','assets/covers/catalog.json','assets/covers/NOTICE.txt']){
+for(const file of ['app.mjs','model.mjs','network.mjs','covers.mjs','hero.mjs','textbook-views.mjs','student-demo.html','student-demo.mjs','student-engine.mjs','styles.css','learning.css','core/graph.mjs','core/bm25.mjs','core/tokenize.mjs','assets/figure-2.png','assets/figure-3.png','assets/covers/catalog.json','assets/covers/NOTICE.txt']){
   const deployed=await get(file),source=await readFile(new URL('../web/'+file,import.meta.url));
   assert.equal(createHash('sha256').update(deployed).digest('hex'),createHash('sha256').update(source).digest('hex'),`${file}: deployed content differs from source`);
 }
