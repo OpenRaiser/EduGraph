@@ -25,6 +25,7 @@
   <a href="https://openraiser.github.io/EduGraph/"><b>🌐 在线体验</b></a> ·
   <a href="https://openraiser.github.io/EduGraph/#/about"><b>📦 数据下载</b></a> ·
   <a href="#features"><b>✨ 核心能力</b></a> ·
+  <a href="student-agent/"><b>🎓 Student Agent</b></a> ·
   <a href="#quickstart"><b>🚀 快速开始</b></a> ·
   <a href="#integration"><b>🔌 接入应用</b></a>
 </p>
@@ -97,6 +98,23 @@ EduGraph 以 **Concept（知识点）** 为共同标识，将这些信息组织�
 | [**小数与分数的互化** →](https://openraiser.github.io/EduGraph/#/concept/mathematics.primary.number-and-algebra.number-and-operations.decimals-and-fractions.decimal-fraction-conversion) | 查看前置知识，标记已掌握内容，生成通向目标知识点的学习顺序。 |
 | [**矩阵乘法** →](https://openraiser.github.io/EduGraph/#/concept/mathematics.university.linear-algebra.matrix.matrix-multiplication) | 探索大学线性代数中的知识依赖，查看讲解、习题与教学大纲。 |
 | [**数据集与下载** →](https://openraiser.github.io/EduGraph/#/about) | 了解数据结构与规模，获取完整公开数据包。 |
+
+<a id="student-agent"></a>
+
+## 🎓 EduGraph Student Agent
+
+从一份中文学生档案出发，将教材学习进度、各科掌握程度、性格和情绪组织成可持续对话的模拟学生。Student Agent 通过工具查询 EduGraph 中的个人知识状态，以掌握度驱动的作答策略组织自然语言回答。
+
+**8 名模拟学生 · 小学、初中、高中 · 语文、数学、英语 · 2,880 条学科测评记录**
+
+| 公开材料 | 内容 |
+|:---|:---|
+| [学生档案](student-agent/profiles/) | 中文模板、学段年级、各科教材与掌握度配置。 |
+| [完整题库](student-agent/questions/questions.jsonl) | 每名学生每科 100 道已学题与 20 道超纲题，附参考答案与知识点标注。 |
+| [评测方案](student-agent/evaluation/) | 学科能力匹配、范围遵守和表达风格三项指标的构造与评分规则。 |
+| [结果与模型回答](student-agent/) | 八名学生的结果总表、逐题自然语言回答和结构化评分。 |
+
+**[进入 Student Agent 展示目录 →](student-agent/)**
 
 <a id="quickstart"></a>
 
@@ -210,6 +228,7 @@ EduGraph/
 │   ├── core/             检索、知识关系与学习路径模块
 │   ├── model.mjs         浏览器数据模型与查询接口
 │   └── assets/           网站图示与教材参考封面
+├── student-agent/        模拟学生档案、完整题库、评测规则与结果
 ├── scripts/              构建、本地预览与发布验证
 ├── tests/                检索、资源关联和数据完整性检查
 ├── docs/assets/          项目介绍素材
