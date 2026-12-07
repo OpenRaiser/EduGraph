@@ -1,4 +1,3 @@
-// Runs in GitHub Actions only. Preserve gh-pages history and push fast-forward.
 import {mkdtemp,cp} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import path from 'node:path';

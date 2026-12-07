@@ -58,10 +58,10 @@ for (const c of covers) {
   standardMap.get(c.to).push(pick(c,['from','score','method','review_status']));
 }
 await mkdir(out, { recursive: true });
-// Delete only obsolete generated downloads inside the known output folder.
+
 await mkdir(path.join(out,'downloads'),{recursive:true});
 for(const name of await readdir(path.join(out,'downloads')))if(/^edugraph-v\d+\.\d+\.\d+\.tar\.gz(?:\.sha256)?$/.test(name)&&!name.startsWith(`edugraph-v${release.version}.tar.gz`))await rm(path.join(out,'downloads',name));
-// Remove only retired theme files when rebuilding an existing output directory.
+
 for(const legacy of ['cosmos.css','assets/cosmic-stars.svg','assets/cosmic-nebula.svg'])await rm(path.join(out,legacy),{force:true});
 const coverCatalog=await readJson(path.join(root,'web/assets/covers/catalog.json'));
 const publishedCovers=new Set(Object.values(coverCatalog.covers).map(c=>c.asset));
@@ -108,7 +108,7 @@ for (const scope of scopes) {
     if(!chapterIds.has(t.from)) throw new Error(`Unknown chapter ${t.from}`);
     entry(t.to).teaches.push(pick(t,['from','role','confidence','method','review_status','standard_anchor','uncertain']));
   }
-  // Store every chapter's concept mappings so the entire catalog view can be explored.
+
   const chapterConcepts = Object.create(null);
   for (const t of teaches) (chapterConcepts[t.from]??=[]).push({id:byKey.get(t.to),role:t.role});
   const sourceShard=sourceShards.get(scope),sourceViews=sourceShard?.views??[];

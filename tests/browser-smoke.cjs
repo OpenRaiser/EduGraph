@@ -16,7 +16,7 @@ const assert=require('node:assert/strict');
   assert.equal(await page.locator('#explorer').isVisible(),true);
   assert.equal(await page.evaluate(()=>getComputedStyle(document.documentElement).colorScheme),'light');
   assert.ok(await page.locator('.graph-node.selected .node-ring').count());
-  assert.equal(await page.locator('.graph-node.selected .centered-label').textContent(),'分数');
+  assert.equal(await page.locator('.graph-node.selected .node-label').textContent(),'分数');
   await page.emulateMedia({reducedMotion:'reduce'});
   assert.equal(await page.locator('#open-path').evaluate(el=>getComputedStyle(el).transitionDuration),'0s');
   await page.emulateMedia({reducedMotion:'no-preference'});
@@ -71,7 +71,6 @@ const assert=require('node:assert/strict');
   await page.locator('img[src="assets/figure-3.png"]').scrollIntoViewIfNeeded();await page.waitForFunction(()=>document.querySelector('img[src="assets/figure-3.png"]').complete);
   await page.screenshot({path:path.join(out,'dataset-about.png'),fullPage:true});
   const dl=await page.locator('#download-about').getAttribute('href');assert.equal((await page.request.get(new URL(dl,base).href)).status(),200);
-  // Every expanded subject/stage is searchable; node and resource review states remain distinct.
   await page.locator('#nav-explore').click();await page.locator('#browse-results').click();
   assert.equal(await page.locator('#subject option').count(),new Set(manifest.scopes.map(s=>s.subject)).size+1);
   const expanded=['information-technology','music','fine-arts','arts','general-technology','physical-education','japanese','russian'];
@@ -88,30 +87,27 @@ const assert=require('node:assert/strict');
     await page.locator('[data-tab="standards"]').click();await page.locator('.standard-card').first().waitFor();
     if(!scope.textbooks){
       await page.locator('[data-tab="textbooks"]').click();await page.locator('#detail-content .empty-state').waitFor();
-      assert.match(await page.locator('#detail-content').innerText(),/尚无公开教材映射/);
+      assert.match(await page.locator('#detail-content').innerText(),/本节点无教材关联记录/);
       await page.locator('#view-textbooks').click();await page.locator('#textbook-stage .empty-state').waitFor();
-      assert.match(await page.locator('#textbook-stage .empty-state').innerText(),/暂无教材映射/);
+      assert.match(await page.locator('#textbook-stage .empty-state').innerText(),/本节点无教材关联记录/);
       await page.locator('#view-network').click();
     }
     if(scope.subject==='japanese')await page.screenshot({path:path.join(out,'expanded-subject.png'),fullPage:true});
   }
-  // A missing dependency stays an explicit empty state, rather than a fabricated learning sequence.
   const prerequisiteTargets=new Set(graph.edges.filter(e=>e[2]==='PREREQUISITE').map(e=>e[1]));
   const unlinked=graph.nodes.find((n,id)=>expanded.includes(n.subject)&&n.node_kind==='knowledge_point'&&!prerequisiteTargets.has(id));
   await page.goto(base+'#/concept/'+encodeURIComponent(unlinked.key));await page.locator('#detail-heading').getByRole('heading',{name:unlinked.name,exact:true}).waitFor();
   await page.locator('#open-path').click();await page.locator('#path-content .empty-state').waitFor();
-  assert.match(await page.locator('#path-content').innerText(),/尚无先修关系记录/);assert.equal(await page.locator('.path-step').count(),0);await page.locator('#close-path').click();
+  assert.match(await page.locator('#path-content').innerText(),/本节点无先修关系记录/);assert.equal(await page.locator('.path-step').count(),0);await page.locator('#close-path').click();
   const candidate=graph.edges.find(e=>e[2]==='PREREQUISITE'&&e[4]==='candidate');assert.ok(candidate);
   await page.goto(base+'#/concept/'+encodeURIComponent(graph.nodes[candidate[1]].key));await page.locator('#detail-heading').getByRole('heading',{name:graph.nodes[candidate[1]].name,exact:true}).waitFor();
   await page.locator('#open-path').click();assert.match(await page.locator('#path-description').innerText(),/待审核候选/);await page.locator('#close-path').click();
-  // Information technology module volumes have real mappings and no fabricated grade numbers.
   await page.locator('#subject').selectOption('information-technology');await page.locator('#stage').selectOption('senior');await page.locator('#search').fill('数据编码');
   await page.locator('#result-list .result-item').first().filter({hasText:'数据编码'}).waitFor();await page.locator('#result-list .result-item').first().click();
   await page.locator('#detail-heading h2').filter({hasText:'数据编码'}).waitFor();await page.locator('[data-tab="keypoints"]').click();
   await page.locator('#detail-content .resource-card').first().waitFor();assert.match(await page.locator('#detail-content').innerText(),/机器审核/);
   await page.locator('[data-tab="textbooks"]').click();await page.locator('#detail-content [data-book]').first().waitFor();
   assert.doesNotMatch(await page.locator('#detail-content').innerText(),/null|undefined/);
-  // Deep links and prefix paths must work on GitHub project Pages.
   const deep=base+'#/concept/'+encodeURIComponent('mathematics.primary.number-and-algebra.number-and-operations.decimals-and-fractions.fractions');
   await page.goto(deep);await page.locator('#detail-heading h2').filter({hasText:'分数'}).waitFor();
   await page.locator('[data-tab="keypoints"]').click();await page.getByRole('heading',{name:'分数的含义',exact:true}).waitFor();

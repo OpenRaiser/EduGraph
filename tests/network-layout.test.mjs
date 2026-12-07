@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {capsuleLabel,capsuleBoundary,layoutCapsules,capsuleFit} from '../web/network.mjs';
+import {capsuleLabel,capsuleBoundary,layoutCapsules,capsuleFit,relationLabel} from '../web/network.mjs';
 
 test('Long Chinese and Latin names fit two lines while preserving full source names',()=>{
   const name='关于整数、小数与分数之间运算关系的综合应用和学习方法以及跨学科迁移';
@@ -41,4 +41,21 @@ test('Dense capsule neighborhoods do not overlap and fit narrow and wide viewpor
       }
     }
   }
+});
+
+test('Capsule helpers guard missing names, non-positive padding, duplicate edges, and RELATED labels',()=>{
+  assert.deepEqual(capsuleLabel(undefined).lines,['']);
+  assert.deepEqual(capsuleLabel(null,true).lines,['']);
+  const n={x:200,y:100,w:180,h:40};
+  const zero=capsuleBoundary(n,100,0,0);
+  assert.deepEqual(capsuleBoundary(n,100,0,-25),zero);
+  assert.deepEqual(capsuleBoundary(n,100,0,NaN),zero);
+  const nodes=[{id:0,key:'k:0',role:'focus',depth:0},{id:1,key:'k:1',name:'相关点',role:'successor',depth:1}];
+  const unique=layoutCapsules({nodes,edges:[{from:0,to:1,type:'RELATED'}]},400,300);
+  const duped=layoutCapsules({nodes,edges:[{from:0,to:1,type:'RELATED'},{from:0,to:1,type:'RELATED'}]},400,300);
+  assert.equal(duped.edges.length,1);
+  assert.deepEqual(duped.nodes.map(x=>[x.x,x.y,x.w,x.h]),unique.nodes.map(x=>[x.x,x.y,x.w,x.h]));
+  assert.equal(relationLabel('REFINES'),'属于主题');
+  assert.equal(relationLabel('RELATED'),'相关概念');
+  assert.equal(relationLabel('PREREQUISITE'),'先修关系');
 });

@@ -1,5 +1,3 @@
-// Build both textbook-to-Concept and Concept-to-textbook lookup partitions.
-// A source can be visible in several partitions without becoming several books.
 export function indexSourceViews({nodes,textbooks,sourceBooks,sourceChapters,sourceTeaches,sourceLinks}) {
   const scopeOf=n=>`${n.subject}/${n.stage}`;
   const nodeIds=new Map(nodes.map((n,i)=>[n.key,i]));
