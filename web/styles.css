@@ -339,7 +339,6 @@ dialog::backdrop{background:#15243544;backdrop-filter:blur(3px)}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}
 }
 
-/* Keep every pane independently scrollable, including long textbook catalogs. */
 .search-panel,.detail-panel,.graph-panel{min-height:0}
 .graph-panel{overflow:hidden}
 .textbook-stage{min-height:0}
@@ -353,8 +352,6 @@ dialog::backdrop{background:#15243544;backdrop-filter:blur(3px)}
 @media(max-width:620px){.graph-panel{min-height:550px}
 }
 
-
-/* Shared blue, cyan and orange palette inspired by the PAGER project. */
 ::selection{background:#ccecf4;color:#17365c}
 .brand-light{color:#7f91a8}.release-pill i,.live-dot{background:var(--cyan)}
 .button.primary{background:linear-gradient(135deg,#2563a8,#1c538f);box-shadow:0 4px 10px #2563a81c}
@@ -377,7 +374,7 @@ dialog::backdrop{background:#15243544;backdrop-filter:blur(3px)}
 .about-hero h1 span{color:var(--coral)}.about-hero>p{color:#5f7188;background:transparent}.about-stats strong{color:#17365c}
 .download-card{background:linear-gradient(135deg,#eef7ff,#fff8ed);border-color:#d7e3ef}
 .about-footer a:hover{color:#2563a8}.toast{background:#17365c}.known-button.active{color:#2563a8}
-/* Each cover belongs to one volume, with an explicit source and matching scope. */
+
 .book-overview{display:flex;gap:13px;align-items:flex-start;margin-bottom:13px}
 .book-meta{min-width:0;flex:1}.textbook-mini .book-meta .publisher-name{font-size:12px;margin:1px 0 5px}
 .textbook-mini .book-meta p{font-size:11px;line-height:1.8}.book-meta .book-edition{color:#8395aa;font-size:10px}

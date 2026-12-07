@@ -12,11 +12,11 @@ function el(tag,attrs={},text){const n=document.createElementNS(NS,tag);for(cons
 function hash(str){let n=2166136261;for(const c of str)n=Math.imul(n^c.charCodeAt(0),16777619);return(n>>>0)/4294967295;}
 function units(text){return Array.from(text).reduce((sum,c)=>sum+(/[^\u0000-\u00ff]/u.test(c)?1:.58),0);}
 
-// Two readable lines at most; the full name remains in the tooltip and accessible label.
+export function relationLabel(type){return type==='REFINES'?'属于主题':type==='RELATED'?'相关概念':'先修关系';}
 export function capsuleLabel(name,focus=false){
   const max=focus?15:14,fontSize=focus?16:14,lines=[];
   let line='',width=0;
-  for(const c of Array.from(name)){
+  for(const c of Array.from(String(name??''))){
     const next=units(c);
     if(width+next>max&&line){lines.push(line);line='';width=0;}
     line+=c;width+=next;
@@ -27,12 +27,12 @@ export function capsuleLabel(name,focus=false){
 }
 function visualRole(n){return n.role==='focus'?'focus':n.role==='topic'?'topic':n.depth>1?'extension':n.role==='prerequisite'?'prerequisite':'successor';}
 
-// Intersect a ray with the rounded capsule instead of letting edges cross its label.
 export function capsuleBoundary(n,dx,dy,padding=0){
   const length=Math.hypot(dx,dy);
   if(length<1e-8)return{x:n.x,y:n.y};
-  const ux=dx/length,uy=dy/length,r=n.h/2+padding,c=Math.max(0,(n.w-n.h)/2);
-  let lo=0,hi=Math.hypot(n.w/2+padding,r)+1;
+  const pad=Math.max(0,Number.isFinite(padding)?padding:0);
+  const ux=dx/length,uy=dy/length,r=n.h/2+pad,c=Math.max(0,(n.w-n.h)/2);
+  let lo=0,hi=Math.hypot(n.w/2+pad,r)+1;
   for(let i=0;i<24;i++){
     const t=(lo+hi)/2,qx=Math.max(Math.abs(ux*t)-c,0),qy=uy*t;
     if(qx*qx+qy*qy<=r*r)lo=t;else hi=t;
@@ -49,21 +49,23 @@ function separate(a,b,gap=17,strength=1){
   return true;
 }
 
-// Layout in a sufficiently large virtual canvas; fit() then scales its complete bounds.
-// This avoids squeezing long Chinese labels against the edges on narrow screens.
 export function layoutCapsules(data,width,height){
-  const nodes=data.nodes.map(n=>({...n,...capsuleLabel(n.name,n.role==='focus'),visualRole:visualRole(n),vx:0,vy:0}));
+  const nodes=data.nodes.map(n=>({...n,...capsuleLabel(n.name??n.key??'',n.role==='focus'),visualRole:visualRole(n),vx:0,vy:0}));
   const area=nodes.reduce((sum,n)=>sum+(n.w+28)*(n.h+28),0)*2.1;
   const aspect=Math.max(1.15,Math.min(2.3,width/Math.max(height,1)));
   const w=Math.max(width,Math.sqrt(area*aspect)),h=Math.max(height,area/w),cx=w*.5,cy=h*.48;
   const bidirectional=nodes.some(n=>n.role==='prerequisite')&&nodes.some(n=>n.role==='successor');
   nodes.forEach((n,i)=>{
-    const angle=i*2.399963+hash(n.key)*.4,radius=.25+hash(n.key+'r')*.18;
+    const seed=String(n.key??n.id??'');
+    const angle=i*2.399963+hash(seed)*.4,radius=.25+hash(seed+'r')*.18;
     n.x=n.role==='focus'?cx:cx+Math.cos(angle)*w*radius;
     n.y=n.role==='focus'?cy:cy+Math.sin(angle)*h*radius;
   });
-  const byId=new Map(nodes.map(n=>[n.id,n]));
-  const edges=data.edges.map(e=>({...e,a:byId.get(e.from),b:byId.get(e.to)})).filter(e=>e.a&&e.b);
+  const byId=new Map(nodes.map(n=>[n.id,n])),seen=new Set(),edges=[];
+  for(const e of data.edges){
+    const a=byId.get(e.from),b=byId.get(e.to),sig=`${e.from}\u0000${e.to}\u0000${e.type}`;
+    if(a&&b&&!seen.has(sig)){seen.add(sig);edges.push({...e,a,b});}
+  }
   for(let iter=0;iter<240;iter++){
     const alpha=1-iter/310;
     for(let i=0;i<nodes.length;i++)for(let j=i+1;j<nodes.length;j++){
@@ -124,7 +126,7 @@ export class NetworkView{
     this.lineEls=this.edges.map(e=>{
       const role=e.type==='REFINES'?'topic':e.a.role==='prerequisite'&&['prerequisite','focus'].includes(e.b.role)?'prerequisite':e.a.visualRole==='extension'||e.b.visualRole==='extension'?'extension':'successor';
       const line=el('path',{class:`graph-edge ${role}`,'data-relation':e.type,'marker-end':`url(#${role}-arrow)`});
-      line.append(el('title',{},`${e.a.name} → ${e.b.name}\n${e.type==='REFINES'?'属于主题':'先修关系'}${e.rationale?'\n'+e.rationale:''}`));
+      line.append(el('title',{},`${e.a.name} → ${e.b.name}\n${relationLabel(e.type)}${e.rationale?'\n'+e.rationale:''}`));
       this.group.append(line);return line;
     });
     this.nodeEls=this.nodes.map(n=>{

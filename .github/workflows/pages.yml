@@ -21,6 +21,8 @@ jobs:
           package-manager-cache: false
       - name: Build the public explorer
         run: npm run build
+      - name: Check repository contracts and boundaries
+        run: npm run lint
       - name: Verify graph, resources and paths
         run: npm test
       - name: Update the gh-pages branch

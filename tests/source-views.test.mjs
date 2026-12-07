@@ -61,3 +61,9 @@ test('sources with an unconfirmed publisher remain browsable without altering me
   assert.equal(publisherLabel(book),'人民教育出版社');assert.equal(catalogForGroup(input,groups[1]).source.source_id,'unknown');
   assert.equal(JSON.stringify(input),before);
 });
+test('unmatched sourceTeaches and partial or null inputs do not create phantom groups or throw',()=>{
+  assert.deepEqual(groupTextbooks(null,null),[]);
+  assert.deepEqual(groupTextbooks(resources,null),[]);
+  assert.deepEqual(groupTextbooks({},{}),[]);
+  assert.deepEqual(groupTextbooks(resources,{sourceTeaches:[{source_id:'source-a',from:'missing-chapter'}]}),[]);
+});

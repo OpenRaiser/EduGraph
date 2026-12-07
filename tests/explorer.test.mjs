@@ -117,6 +117,21 @@ test('Topic filter includes the selected concept and its actual ancestor topics 
   assert.ok(view.edges.every(e=>e.type==='REFINES'));
   const topic=view.nodes.find(n=>n.role==='topic');
   if(topic){const parents=neighborhood(model,topic.key,{direction:'topics'});assert.ok(parents.nodes.every(n=>n.key===topic.key||n.role==='topic'));}
+  const syn=createModel({
+    nodes:[
+      {key:'t:root',name:'主题',subject:'mathematics',stage:'primary',node_kind:'topic'},
+      {key:'c:leaf',name:'概念',subject:'mathematics',stage:'primary',node_kind:'knowledge_point'}
+    ],
+    edges:[[1,0,'REFINES',1,'reviewed',null],[1,0,'RELATED',0.8,'reviewed',null]]
+  });
+  const synTopics=neighborhood(syn,'c:leaf',{direction:'topics'});
+  assert.deepEqual(synTopics.edges.map(e=>e.type),['REFINES']);
+  for(const badLimit of [-5,-Infinity,0]){
+    const empty=neighborhood(syn,'c:leaf',{limit:badLimit});
+    assert.deepEqual(empty.nodes,[]);assert.deepEqual(empty.edges,[]);assert.equal(empty.total,2);assert.equal(empty.truncated,true);
+  }
+  assert.equal(neighborhood(syn,'c:leaf',{limit:NaN}).nodes.length,2);
+  assert.equal(neighborhood(syn,'c:leaf',{limit:Infinity}).truncated,false);
 });
 test('Actual fraction example retains explanations, answers and both textbook views',async()=>{
   const r=await read('data/resources/mathematics/primary.json'),e=r.concepts[fraction.id];

@@ -207,7 +207,7 @@ function populateAbout(){
 }
 async function loadHeroResources(){
   if(heroLoaded)return;
-  try{const data=await resources(model.byKey.get(manifest.defaultKey));renderHero($('#hero-network'),model,data);heroLoaded=true;}catch{/* Keep the graph and links usable if resource loading needs a retry. */}
+  try{const data=await resources(model.byKey.get(manifest.defaultKey));renderHero($('#hero-network'),model,data);heroLoaded=true;}catch{}
 }
 function bind(){
   document.addEventListener('change',event=>{const selector=event.target.closest?.('[data-catalog-book]');if(!selector)return;selectedCatalogs.set(selector.dataset.catalogBook,selector.value);renderTextbookView();});
