@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EduGraph 动态 Student Agent 演示</title>
+  <meta name="description" content="Interactive Student Agent demo backed by the real EduGraph knowledge graph, prerequisite paths, textbook chapter ordering, and optional OpenAI-compatible LLM chat.">
+  <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --card: #ffffff;
+      --ink: #132033;
+      --muted: #52627a;
+      --line: #dbe3ee;
+      --accent: #2563eb;
+      --accent-soft: #eff6ff;
+      --teal: #0f766e;
+      --teal-soft: #ecfdf5;
+      --teal-line: #99f6e4;
+      --amber: #b45309;
+      --amber-soft: #fffbeb;
+      --amber-line: #fde68a;
+      --rose: #be123c;
+      --rose-soft: #fff1f2;
+      --rose-line: #fecdd3;
+      --violet: #6d28d9;
+      --violet-soft: #f5f3ff;
+      --code-bg: #0f172a;
+      --code-ink: #e2e8f0;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; background: var(--bg); color: var(--ink); line-height: 1.6; }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 0.88em; background: #eef2f7; padding: 1px 5px; border-radius: 5px; }
+    pre { margin: 0; padding: 12px 14px; border-radius: 10px; background: var(--code-bg); color: var(--code-ink); font-size: 12.2px; line-height: 1.55; overflow-x: auto; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    .topbar { position: sticky; top: 0; z-index: 30; background: rgba(255,255,255,.94); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+    .topbar-inner { max-width: 1260px; margin: 0 auto; padding: 11px 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .brand { display: flex; align-items: center; gap: 9px; font-weight: 800; font-size: 16px; }
+    .nav { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .nav a { font-size: 13.2px; color: var(--muted); padding: 6px 11px; border-radius: 8px; font-weight: 600; }
+    .nav a:hover { background: var(--accent-soft); color: var(--accent); text-decoration: none; }
+    .pill { display: inline-flex; align-items: center; gap: 4px; font-size: 11.8px; font-weight: 700; padding: 2px 9px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); white-space: nowrap; }
+    .pill.teal { background: var(--teal-soft); color: var(--teal); border: 1px solid var(--teal-line); }
+    .pill.amber { background: var(--amber-soft); color: var(--amber); border: 1px solid var(--amber-line); }
+    .pill.rose { background: var(--rose-soft); color: var(--rose); border: 1px solid var(--rose-line); }
+    .pill.violet { background: var(--violet-soft); color: var(--violet); }
+    .wrap { max-width: 1260px; margin: 0 auto; padding: 22px 20px 64px; }
+    .hero { background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 60%, #0f766e 100%); color: #fff; border-radius: 18px; padding: 24px 28px; margin-bottom: 20px; }
+    .hero h1 { margin: 0 0 8px; font-size: clamp(20px, 2.8vw, 28px); line-height: 1.3; }
+    .hero p { margin: 0; color: #dbeafe; font-size: 14.5px; max-width: 920px; }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; box-shadow: 0 2px 10px rgba(15,23,42,.03); }
+    .live-grid { display: grid; grid-template-columns: 350px 1fr; gap: 18px; align-items: start; }
+    @media (max-width: 960px) { .live-grid { grid-template-columns: 1fr; } }
+    .ctrl-panel { background: #f8fbff; border: 1px solid #c7d9f7; border-radius: 12px; padding: 15px; }
+    .ctrl-row { margin-bottom: 10px; }
+    .ctrl-row label { display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 700; margin-bottom: 4px; }
+    .ctrl-row input[type="range"] { width: 100%; accent-color: var(--accent); }
+    .tab-bar { display: flex; gap: 7px; flex-wrap: wrap; margin-bottom: 12px; }
+    .chip { border: 1px solid var(--line); background: #fff; color: var(--ink); padding: 6px 13px; border-radius: 999px; font-size: 12.8px; font-weight: 700; cursor: pointer; }
+    .chip:hover { border-color: var(--accent); color: var(--accent); }
+    .chip.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+    .btn { border: 1px solid var(--line); background: #fff; color: var(--ink); padding: 5px 10px; border-radius: 8px; font-size: 12.2px; font-weight: 700; cursor: pointer; }
+    .btn:hover { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+    .btn.good { background: var(--teal-soft); border-color: var(--teal-line); color: var(--teal); }
+    .btn.bad { background: var(--rose-soft); border-color: var(--rose-line); color: var(--rose); }
+    .pitfall-box { background: var(--rose-soft); border: 1px solid var(--rose-line); border-radius: 10px; padding: 10px 14px; font-size: 13px; color: #881337; }
+    .muted { color: var(--muted); font-size: 12.8px; }
+    .table-scroll { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.6px; }
+    th, td { padding: 8px 9px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+    th { background: #f8fafc; font-weight: 700; color: #334155; white-space: nowrap; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span>EduGraph 动态 Student Agent</span>
+        <span class="pill amber" id="live-status">⏳ 正在加载图谱…</span>
+      </div>
+      <nav class="nav">
+        <a href="./">← 返回知识图谱浏览器</a>
+        <a href="./#/about">数据集与下载</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="hero">
+      <h1>基于真实 EduGraph 的动态学生模拟：先修连线 + 课本目录四态门控</h1>
+      <p>
+        选择任意知识点作为学生当前进度，任意提问即可实时检索真实知识图谱——优先按先修连线判前继/后继，平行分支自动翻课本目录兜底，支持复合半会题（<code>partial</code>）、跨学段偏科书签、稳定错因卡与遗忘衰减。无需 API Key 即可完整体验图谱门控；本地 <code>npm run dev</code> 配置环境变量或页面内填入个人 OpenAI 兼容 Key 即可体验真实大模型对话。
+      </p>
+    </div>
+
+    <div class="card" id="live-root">
+      <div class="muted">正在加载 EduGraph 知识图谱与检索索引…</div>
+    </div>
+  </main>
+
+  <script type="module">
+    import { mountStudentDemo } from './student-demo.mjs';
+    mountStudentDemo();
+  </script>
+</body>
+</html>

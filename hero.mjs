@@ -1,4 +1,3 @@
-// Fixed presentation positions, with node identities and edges from the public graph.
 const escape=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const base='mathematics.primary.number-and-algebra.number-and-operations.';
 const positions=[
