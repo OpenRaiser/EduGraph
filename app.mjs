@@ -6,7 +6,7 @@ import {groupTextbooks,catalogForGroup,editionLabel,publisherLabel,volumeLabel,s
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num=n=>Number(n??0).toLocaleString('en-US');
-const state={key:null,tab:'keypoints',view:'network',browse:'results',direction:'both',depth:2,resultLimit:60,request:0};
+const state={key:null,tab:'keypoints',view:'network',browse:'results',direction:'both',depth:3,resultLimit:60,request:0};
 let model,manifest,download,currentResources=null,standardsPromise=null;
 let coverCatalog=null,coverPromise=null;
 let heroLoaded=false;
@@ -60,6 +60,18 @@ function renderHeading(){
   $('#detail-heading').innerHTML=`<div class="meta-top"><span class="small-tag">${n.node_kind==='topic'?'TOPIC':'CONCEPT'} / ${esc(SUBJECTS[n.subject])}</span><span>${esc(STAGES[n.stage])}</span></div><h2>${esc(n.name)}</h2><div class="breadcrumb">${breadcrumbs.join(' <span>›</span> ')||esc(SUBJECTS[n.subject])}</div><div class="node-tags"><span class="tag">${esc(STAGES[n.stage])}</span>${n.grade_band?`<span class="tag">${esc(n.grade_band)} 年级</span>`:''}<span class="tag">${esc(statusLabel(n.review_status))}</span>${n.node_kind!=='topic'?`<button id="mark-known" class="known-button ${known.has(n.key)?'active':''}">${known.has(n.key)?'✓ 已掌握':'＋ 已掌握'}</button>`:''}</div><div class="node-counts"><div><strong>${num(pre)}</strong><span>直接前置</span></div><div><strong>${num(post)}</strong><span>直接后继</span></div><div><strong>${books==='—'?books:num(books)}</strong><span>关联教材册次</span></div></div>`;
   if($('#mark-known'))$('#mark-known').onclick=()=>toggleKnown(n.key);
   $('#open-path').disabled=n.node_kind==='topic';$('#open-path').title=n.node_kind==='topic'?'请先选择一个具体知识点':'生成先修学习路径';
+  renderPathPreview(n);
+}
+function renderPathPreview(node){
+  if(node.node_kind==='topic'){$('#path-preview').textContent='选择具体知识点，查看先修学习路径。';return;}
+  const chain=[node],seen=new Set([node.key]);
+  while(chain.length<3){
+    const edge=(model.graph.prerequisites.get(chain[0].key)??[]).find(e=>!seen.has(e.to));
+    const previous=edge&&model.byKey.get(edge.to);if(!previous)break;
+    chain.unshift(previous);seen.add(previous.key);
+  }
+  $('#path-preview').innerHTML=chain.map(n=>nodeLink(n.key,n.name,`path-crumb${n.key===node.key?' current':''}`)).join('<span class="path-arrow" aria-hidden="true">→</span>');
+  $('#path-preview').title=chain.map(n=>n.name).join(' → ');
 }
 function renderTabCounts(){
   const n=model.byKey.get(state.key),r=entry();const counts={keypoints:r.keypoints.length,exercises:r.exercises.length,textbooks:booksForConcept().length,standards:r.standards.length};
@@ -90,9 +102,10 @@ function renderTree(){
 }
 function renderCenter(){
   if(!model||$('#explorer').hidden)return;
-  const graph=state.view==='network';$('#network-stage').hidden=!graph;$('#textbook-stage').hidden=graph;$('#graph-controls').hidden=!graph;$('#graph-legend').hidden=!graph;
+  const graph=state.view==='network';$('#network-stage').hidden=!graph;$('#textbook-stage').hidden=graph;$('#graph-controls').hidden=!graph;$('#graph-legend').hidden=!graph;$('#depth-control').hidden=!graph;
   if(!graph){renderTextbookView();return;}
-  const data=neighborhood(model,state.key,{depth:state.depth,direction:state.direction,limit:$('#network-stage').clientWidth<500?16:36});
+  const width=$('#network-stage').clientWidth;
+  const data=neighborhood(model,state.key,{depth:state.depth,direction:state.direction,limit:width<450?8:width<800?12:18});
   requestAnimationFrame(()=>{if(state.view==='network'&&!$('#explorer').hidden){network.render(data);$('#graph-status').textContent=`${data.nodes.length} 个节点 · ${data.edges.length} 条关系${data.truncated?` · 当前范围共 ${data.total} 个节点，优先显示近邻`:''}`;}});
 }
 function setView(view){state.view=view;for(const b of $$('.view-switch button')){const active=b.id===`view-${view}`;b.classList.toggle('active',active);b.setAttribute('aria-selected',active);}renderCenter();}
@@ -182,6 +195,7 @@ function renderPath(){
 }
 function populateAbout(){
   const c=manifest.counts,subjectCount=new Set(manifest.scopes.map(s=>s.subject)).size;$('#sidebar-stat').textContent=`${num(c.knowledge_points)} concepts · ${subjectCount} subjects`;
+  $('#header-stat').textContent=`${num(c.knowledge_points)} 知识点 · ${subjectCount} 学科`;
   $('#landscape-description').textContent=`当前公开数据覆盖 ${subjectCount} 个学科、${manifest.scopes.length} 个学科与学段分区。各分区按实际收录范围提供知识点、讲解、习题与关联资源。`;
   $('#publication-note').hidden=manifest.publication_status!=='public-preview';
   $('#hero-stats').innerHTML=[[c.knowledge_points,'CONCEPTS'],[new Set(manifest.scopes.map(s=>s.subject)).size,'SUBJECTS'],[new Set(manifest.scopes.map(s=>s.stage)).size,'LEARNING STAGES']].map(([value,label])=>`<div><strong>${num(value)}</strong><span>${label}</span></div>`).join('');
