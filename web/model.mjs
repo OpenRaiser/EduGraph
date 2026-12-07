@@ -44,7 +44,7 @@ export function neighborhood(model,key,{depth=2,direction='both',limit=52}={}){
   const root=model.byKey.get(key);
   if(!root) return{nodes:[],edges:[],total:0,truncated:false};
   const info=new Map([[key,{role:'focus',depth:0}]]);
-  if(root.node_kind==='topic'){
+  if(root.node_kind==='topic'&&direction!=='topics'){
     const subtree=model.graph.collectSubtree(key,{maxNodes:100000});
     for(const k of subtree.inside) if(k!==key) info.set(k,{role:model.byKey.get(k)?.node_kind==='topic'?'topic':'successor',depth:1});
   }else{
@@ -62,7 +62,13 @@ export function neighborhood(model,key,{depth=2,direction='both',limit=52}={}){
     parent=model.graph.parent.get(parent);
   }
   const total=info.size;
-  const selected=[...info].sort((a,b)=>a[1].depth-b[1].depth||degree(model,b[0])-degree(model,a[0])).slice(0,limit);
+  // Keep taxonomy and a direct prerequisite visible even for high-degree targets.
+  // Remaining space favors nearby knowledge in the target's subject and stage.
+  const sameScope=k=>{const n=model.byKey.get(k);return n.subject===root.subject&&n.stage===root.stage?0:1;};
+  const ranked=[...info].sort((a,b)=>a[1].depth-b[1].depth||sameScope(a[0])-sameScope(b[0])||degree(model,b[0])-degree(model,a[0]));
+  const anchors=[ranked.find(([k])=>k===key),ranked.find(([,n])=>n.role==='prerequisite'&&n.depth===1),...ranked.filter(([,n])=>n.role==='topic')].filter(Boolean);
+  const preferred=new Map([...anchors,...ranked]);
+  const selected=[...preferred].slice(0,limit);
   const included=new Set(selected.map(([k])=>model.byKey.get(k).id));
   return{nodes:selected.map(([k,x])=>({...model.byKey.get(k),...x})),edges:model.edges.filter(e=>included.has(e.from)&&included.has(e.to)),total,truncated:total>limit};
 }
