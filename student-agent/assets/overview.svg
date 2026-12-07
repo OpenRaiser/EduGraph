@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="262" viewBox="0 0 1120 262" role="img" aria-labelledby="title desc">
+<title id="title">EduGraph Student Agent</title>
+<desc id="desc">A student profile and EduGraph create a personal knowledge state. The language model calls a knowledge tool, produces a natural response, and receives independent evaluation of ability, scope and expression.</desc>
+<defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#edf5ff"/><stop offset="1" stop-color="#f6fbfe"/></linearGradient><marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0 L7 3.5 L0 7" fill="none" stroke="#7a9bc1" stroke-width="1.4"/></marker></defs>
+<rect x="1" y="1" width="1118" height="260" rx="22" fill="url(#bg)" stroke="#d3e3f4"/>
+<g font-family="Arial,Helvetica,sans-serif">
+<text x="32" y="34" font-size="11" letter-spacing="2.5" fill="#44759e" font-weight="700">PERSONAL KNOWLEDGE · NATURAL RESPONSES · MEASURABLE BEHAVIOR</text>
+<g stroke="#adc5df" stroke-width="1.4" fill="none" marker-end="url(#arrow)"><path d="M231 119 H265"/><path d="M500 119 H534"/><path d="M764 119 H798"/></g>
+<g fill="#fff" stroke="#c8daee"><rect x="30" y="62" width="201" height="121" rx="15"/><rect x="270" y="62" width="230" height="121" rx="15"/><rect x="539" y="62" width="225" height="121" rx="15"/><rect x="803" y="62" width="285" height="121" rx="15"/></g>
+<g font-size="18" font-weight="700" fill="#193e65"><text x="49" y="94">Student profile</text><text x="289" y="94">Personal state</text><text x="558" y="94">Student response</text><text x="822" y="94">Independent evaluation</text></g>
+<g font-size="13" fill="#526e89"><text x="49" y="121">Age · Personality · Emotion</text><text x="49" y="145">Textbook · Progress · Mastery</text><text x="289" y="121">EduGraph + textbook views</text><text x="289" y="145">Taught scope + concept mastery</text><text x="558" y="121">Inspect personal knowledge</text><text x="558" y="145">Answer in the student's voice</text><text x="822" y="121">Ability · Scope · Expression</text><text x="822" y="145">Structured scores + quoted evidence</text></g>
+<g><rect x="31" y="202" width="308" height="31" rx="8" fill="#e0edfb"/><text x="47" y="223" font-size="13" fill="#225e98" font-weight="700">8 profiles · 3 subjects · 3 school stages</text><rect x="355" y="202" width="343" height="31" rx="8" fill="#e5f2f8"/><text x="372" y="223" font-size="13" fill="#246986" font-weight="700">2,880 academic responses · 72 dialogue turns</text><rect x="714" y="202" width="374" height="31" rx="8" fill="#edf1fc"/><text x="731" y="223" font-size="13" fill="#4c638b" font-weight="700">Fixed knowledge state · Persistent conversation</text></g>
+</g></svg>

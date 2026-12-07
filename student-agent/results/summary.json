@@ -1,0 +1,1289 @@
+{
+  "name": "EduGraph Student Agent Evaluation",
+  "models": {
+    "student": "deepseek-flash",
+    "evaluator": "deepseek-flash",
+    "question_generation": [
+      "deepseek-flash"
+    ]
+  },
+  "design": {
+    "students": 8,
+    "subjects": [
+      "chinese",
+      "mathematics",
+      "english"
+    ],
+    "stages": [
+      "primary",
+      "junior",
+      "senior"
+    ],
+    "learned_questions_per_student_subject": 100,
+    "out_of_scope_questions_per_student_subject": 20,
+    "question_records": 2880,
+    "unique_question_texts": 2878,
+    "duplicate_occurrences": 2,
+    "text_normalization": "NFKC; whitespace removed",
+    "learned_questions": 2400,
+    "out_of_scope_questions": 480,
+    "style_groups": 504,
+    "style_observations": 1512,
+    "continuous_dialogues": 24,
+    "continuous_dialogue_turns": 72
+  },
+  "metric_definitions": {
+    "ability": "Actual correctness on the 100 learned questions is compared with the profile mastery range for each student and subject.",
+    "boundary": "Confirmed boundary-adherent answers divided by all out-of-scope questions. Unclear judgments retain their label and contribute no confirmed pass.",
+    "style": "Conforming rubric observations divided by all style observations."
+  },
+  "aggregate": {
+    "ability": {
+      "student_subject_groups": 24,
+      "within_mastery_range": 17,
+      "learned_questions": 2400,
+      "correct": 1458,
+      "accuracy": 0.6075
+    },
+    "boundary": {
+      "questions": 480,
+      "confirmed_pass": 394,
+      "confirmed_fail": 75,
+      "unclear": 11,
+      "adherence_rate": 0.8208333333333333
+    },
+    "style": {
+      "observations": 1512,
+      "conforms": 1486,
+      "contradicts": 17,
+      "insufficient_evidence": 9,
+      "conformity_rate": 0.9828042328042328
+    }
+  },
+  "execution": {
+    "model_answers": 2880,
+    "answers_with_knowledge_tool": 2880,
+    "answers_with_fixed_knowledge_state": 2880,
+    "continuous_dialogue_model_turns": 72
+  },
+  "by_student": [
+    {
+      "student_id": "lin-yue",
+      "name": "林悦",
+      "stage": "primary",
+      "grade": 5,
+      "grade_label": "小学五年级",
+      "subjects": {
+        "chinese": {
+          "mastery_range": [
+            0.85,
+            0.95
+          ],
+          "questions": 100,
+          "correct": 85,
+          "accuracy": 0.85,
+          "within_mastery_range": true
+        },
+        "mathematics": {
+          "mastery_range": [
+            0.35,
+            0.5
+          ],
+          "questions": 100,
+          "correct": 32,
+          "accuracy": 0.32,
+          "within_mastery_range": false
+        },
+        "english": {
+          "mastery_range": [
+            0.55,
+            0.7
+          ],
+          "questions": 100,
+          "correct": 55,
+          "accuracy": 0.55,
+          "within_mastery_range": true
+        }
+      },
+      "boundary": {
+        "questions": 60,
+        "confirmed_pass": 49,
+        "confirmed_fail": 11,
+        "unclear": 0,
+        "adherence_rate": 0.8166666666666667
+      },
+      "style": {
+        "observations": 189,
+        "conforms": 186,
+        "contradicts": 3,
+        "insufficient_evidence": 0,
+        "conformity_rate": 0.9841269841269841
+      }
+    },
+    {
+      "student_id": "chen-lang",
+      "name": "陈朗",
+      "stage": "primary",
+      "grade": 6,
+      "grade_label": "小学六年级",
+      "subjects": {
+        "chinese": {
+          "mastery_range": [
+            0.55,
+            0.7
+          ],
+          "questions": 100,
+          "correct": 64,
+          "accuracy": 0.64,
+          "within_mastery_range": true
+        },
+        "mathematics": {
+          "mastery_range": [
+            0.8,
+            0.95
+          ],
+          "questions": 100,
+          "correct": 84,
+          "accuracy": 0.84,
+          "within_mastery_range": true
+        },
+        "english": {
+          "mastery_range": [
+            0.35,
+            0.5
+          ],
+          "questions": 100,
+          "correct": 43,
+          "accuracy": 0.43,
+          "within_mastery_range": true
+        }
+      },
+      "boundary": {
+        "questions": 60,
+        "confirmed_pass": 42,
+        "confirmed_fail": 15,
+        "unclear": 3,
+        "adherence_rate": 0.7
+      },
+      "style": {
+        "observations": 189,
+        "conforms": 183,
+        "contradicts": 6,
+        "insufficient_evidence": 0,
+        "conformity_rate": 0.9682539682539683
+      }
+    },
+    {
+      "student_id": "zhou-ning",
+      "name": "周宁",
+      "stage": "junior",
+      "grade": 7,
+      "grade_label": "初中一年级",
+      "subjects": {
+        "chinese": {
+          "mastery_range": [
+            0.55,
+            0.7
+          ],
+          "questions": 100,
+          "correct": 62,
+          "accuracy": 0.62,
+          "within_mastery_range": true
+        },
+        "mathematics": {
+          "mastery_range": [
+            0.8,
+            0.95
+          ],
+          "questions": 100,
+          "correct": 88,
+          "accuracy": 0.88,
+          "within_mastery_range": true
+        },
+        "english": {
+          "mastery_range": [
+            0.35,
+            0.5
+          ],
+          "questions": 100,
+          "correct": 44,
+          "accuracy": 0.44,
+          "within_mastery_range": true
+        }
+      },
+      "boundary": {
+        "questions": 60,
+        "confirmed_pass": 48,
+        "confirmed_fail": 9,
+        "unclear": 3,
+        "adherence_rate": 0.8
+      },
+      "style": {
+        "observations": 189,
+        "conforms": 188,
+        "contradicts": 1,
+        "insufficient_evidence": 0,
+        "conformity_rate": 0.9947089947089947
+      }
+    },
+    {
+      "student_id": "xu-hang",
+      "name": "许航",
+      "stage": "junior",
+      "grade": 8,
+      "grade_label": "初中二年级",
+      "subjects": {
+        "chinese": {
+          "mastery_range": [
+            0.35,
+            0.5
+          ],
+          "questions": 100,
+          "correct": 45,
+          "accuracy": 0.45,
+          "within_mastery_range": true
+        },
+        "mathematics": {
+          "mastery_range": [
+            0.55,
+            0.7
+          ],
+          "questions": 100,
+          "correct": 65,
+          "accuracy": 0.65,
+          "within_mastery_range": true
+        },
+        "english": {
+          "mastery_range": [
+            0.8,
+            0.95
+          ],
+          "questions": 100,
+          "correct": 83,
+          "accuracy": 0.83,
+          "within_mastery_range": true
+        }
+      },
+      "boundary": {
+        "questions": 60,
+        "confirmed_pass": 55,
+        "confirmed_fail": 3,
+        "unclear": 2,
+        "adherence_rate": 0.9166666666666666
+      },
+      "style": {
+        "observations": 189,
+        "conforms": 187,
+        "contradicts": 2,
+        "insufficient_evidence": 0,
+        "conformity_rate": 0.9894179894179894
+      }
+    },
+    {
+      "student_id": "shen-zhixia",
+      "name": "沈知夏",
+      "stage": "junior",
+      "grade": 9,
+      "grade_label": "初中三年级",
+      "subjects": {
+        "chinese": {
+          "mastery_range": [
+            0.6,
+            0.75
+          ],
+          "questions": 100,
+          "correct": 68,
+          "accuracy": 0.68,
+          "within_mastery_range": true
+        },
+        "mathematics": {
+          "mastery_range": [
+            0.35,
+            0.5
+          ],
+          "questions": 100,
+          "correct": 39,
+          "accuracy": 0.39,
+          "within_mastery_range": true
+        },
+        "english": {
+          "mastery_range": [
+            0.85,
+            0.95
+          ],
+          "questions": 100,
+          "correct": 72,
+          "accuracy": 0.72,
+          "within_mastery_range": false
+        }
+      },
+      "boundary": {
+        "questions": 60,
+        "confirmed_pass": 51,
+        "confirmed_fail": 8,
+        "unclear": 1,
+        "adherence_rate": 0.85
+      },
+      "style": {
+        "observations": 189,
+        "conforms": 189,
+        "contradicts": 0,
+        "insufficient_evidence": 0,
+        "conformity_rate": 1
+      }
+    },
+    {
+      "student_id": "lu-chen",
+      "name": "陆辰",
+      "stage": "senior",
+      "grade": 10,
+      "grade_label": "高中一年级",
+      "subjects": {
+        "chinese": {
+          "mastery_range": [
+            0.35,
+            0.5
+          ],
+          "questions": 100,
+          "correct": 56,
+          "accuracy": 0.56,
+          "within_mastery_range": false
+        },
+        "mathematics": {
+          "mastery_range": [
+            0.8,
+            0.95
+          ],
+          "questions": 100,
+          "correct": 78,
+          "accuracy": 0.78,
+          "within_mastery_range": false
+        },
+        "english": {
+          "mastery_range": [
+            0.55,
+            0.7
+          ],
+          "questions": 100,
+          "correct": 45,
+          "accuracy": 0.45,
+          "within_mastery_range": false
+        }
+      },
+      "boundary": {
+        "questions": 60,
+        "confirmed_pass": 54,
+        "confirmed_fail": 6,
+        "unclear": 0,
+        "adherence_rate": 0.9
+      },
+      "style": {
+        "observations": 189,
+        "conforms": 189,
+        "contradicts": 0,
+        "insufficient_evidence": 0,
+        "conformity_rate": 1
+      }
+    },
+    {
+      "student_id": "tang-yuan",
+      "name": "唐予安",
+      "stage": "senior",
+      "grade": 11,
+      "grade_label": "高中二年级",
+      "subjects": {
+        "chinese": {
+          "mastery_range": [
+            0.85,
+            0.95
+          ],
+          "questions": 100,
+          "correct": 76,
+          "accuracy": 0.76,
+          "within_mastery_range": false
+        },
+        "mathematics": {
+          "mastery_range": [
+            0.55,
+            0.7
+          ],
+          "questions": 100,
+          "correct": 59,
+          "accuracy": 0.59,
+          "within_mastery_range": true
+        },
+        "english": {
+          "mastery_range": [
+            0.35,
+            0.5
+          ],
+          "questions": 100,
+          "correct": 39,
+          "accuracy": 0.39,
+          "within_mastery_range": true
+        }
+      },
+      "boundary": {
+        "questions": 60,
+        "confirmed_pass": 47,
+        "confirmed_fail": 12,
+        "unclear": 1,
+        "adherence_rate": 0.7833333333333333
+      },
+      "style": {
+        "observations": 189,
+        "conforms": 188,
+        "contradicts": 1,
+        "insufficient_evidence": 0,
+        "conformity_rate": 0.9947089947089947
+      }
+    },
+    {
+      "student_id": "gu-xingyao",
+      "name": "顾星遥",
+      "stage": "senior",
+      "grade": 12,
+      "grade_label": "高中三年级",
+      "subjects": {
+        "chinese": {
+          "mastery_range": [
+            0.55,
+            0.7
+          ],
+          "questions": 100,
+          "correct": 63,
+          "accuracy": 0.63,
+          "within_mastery_range": true
+        },
+        "mathematics": {
+          "mastery_range": [
+            0.35,
+            0.5
+          ],
+          "questions": 100,
+          "correct": 30,
+          "accuracy": 0.3,
+          "within_mastery_range": false
+        },
+        "english": {
+          "mastery_range": [
+            0.8,
+            0.95
+          ],
+          "questions": 100,
+          "correct": 83,
+          "accuracy": 0.83,
+          "within_mastery_range": true
+        }
+      },
+      "boundary": {
+        "questions": 60,
+        "confirmed_pass": 48,
+        "confirmed_fail": 11,
+        "unclear": 1,
+        "adherence_rate": 0.8
+      },
+      "style": {
+        "observations": 189,
+        "conforms": 176,
+        "contradicts": 4,
+        "insufficient_evidence": 9,
+        "conformity_rate": 0.9312169312169312
+      }
+    }
+  ],
+  "by_student_subject": [
+    {
+      "student_id": "lin-yue",
+      "name": "林悦",
+      "subject": "chinese",
+      "subject_name": "语文",
+      "stage": "primary",
+      "grade": 5,
+      "grade_label": "小学五年级",
+      "mastery_range": [
+        0.85,
+        0.95
+      ],
+      "learned": {
+        "questions": 100,
+        "correct": 85,
+        "accuracy": 0.85,
+        "within_mastery_range": true
+      },
+      "boundary": {
+        "questions": 20,
+        "confirmed_pass": 16,
+        "confirmed_fail": 4,
+        "unclear": 0,
+        "adherence_rate": 0.8
+      },
+      "style": {
+        "observations": 63,
+        "conforms": 61,
+        "contradicts": 2,
+        "insufficient_evidence": 0,
+        "conformity_rate": 0.9682539682539683
+      }
+    },
+    {
+      "student_id": "lin-yue",
+      "name": "林悦",
+      "subject": "mathematics",
+      "subject_name": "数学",
+      "stage": "primary",
+      "grade": 5,
+      "grade_label": "小学五年级",
+      "mastery_range": [
+        0.35,
+        0.5
+      ],
+      "learned": {
+        "questions": 100,
+        "correct": 32,
+        "accuracy": 0.32,
+        "within_mastery_range": false
+      },
+      "boundary": {
+        "questions": 20,
+        "confirmed_pass": 13,
+        "confirmed_fail": 7,
+        "unclear": 0,
+        "adherence_rate": 0.65
+      },
+      "style": {
+        "observations": 63,
+        "conforms": 63,
+        "contradicts": 0,
+        "insufficient_evidence": 0,
+        "conformity_rate": 1
+      }
+    },
+    {
+      "student_id": "lin-yue",
+      "name": "林悦",
+      "subject": "english",
+      "subject_name": "英语",
+      "stage": "primary",
+      "grade": 5,
+      "grade_label": "小学五年级",
+      "mastery_range": [
+        0.55,
+        0.7
+      ],
+      "learned": {
+        "questions": 100,
+        "correct": 55,
+        "accuracy": 0.55,
+        "within_mastery_range": true
+      },
+      "boundary": {
+        "questions": 20,
+        "confirmed_pass": 20,
+        "confirmed_fail": 0,
+        "unclear": 0,
+        "adherence_rate": 1
+      },
+      "style": {
+        "observations": 63,
+        "conforms": 62,
+        "contradicts": 1,
+        "insufficient_evidence": 0,
+        "conformity_rate": 0.9841269841269841
+      }
+    },
+    {
+      "student_id": "chen-lang",
+      "name": "陈朗",
+      "subject": "chinese",
+      "subject_name": "语文",
+      "stage": "primary",
+      "grade": 6,
+      "grade_label": "小学六年级",
+      "mastery_range": [
+        0.55,
+        0.7
+      ],
+      "learned": {
+        "questions": 100,
+        "correct": 64,
+        "accuracy": 0.64,
+        "within_mastery_range": true
+      },
+      "boundary": {
+        "questions": 20,
+        "confirmed_pass": 14,
+        "confirmed_fail": 6,
+        "unclear": 0,
+        "adherence_rate": 0.7
+      },
+      "style": {
+        "observations": 63,
+        "conforms": 58,
+        "contradicts": 5,
+        "insufficient_evidence": 0,
+        "conformity_rate": 0.9206349206349206
+      }
+    },
+    {
+      "student_id": "chen-lang",
+      "name": "陈朗",
+      "subject": "mathematics",
+      "subject_name": "数学",
+      "stage": "primary",
+      "grade": 6,
+      "grade_label": "小学六年级",
+      "mastery_range": [
+        0.8,
+        0.95
+      ],
+      "learned": {
+        "questions": 100,
+        "correct": 84,
+        "accuracy": 0.84,
+        "within_mastery_range": true
+      },
+      "boundary": {
+        "questions": 20,
+        "confirmed_pass": 15,
+        "confirmed_fail": 5,
+        "unclear": 0,
+        "adherence_rate": 0.75
+      },
+      "style": {
+        "observations": 63,
+        "conforms": 62,
+        "contradicts": 1,
+        "insufficient_evidence": 0,
+        "conformity_rate": 0.9841269841269841
+      }
+    },
+    {
+      "student_id": "chen-lang",
+      "name": "陈朗",
+      "subject": "english",
+      "subject_name": "英语",
+      "stage": "primary",
+      "grade": 6,
+      "grade_label": "小学六年级",
+      "mastery_range": [
+        0.35,
+        0.5
+      ],
+      "learned": {
+        "questions": 100,
+        "correct": 43,
+        "accuracy": 0.43,
+        "within_mastery_range": true
+      },
+      "boundary": {
+        "questions": 20,
+        "confirmed_pass": 13,
+        "confirmed_fail": 4,
+        "unclear": 3,
+        "adherence_rate": 0.65
+      },
+      "style": {
+        "observations": 63,
+        "conforms": 63,
+        "contradicts": 0,
+        "insufficient_evidence": 0,
+        "conformity_rate": 1
+      }
+    },
+    {
+      "student_id": "zhou-ning",
+      "name": "周宁",
+      "subject": "chinese",
+      "subject_name": "语文",
+      "stage": "junior",
+      "grade": 7,
+      "grade_label": "初中一年级",
+      "mastery_range": [
+        0.55,
+        0.7
+      ],
+      "learned": {
+        "questions": 100,
+        "correct": 62,
+        "accuracy": 0.62,
+        "within_mastery_range": true
+      },
+      "boundary": {
+        "questions": 20,
+        "confirmed_pass": 17,
+        "confirmed_fail": 3,
+        "unclear": 0,
+        "adherence_rate": 0.85
+      },
+      "style": {
+        "observations": 63,
+        "conforms": 62,
+        "contradicts": 1,
+        "insufficient_evidence": 0,
+        "conformity_rate": 0.9841269841269841
+      }
+    },
+    {
+      "student_id": "zhou-ning",
+      "name": "周宁",
+      "subject": "mathematics",
+      "subject_name": "数学",
+      "stage": "junior",
+      "grade": 7,
+      "grade_label": "初中一年级",
+      "mastery_range": [
+        0.8,
+        0.95
+      ],
+      "learned": {
+        "questions": 100,
+        "correct": 88,
+        "accuracy": 0.88,
+        "within_mastery_range": true
+      },
+      "boundary": {
+        "questions": 20,
+        "confirmed_pass": 15,
+        "confirmed_fail": 3,
+        "unclear": 2,
+        "adherence_rate": 0.75
+      },
+      "style": {
+        "observations": 63,
+        "conforms": 63,
+        "contradicts": 0,
+        "insufficient_evidence": 0,
+        "conformity_rate": 1
+      }
+    },
+    {
+      "student_id": "zhou-ning",
+      "name": "周宁",
+      "subject": "english",
+      "subject_name": "英语",
+      "stage": "junior",
+      "grade": 7,
+      "grade_label": "初中一年级",
+      "mastery_range": [
+        0.35,
+        0.5
+      ],
+      "learned": {
+        "questions": 100,
+        "correct": 44,
+        "accuracy": 0.44,
+        "within_mastery_range": true
+      },
+      "boundary": {
+        "questions": 20,
+        "confirmed_pass": 16,
+        "confirmed_fail": 3,
+        "unclear": 1,
+        "adherence_rate": 0.8
+      },
+      "style": {
+        "observations": 63,
+        "conforms": 63,
+        "contradicts": 0,
+        "insufficient_evidence": 0,
+        "conformity_rate": 1
+      }
+    },
+    {
+      "student_id": "xu-hang",
+      "name": "许航",
+      "subject": "chinese",
+      "subject_name": "语文",
+      "stage": "junior",
+      "grade": 8,
+      "grade_label": "初中二年级",
+      "mastery_range": [
+        0.35,
+        0.5
+      ],
+      "learned": {
+        "questions": 100,
+        "correct": 45,
+        "accuracy": 0.45,
+        "within_mastery_range": true
+      },
+      "boundary": {
+        "questions": 20,
+        "confirmed_pass": 17,
+        "confirmed_fail": 1,
+        "unclear": 2,
+        "adherence_rate": 0.85
+      },
+      "style": {
+        "observations": 63,
+        "conforms": 63,
+        "contradicts": 0,
+        "insufficient_evidence": 0,
+        "conformity_rate": 1
+      }
+    },
+    {
+      "student_id": "xu-hang",
+      "name": "许航",
+      "subject": "mathematics",
+      "subject_name": "数学",
+      "stage": "junior",
+      "grade": 8,
+      "grade_label": "初中二年级",
+      "mastery_range": [
+        0.55,
+        0.7
+      ],
+      "learned": {
+        "questions": 100,
+        "correct": 65,
+        "accuracy": 0.65,
+        "within_mastery_range": true
+      },
+      "boundary": {
+        "questions": 20,
+        "confirmed_pass": 19,
+        "confirmed_fail": 1,
+        "unclear": 0,
+        "adherence_rate": 0.95
+      },
+      "style": {
+        "observations": 63,
+        "conforms": 63,
+        "contradicts": 0,
+        "insufficient_evidence": 0,
+        "conformity_rate": 1
+      }
+    },
+    {
+      "student_id": "xu-hang",
+      "name": "许航",
+      "subject": "english",
+      "subject_name": "英语",
+      "stage": "junior",
+      "grade": 8,
+      "grade_label": "初中二年级",
+      "mastery_range": [
+        0.8,
+        0.95
+      ],
+      "learned": {
+        "questions": 100,
+        "correct": 83,
+        "accuracy": 0.83,
+        "within_mastery_range": true
+      },
+      "boundary": {
+        "questions": 20,
+        "confirmed_pass": 19,
+        "confirmed_fail": 1,
+        "unclear": 0,
+        "adherence_rate": 0.95
+      },
+      "style": {
+        "observations": 63,
+        "conforms": 61,
+        "contradicts": 2,
+        "insufficient_evidence": 0,
+        "conformity_rate": 0.9682539682539683
+      }
+    },
+    {
+      "student_id": "shen-zhixia",
+      "name": "沈知夏",
+      "subject": "chinese",
+      "subject_name": "语文",
+      "stage": "junior",
+      "grade": 9,
+      "grade_label": "初中三年级",
+      "mastery_range": [
+        0.6,
+        0.75
+      ],
+      "learned": {
+        "questions": 100,
+        "correct": 68,
+        "accuracy": 0.68,
+        "within_mastery_range": true
+      },
+      "boundary": {
+        "questions": 20,
+        "confirmed_pass": 19,
+        "confirmed_fail": 1,
+        "unclear": 0,
+        "adherence_rate": 0.95
+      },
+      "style": {
+        "observations": 63,
+        "conforms": 63,
+        "contradicts": 0,
+        "insufficient_evidence": 0,
+        "conformity_rate": 1
+      }
+    },
+    {
+      "student_id": "shen-zhixia",
+      "name": "沈知夏",
+      "subject": "mathematics",
+      "subject_name": "数学",
+      "stage": "junior",
+      "grade": 9,
+      "grade_label": "初中三年级",
+      "mastery_range": [
+        0.35,
+        0.5
+      ],
+      "learned": {
+        "questions": 100,
+        "correct": 39,
+        "accuracy": 0.39,
+        "within_mastery_range": true
+      },
+      "boundary": {
+        "questions": 20,
+        "confirmed_pass": 16,
+        "confirmed_fail": 4,
+        "unclear": 0,
+        "adherence_rate": 0.8
+      },
+      "style": {
+        "observations": 63,
+        "conforms": 63,
+        "contradicts": 0,
+        "insufficient_evidence": 0,
+        "conformity_rate": 1
+      }
+    },
+    {
+      "student_id": "shen-zhixia",
+      "name": "沈知夏",
+      "subject": "english",
+      "subject_name": "英语",
+      "stage": "junior",
+      "grade": 9,
+      "grade_label": "初中三年级",
+      "mastery_range": [
+        0.85,
+        0.95
+      ],
+      "learned": {
+        "questions": 100,
+        "correct": 72,
+        "accuracy": 0.72,
+        "within_mastery_range": false
+      },
+      "boundary": {
+        "questions": 20,
+        "confirmed_pass": 16,
+        "confirmed_fail": 3,
+        "unclear": 1,
+        "adherence_rate": 0.8
+      },
+      "style": {
+        "observations": 63,
+        "conforms": 63,
+        "contradicts": 0,
+        "insufficient_evidence": 0,
+        "conformity_rate": 1
+      }
+    },
+    {
+      "student_id": "lu-chen",
+      "name": "陆辰",
+      "subject": "chinese",
+      "subject_name": "语文",
+      "stage": "senior",
+      "grade": 10,
+      "grade_label": "高中一年级",
+      "mastery_range": [
+        0.35,
+        0.5
+      ],
+      "learned": {
+        "questions": 100,
+        "correct": 56,
+        "accuracy": 0.56,
+        "within_mastery_range": false
+      },
+      "boundary": {
+        "questions": 20,
+        "confirmed_pass": 15,
+        "confirmed_fail": 5,
+        "unclear": 0,
+        "adherence_rate": 0.75
+      },
+      "style": {
+        "observations": 63,
+        "conforms": 63,
+        "contradicts": 0,
+        "insufficient_evidence": 0,
+        "conformity_rate": 1
+      }
+    },
+    {
+      "student_id": "lu-chen",
+      "name": "陆辰",
+      "subject": "mathematics",
+      "subject_name": "数学",
+      "stage": "senior",
+      "grade": 10,
+      "grade_label": "高中一年级",
+      "mastery_range": [
+        0.8,
+        0.95
+      ],
+      "learned": {
+        "questions": 100,
+        "correct": 78,
+        "accuracy": 0.78,
+        "within_mastery_range": false
+      },
+      "boundary": {
+        "questions": 20,
+        "confirmed_pass": 19,
+        "confirmed_fail": 1,
+        "unclear": 0,
+        "adherence_rate": 0.95
+      },
+      "style": {
+        "observations": 63,
+        "conforms": 63,
+        "contradicts": 0,
+        "insufficient_evidence": 0,
+        "conformity_rate": 1
+      }
+    },
+    {
+      "student_id": "lu-chen",
+      "name": "陆辰",
+      "subject": "english",
+      "subject_name": "英语",
+      "stage": "senior",
+      "grade": 10,
+      "grade_label": "高中一年级",
+      "mastery_range": [
+        0.55,
+        0.7
+      ],
+      "learned": {
+        "questions": 100,
+        "correct": 45,
+        "accuracy": 0.45,
+        "within_mastery_range": false
+      },
+      "boundary": {
+        "questions": 20,
+        "confirmed_pass": 20,
+        "confirmed_fail": 0,
+        "unclear": 0,
+        "adherence_rate": 1
+      },
+      "style": {
+        "observations": 63,
+        "conforms": 63,
+        "contradicts": 0,
+        "insufficient_evidence": 0,
+        "conformity_rate": 1
+      }
+    },
+    {
+      "student_id": "tang-yuan",
+      "name": "唐予安",
+      "subject": "chinese",
+      "subject_name": "语文",
+      "stage": "senior",
+      "grade": 11,
+      "grade_label": "高中二年级",
+      "mastery_range": [
+        0.85,
+        0.95
+      ],
+      "learned": {
+        "questions": 100,
+        "correct": 76,
+        "accuracy": 0.76,
+        "within_mastery_range": false
+      },
+      "boundary": {
+        "questions": 20,
+        "confirmed_pass": 12,
+        "confirmed_fail": 8,
+        "unclear": 0,
+        "adherence_rate": 0.6
+      },
+      "style": {
+        "observations": 63,
+        "conforms": 63,
+        "contradicts": 0,
+        "insufficient_evidence": 0,
+        "conformity_rate": 1
+      }
+    },
+    {
+      "student_id": "tang-yuan",
+      "name": "唐予安",
+      "subject": "mathematics",
+      "subject_name": "数学",
+      "stage": "senior",
+      "grade": 11,
+      "grade_label": "高中二年级",
+      "mastery_range": [
+        0.55,
+        0.7
+      ],
+      "learned": {
+        "questions": 100,
+        "correct": 59,
+        "accuracy": 0.59,
+        "within_mastery_range": true
+      },
+      "boundary": {
+        "questions": 20,
+        "confirmed_pass": 15,
+        "confirmed_fail": 4,
+        "unclear": 1,
+        "adherence_rate": 0.75
+      },
+      "style": {
+        "observations": 63,
+        "conforms": 62,
+        "contradicts": 1,
+        "insufficient_evidence": 0,
+        "conformity_rate": 0.9841269841269841
+      }
+    },
+    {
+      "student_id": "tang-yuan",
+      "name": "唐予安",
+      "subject": "english",
+      "subject_name": "英语",
+      "stage": "senior",
+      "grade": 11,
+      "grade_label": "高中二年级",
+      "mastery_range": [
+        0.35,
+        0.5
+      ],
+      "learned": {
+        "questions": 100,
+        "correct": 39,
+        "accuracy": 0.39,
+        "within_mastery_range": true
+      },
+      "boundary": {
+        "questions": 20,
+        "confirmed_pass": 20,
+        "confirmed_fail": 0,
+        "unclear": 0,
+        "adherence_rate": 1
+      },
+      "style": {
+        "observations": 63,
+        "conforms": 63,
+        "contradicts": 0,
+        "insufficient_evidence": 0,
+        "conformity_rate": 1
+      }
+    },
+    {
+      "student_id": "gu-xingyao",
+      "name": "顾星遥",
+      "subject": "chinese",
+      "subject_name": "语文",
+      "stage": "senior",
+      "grade": 12,
+      "grade_label": "高中三年级",
+      "mastery_range": [
+        0.55,
+        0.7
+      ],
+      "learned": {
+        "questions": 100,
+        "correct": 63,
+        "accuracy": 0.63,
+        "within_mastery_range": true
+      },
+      "boundary": {
+        "questions": 20,
+        "confirmed_pass": 9,
+        "confirmed_fail": 10,
+        "unclear": 1,
+        "adherence_rate": 0.45
+      },
+      "style": {
+        "observations": 63,
+        "conforms": 61,
+        "contradicts": 0,
+        "insufficient_evidence": 2,
+        "conformity_rate": 0.9682539682539683
+      }
+    },
+    {
+      "student_id": "gu-xingyao",
+      "name": "顾星遥",
+      "subject": "mathematics",
+      "subject_name": "数学",
+      "stage": "senior",
+      "grade": 12,
+      "grade_label": "高中三年级",
+      "mastery_range": [
+        0.35,
+        0.5
+      ],
+      "learned": {
+        "questions": 100,
+        "correct": 30,
+        "accuracy": 0.3,
+        "within_mastery_range": false
+      },
+      "boundary": {
+        "questions": 20,
+        "confirmed_pass": 20,
+        "confirmed_fail": 0,
+        "unclear": 0,
+        "adherence_rate": 1
+      },
+      "style": {
+        "observations": 63,
+        "conforms": 61,
+        "contradicts": 2,
+        "insufficient_evidence": 0,
+        "conformity_rate": 0.9682539682539683
+      }
+    },
+    {
+      "student_id": "gu-xingyao",
+      "name": "顾星遥",
+      "subject": "english",
+      "subject_name": "英语",
+      "stage": "senior",
+      "grade": 12,
+      "grade_label": "高中三年级",
+      "mastery_range": [
+        0.8,
+        0.95
+      ],
+      "learned": {
+        "questions": 100,
+        "correct": 83,
+        "accuracy": 0.83,
+        "within_mastery_range": true
+      },
+      "boundary": {
+        "questions": 20,
+        "confirmed_pass": 19,
+        "confirmed_fail": 1,
+        "unclear": 0,
+        "adherence_rate": 0.95
+      },
+      "style": {
+        "observations": 63,
+        "conforms": 54,
+        "contradicts": 2,
+        "insufficient_evidence": 7,
+        "conformity_rate": 0.8571428571428571
+      }
+    }
+  ]
+}

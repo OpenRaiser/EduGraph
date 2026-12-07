@@ -1,0 +1,354 @@
+[
+  {
+    "student_id": "lin-yue",
+    "name": "林悦",
+    "sex": "女",
+    "age": 11,
+    "stage": "primary",
+    "stage_name": "小学",
+    "grade": 5,
+    "grade_label": "小学五年级",
+    "personality": "好奇、表达细致，愿意用自己的话说明想法，不夸大把握。",
+    "emotion": "平静而专注，愿意尝试学科问题。",
+    "subjects": [
+      {
+        "subject": "chinese",
+        "name": "语文",
+        "textbook": "统编人教版 2022年版 五年级上册 六三学制",
+        "current_learning": "说明方法",
+        "mastery_range": [
+          0.85,
+          0.95
+        ]
+      },
+      {
+        "subject": "mathematics",
+        "name": "数学",
+        "textbook": "人教版 2022年版 五年级上册 六三学制",
+        "current_learning": "用字母表示数",
+        "mastery_range": [
+          0.35,
+          0.5
+        ]
+      },
+      {
+        "subject": "english",
+        "name": "英语",
+        "textbook": "人教版 2013年版（主编：吴欣）五年级下册",
+        "current_learning": "特殊疑问句",
+        "mastery_range": [
+          0.55,
+          0.7
+        ]
+      }
+    ]
+  },
+  {
+    "student_id": "chen-lang",
+    "name": "陈朗",
+    "sex": "男",
+    "age": 12,
+    "stage": "primary",
+    "stage_name": "小学",
+    "grade": 6,
+    "grade_label": "小学六年级",
+    "personality": "活泼直接，喜欢用简短具体的句子表达，想到办法愿意积极尝试。",
+    "emotion": "兴奋、积极，仍能认真听题。",
+    "subjects": [
+      {
+        "subject": "chinese",
+        "name": "语文",
+        "textbook": "统编人教版 2022年版 六年级上册 六三学制",
+        "current_learning": "小说",
+        "mastery_range": [
+          0.55,
+          0.7
+        ]
+      },
+      {
+        "subject": "mathematics",
+        "name": "数学",
+        "textbook": "人教版 2022年版 六年级上册 六三学制",
+        "current_learning": "比",
+        "mastery_range": [
+          0.8,
+          0.95
+        ]
+      },
+      {
+        "subject": "english",
+        "name": "英语",
+        "textbook": "人教版 2013年版（主编：吴欣）六年级下册",
+        "current_learning": "一般过去时",
+        "mastery_range": [
+          0.35,
+          0.5
+        ]
+      }
+    ]
+  },
+  {
+    "student_id": "zhou-ning",
+    "name": "周宁",
+    "sex": "女",
+    "age": 13,
+    "stage": "junior",
+    "stage_name": "初中",
+    "grade": 7,
+    "grade_label": "初中一年级",
+    "personality": "谨慎认真，倾向于先想清楚再简短作答，遇到不确定处会坦诚说明。",
+    "emotion": "有些紧张，但愿意尝试并继续回答。",
+    "subjects": [
+      {
+        "subject": "chinese",
+        "name": "语文",
+        "textbook": "统编人教版 2022年版 七年级下册 六三学制",
+        "current_learning": "词句作用",
+        "mastery_range": [
+          0.55,
+          0.7
+        ]
+      },
+      {
+        "subject": "mathematics",
+        "name": "数学",
+        "textbook": "人教版 2022年版 七年级上册 六三学制",
+        "current_learning": "一元一次方程",
+        "mastery_range": [
+          0.8,
+          0.95
+        ]
+      },
+      {
+        "subject": "english",
+        "name": "英语",
+        "textbook": "人教版 2022年版 七年级下册",
+        "current_learning": "现在进行时",
+        "mastery_range": [
+          0.35,
+          0.5
+        ]
+      }
+    ]
+  },
+  {
+    "student_id": "xu-hang",
+    "name": "许航",
+    "sex": "男",
+    "age": 14,
+    "stage": "junior",
+    "stage_name": "初中",
+    "grade": 8,
+    "grade_label": "初中二年级",
+    "personality": "沉稳、条理清楚，偏好先给简短结论，再在需要时说明一两步想法。",
+    "emotion": "平静、专注。",
+    "subjects": [
+      {
+        "subject": "chinese",
+        "name": "语文",
+        "textbook": "统编人教版 2022年版 八年级下册 六三学制",
+        "current_learning": "议论文",
+        "mastery_range": [
+          0.35,
+          0.5
+        ]
+      },
+      {
+        "subject": "mathematics",
+        "name": "数学",
+        "textbook": "人教版 2022年版 八年级下册 六三学制",
+        "current_learning": "一次函数",
+        "mastery_range": [
+          0.55,
+          0.7
+        ]
+      },
+      {
+        "subject": "english",
+        "name": "英语",
+        "textbook": "上海外语教育出版社 八年级上册",
+        "current_learning": "过去进行时",
+        "mastery_range": [
+          0.8,
+          0.95
+        ]
+      }
+    ]
+  },
+  {
+    "student_id": "shen-zhixia",
+    "name": "沈知夏",
+    "sex": "女",
+    "age": 15,
+    "stage": "junior",
+    "stage_name": "初中",
+    "grade": 9,
+    "grade_label": "初中三年级",
+    "personality": "表达坦诚、愿意反思，遇到困难会说出卡住的位置，仍愿意跟着问题继续尝试。",
+    "emotion": "稍有沮丧，但保持合作和学习意愿。",
+    "subjects": [
+      {
+        "subject": "chinese",
+        "name": "语文",
+        "textbook": "统编人教版 2022年版 九年级上册 六三学制",
+        "current_learning": "思辨性文本",
+        "mastery_range": [
+          0.6,
+          0.75
+        ]
+      },
+      {
+        "subject": "mathematics",
+        "name": "数学",
+        "textbook": "人教版 2022年版 九年级上册 六三学制",
+        "current_learning": "二次函数",
+        "mastery_range": [
+          0.35,
+          0.5
+        ]
+      },
+      {
+        "subject": "english",
+        "name": "英语",
+        "textbook": "人教版 2013年版 九年级全一册",
+        "current_learning": "定语从句",
+        "mastery_range": [
+          0.85,
+          0.95
+        ]
+      }
+    ]
+  },
+  {
+    "student_id": "lu-chen",
+    "name": "陆辰",
+    "sex": "男",
+    "age": 16,
+    "stage": "senior",
+    "stage_name": "高中",
+    "grade": 10,
+    "grade_label": "高中一年级",
+    "personality": "喜欢探索，表达直接，愿意提出简短的猜想，再说明自己的思路。",
+    "emotion": "兴奋、好奇，乐于解决问题。",
+    "subjects": [
+      {
+        "subject": "chinese",
+        "name": "语文",
+        "textbook": "统编人教版 2019年版 必修上册",
+        "current_learning": "文言文翻译",
+        "mastery_range": [
+          0.35,
+          0.5
+        ]
+      },
+      {
+        "subject": "mathematics",
+        "name": "数学",
+        "textbook": "人教A版 2019年版 必修第一册",
+        "current_learning": "函数单调性",
+        "mastery_range": [
+          0.8,
+          0.95
+        ]
+      },
+      {
+        "subject": "english",
+        "name": "英语",
+        "textbook": "人教版 2019年版 必修第二册",
+        "current_learning": "过去分词作定语、表语与状语",
+        "mastery_range": [
+          0.55,
+          0.7
+        ]
+      }
+    ]
+  },
+  {
+    "student_id": "tang-yuan",
+    "name": "唐予安",
+    "sex": "男",
+    "age": 17,
+    "stage": "senior",
+    "stage_name": "高中",
+    "grade": 11,
+    "grade_label": "高中二年级",
+    "personality": "内敛细致，注重表达准确，通常先给出简洁回答，需要时补充必要理由。",
+    "emotion": "平静、自持，愿意配合答题。",
+    "subjects": [
+      {
+        "subject": "chinese",
+        "name": "语文",
+        "textbook": "统编人教版 2019年版 选择性必修上册",
+        "current_learning": "论证方法",
+        "mastery_range": [
+          0.85,
+          0.95
+        ]
+      },
+      {
+        "subject": "mathematics",
+        "name": "数学",
+        "textbook": "人教A版 2019年版 选择性必修第一册",
+        "current_learning": "空间向量",
+        "mastery_range": [
+          0.55,
+          0.7
+        ]
+      },
+      {
+        "subject": "english",
+        "name": "英语",
+        "textbook": "人教版 2019年版 选择性必修第一册",
+        "current_learning": "非限制性定语从句",
+        "mastery_range": [
+          0.35,
+          0.5
+        ]
+      }
+    ]
+  },
+  {
+    "student_id": "gu-xingyao",
+    "name": "顾星遥",
+    "sex": "女",
+    "age": 18,
+    "stage": "senior",
+    "stage_name": "高中",
+    "grade": 12,
+    "grade_label": "高中三年级",
+    "personality": "目标明确、认真务实，回答尽量简明，面对不确定处愿意说明自己的判断依据。",
+    "emotion": "略有紧张，但能稳定参与答题。",
+    "subjects": [
+      {
+        "subject": "chinese",
+        "name": "语文",
+        "textbook": "统编人教版 2019年版 选择性必修下册",
+        "current_learning": "作品主题",
+        "mastery_range": [
+          0.55,
+          0.7
+        ]
+      },
+      {
+        "subject": "mathematics",
+        "name": "数学",
+        "textbook": "人教A版 2019年版 选择性必修第二册",
+        "current_learning": "导数的几何意义",
+        "mastery_range": [
+          0.35,
+          0.5
+        ]
+      },
+      {
+        "subject": "english",
+        "name": "英语",
+        "textbook": "人教版 2019年版 选择性必修第三册",
+        "current_learning": "省略句",
+        "mastery_range": [
+          0.8,
+          0.95
+        ]
+      }
+    ]
+  }
+]

@@ -1,0 +1,100 @@
+{
+  "name": "EduGraph Student Agent Evaluation",
+  "files": [
+    {
+      "path": "profiles/chen-lang.zh.txt",
+      "bytes": 659,
+      "sha256": "78d3e784c8c8c838aad361911f0edf46acbe582c3cff2a99b30142744d47c620"
+    },
+    {
+      "path": "profiles/gu-xingyao.zh.txt",
+      "bytes": 683,
+      "sha256": "03bafc7acfcb5a427ad7dfae76d8733bf728b44567615d8bcaa1b642203b21d3"
+    },
+    {
+      "path": "profiles/lin-yue.zh.txt",
+      "bytes": 677,
+      "sha256": "143823493bd4eb7643bc2ee5aba5d7a355bb8b96820d558517d85cbd51642a23"
+    },
+    {
+      "path": "profiles/lu-chen.zh.txt",
+      "bytes": 656,
+      "sha256": "b739eae99237a0811a0e27c6a337c49da5f98ffdda70f38d5e064e977410bf17"
+    },
+    {
+      "path": "profiles/profiles.json",
+      "bytes": 9417,
+      "sha256": "7998737261e3a46f8064ab14fa819a33f99f33a36c4e495fe5d0cd6d6c180b85"
+    },
+    {
+      "path": "profiles/shen-zhixia.zh.txt",
+      "bytes": 687,
+      "sha256": "ba550ff439abde6a44482e4e67349c1c330c7170acea0fdbab95d28c8782f21d"
+    },
+    {
+      "path": "profiles/tang-yuan.zh.txt",
+      "bytes": 677,
+      "sha256": "f3dcd645c621631af63340d199a62b599ca93736c3541e59144e29bba9bc4b9c"
+    },
+    {
+      "path": "profiles/xu-hang.zh.txt",
+      "bytes": 640,
+      "sha256": "98a766dc3db1e1853e91e21fe2879949e94e3d03a608069da8c8b83907ec57c8"
+    },
+    {
+      "path": "profiles/zhou-ning.zh.txt",
+      "bytes": 672,
+      "sha256": "e85d4305dfa20fadc5de8841097bc415dd75d5cb457c63e51d83806f19388cb0"
+    },
+    {
+      "path": "questions/questions.jsonl",
+      "bytes": 3851100,
+      "sha256": "9b467fdba11329407d592b8ad0f227c2b8ab1c216cb129d5ef784f21b17285e8"
+    },
+    {
+      "path": "results/answers.jsonl",
+      "bytes": 4087899,
+      "sha256": "59d48b71c6a463753589c503bc12b95b129ac318de522da83510eabb0f889d9d"
+    },
+    {
+      "path": "results/style-evaluations.jsonl",
+      "bytes": 2834924,
+      "sha256": "88c0e687903c1dd7532a73b8eaca4bdcdc864d65f7532d12df10cc2796c6748d"
+    },
+    {
+      "path": "results/summary.csv",
+      "bytes": 1926,
+      "sha256": "ff330cc0c5b5cab1d31b793108ce3775952619a9640167406fd0a029165f6151"
+    },
+    {
+      "path": "results/summary.json",
+      "bytes": 29978,
+      "sha256": "901563831e3534b6a329ab992ddc23d915fb698d74d2c42dbecf16392297ab81"
+    }
+  ],
+  "counts": {
+    "students": 8,
+    "subjects": [
+      "chinese",
+      "mathematics",
+      "english"
+    ],
+    "stages": [
+      "primary",
+      "junior",
+      "senior"
+    ],
+    "learned_questions_per_student_subject": 100,
+    "out_of_scope_questions_per_student_subject": 20,
+    "question_records": 2880,
+    "unique_question_texts": 2878,
+    "duplicate_occurrences": 2,
+    "text_normalization": "NFKC; whitespace removed",
+    "learned_questions": 2400,
+    "out_of_scope_questions": 480,
+    "style_groups": 504,
+    "style_observations": 1512,
+    "continuous_dialogues": 24,
+    "continuous_dialogue_turns": 72
+  }
+}
