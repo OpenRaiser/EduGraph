@@ -95,6 +95,9 @@ test('Neighborhood directions preserve actual prerequisites; truncation is expli
   assert.ok(pre.nodes.some(n=>n.key===decimal.key&&n.role==='prerequisite'));
   assert.ok(pre.nodes.every(n=>n.role!=='successor'));
   const small=neighborhood(model,fraction.key,{depth:3,limit:5});assert.equal(small.nodes.length,5);assert.equal(small.truncated,true);assert.ok(small.total>5);
+  assert.ok(small.nodes.some(n=>n.key===model.graph.parent.get(fraction.key)&&n.role==='topic'));
+  const crowded=neighborhood(model,conversion.key,{depth:3,limit:4});
+  assert.ok(crowded.nodes.some(n=>n.role==='prerequisite'&&n.depth===1));
   const ids=new Set(small.nodes.map(n=>n.id));assert.ok(small.edges.every(e=>ids.has(e.from)&&ids.has(e.to)));
 });
 test('Learning path includes all required branches, excludes known concepts, respects ordering',()=>{
@@ -103,6 +106,17 @@ test('Learning path includes all required branches, excludes known concepts, res
   assert.ok(sequence.indexOf(fraction.key)<sequence.indexOf(conversion.key));
   for(const e of model.edges.filter(e=>e.type==='PREREQUISITE')){const a=sequence.indexOf(model.nodes[e.from].key),b=sequence.indexOf(model.nodes[e.to].key);if(a>=0&&b>=0)assert.ok(a<b);}
   const known=model.graph.learningPath([conversion.key],[fraction.key]);assert.ok(!known.sequence.some(n=>n.key===fraction.key));assert.ok(known.sequence.some(n=>n.key===decimal.key));
+});
+
+test('Topic filter includes the selected concept and its actual ancestor topics only',()=>{
+  const expected=new Set([fraction.key]);let parent=model.graph.parent.get(fraction.key);
+  for(let depth=0;parent&&depth<2;depth++){expected.add(parent);parent=model.graph.parent.get(parent);}
+  const view=neighborhood(model,fraction.key,{direction:'topics',depth:3});
+  assert.deepEqual(new Set(view.nodes.map(n=>n.key)),expected);
+  assert.ok(view.nodes.filter(n=>n.key!==fraction.key).every(n=>n.role==='topic'));
+  assert.ok(view.edges.every(e=>e.type==='REFINES'));
+  const topic=view.nodes.find(n=>n.role==='topic');
+  if(topic){const parents=neighborhood(model,topic.key,{direction:'topics'});assert.ok(parents.nodes.every(n=>n.key===topic.key||n.role==='topic'));}
 });
 test('Actual fraction example retains explanations, answers and both textbook views',async()=>{
   const r=await read('data/resources/mathematics/primary.json'),e=r.concepts[fraction.id];
