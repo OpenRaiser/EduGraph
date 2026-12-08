@@ -269,7 +269,7 @@ export function lintDocDataSync({ release, sourceViewsIndex, coverCatalog, sourc
       [/(?:\|\s*Catalog chapter nodes\s*\|\s*\*{0,2})([\d,]+)\*{0,2}/g, sourceViewsIndex.counts.chapters, 'source_view_chapters'],
       [/(?:\|\s*Chapter-to-Concept mappings\s*\|\s*\*{0,2})([\d,]+)\*{0,2}/g, sourceViewsIndex.counts.teaches, 'source_view_teaches'],
     ];
-    for (const docName of ['README.md', 'DATA_CARD.md']) {
+    for (const docName of ['README.md', 'README.zh-CN.md', 'DATA_CARD.md']) {
       const content = docsMap[docName] ?? '';
       for (const [re, expected, label] of expectedPairs) {
         for (const [, rawNum] of content.matchAll(re)) {
@@ -381,6 +381,7 @@ export async function runLint(rootDir = DEFAULT_ROOT) {
 
   const docCandidates = [
     'README.md',
+    'README.zh-CN.md',
     'DATA_CARD.md',
     'docs/SOURCES.md',
     'AGENTS.md',
