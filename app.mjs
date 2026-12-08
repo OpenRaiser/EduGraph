@@ -105,7 +105,7 @@ function renderCenter(){
   const graph=state.view==='network';$('#network-stage').hidden=!graph;$('#textbook-stage').hidden=graph;$('#graph-controls').hidden=!graph;$('#graph-legend').hidden=!graph;$('#depth-control').hidden=!graph;
   if(!graph){renderTextbookView();return;}
   const width=$('#network-stage').clientWidth;
-  const data=neighborhood(model,state.key,{depth:state.depth,direction:state.direction,limit:width<450?8:width<800?12:18});
+  const data=neighborhood(model,state.key,{depth:state.depth,direction:state.direction,limit:width<450?8:width<800?10:12});
   requestAnimationFrame(()=>{if(state.view==='network'&&!$('#explorer').hidden){network.render(data);$('#graph-status').textContent=`${data.nodes.length} 个节点 · ${data.edges.length} 条关系${data.truncated?` · 当前范围共 ${data.total} 个节点，优先显示近邻`:''}`;}});
 }
 function setView(view){state.view=view;for(const b of $$('.view-switch button')){const active=b.id===`view-${view}`;b.classList.toggle('active',active);b.setAttribute('aria-selected',active);}renderCenter();}
