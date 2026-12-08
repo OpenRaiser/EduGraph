@@ -41,6 +41,14 @@ export function verifyArtifactPaths(files,allowed){
   const missing=[...allowed].filter(f=>!files.includes(f));
   if(missing.length)throw new Error(`Missing public-site files: ${missing.join(', ')}`);
 }
+export function verifyCatalogLabels(labels,chapterIds){
+  if(labels?.schema!==1||!labels.chapters||Array.isArray(labels.chapters)||Object.keys(labels).some(k=>!['schema','chapters'].includes(k)))throw new Error('Invalid catalog label asset');
+  for(const [id,label]of Object.entries(labels.chapters)){
+    if(!chapterIds.has(id)||!label||typeof label.title!=='string'||!label.title.trim()||label.title.length>240||Object.keys(label).some(k=>!['title','number'].includes(k)))throw new Error('Invalid catalog label: '+id);
+    if(label.number!==undefined&&(typeof label.number!=='string'||label.number.length>40))throw new Error('Invalid catalog number: '+id);
+  }
+  return Object.keys(labels.chapters).length;
+}
 export async function verifyPublicSite(root=fileURLToPath(new URL('../dist/',import.meta.url))){
   const manifest=JSON.parse(await readFile(path.join(root,'data/manifest.json'),'utf8'));
   if(!/^\d+\.\d+\.\d+$/.test(manifest.version))throw new Error('Invalid release version');
@@ -49,6 +57,7 @@ export async function verifyPublicSite(root=fileURLToPath(new URL('../dist/',imp
   for(const file of ['learning.css','hero.mjs','edge-routes.mjs'])allowed.add(file);
   allowed.add('textbook-views.mjs');
   for(const file of ['student-demo.html','student-demo.mjs','student-engine.mjs'])allowed.add(file);
+  allowed.add('assets/catalog-labels.json');
   if(catalog.schema!==1||!(/^[0-9a-f]{40}$/).test(catalog.sourceRevision))throw new Error('Invalid cover catalog');
   for(const [id,cover]of Object.entries(catalog.covers)){
     if(!/^[0-9a-f]{16}$/.test(id)||cover.asset!==`assets/covers/${id}.jpg`||!cover.source.startsWith(`https://github.com/TapXWorld/ChinaTextbook/blob/${catalog.sourceRevision}/`))throw new Error('Invalid cover asset or source');
@@ -56,10 +65,15 @@ export async function verifyPublicSite(root=fileURLToPath(new URL('../dist/',imp
     if(bytes[0]!==255||bytes[1]!==216||bytes.length>500000||createHash('sha256').update(bytes).digest('hex')!==cover.imageSha256)throw new Error('Invalid cover preview: '+id);
     allowed.add(cover.asset);
   }
+  const chapterIds=new Set();
   for(const scope of manifest.scopes){
     if(!/^[a-z]+(?:-[a-z]+)*$/.test(scope.subject)||!Object.hasOwn(STAGES,scope.stage))throw new Error('Invalid public resource partition');
     allowed.add(`data/resources/${scope.subject}/${scope.stage}.json`);
+    const shard=JSON.parse(await readFile(path.join(root,`data/resources/${scope.subject}/${scope.stage}.json`),'utf8'));
+    for(const c of shard.chapters??[])chapterIds.add(c.chapter_id);
+    for(const view of shard.sourceViews??[])for(const c of view.chapters??[])chapterIds.add(c.chapter_id);
   }
+  verifyCatalogLabels(JSON.parse(await readFile(path.join(root,'assets/catalog-labels.json'),'utf8')),chapterIds);
   const files=await listFiles(root);verifyArtifactPaths(files,allowed);
   const archiveEntries=verifyReleaseArchive(path.join(root,`downloads/edugraph-v${manifest.version}.tar.gz`),manifest.version);
   return{ok:true,files:files.length,coverImages:Object.keys(catalog.covers).length,archiveEntries,version:manifest.version,scope:'Public explorer, attributed cover previews, approved figures, and public education data only'};
