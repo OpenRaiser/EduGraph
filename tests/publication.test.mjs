@@ -4,7 +4,7 @@ import {readFile} from 'node:fs/promises';
 import {verifyPublicSite,verifyArtifactPaths} from '../scripts/verify-public-site.mjs';
 test('The complete Pages artifact contains only the approved public site and data',async()=>{
   const manifest=JSON.parse(await readFile(new URL('../dist/data/manifest.json',import.meta.url),'utf8'));
-  const result=await verifyPublicSite();assert.equal(result.ok,true);assert.equal(result.files,31+manifest.scopes.length+result.coverImages);
+  const result=await verifyPublicSite();assert.equal(result.ok,true);assert.equal(result.files,32+manifest.scopes.length+result.coverImages);
 });
 test('Publication rejects manuscript files, local credentials, and other unexpected additions',()=>{
   const allowed=new Set(['index.html','data/graph.json']);

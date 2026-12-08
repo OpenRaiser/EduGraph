@@ -1,4 +1,5 @@
 import {STAGES} from './model.mjs';
+import {routeCapsuleEdges} from './edge-routes.mjs';
 
 const NS='http://www.w3.org/2000/svg';
 const colors={
@@ -49,45 +50,62 @@ function separate(a,b,gap=17,strength=1){
   return true;
 }
 
+// Give each branch room in a virtual canvas. Its size follows the content, not the
+// browser width: opening a smaller viewport must not squeeze the same graph.
 export function layoutCapsules(data,width,height){
-  const nodes=data.nodes.map(n=>({...n,...capsuleLabel(n.name??n.key??'',n.role==='focus'),visualRole:visualRole(n),vx:0,vy:0}));
-  const area=nodes.reduce((sum,n)=>sum+(n.w+28)*(n.h+28),0)*2.1;
-  const aspect=Math.max(1.15,Math.min(2.3,width/Math.max(height,1)));
+  const nodes=data.nodes.map(n=>({...n,...capsuleLabel(n.name??n.key??'',n.role==='focus'),seed:String(n.key??n.id??''),visualRole:visualRole(n),vx:0,vy:0}));
+  const area=nodes.reduce((sum,n)=>sum+(n.w+100)*(n.h+100),0)*1.9;
+  const aspect=Math.max(1.4,Math.min(1.9,width/Math.max(height,1)));
   const w=Math.max(width,Math.sqrt(area*aspect)),h=Math.max(height,area/w),cx=w*.5,cy=h*.48;
-  const bidirectional=nodes.some(n=>n.role==='prerequisite')&&nodes.some(n=>n.role==='successor');
-  nodes.forEach((n,i)=>{
-    const seed=String(n.key??n.id??'');
-    const angle=i*2.399963+hash(seed)*.4,radius=.25+hash(seed+'r')*.18;
-    n.x=n.role==='focus'?cx:cx+Math.cos(angle)*w*radius;
-    n.y=n.role==='focus'?cy:cy+Math.sin(angle)*h*radius;
-  });
   const byId=new Map(nodes.map(n=>[n.id,n])),seen=new Set(),edges=[];
   for(const e of data.edges){
     const a=byId.get(e.from),b=byId.get(e.to),sig=`${e.from}\u0000${e.to}\u0000${e.type}`;
     if(a&&b&&!seen.has(sig)){seen.add(sig);edges.push({...e,a,b});}
   }
-  for(let iter=0;iter<240;iter++){
-    const alpha=1-iter/310;
+  const branches=nodes.filter(n=>n.role!=='focus'&&n.role!=='topic'&&n.depth===1).sort((a,b)=>a.seed.localeCompare(b.seed));
+  const before=branches.filter(n=>n.role==='prerequisite'),after=branches.filter(n=>n.role!=='prerequisite');
+  const angles=new Map();
+  const spread=(group,start,end)=>group.forEach((n,i)=>angles.set(n.id,group.length===1?(start+end)/2:start+(end-start)*i/(group.length-1)));
+  if(before.length&&after.length){spread(before,Math.PI*.63,Math.PI*1.37);spread(after,-Math.PI*.33,Math.PI*.33);}
+  else spread(branches,-Math.PI*.1,Math.PI*1.35);
+  // Indirect concepts continue the direction of their actual nearer neighbor.
+  for(const n of [...nodes].sort((a,b)=>a.depth-b.depth||a.seed.localeCompare(b.seed))){
+    if(n.role==='focus')continue;
+    if(n.role==='topic')angles.set(n.id,-Math.PI*.62+(hash(n.seed)-.5)*.32);
+    if(!angles.has(n.id)){
+      const nearer=edges.flatMap(e=>e.a.id===n.id?[e.b]:e.b.id===n.id?[e.a]:[]).filter(a=>a.role!=='topic'&&a.role!=='focus'&&a.depth<n.depth&&angles.has(a.id));
+      angles.set(n.id,nearer.length?angles.get(nearer[0].id)+(hash(n.seed)-.5)*.65:hash(n.seed)*Math.PI*2);
+    }
+  }
+  nodes.forEach(n=>{
+    const angle=angles.get(n.id)??0,level=n.role==='topic'?1+(n.depth-1)*.5:1+(Math.max(1,n.depth)-1)*.44;
+    const radius=level*(245+hash(n.seed+'r')*30);
+    n.ax=n.role==='focus'?cx:cx+Math.cos(angle)*radius*1.32;
+    n.ay=n.role==='focus'?cy:cy+Math.sin(angle)*radius*.64;
+    n.x=n.ax;n.y=n.ay;
+  });
+  for(let iter=0;iter<280;iter++){
+    const alpha=1-iter/350;
     for(let i=0;i<nodes.length;i++)for(let j=i+1;j<nodes.length;j++){
-      const a=nodes[i],b=nodes[j],dx=b.x-a.x||.1,dy=b.y-a.y||.1,d=Math.max(Math.hypot(dx,dy),1),f=Math.min(5,3200/(d*d))*alpha;
+      const a=nodes[i],b=nodes[j],dx=b.x-a.x||.1,dy=b.y-a.y||.1,d=Math.max(Math.hypot(dx,dy),1),f=Math.min(8,11000/(d*d))*alpha;
       a.vx-=dx/d*f;b.vx+=dx/d*f;a.vy-=dy/d*f;b.vy+=dy/d*f;
-      separate(a,b,22,.28);
+      separate(a,b,70,.35);
     }
     for(const e of edges){
-      const dx=e.b.x-e.a.x,dy=e.b.y-e.a.y,d=Math.max(Math.hypot(dx,dy),1),desired=(e.a.w+e.b.w)*.38+115;
-      const force=(d-desired)*.008*alpha;
+      const dx=e.b.x-e.a.x,dy=e.b.y-e.a.y,d=Math.max(Math.hypot(dx,dy),1);
+      const desired=(e.a.w+e.b.w)*.35+180;
+      const force=(d-desired)*.006*alpha;
       e.a.vx+=dx/d*force;e.b.vx-=dx/d*force;e.a.vy+=dy/d*force;e.b.vy-=dy/d*force;
     }
     for(const n of nodes){
       if(n.role==='focus'){n.x=cx;n.y=cy;n.vx=0;n.vy=0;continue;}
-      const tx=bidirectional?(n.role==='prerequisite'?w*.26:n.role==='successor'?w*.67:cx):cx;
-      n.vx+=(tx-n.x)*.003*alpha;n.vy+=(cy-n.y)*.003*alpha;
+      n.vx+=(n.ax-n.x)*.022*alpha;n.vy+=(n.ay-n.y)*.022*alpha;
       n.x+=n.vx*=.6;n.y+=n.vy*=.6;
     }
   }
   for(let pass=0;pass<160;pass++){
     let moved=false;
-    for(let i=0;i<nodes.length;i++)for(let j=i+1;j<nodes.length;j++)moved=separate(nodes[i],nodes[j],18)||moved;
+    for(let i=0;i<nodes.length;i++)for(let j=i+1;j<nodes.length;j++)moved=separate(nodes[i],nodes[j],64)||moved;
     if(!moved)break;
   }
   return{nodes,edges};
@@ -100,6 +118,12 @@ export function capsuleFit(nodes,width,height){
   const usableW=Math.max(1,width-inset.x*2),usableH=Math.max(1,height-inset.top-inset.bottom);
   const zoom=Math.min(1.1,usableW/(right-left),usableH/(bottom-top));
   return{zoom,pan:{x:width/2-(left+right)/2*zoom,y:inset.top+usableH/2-(top+bottom)/2*zoom}};
+}
+export function capsuleInitialView(nodes,width,height){
+  const fitted=capsuleFit(nodes,width,height);
+  if(width>=900||fitted.zoom>=.9)return fitted;
+  const focus=nodes.find(n=>n.role==='focus')??nodes[0];
+  return focus?{zoom:.9,pan:{x:width/2-focus.x*.9,y:(height-40)/2-focus.y*.9}}:fitted;
 }
 
 export class NetworkView{
@@ -125,7 +149,8 @@ export class NetworkView{
     this.nodeById=new Map(this.nodes.map(n=>[n.id,n]));
     this.lineEls=this.edges.map(e=>{
       const role=e.type==='REFINES'?'topic':e.a.role==='prerequisite'&&['prerequisite','focus'].includes(e.b.role)?'prerequisite':e.a.visualRole==='extension'||e.b.visualRole==='extension'?'extension':'successor';
-      const line=el('path',{class:`graph-edge ${role}`,'data-relation':e.type,'marker-end':`url(#${role}-arrow)`});
+      const direct=e.a.role==='focus'||e.b.role==='focus';
+      const line=el('path',{class:`graph-edge ${role} ${direct?'direct':'indirect'}`,'data-relation':e.type,'marker-end':`url(#${role}-arrow)`});
       line.append(el('title',{},`${e.a.name} → ${e.b.name}\n${relationLabel(e.type)}${e.rationale?'\n'+e.rationale:''}`));
       this.group.append(line);return line;
     });
@@ -139,15 +164,26 @@ export class NetworkView{
       const text=el('text',{'text-anchor':'middle',x:9,y:n.lines.length===1?5:-(n.fontSize+3)/2+5,class:'node-label',fill:c.text,'font-size':n.fontSize,'font-weight':n.role==='focus'?700:600});
       n.lines.forEach((line,i)=>text.append(el('tspan',{x:9,dy:i?n.fontSize+3:0},line)));g.append(text,el('title',{},n.name));
       g.addEventListener('pointerenter',e=>{if(this.drag)return;this.tooltip.hidden=false;this.tooltip.textContent=n.name+' · '+(STAGES[n.stage]??'');const r=this.svg.getBoundingClientRect();this.tooltip.style.left=Math.max(10,Math.min(e.clientX-r.left+12,this.w-230))+'px';this.tooltip.style.top=Math.max(10,e.clientY-r.top-35)+'px';});
-      g.addEventListener('pointerleave',()=>{this.tooltip.hidden=true;});this.group.append(g);return g;
+      g.addEventListener('pointerenter',()=>this.highlight(n.id));
+      g.addEventListener('pointerleave',()=>{this.tooltip.hidden=true;this.highlight(null);});
+      g.addEventListener('focus',()=>this.highlight(n.id));g.addEventListener('blur',()=>this.highlight(null));
+      this.group.append(g);return g;
     });
-    this.fit();this.update();
+    const initial=capsuleInitialView(this.nodes,this.w,this.h);
+    this.zoom=initial.zoom;this.pan=initial.pan;this.fitZoom=capsuleFit(this.nodes,this.w,this.h).zoom;
+    this.apply();this.update();
   }
   update(){
     this.nodeEls?.forEach((g,i)=>g.setAttribute('transform',`translate(${this.nodes[i].x},${this.nodes[i].y})`));
-    this.lineEls?.forEach((p,i)=>{const e=this.edges[i],dx=e.b.x-e.a.x,dy=e.b.y-e.a.y,start=capsuleBoundary(e.a,dx,dy,e.a.role==='focus'?6:2),end=capsuleBoundary(e.b,-dx,-dy,e.b.role==='focus'?7:4);p.setAttribute('d',`M${start.x} ${start.y}L${end.x} ${end.y}`);});
+    const paths=routeCapsuleEdges(this.nodes??[],this.edges??[]);
+    this.lineEls?.forEach((p,i)=>p.setAttribute('d',paths[i]));
   }
   apply(){this.group?.setAttribute('transform',`translate(${this.pan.x},${this.pan.y}) scale(${this.zoom})`);}
+  highlight(id){
+    const connected=new Set([id]);
+    this.edges?.forEach((e,i)=>{const active=e.a.id===id||e.b.id===id;if(active){connected.add(e.a.id);connected.add(e.b.id);}this.lineEls[i].classList.toggle('muted',id!==null&&!active);this.lineEls[i].classList.toggle('highlighted',id!==null&&active);});
+    this.nodeEls?.forEach((g,i)=>g.classList.toggle('muted',id!==null&&!connected.has(this.nodes[i].id)));
+  }
   scale(factor){const next=Math.min(3,Math.max(Math.min(.35,(this.fitZoom??1)*.7),this.zoom*factor));const ratio=next/this.zoom;this.pan={x:this.w/2-(this.w/2-this.pan.x)*ratio,y:this.h/2-(this.h/2-this.pan.y)*ratio};this.zoom=next;this.apply();}
   fit(){const fitted=capsuleFit(this.nodes??[],this.w,this.h);this.zoom=fitted.zoom;this.fitZoom=fitted.zoom;this.pan=fitted.pan;this.apply();}
   down(e){if(e.button!==0)return;const id=e.target.closest('[data-node]')?.dataset.node;this.drag={id:id==null?null:Number(id),x:e.clientX,y:e.clientY,moved:false};this.svg.setPointerCapture(e.pointerId);this.tooltip.hidden=true;}
