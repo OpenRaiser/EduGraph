@@ -38,18 +38,27 @@ export function catalogForGroup(resources,group,selectedId){
 }
 
 function labelText(value){return typeof value==='string'||typeof value==='number'?String(value).trim():'';}
+function chapterKind(chapter){return({1:'章',2:'节',3:'小节'})[Number(chapter?.level)]??'目录条目';}
+function originalChapterLabel(chapter){
+  const title=labelText(chapter?.display_title)||labelText(chapter?.title)||labelText(chapter?.name);
+  const number=labelText(chapter?.display_number)||labelText(chapter?.chapter_number)||labelText(chapter?.number);
+  if(title)return!number||title.replace(/\s+/g,'').startsWith(number.replace(/\s+/g,''))?title:`${number} ${title}`;
+  return number;
+}
 
 /** Metadata is display-only; source views keep their own numbering and titles. */
 export function chapterLabel(chapter){
-  const title=labelText(chapter?.display_title)||labelText(chapter?.title)||labelText(chapter?.name);
-  const number=labelText(chapter?.display_number)||labelText(chapter?.chapter_number)||labelText(chapter?.number);
-  if(title){
-    if(!number||title.replace(/\s+/g,'').startsWith(number.replace(/\s+/g,'')))return title;
-    return`${number} ${title}`;
-  }
-  if(number)return number;
-  const order=Number(chapter?.order);
-  return Number.isFinite(order)&&order>0?`目录第 ${order} 项`:'目录条目';
+  return originalChapterLabel(chapter)||({1:'章节',2:'节',3:'小节'})[Number(chapter?.level)]||'目录条目';
+}
+
+/** Knowledge summaries are explicitly identified, never presented as printed titles. */
+export function chapterPresentation(chapter,nameOf=()=>undefined){
+  const kind=chapterKind(chapter),original=originalChapterLabel(chapter);
+  if(original)return{title:original,kind,inferred:false};
+  const namesFor=items=>[...new Set((items??[]).map(item=>nameOf(item.id)).filter(name=>typeof name==='string'&&name.trim()).map(name=>name.trim()))];
+  const direct=namesFor(chapter?.directConcepts),names=direct.length?direct:namesFor(chapter?.concepts);
+  const title=names.length?`关联内容：${names.slice(0,2).join('、')}${names.length>2?'等':''}`:`${kind==='章'?'章节':kind}内容`;
+  return{title,kind,inferred:true};
 }
 
 function mergeConcepts(groups){
