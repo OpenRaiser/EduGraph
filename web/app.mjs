@@ -2,7 +2,7 @@ import {createModel,findNodes,neighborhood,degree,pathEvidence,statusLabel,stand
 import {NetworkView} from './network.mjs';
 import {resolveCover} from './covers.mjs';
 import {renderHero} from './hero.mjs';
-import {groupTextbooks,catalogForGroup,catalogOutline,editionLabel,publisherLabel,volumeLabel,sourceUrl} from './textbook-views.mjs';
+import {groupTextbooks,catalogForGroup,catalogOutline,chapterPresentation,editionLabel,publisherLabel,volumeLabel,sourceUrl} from './textbook-views.mjs';
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num=n=>Number(n??0).toLocaleString('en-US');
@@ -157,7 +157,7 @@ async function renderDetail(){
     html+=books.map(item=>{
       const selected=selectedCatalog(item),{book}=selected,outline=catalogOutline(selected,n.id);
       const rows=outline.nodes.filter(c=>c.directCurrent),byId=new Map(outline.nodes.map(c=>[c.chapter_id,c]));
-      const position=c=>{const labels=[c.label],seen=new Set([c.chapter_id]);let p=byId.get(c.parent_id);while(p&&!seen.has(p.chapter_id)){seen.add(p.chapter_id);labels.unshift(p.label);p=byId.get(p.parent_id);}return labels.join(' › ');};
+      const position=c=>{const label=x=>chapterPresentation(x,id=>model.nodes[id]?.name).title;const labels=[label(c)],seen=new Set([c.chapter_id]);let p=byId.get(c.parent_id);while(p&&!seen.has(p.chapter_id)){seen.add(p.chapter_id);labels.unshift(label(p));p=byId.get(p.parent_id);}return labels.join(' › ');};
       return`<article class="resource-card textbook-mini"><div class="book-overview">${bookCover(book)}<div class="book-meta"><h3 class="publisher-name">${esc(publisherLabel(book))}</h3><p>${esc(volumeLabel(book))}</p><p class="book-edition">${esc(editionLabel(book))} · ${esc(SUBJECTS[book.subject])}</p></div></div>${rows.map(c=>`<div class="book-position"><span>${esc(position(c))}</span><small>${esc([...new Set(c.directConcepts.filter(x=>x.id===n.id).map(x=>roleName(x.role)))].filter(Boolean).join(' / '))}</small></div>`).join('')}${item.sources.length?`<p class="source-catalog-summary">${item.sources.length} 份教材目录可切换查看</p>`:''}<button class="button" data-book="${esc(item.book.textbook_id)}">查看所在章节与前后内容 →</button></article>`;
     }).join('');
     if(!books.length)html+='<div class="empty-state">本节点无教材关联记录，可从其他知识点查看教材编排。</div>';
@@ -187,20 +187,23 @@ function catalogTrack(selected){
   const roots=full?outline.roots:outline.roots.filter(c=>outline.contextIds.has(c.chapter_id));
   const conceptButtons=items=>items.map(x=>{const n=model.nodes[x.id];if(!n)return'';return`<button data-key="${esc(n.key)}" class="${n.key===state.key?'current':''}" title="${esc(n.name)}${x.role?' · '+esc(roleName(x.role)):''}">${esc(n.name)}${x.role==='review'?'<span class="catalog-role">复习</span>':''}</button>`;}).join('');
   const row=c=>{
-    const summary=`<span class="catalog-title">${esc(c.label)}</span><span class="catalog-node-meta">${c.containsCurrent?'<span class="catalog-current-tag">包含当前知识点</span>':''}${c.concepts.length?`${c.concepts.length} 个关联知识点${c.children.length?' · 含下级章节':''}`:'目录信息'}${c.page_start!=null?` · 第 ${esc(c.page_start)} 页`:''}</span>`;
-    const content=`${c.directConcepts.length?`<div class="catalog-concepts">${conceptButtons(c.directConcepts)}</div>`:''}${c.children.length?`<div class="catalog-children">${c.children.map(row).join('')}</div>`:''}`;
+    const display=chapterPresentation(c,id=>model.nodes[id]?.name);
+    const marker=c.directCurrent?'当前知识点所在位置':c.containsCurrent?'下含当前知识点':'';
+    const summary=`<span class="catalog-line">${display.inferred?`<span class="catalog-kind">${esc(display.kind)}</span>`:''}<span class="catalog-title ${display.inferred?'catalog-content-title':''}">${esc(display.title)}</span>${c.page_start!=null?`<span class="catalog-leader" aria-hidden="true"></span><span class="catalog-page">起始页 ${esc(c.page_start)}</span>`:''}</span>${marker||c.concepts.length?`<span class="catalog-node-meta">${marker?`<span class="catalog-current-tag ${c.directCurrent?'':'catalog-ancestor-tag'}">${marker}</span>`:''}${c.concepts.length?`<span>${c.children.length?'汇总':'关联'} ${c.concepts.length} 个知识点${c.children.length?' · 含下属内容':''}</span>`:''}</span>`:''}`;
+    const content=`${c.directConcepts.length?`<details class="catalog-knowledge" ${c.directCurrent?'open':''}><summary>查看此处关联的 ${c.directConcepts.length} 个知识点</summary><div class="catalog-concepts">${conceptButtons(c.directConcepts)}</div></details>`:''}${c.children.length?`<div class="catalog-children">${c.children.map(row).join('')}</div>`:''}`;
     const cls=`catalog-entry ${c.containsCurrent?'contains-current':''} ${c.directCurrent?'direct-current':''}`;
-    if(c.children.length)return`<details class="${cls} catalog-branch" ${full||outline.openIds.has(c.chapter_id)?'open':''}><summary>${summary}</summary>${content}</details>`;
+    if(c.children.length)return`<details class="${cls} catalog-branch" ${full||c.containsCurrent?'open':''}><summary>${summary}</summary>${content}</details>`;
     return`<article class="${cls} catalog-leaf"><div class="catalog-leaf-heading">${summary}</div>${content}</article>`;
   };
-  return`<div class="catalog-overview"><div><strong>${!outline.currentIds.size?'教材目录':full?'完整目录':'当前知识点与前后章节'}</strong><span>本册 ${outline.total} 个目录条目${outline.currentIds.size?` · ${outline.currentIds.size} 个直接关联位置`:''}</span></div><button class="catalog-toggle" data-catalog-toggle="${esc(viewKey)}" aria-expanded="${full}">${full?(outline.currentIds.size?'收起为附近章节':'折叠目录'):'查看完整目录'}<span aria-hidden="true">${full?'−':'＋'}</span></button></div><div class="catalog-track catalog-outline">${roots.map((c,i)=>`${i?'<span class="track-arrow" aria-hidden="true">→</span>':''}<div class="chapter-stop ${c.containsCurrent?'current':''}">${row(c)}</div>`).join('')}</div>`;
+  const inferred=outline.nodes.some(c=>chapterPresentation(c).inferred);
+  return`<div class="catalog-overview"><div><strong>${!outline.currentIds.size?'教材目录':full?'完整目录':'当前知识点与前后章节'}</strong><span>按原有目录顺序排列${outline.currentIds.size?` · ${outline.currentIds.size} 个知识点定位`:''}</span></div><button class="catalog-toggle" data-catalog-toggle="${esc(viewKey)}" aria-expanded="${full}">${full?(outline.currentIds.size?'只看附近章节':'折叠目录'):'查看完整目录'}<span aria-hidden="true">${full?'−':'＋'}</span></button></div>${inferred?'<p class="catalog-label-note">有原书标题时直接显示；“关联内容”依据知识点映射说明该处内容。</p>':''}<div class="catalog-track catalog-outline">${roots.map(c=>`<div class="chapter-stop ${c.containsCurrent?'current':''}">${row(c)}</div>`).join('')}</div>`;
 }
 function renderTextbookView(){
   if(!currentResources){$('#textbook-stage').innerHTML='<div class="loading-inline">正在加载教材视图…</div>';return;}
   if(!catalogLabels){$('#textbook-stage').innerHTML='<div class="loading-inline">正在读取教材目录…</div>';loadCatalogLabels().then(()=>{if(state.view==='textbooks')renderTextbookView();});return;}
   loadCovers();
   const books=booksForConcept(),publishers=new Map();for(const b of books){const label=publisherLabel(b.book);if(!publishers.has(label))publishers.set(label,[]);publishers.get(label).push(b);}
-  let html='<div class="textbook-note">按教材目录查看知识点的教学位置，默认展开所在章节及前后内容。蓝色标记当前知识点，上层章节汇总下属小节的关联知识。<strong>箭头表示教材编排顺序。</strong><br>可展开章节、查看完整目录，或切换教材目录来源。<a href="assets/covers/NOTICE.txt" target="_blank" rel="noopener noreferrer">封面来源</a></div>';
+  let html='<div class="textbook-note"><strong>像读教材目录一样，查看知识点学在哪里。</strong><br>从上到下表示教学顺序，缩进表示章节层级；蓝色定位当前知识点，页码单独标注。点击章节展开内容，或查看完整目录。<a href="assets/covers/NOTICE.txt" target="_blank" rel="noopener noreferrer">封面来源</a></div>';
   for(const [publisher,group]of publishers){html+=`<section class="publisher-group"><div class="publisher-header"><span class="book-symbol">书</span><div><h3>${esc(publisher)}</h3><small>${group.length} 册关联教材 · 教材视图</small></div></div>`;
     for(const item of group){const selected=selectedCatalog(item),{book}=selected,url=sourceUrl(selected.source);
       html+=`<div class="volume-row" data-volume="${esc(item.book.textbook_id)}"><header>${bookCover(book)}<div class="volume-heading"><strong>${esc(volumeLabel(book))}</strong><small>${esc(editionLabel(book))} · ${esc(statusLabel(book.review_status))}</small></div></header>${catalogSelector(item,selected)}`;
@@ -211,7 +214,6 @@ function renderTextbookView(){
   }
   if(!books.length)html+='<div class="empty-state"><strong>本节点无教材关联记录</strong>可从其他知识点探索教材编排。</div>';
   $('#textbook-stage').innerHTML=html;
-  for(const track of $$('.catalog-track')){const current=track.querySelector('.chapter-stop.current');if(current)track.scrollLeft=Math.max(0,current.offsetLeft-track.offsetLeft-(track.clientWidth-current.offsetWidth)/2);}
 }
 function renderPath(){
   const n=model.byKey.get(state.key);if(!n||n.node_kind==='topic')return;

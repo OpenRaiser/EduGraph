@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {chapterLabel,catalogOutline} from '../web/textbook-views.mjs';
+import {chapterLabel,chapterPresentation,catalogOutline} from '../web/textbook-views.mjs';
 
 const chapter=(id,order,parent_id=null,extra={})=>({chapter_id:id,textbook_id:'book',order,parent_id,level:parent_id?2:1,...extra});
 const selected=(chapters,chapterConcepts={})=>({book:{textbook_id:'book'},chapters,chapterConcepts});
@@ -10,9 +10,29 @@ test('Catalog labels retain actual titles and numbers without reinterpreting ord
   assert.equal(chapterLabel({display_title:'第 十 六 章 二次根式',display_number:'第十六章',order:1}),'第 十 六 章 二次根式');
   assert.equal(chapterLabel({display_title:'二次根式',display_number:'第十六章',order:1}),'第十六章 二次根式');
   assert.equal(chapterLabel({title:'16.1 二次根式',order:2}),'16.1 二次根式');
-  assert.equal(chapterLabel({chapter_id:'renjiao-ct0001.math.c001',order:8}),'目录第 8 项');
-  assert.equal(chapterLabel({chapter_id:'renjiao-2013.math.c16',order:1}),'目录第 1 项');
+  assert.equal(chapterLabel({chapter_id:'renjiao-ct0001.math.c001',order:8,level:1}),'章节');
+  assert.equal(chapterLabel({chapter_id:'renjiao-2013.math.c16',order:1,level:2}),'节');
+  assert.equal(chapterLabel({order:21,level:3}),'小节');
   assert.equal(chapterLabel({}),'目录条目');
+});
+
+test('Catalog presentation distinguishes original titles from associated knowledge summaries',()=>{
+  const names=['函数','常量与变量','函数图象'],nameOf=id=>names[id];
+  const record={chapter_id:'book.c19',order:19,level:1,directConcepts:[{id:0},{id:1},{id:0}],concepts:[{id:2}]};
+  const before=JSON.stringify(record);
+  assert.deepEqual(chapterPresentation(record,nameOf),{title:'关联内容：函数、常量与变量',kind:'章',inferred:true});
+  assert.deepEqual(chapterPresentation({...record,title:'第十九章 一次函数'},nameOf),{title:'第十九章 一次函数',kind:'章',inferred:false});
+  assert.deepEqual(chapterPresentation({...record,display_number:'19.1',level:2},nameOf),{title:'19.1',kind:'节',inferred:false});
+  assert.equal(JSON.stringify(record),before);
+});
+
+test('Catalog summaries use unique valid names and never expose IDs or invent numbering',()=>{
+  const nameOf=id=>({0:'函数',1:' 常量 ',2:'变量',3:'函数',4:'  ',5:undefined})[id];
+  const record={order:21,chapter_id:'book.c19.s1.ss1',level:3,directConcepts:[{id:5}],concepts:[0,1,2,3,4,5].map(id=>({id}))};
+  assert.deepEqual(chapterPresentation(record,nameOf),{title:'关联内容：函数、常量等',kind:'小节',inferred:true});
+  assert.deepEqual(chapterPresentation({level:1,order:19}),{title:'章节内容',kind:'章',inferred:true});
+  assert.deepEqual(chapterPresentation({level:2,directConcepts:[{id:29}]},id=>id),{title:'节内容',kind:'节',inferred:true});
+  assert.deepEqual(chapterPresentation(null),{title:'目录条目内容',kind:'目录条目',inferred:true});
 });
 
 test('Parent chapter aggregates and deduplicates its own and descendant Concept mappings',()=>{
