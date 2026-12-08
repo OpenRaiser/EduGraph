@@ -36,3 +36,74 @@ export function catalogForGroup(resources,group,selectedId){
   return source?{source,book:source.textbook,chapters:source.chapters??[],chapterConcepts:source.chapterConcepts??{}}:
     {source:null,book:group.book,chapters:resources?.chapters??[],chapterConcepts:resources?.chapterConcepts??{}};
 }
+
+function labelText(value){return typeof value==='string'||typeof value==='number'?String(value).trim():'';}
+
+/** Metadata is display-only; source views keep their own numbering and titles. */
+export function chapterLabel(chapter){
+  const title=labelText(chapter?.display_title)||labelText(chapter?.title)||labelText(chapter?.name);
+  const number=labelText(chapter?.display_number)||labelText(chapter?.chapter_number)||labelText(chapter?.number);
+  if(title){
+    if(!number||title.replace(/\s+/g,'').startsWith(number.replace(/\s+/g,'')))return title;
+    return`${number} ${title}`;
+  }
+  if(number)return number;
+  const order=Number(chapter?.order);
+  return Number.isFinite(order)&&order>0?`目录第 ${order} 项`:'目录条目';
+}
+
+function mergeConcepts(groups){
+  const merged=new Map(),priority={primary:0,review:1,mentioned:2};
+  for(const items of groups)for(const item of items){
+    if(!Number.isInteger(item?.id)||item.id<0)continue;
+    const previous=merged.get(item.id),roles=[...new Set([...(previous?.roles??[]),...(item.roles??[item.role]).filter(Boolean)])];
+    const chapterIds=[...new Set([...(previous?.chapterIds??[]),...(item.chapterIds??[])])];
+    const selected=!previous||(priority[item.role]??9)<(priority[previous.role]??9)?item:previous;
+    merged.set(item.id,{...selected,roles,chapterIds});
+  }
+  return[...merged.values()];
+}
+
+/** A source-specific, ordered outline with deduplicated descendant summaries. */
+export function catalogOutline(selected,currentConceptId){
+  const bookId=selected?.book?.textbook_id,byId=new Map();
+  if(bookId)for(const chapter of selected.chapters??[]){
+    if(chapter.textbook_id!==bookId||!chapter.chapter_id||byId.has(chapter.chapter_id))continue;
+    const directConcepts=mergeConcepts([(selected.chapterConcepts?.[chapter.chapter_id]??[]).map(c=>({...c,chapterIds:[chapter.chapter_id]}))]);
+    const node={...chapter,label:chapterLabel({...chapter,source_catalog:!!selected.source}),children:[],directConcepts,concepts:[],directCurrent:directConcepts.some(c=>c.id===currentConceptId),containsCurrent:false};
+    byId.set(chapter.chapter_id,node);
+  }
+  const sorted=[...byId.values()].sort((a,b)=>(Number(a.order)||0)-(Number(b.order)||0)||a.chapter_id.localeCompare(b.chapter_id));
+  const parents=new Map(),roots=[],parentIds=new Map(sorted.map(n=>[n.chapter_id,byId.has(n.parent_id)?n.parent_id:null]));
+  for(const node of sorted){
+    let cursor=node.chapter_id;const path=new Set();
+    while(cursor&&parentIds.get(cursor)){
+      if(path.has(cursor)){parentIds.set(cursor,null);break;}
+      path.add(cursor);cursor=parentIds.get(cursor);
+    }
+  }
+  for(const node of sorted){
+    const parent=byId.get(parentIds.get(node.chapter_id));
+    if(parent){parent.children.push(node);parents.set(node.chapter_id,parent);}else roots.push(node);
+  }
+  const nodes=[],stack=[...roots].reverse();
+  while(stack.length){const node=stack.pop();nodes.push(node);stack.push(...node.children.slice().reverse());}
+  for(const node of nodes.slice().reverse()){
+    node.concepts=mergeConcepts([node.directConcepts,...node.children.map(c=>c.concepts)]);
+    node.containsCurrent=node.concepts.some(c=>c.id===currentConceptId);
+  }
+  const currentIds=new Set(nodes.filter(n=>n.directCurrent).map(n=>n.chapter_id)),openIds=new Set(),contextIds=new Set();
+  for(const currentId of currentIds){
+    let node=byId.get(currentId);
+    while(node){
+      openIds.add(node.chapter_id);
+      const parent=parents.get(node.chapter_id),siblings=parent?.children??roots,index=siblings.indexOf(node);
+      for(const nearby of siblings.slice(Math.max(0,index-1),index+2)){
+        openIds.add(nearby.chapter_id);if(!parent)contextIds.add(nearby.chapter_id);
+      }
+      node=parent;
+    }
+  }
+  if(!currentIds.size)for(const root of roots)contextIds.add(root.chapter_id);
+  return{roots,nodes,currentIds,openIds,contextIds,total:nodes.length};
+}

@@ -114,7 +114,7 @@ for (const scope of scopes) {
   const sourceShard=sourceShards.get(scope),sourceViews=sourceShard?.views??[];
   for(const [key,mappings]of sourceShard?.conceptMappings??[])entry(key).sourceTeaches.push(...mappings);
   const bookFields=['textbook_id','publisher','series','variant','edition','grade','volume','volume_label','subject','stage','source','review_status','toc_completeness'];
-  await json(`data/resources/${scope}.json`,{concepts:conceptData,textbooks:textbooks.map(t=>pick(t,bookFields)),linkedTextbooks:(sourceShard?.linkedTextbooks??[]).map(t=>pick(t,bookFields)),chapters:chapters.map(c=>pick(c,['chapter_id','textbook_id','parent_id','level','order','uncertain'])),chapterConcepts,sourceViews});
+  await json(`data/resources/${scope}.json`,{concepts:conceptData,textbooks:textbooks.map(t=>pick(t,bookFields)),linkedTextbooks:(sourceShard?.linkedTextbooks??[]).map(t=>pick(t,bookFields)),chapters:chapters.map(c=>pick(c,['chapter_id','textbook_id','parent_id','level','order','page_start','uncertain'])),chapterConcepts,sourceViews});
   summary.push({subject:scope.split('/')[0],stage:scope.split('/')[1],concepts:nodes.filter(n=>`${n.subject}/${n.stage}`===scope&&n.node_kind!=='topic').length,keypoints:keypoints.length,exercises:exercises.length,textbooks:textbooks.length,teaches:teaches.length,prerequisites:edges.filter(e=>e.type==='PREREQUISITE'&&(e.from.startsWith(scope.replace('/','.')+'.')||e.to.startsWith(scope.replace('/','.')+'.'))).length});
 }
 for (const [actual,k] of [[exercisesTotal,'exercises'],[keypointsTotal,'keypoints'],[chaptersTotal,'textbook_chapters'],[textbooksTotal,'textbooks'],[teachesTotal,'teaches_edges']]) if(actual!==manifest.counts[k]) throw new Error(`${k} count mismatch`);

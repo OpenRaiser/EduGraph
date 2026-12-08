@@ -1,17 +1,19 @@
-import {createModel,findNodes,neighborhood,degree,pathEvidence,orderChapters,statusLabel,standardLabel,SUBJECTS,STAGES} from './model.mjs';
+import {createModel,findNodes,neighborhood,degree,pathEvidence,statusLabel,standardLabel,SUBJECTS,STAGES} from './model.mjs';
 import {NetworkView} from './network.mjs';
 import {resolveCover} from './covers.mjs';
 import {renderHero} from './hero.mjs';
-import {groupTextbooks,catalogForGroup,editionLabel,publisherLabel,volumeLabel,sourceUrl} from './textbook-views.mjs';
+import {groupTextbooks,catalogForGroup,catalogOutline,editionLabel,publisherLabel,volumeLabel,sourceUrl} from './textbook-views.mjs';
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num=n=>Number(n??0).toLocaleString('en-US');
 const state={key:null,tab:'keypoints',view:'network',browse:'results',direction:'both',depth:3,resultLimit:60,request:0};
 let model,manifest,download,currentResources=null,standardsPromise=null;
 let coverCatalog=null,coverPromise=null;
+let catalogLabels=null,catalogLabelsPromise=null;
 let heroLoaded=false;
 const resourceCache=new Map();
 const selectedCatalogs=new Map();
+const expandedCatalogs=new Set();
 let known=new Set();
 try{const saved=JSON.parse(localStorage.getItem('edugraph.known.v1')||'[]');if(Array.isArray(saved))known=new Set(saved.filter(x=>typeof x==='string'));}catch{}
 const network=new NetworkView($('#network'),key=>navigate(key),$('#graph-tooltip'));
@@ -24,6 +26,26 @@ function nodeLink(key,name,cls=''){return`<button class="${cls}" data-key="${esc
 function reviewTags(row){return`<div class="resource-provenance"><span>${esc(statusLabel(row.review_status))}</span>${row.authored_by==='llm-draft'?'<span>模型生成</span>':''}</div>`;}
 function loadCovers(){
   if(!coverPromise)coverPromise=fetchJson('assets/covers/catalog.json').then(data=>{coverCatalog=data;if(state.tab==='textbooks')renderDetail();if(state.view==='textbooks')renderCenter();}).catch(()=>{});
+}
+function loadCatalogLabels(){
+  if(!catalogLabelsPromise)catalogLabelsPromise=fetchJson('assets/catalog-labels.json').then(data=>{
+    if(data.schema!==1||!data.chapters)throw new Error('Invalid catalog labels');
+    catalogLabels=data;return data;
+  }).catch(()=>{catalogLabels={schema:1,chapters:{}};return catalogLabels;});
+  return catalogLabelsPromise;
+}
+function selectedCatalog(group){
+  const chosen=selectedCatalogs.get(group.book.textbook_id);
+  let selected=catalogForGroup(currentResources,group,chosen);
+  const hasTitle=c=>Boolean(catalogLabels?.chapters[c.chapter_id]?.title||c.title||c.display_title);
+  if(!chosen&&!selected.source&&!selected.chapters.some(c=>c.textbook_id===selected.book.textbook_id&&hasTitle(c))){
+    const named=group.sourceMappings.find(m=>hasTitle(m.chapter));
+    if(named)selected=catalogForGroup(currentResources,group,named.source.source_id);
+  }
+  return {...selected,chapters:selected.chapters.map(c=>{
+    const label=catalogLabels?.chapters[c.chapter_id];
+    return label?{...c,display_title:label.title,display_number:label.number}:c;
+  })};
 }
 function bookCover(book){
   const cover=resolveCover(book,coverCatalog),label=`${publisherLabel(book)} · ${SUBJECTS[book.subject]??book.subject} · ${volumeLabel(book)}`;
@@ -129,9 +151,15 @@ async function renderDetail(){
     html=r.exercises.map((e,i)=>`<article class="resource-card"><div class="card-label"><i></i>例题 ${String(i+1).padStart(2,'0')} · ${esc(kinds[e.question_kind]??e.question_kind)}</div><h3>${esc(e.stem)}</h3>${(e.choices??[]).map(c=>`<div class="exercise-choice">${esc(typeof c==='string'?c:`${c.label}. ${c.text}`)}</div>`).join('')}<details class="exercise-solution"><summary>查看答案与解析</summary><p><strong>答案：</strong>${esc(typeof e.answer==='object'?JSON.stringify(e.answer):e.answer)}</p><p>${esc(e.explanation)}</p></details>${reviewTags(e)}<div class="source-id">${esc(e.key)}</div></article>`).join('')||'<div class="empty-state">本节点无例题记录，可查看讲解及关联知识。</div>';
   }else if(state.tab==='textbooks'){
     loadCovers();
+    await loadCatalogLabels();if(token!==state.request||state.tab!=='textbooks')return;
     const books=booksForConcept();
-    html='<div class="textbook-note">展示公开包中的册次、章节顺位与关联角色。顺位标签不等同于原书章节名称。</div>';
-    html+=books.map(({book,mappings,sourceMappings,sources})=>`<article class="resource-card textbook-mini"><div class="book-overview">${bookCover(book)}<div class="book-meta"><h3 class="publisher-name">${esc(publisherLabel(book))}</h3><p>${esc(volumeLabel(book))}</p><p class="book-edition">${esc(editionLabel(book))} · ${esc(SUBJECTS[book.subject])}</p></div></div>${mappings.map(({teach,chapter})=>`<div class="book-position"><span>章节顺位 ${esc(chapter.order)}</span><small>${roleName(teach.role)} · ${esc(statusLabel(teach.review_status))}${teach.uncertain?' · 待核':''}</small></div>`).join('')}${sources.length?`<p class="source-catalog-summary">另有 ${sources.length} 份独立目录视图${sourceMappings.length?` · ${sourceMappings.length} 条当前知识点候选关联`:''}</p>`:''}<button class="button" data-book="${esc(book.textbook_id)}">查看教材目录视图 →</button></article>`).join('');
+    html='<div class="textbook-note">查看知识点所在章节、教学角色，以及同册前后内容的安排。</div>';
+    html+=books.map(item=>{
+      const selected=selectedCatalog(item),{book}=selected,outline=catalogOutline(selected,n.id);
+      const rows=outline.nodes.filter(c=>c.directCurrent),byId=new Map(outline.nodes.map(c=>[c.chapter_id,c]));
+      const position=c=>{const labels=[c.label],seen=new Set([c.chapter_id]);let p=byId.get(c.parent_id);while(p&&!seen.has(p.chapter_id)){seen.add(p.chapter_id);labels.unshift(p.label);p=byId.get(p.parent_id);}return labels.join(' › ');};
+      return`<article class="resource-card textbook-mini"><div class="book-overview">${bookCover(book)}<div class="book-meta"><h3 class="publisher-name">${esc(publisherLabel(book))}</h3><p>${esc(volumeLabel(book))}</p><p class="book-edition">${esc(editionLabel(book))} · ${esc(SUBJECTS[book.subject])}</p></div></div>${rows.map(c=>`<div class="book-position"><span>${esc(position(c))}</span><small>${esc([...new Set(c.directConcepts.filter(x=>x.id===n.id).map(x=>roleName(x.role)))].filter(Boolean).join(' / '))}</small></div>`).join('')}${item.sources.length?`<p class="source-catalog-summary">${item.sources.length} 份教材目录可切换查看</p>`:''}<button class="button" data-book="${esc(item.book.textbook_id)}">查看所在章节与前后内容 →</button></article>`;
+    }).join('');
     if(!books.length)html+='<div class="empty-state">本节点无教材关联记录，可从其他知识点查看教材编排。</div>';
   }else if(state.tab==='standards'){
     $('#detail-content').innerHTML=`<div class="loading-inline">正在读取${requirement}条目…</div>`;
@@ -153,21 +181,29 @@ function catalogSelector(group,selected){
   return`<div class="catalog-selector"><label>查看目录<select data-catalog-book="${esc(group.book.textbook_id)}" aria-label="${esc(publisherLabel(group.book)+' '+volumeLabel(group.book))}的目录来源">${(group.sourceOnly||group.canonicalAvailable===false)?'':`<option value="canonical" ${active==='canonical'?'selected':''}>EduGraph 主图目录</option>`}${group.sources.map((s,i)=>`<option value="${esc(s.source_id)}" ${active===s.source_id?'selected':''}>独立目录 ${group.sources.length>1?`${i+1} · `:''}${esc(s.textbook.edition?`${s.textbook.edition} 年版`:'版次未确认')} · ${s.chapters.length?'章节目录':'册次信息'}</option>`).join('')}</select></label><span>各来源分别保留编排顺序</span></div>`;
 }
 function catalogTrack(selected){
-  const chapters=orderChapters(selected.chapters,selected.book.textbook_id);
-  if(!chapters.length)return'<div class="catalog-empty">此视图提供教材册次信息。可通过教材来源链接查看原书，或切换其他目录视图。</div>';
-  return`<div class="catalog-track">${chapters.map((c,i)=>{
-    const concepts=selected.chapterConcepts[c.chapter_id]??[],isCurrent=concepts.some(x=>model.nodes[x.id]?.key===state.key);
-    return`${i?'<span class="track-arrow" aria-hidden="true">→</span>':''}<div class="chapter-stop ${isCurrent?'current':''}"><div class="unit-label">${c.level===1?'单元':'章节'}顺位 ${esc(c.orderPath.join('.'))}${c.uncertain?' · 待核':''}</div>${concepts.length?concepts.map(x=>{const n=model.nodes[x.id];if(!n)return'';return`<button data-key="${esc(n.key)}" class="${n.key===state.key?'current':''}" title="${esc(n.name)} · ${roleName(x.role)}${x.uncertain?' · 待核':''}">${esc(n.name)}${x.role==='review'?' · 复习':''}</button>`;}).join(''):'<span class="no-mapping">本章无知识点关联记录</span>'}</div>`;
-  }).join('')}</div>`;
+  const outline=catalogOutline(selected,model.byKey.get(state.key).id);
+  if(!outline.total)return'<div class="catalog-empty">此视图提供教材册次信息。可通过教材来源链接查看原书，或切换其他目录视图。</div>';
+  const viewKey=`${state.key}|${selected.source?.source_id??selected.book.textbook_id}`,full=expandedCatalogs.has(viewKey);
+  const roots=full?outline.roots:outline.roots.filter(c=>outline.contextIds.has(c.chapter_id));
+  const conceptButtons=items=>items.map(x=>{const n=model.nodes[x.id];if(!n)return'';return`<button data-key="${esc(n.key)}" class="${n.key===state.key?'current':''}" title="${esc(n.name)}${x.role?' · '+esc(roleName(x.role)):''}">${esc(n.name)}${x.role==='review'?'<span class="catalog-role">复习</span>':''}</button>`;}).join('');
+  const row=c=>{
+    const summary=`<span class="catalog-title">${esc(c.label)}</span><span class="catalog-node-meta">${c.containsCurrent?'<span class="catalog-current-tag">包含当前知识点</span>':''}${c.concepts.length?`${c.concepts.length} 个关联知识点${c.children.length?' · 含下级章节':''}`:'目录信息'}${c.page_start!=null?` · 第 ${esc(c.page_start)} 页`:''}</span>`;
+    const content=`${c.directConcepts.length?`<div class="catalog-concepts">${conceptButtons(c.directConcepts)}</div>`:''}${c.children.length?`<div class="catalog-children">${c.children.map(row).join('')}</div>`:''}`;
+    const cls=`catalog-entry ${c.containsCurrent?'contains-current':''} ${c.directCurrent?'direct-current':''}`;
+    if(c.children.length)return`<details class="${cls} catalog-branch" ${full||outline.openIds.has(c.chapter_id)?'open':''}><summary>${summary}</summary>${content}</details>`;
+    return`<article class="${cls} catalog-leaf"><div class="catalog-leaf-heading">${summary}</div>${content}</article>`;
+  };
+  return`<div class="catalog-overview"><div><strong>${!outline.currentIds.size?'教材目录':full?'完整目录':'当前知识点与前后章节'}</strong><span>本册 ${outline.total} 个目录条目${outline.currentIds.size?` · ${outline.currentIds.size} 个直接关联位置`:''}</span></div><button class="catalog-toggle" data-catalog-toggle="${esc(viewKey)}" aria-expanded="${full}">${full?(outline.currentIds.size?'收起为附近章节':'折叠目录'):'查看完整目录'}<span aria-hidden="true">${full?'−':'＋'}</span></button></div><div class="catalog-track catalog-outline">${roots.map((c,i)=>`${i?'<span class="track-arrow" aria-hidden="true">→</span>':''}<div class="chapter-stop ${c.containsCurrent?'current':''}">${row(c)}</div>`).join('')}</div>`;
 }
 function renderTextbookView(){
   if(!currentResources){$('#textbook-stage').innerHTML='<div class="loading-inline">正在加载教材视图…</div>';return;}
+  if(!catalogLabels){$('#textbook-stage').innerHTML='<div class="loading-inline">正在读取教材目录…</div>';loadCatalogLabels().then(()=>{if(state.view==='textbooks')renderTextbookView();});return;}
   loadCovers();
   const books=booksForConcept(),publishers=new Map();for(const b of books){const label=publisherLabel(b.book);if(!publishers.has(label))publishers.set(label,[]);publishers.get(label).push(b);}
-  let html='<div class="textbook-note">同一个 Concept，在不同教材中有不同的教学位置。轨道按本册章节顺位排列，蓝色标记当前知识点。<strong>箭头表示教材编排顺序。</strong><br>各教材目录视图保留自己的章节层级与顺序，可切换查看。<a href="assets/covers/NOTICE.txt" target="_blank" rel="noopener noreferrer">查看封面来源</a>；封面版权归相应出版社及权利人，不同印次可能不同。</div>';
+  let html='<div class="textbook-note">按教材目录查看知识点的教学位置，默认展开所在章节及前后内容。蓝色标记当前知识点，上层章节汇总下属小节的关联知识。<strong>箭头表示教材编排顺序。</strong><br>可展开章节、查看完整目录，或切换教材目录来源。<a href="assets/covers/NOTICE.txt" target="_blank" rel="noopener noreferrer">封面来源</a></div>';
   for(const [publisher,group]of publishers){html+=`<section class="publisher-group"><div class="publisher-header"><span class="book-symbol">书</span><div><h3>${esc(publisher)}</h3><small>${group.length} 册关联教材 · 教材视图</small></div></div>`;
-    for(const item of group){const{book}=item,selected=catalogForGroup(currentResources,item,selectedCatalogs.get(book.textbook_id)),url=sourceUrl(selected.source);
-      html+=`<div class="volume-row" data-volume="${esc(book.textbook_id)}"><header>${bookCover(book)}<div class="volume-heading"><strong>${esc(volumeLabel(book))}</strong><small>${esc(editionLabel(book))} · ${esc(statusLabel(book.review_status))}</small></div></header>${catalogSelector(item,selected)}`;
+    for(const item of group){const selected=selectedCatalog(item),{book}=selected,url=sourceUrl(selected.source);
+      html+=`<div class="volume-row" data-volume="${esc(item.book.textbook_id)}"><header>${bookCover(book)}<div class="volume-heading"><strong>${esc(volumeLabel(book))}</strong><small>${esc(editionLabel(book))} · ${esc(statusLabel(book.review_status))}</small></div></header>${catalogSelector(item,selected)}`;
       if(selected.source)html+=`<div class="source-catalog-note"><strong>独立教材目录视图</strong><span>${esc(editionLabel(selected.book))}。${item.sourceOnly?'独立教材来源，保留本册目录和知识点关联。':'按教材系列与册次关联，保留各来源的独立编排。'}</span>${url?`<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">查看教材来源 ↗</a>`:''}</div>`;
       html+=catalogTrack(selected)+'</div>';
     }
@@ -175,7 +211,7 @@ function renderTextbookView(){
   }
   if(!books.length)html+='<div class="empty-state"><strong>本节点无教材关联记录</strong>可从其他知识点探索教材编排。</div>';
   $('#textbook-stage').innerHTML=html;
-  for(const track of $$('.catalog-track')){const current=track.querySelector('.current');if(current)track.scrollLeft=Math.max(0,current.offsetLeft-track.offsetLeft-80);}
+  for(const track of $$('.catalog-track')){const current=track.querySelector('.chapter-stop.current');if(current)track.scrollLeft=Math.max(0,current.offsetLeft-track.offsetLeft-(track.clientWidth-current.offsetWidth)/2);}
 }
 function renderPath(){
   const n=model.byKey.get(state.key);if(!n||n.node_kind==='topic')return;
@@ -210,7 +246,7 @@ async function loadHeroResources(){
   try{const data=await resources(model.byKey.get(manifest.defaultKey));renderHero($('#hero-network'),model,data);heroLoaded=true;}catch{}
 }
 function bind(){
-  document.addEventListener('change',event=>{const selector=event.target.closest?.('[data-catalog-book]');if(!selector)return;selectedCatalogs.set(selector.dataset.catalogBook,selector.value);renderTextbookView();});
+  document.addEventListener('change',event=>{const selector=event.target.closest?.('[data-catalog-book]');if(!selector)return;selectedCatalogs.set(selector.dataset.catalogBook,selector.value);renderTextbookView();if(state.tab==='textbooks')renderDetail();});
   document.addEventListener('error',event=>{if(event.target instanceof HTMLImageElement&&event.target.classList.contains('textbook-cover')){event.target.hidden=true;event.target.closest('.cover-wrap')?.classList.add('cover-unavailable');}},true);
   let searchTimer;$('#search').addEventListener('input',()=>{clearTimeout(searchTimer);searchTimer=setTimeout(()=>{state.resultLimit=60;if(state.browse==='tree')setBrowse('results');else renderResults();},120);});
   for(const select of ['#subject','#stage'])$(select).onchange=()=>{state.resultLimit=60;renderResults();};
@@ -221,6 +257,7 @@ function bind(){
   $('#view-network').onclick=()=>setView('network');$('#view-textbooks').onclick=()=>setView('textbooks');
   for(const b of $$('#detail-tabs button'))b.onclick=()=>{state.tab=b.dataset.tab;renderDetail();};
   document.addEventListener('click',e=>{
+    const catalogToggle=e.target.closest('[data-catalog-toggle]');if(catalogToggle){const key=catalogToggle.dataset.catalogToggle;if(expandedCatalogs.has(key))expandedCatalogs.delete(key);else expandedCatalogs.add(key);renderTextbookView();return;}
     const heroLink=e.target.closest('[data-hero-tab]');if(heroLink){e.preventDefault();state.tab=heroLink.dataset.heroTab;const same=state.key===heroLink.dataset.key;navigate(heroLink.dataset.key);if(same)renderDetail();return;}
     const link=e.target.closest('[data-key]');if(link){if($('#path-dialog').open)$('#path-dialog').close();navigate(link.dataset.key);return;}
     const know=e.target.closest('[data-known]');if(know){toggleKnown(know.dataset.known);return;}
