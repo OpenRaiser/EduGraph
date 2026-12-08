@@ -1,21 +1,90 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="420" viewBox="0 0 1280 420" role="img" aria-label="EduGraph — Connected knowledge for education agents">
-<defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#edf7ff"/><stop offset=".6" stop-color="#f8fcff"/><stop offset="1" stop-color="#fff8ed"/></linearGradient><pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="#4781b7" stroke-opacity=".1"/></pattern><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#83a7c7"/></marker></defs>
-<rect x="1" y="1" width="1278" height="418" rx="24" fill="url(#bg)" stroke="#d7e3ef"/><rect x="1" y="1" width="1278" height="418" rx="24" fill="url(#grid)"/>
-<g font-family="Inter,Segoe UI,Arial,sans-serif">
-<text x="58" y="55" fill="#2b86a1" font-size="12" font-weight="700" letter-spacing="2.5">OPEN DATA · INTERACTIVE EXPLORER</text>
-<text x="55" y="143" fill="#17365c" font-size="80" font-weight="800" letter-spacing="-4">EduGraph<tspan fill="#f18b42">.</tspan></text>
-<text x="59" y="199" fill="#24496f" font-size="30" font-weight="600">Knowledge connected.</text>
-<text x="60" y="235" fill="#5f7188" font-size="16">Connected knowledge from school to university.</text>
-<text x="60" y="262" fill="#6f849d" font-size="14">Concepts · Prerequisites · Textbooks · Standards · Exercises</text>
-<g transform="translate(58 309)"><rect width="154" height="68" rx="12" fill="#fff" stroke="#d7e3ef"/><text x="18" y="31" fill="#17365c" font-size="25" font-weight="700">9,242</text><text x="18" y="52" fill="#7389a2" font-size="12">CONCEPTS</text><rect x="166" width="130" height="68" rx="12" fill="#fff" stroke="#d7e3ef"/><text x="184" y="31" fill="#17365c" font-size="25" font-weight="700">18</text><text x="184" y="52" fill="#7389a2" font-size="12">SUBJECTS</text><rect x="308" width="154" height="68" rx="12" fill="#fff" stroke="#d7e3ef"/><text x="326" y="31" fill="#17365c" font-size="25" font-weight="700">4</text><text x="326" y="52" fill="#7389a2" font-size="12">LEARNING STAGES</text></g>
-<g stroke="#aac1d7" stroke-width="1.7" fill="none" marker-end="url(#arrow)"><path d="M783 116L920 191M790 262L921 211M962 198L1091 151M961 216L1090 278M940 228L966 325M1048 73L961 184M784 119L777 251"/><path d="M734 73L769 107M708 210L767 128M713 309L768 275M1096 143L1170 98M1111 286L1191 324M1109 163L1172 212" stroke-dasharray="4 5" opacity=".65"/></g>
-<g fill="#dcebf7" stroke="#90b1d0" stroke-width="1.4"><circle cx="730" cy="69" r="8"/><circle cx="700" cy="214" r="6"/><circle cx="707" cy="315" r="9"/><circle cx="1179" cy="91" r="8"/><circle cx="1181" cy="216" r="7"/><circle cx="1200" cy="330" r="8"/></g>
-<rect x="981" y="49" width="150" height="43" rx="10" fill="#fff8ed" stroke="#efc59e"/><text x="1056" y="75" text-anchor="middle" fill="#a0642c" font-size="13" font-weight="600">Curriculum standards</text>
-<circle cx="780" cy="118" r="22" fill="#f6c7a3" stroke="#db9b67" stroke-width="1.8"/><text x="780" y="161" text-anchor="middle" fill="#536d88" font-size="14">Counting units</text>
-<circle cx="778" cy="267" r="25" fill="#a2d6e3" stroke="#68afc3" stroke-width="1.8"/><text x="778" y="313" text-anchor="middle" fill="#536d88" font-size="14">Decimals</text>
-<circle cx="940" cy="205" r="45" fill="#dceafb"/><circle cx="940" cy="205" r="32" fill="#2563a8" stroke="#17365c" stroke-width="2"/><text x="940" y="265" text-anchor="middle" fill="#17365c" font-size="18" font-weight="700">Fractions</text>
-<g fill="#fff"><circle cx="928" cy="213" r="3"/><circle cx="940" cy="195" r="3"/><circle cx="953" cy="212" r="3"/></g><path d="M929 211L940 198L951 210M931 213H950" stroke="#c5e4fa" stroke-width="1.4" fill="none"/>
-<circle cx="1108" cy="152" r="23" fill="#b9c9e8" stroke="#8ba3d1" stroke-width="1.8"/><text x="1108" y="195" text-anchor="middle" fill="#536d88" font-size="14">Fraction arithmetic</text>
-<rect x="1043" y="275" width="143" height="48" rx="11" fill="#fff" stroke="#cbddeb"/><rect x="1059" y="287" width="13" height="23" rx="2" fill="#f7c49b" stroke="#db9b67"/><rect x="1075" y="284" width="13" height="26" rx="2" fill="#c9dff4" stroke="#89abd0"/><text x="1134" y="304" text-anchor="middle" fill="#355c83" font-size="12" font-weight="600">Textbook views</text>
-<rect x="903" y="331" width="136" height="38" rx="10" fill="#fff" stroke="#cbddeb"/><text x="971" y="355" text-anchor="middle" fill="#355c83" font-size="11">KeyPoints &amp; Exercises</text><text x="1230" y="389" text-anchor="end" fill="#93a7bc" font-size="11" letter-spacing="1">EXPLORE · CONNECT · BUILD</text>
-</g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="360" viewBox="0 0 1280 360" role="img" aria-label="EduGraph — Connected Knowledge for Education Agents">
+  <defs>
+    <marker id="arr-ok" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto">
+      <path d="M1 1.6L8.8 5L1 8.4Q2.8 5 1 1.6Z" fill="#2f8a68"/>
+    </marker>
+    <marker id="arr-oos" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto">
+      <path d="M1 1.6L8.8 5L1 8.4Q2.8 5 1 1.6Z" fill="#c46952"/>
+    </marker>
+    <marker id="arr-top" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto">
+      <path d="M1 1.6L8.8 5L1 8.4Q2.8 5 1 1.6Z" fill="#7d8fa8"/>
+    </marker>
+  </defs>
+  <rect x="1" y="1" width="1278" height="358" rx="22" fill="#faf9f5" stroke="#e4e1d7" stroke-width="1.5"/>
+  <g font-family="Inter,-apple-system,BlinkMacSystemFont,'PingFang SC','Segoe UI',sans-serif">
+    <text x="56" y="54" fill="#5f6359" font-size="11.5" font-weight="600" letter-spacing="2.2">OPEN EDUCATION KNOWLEDGE GRAPH · ZERO DEPENDENCIES</text>
+    <text x="54" y="132" fill="#1d1f1b" font-size="72" font-weight="750" letter-spacing="-3.2">EduGraph<tspan fill="#228260">.</tspan></text>
+    <text x="58" y="174" fill="#383c34" font-size="22" font-weight="550" letter-spacing="-0.3">Connected Knowledge for Education Agents</text>
+    <text x="58" y="203" fill="#5f6359" font-size="14">Curriculum concepts, prerequisite DAGs &amp; multi-publisher textbooks.</text>
+    <text x="58" y="224" fill="#5f6359" font-size="14">Offline LaTeX rendering &amp; multi-subject student simulation.</text>
+
+    <g transform="translate(56 254)">
+      <rect width="128" height="62" rx="10" fill="#fffefa" stroke="#e4e1d7"/>
+      <text x="16" y="29" fill="#1d1f1b" font-size="22" font-weight="700">9,242</text>
+      <text x="16" y="48" fill="#5f6359" font-size="11" font-weight="500">Concepts</text>
+
+      <rect x="140" width="106" height="62" rx="10" fill="#fffefa" stroke="#e4e1d7"/>
+      <text x="156" y="29" fill="#1d1f1b" font-size="22" font-weight="700">18</text>
+      <text x="156" y="48" fill="#5f6359" font-size="11" font-weight="500">Subjects</text>
+
+      <rect x="258" width="118" height="62" rx="10" fill="#fffefa" stroke="#e4e1d7"/>
+      <text x="274" y="29" fill="#1d1f1b" font-size="22" font-weight="700">1,161</text>
+      <text x="274" y="48" fill="#5f6359" font-size="11" font-weight="500">Textbooks</text>
+
+      <rect x="388" width="128" height="62" rx="10" fill="#fffefa" stroke="#e4e1d7"/>
+      <text x="404" y="29" fill="#1d1f1b" font-size="22" font-weight="700">11,099</text>
+      <text x="404" y="48" fill="#5f6359" font-size="11" font-weight="500">Exercises</text>
+    </g>
+
+    <!-- Right-side Hyperknow Swiss Capsule DAG -->
+    <g fill="none" stroke-width="1.5">
+      <path d="M902 154 V69 H946" stroke="#7d8fa8" stroke-dasharray="4 4" opacity=".6" marker-end="url(#arr-top)"/>
+      <path d="M776 132 C806 132 806 176 832 176" stroke="#2f8a68" marker-end="url(#arr-ok)"/>
+      <path d="M776 226 C806 226 806 184 832 184" stroke="#2f8a68" marker-end="url(#arr-ok)"/>
+      <path d="M976 174 C1012 174 1012 128 1046 128" stroke="#c46952" marker-end="url(#arr-oos)"/>
+      <path d="M976 182 C1012 182 1012 192 1046 192" stroke="#c46952" marker-end="url(#arr-oos)"/>
+      <path d="M976 190 C1012 190 1012 256 1046 256" stroke="#c46952" marker-end="url(#arr-oos)"/>
+    </g>
+
+    <!-- Topic Shelf -->
+    <rect x="948" y="52" width="166" height="34" rx="11" fill="#f3f1ea" stroke="#dcd8cd"/>
+    <circle cx="964" cy="69" r="3.6" fill="#34507d"/>
+    <text x="1038" y="73.5" text-anchor="middle" fill="#50544b" font-size="12.5" font-weight="500">Equations &amp; Algebra</text>
+
+    <!-- Prerequisite nodes (Emerald / Learned) -->
+    <rect x="646" y="114" width="128" height="36" rx="12" fill="#fffefa" stroke="#b8dfd0" stroke-width="1.2"/>
+    <circle cx="662" cy="132" r="3.8" fill="#228260"/>
+    <text x="717" y="136.5" text-anchor="middle" fill="#1d1f1b" font-size="13" font-weight="500">Equality Rules</text>
+
+    <rect x="646" y="208" width="128" height="36" rx="12" fill="#fffefa" stroke="#b8dfd0" stroke-width="1.2"/>
+    <circle cx="662" cy="226" r="3.8" fill="#228260"/>
+    <text x="717" y="230.5" text-anchor="middle" fill="#1d1f1b" font-size="13" font-weight="500">Variables</text>
+
+    <!-- Focus / Current Progress node (Obsidian + Lime spark) -->
+    <rect x="831" y="153" width="146" height="54" rx="17" fill="none" stroke="rgba(29,31,27,0.16)" stroke-width="1.5"/>
+    <rect x="836" y="158" width="136" height="44" rx="14" fill="#1d1f1b" stroke="#1d1f1b" stroke-width="1.5"/>
+    <circle cx="853" cy="180" r="4.2" fill="#dff48e"/>
+    <text x="912" y="185" text-anchor="middle" fill="#fffefa" font-size="14" font-weight="600">Linear Eq.</text>
+
+    <!-- Successor nodes (Terracotta / Out-of-scope) -->
+    <rect x="1048" y="110" width="174" height="36" rx="12" fill="#fffefa" stroke="#e8c5bc" stroke-width="1.2"/>
+    <circle cx="1064" cy="128" r="3.8" fill="#b8523b"/>
+    <text x="1142" y="132.5" text-anchor="middle" fill="#1d1f1b" font-size="13" font-weight="500">Linear Systems</text>
+
+    <rect x="1048" y="174" width="174" height="36" rx="12" fill="#fffefa" stroke="#e8c5bc" stroke-width="1.2"/>
+    <circle cx="1064" cy="192" r="3.8" fill="#b8523b"/>
+    <text x="1142" y="196.5" text-anchor="middle" fill="#1d1f1b" font-size="13" font-weight="500">Linear Functions</text>
+
+    <rect x="1048" y="238" width="174" height="36" rx="12" fill="#fffefa" stroke="#e8c5bc" stroke-width="1.2"/>
+    <circle cx="1064" cy="256" r="3.8" fill="#b8523b"/>
+    <text x="1142" y="260.5" text-anchor="middle" fill="#1d1f1b" font-size="13" font-weight="500">Quadratic Eq.</text>
+
+    <!-- Subtle legend -->
+    <g transform="translate(812 318)" font-size="11.5" fill="#5f6359">
+      <circle cx="0" cy="-4" r="3.5" fill="#228260"/><text x="10" y="0">Prerequisites</text>
+      <circle cx="108" cy="-4" r="3.5" fill="#1d1f1b"/><text x="118" y="0">Current Concept</text>
+      <circle cx="236" cy="-4" r="3.5" fill="#b8523b"/><text x="246" y="0">Successors</text>
+      <circle cx="338" cy="-4" r="3.5" fill="#34507d"/><text x="348" y="0">Topic</text>
+    </g>
+  </g>
+</svg>
