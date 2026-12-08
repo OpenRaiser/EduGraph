@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {capsuleLabel,capsuleBoundary,layoutCapsules,capsuleFit,relationLabel} from '../web/network.mjs';
+import {capsuleLabel,capsuleBoundary,layoutCapsules,capsuleFit,relationLabel,capsuleInitialView} from '../web/network.mjs';
 
 test('Long Chinese and Latin names fit two lines while preserving full source names',()=>{
   const name='关于整数、小数与分数之间运算关系的综合应用和学习方法以及跨学科迁移';
@@ -36,7 +36,7 @@ test('Dense capsule neighborhoods do not overlap and fit narrow and wide viewpor
       assert.ok((a.y-a.h/2)*fitted.zoom+fitted.pan.y>=0);
       assert.ok((a.y+a.h/2)*fitted.zoom+fitted.pan.y<=height);
       for(let j=i+1;j<layout.nodes.length;j++){
-        const b=layout.nodes[j],ox=(a.w+b.w)/2-Math.abs(a.x-b.x),oy=(a.h+b.h)/2-Math.abs(a.y-b.y);
+        const b=layout.nodes[j],ox=(a.w+b.w)/2+60-Math.abs(a.x-b.x),oy=(a.h+b.h)/2+60-Math.abs(a.y-b.y);
         assert.ok(ox<=0||oy<=0,`overlap at ${width}: ${a.id} / ${b.id}`);
       }
     }
@@ -58,4 +58,12 @@ test('Capsule helpers guard missing names, non-positive padding, duplicate edges
   assert.equal(relationLabel('REFINES'),'属于主题');
   assert.equal(relationLabel('RELATED'),'相关概念');
   assert.equal(relationLabel('PREREQUISITE'),'先修关系');
+});
+
+test('Opening a dense graph preserves readable labels and centers the selected concept',()=>{
+  const nodes=[{id:0,role:'focus',x:500,y:400,w:200,h:48},{id:1,x:1400,y:900,w:200,h:48}];
+  const initial=capsuleInitialView(nodes,380,460),all=capsuleFit(nodes,380,460);
+  assert.ok(initial.zoom>=.9);assert.ok(all.zoom<initial.zoom);
+  assert.equal(nodes[0].x*initial.zoom+initial.pan.x,190);
+  assert.ok(nodes[0].y*initial.zoom+initial.pan.y>60);
 });
