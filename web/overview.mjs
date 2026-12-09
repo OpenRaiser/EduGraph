@@ -327,69 +327,95 @@ function buildMacroTreemapHtml(idx){
 }
 
 function buildConstellationSvg(idx){
-  const W=1160;
-  const colX={primary:245,junior:505,senior:765,university:1015};
-  const topPad=50,bottomPad=20,rowStep=23.5;
-  let curY=topPad;
+  const W=1180;
+  const colX={primary:372,junior:622,senior:872,university:1092};
+  const headerH=64,rowStep=29.5,bandPad=6,bandGap=7,footerH=28;
   const rowY=new Map();
-  let lastGroup=null;
-  for(const s of idx.subjects){
-    if(lastGroup&&lastGroup!==s.group)curY+=9;
-    lastGroup=s.group;
-    rowY.set(s.subject,curY);
-    curY+=rowStep;
+  const groupBands=[];
+  let curY=headerH;
+  for(const g of idx.groups){
+    if(!g.subjects.length)continue;
+    const top=curY;
+    curY+=bandPad;
+    for(const s of g.subjects){
+      rowY.set(s.subject,curY+rowStep/2);
+      curY+=rowStep;
+    }
+    curY+=bandPad;
+    groupBands.push({group:g,top,bottom:curY,mid:(top+curY)/2});
+    curY+=bandGap;
   }
-  const H=Math.round(curY+bottomPad);
+  const gridBottom=curY-bandGap;
+  const H=Math.round(gridBottom+footerH);
   const nodePos=new Map();
   const maxC=Math.max(1,...idx.subjects.flatMap(s=>s.stages.map(x=>x.concepts)));
   for(const s of idx.subjects){
     const y=rowY.get(s.subject);
     const col=groupOf(s.subject).color;
     for(const st of s.stages){
-      const r=Math.round(8.8+Math.sqrt(st.concepts/maxC)*10.5);
+      const r=Number((9.2+Math.sqrt(st.concepts/maxC)*4.8).toFixed(1));
       nodePos.set(st.scope,{...st,x:colX[st.stage],y,r,color:col});
     }
   }
+
+  const bands=groupBands.map(b=>{
+    const h=b.bottom-b.top;
+    return`<g class="const-band">
+      <rect x="14" y="${b.top.toFixed(1)}" width="${W-28}" height="${h.toFixed(1)}" rx="10" fill="${b.group.tint}" fill-opacity="0.68" stroke="${b.group.line}" stroke-width="0.9"/>
+      <rect x="14" y="${(b.top+9).toFixed(1)}" width="3.5" height="${Math.max(12,h-18).toFixed(1)}" rx="1.75" fill="${b.group.color}"/>
+      <text x="27" y="${(b.mid+4).toFixed(1)}" class="const-group-lbl" fill="${b.group.color}">${esc(b.group.label)}</text>
+    </g>`;
+  }).join('');
+
   const guides=STAGE_ORDER.map(st=>{
     const x=colX[st];
-    return`<g><line x1="${x}" y1="38" x2="${x}" y2="${H-14}" stroke="#e6e3d8" stroke-dasharray="3 4"/><text x="${x}" y="20" text-anchor="middle" class="const-stage-zh">${STAGES[st]}</text><text x="${x}" y="33" text-anchor="middle" class="const-stage-meta">${STAGE_EN[st]} · ${num(idx.stageTotals[st])}</text></g>`;
+    return`<g>
+      <line x1="${x}" y1="${headerH-6}" x2="${x}" y2="${gridBottom}" stroke="#dcd8cb" stroke-width="1" stroke-dasharray="3 4"/>
+      <text x="${x}" y="26" text-anchor="middle" class="const-stage-zh">${STAGES[st]}</text>
+      <text x="${x}" y="44" text-anchor="middle" class="const-stage-meta">${STAGE_EN[st]} · ${num(idx.stageTotals[st])}</text>
+    </g>`;
   }).join('');
+
   const rails=idx.subjects.map(s=>{
     const y=rowY.get(s.subject),xs=s.stages.map(st=>colX[st.stage]);
     const minX=Math.min(...xs),maxX=Math.max(...xs);
     const col=groupOf(s.subject).color;
     return`<g class="const-row" data-subj="${esc(s.subject)}">
-      <line x1="158" y1="${y}" x2="1095" y2="${y}" stroke="#f0ede4"/>
-      ${xs.length>1?`<line x1="${minX}" y1="${y}" x2="${maxX}" y2="${y}" stroke="${col}" stroke-width="2" stroke-opacity="0.22"/>`:''}
+      <line x1="274" y1="${y.toFixed(1)}" x2="${W-34}" y2="${y.toFixed(1)}" stroke="rgba(29,31,27,0.06)"/>
+      ${xs.length>1?`<line x1="${minX}" y1="${y.toFixed(1)}" x2="${maxX}" y2="${y.toFixed(1)}" stroke="${col}" stroke-width="2" stroke-opacity="0.24"/>`:''}
       <g class="const-row-label" data-open-subject="${esc(s.subject)}" role="button" tabindex="0">
-        <rect x="14" y="${y-10}" width="136" height="20" rx="5" fill="transparent"/>
-        <circle cx="24" cy="${y}" r="3.5" fill="${col}"/>
-        <text x="34" y="${y+3.8}" class="const-subj-name">${esc(s.label)}</text>
-        <text x="144" y="${y+3.5}" text-anchor="end" class="const-subj-total">${num(s.concepts)}</text>
+        <rect x="104" y="${(y-12).toFixed(1)}" width="166" height="24" rx="6" fill="transparent"/>
+        <circle cx="115" cy="${y.toFixed(1)}" r="3.4" fill="${col}"/>
+        <text x="126" y="${(y+4.2).toFixed(1)}" class="const-subj-name">${esc(s.label)}</text>
+        <text x="262" y="${(y+4).toFixed(1)}" text-anchor="end" class="const-subj-total">${num(s.concepts)}</text>
       </g>
     </g>`;
   }).join('');
+
   const arcs=[];
   for(const [edgeKey,cnt]of idx.crossScopeEdges.entries()){
     const [fk,tk]=edgeKey.split('->');
     const a=nodePos.get(fk),b=nodePos.get(tk);
     if(!a||!b)continue;
     const same=a.subject===b.subject;
-    const sw=Math.min(4.8,1.1+Math.log2(cnt+1)*0.8);
+    const sw=Math.min(4.2,1.1+Math.log2(cnt+1)*0.72);
     const d=same
-      ?`M${a.x+a.r} ${a.y} Q${(a.x+b.x)/2} ${a.y-Math.min(24,12+Math.abs(b.x-a.x)*0.04)} ${b.x-b.r-2} ${b.y}`
-      :`M${a.x+a.r} ${a.y} C${a.x+(b.x-a.x)*0.42} ${a.y} ${b.x-(b.x-a.x)*0.42} ${b.y} ${b.x-b.r-2} ${b.y}`;
-    arcs.push(`<path class="const-arc" data-from-subj="${esc(a.subject)}" data-to-subj="${esc(b.subject)}" d="${d}" fill="none" stroke="${a.color}" stroke-width="${sw.toFixed(1)}" stroke-opacity="${same?'0.48':'0.18'}"/>`);
+      ?`M${(a.x+a.r).toFixed(1)} ${a.y.toFixed(1)} Q${((a.x+b.x)/2).toFixed(1)} ${(a.y-Math.min(20,10+Math.abs(b.x-a.x)*0.032)).toFixed(1)} ${(b.x-b.r-1.5).toFixed(1)} ${b.y.toFixed(1)}`
+      :`M${(a.x+a.r).toFixed(1)} ${a.y.toFixed(1)} C${(a.x+(b.x-a.x)*0.44).toFixed(1)} ${a.y.toFixed(1)} ${(b.x-(b.x-a.x)*0.44).toFixed(1)} ${b.y.toFixed(1)} ${(b.x-b.r-1.5).toFixed(1)} ${b.y.toFixed(1)}`;
+    arcs.push(`<path class="const-arc" data-from-subj="${esc(a.subject)}" data-to-subj="${esc(b.subject)}" d="${d}" fill="none" stroke="${a.color}" stroke-width="${sw.toFixed(1)}" stroke-opacity="${same?'0.48':'0.15'}"/>`);
   }
+
   const bubbles=[...nodePos.values()].map(n=>{
-    const haloR=n.r+Math.min(7,3+Math.log2((n.prerequisites||1)+1)*0.85);
+    const haloR=Math.min(n.r+4.2,n.r+1.8+Math.log2((n.prerequisites||1)+1)*0.36);
     return`<g class="const-node" data-subj="${esc(n.subject)}" data-scope="${esc(n.scope)}" data-open-subject="${esc(n.subject)}" data-open-stage="${esc(n.stage)}" role="button" tabindex="0">
-      <circle cx="${n.x}" cy="${n.y}" r="${haloR.toFixed(1)}" fill="${n.color}" fill-opacity="0.11" class="const-halo"/>
-      <circle cx="${n.x}" cy="${n.y}" r="${n.r}" fill="${n.color}" stroke="#fffefa" stroke-width="1.8" class="const-core"/>
-      <text x="${n.x}" y="${n.y+3.3}" text-anchor="middle" class="const-count" font-size="${n.r>=17?11:n.r>=13?9.5:8.5}">${n.concepts}</text>
+      <circle cx="${n.x}" cy="${n.y.toFixed(1)}" r="${haloR.toFixed(1)}" fill="${n.color}" fill-opacity="0.14" class="const-halo"/>
+      <circle cx="${n.x}" cy="${n.y.toFixed(1)}" r="${n.r}" fill="${n.color}" stroke="#fffefa" stroke-width="1.8" class="const-core"/>
+      <text x="${n.x}" y="${(n.y+3.6).toFixed(1)}" text-anchor="middle" class="const-count" font-size="${n.r>=13?10.8:n.r>=11.5?10:9.4}">${n.concepts}</text>
     </g>`;
   }).join('');
-  return`<div class="ov-const-wrap"><svg class="constellation-svg" viewBox="0 0 ${W} ${H}">${guides}${rails}${arcs.join('')}${bubbles}</svg><div id="ov-const-tip" class="ov-const-tip" hidden></div></div>`;
+
+  const legend=`<text x="${W/2}" y="${(H-8).toFixed(1)}" text-anchor="middle" class="const-legend">圆圈面积 = 学段知识点规模 · 外圈光晕 = 先修关联密度 · 连线 = 真实跨学段/跨学科先修链 · 悬停高亮单学科成长脉络，点击下钻</text>`;
+  return`<div class="ov-const-wrap"><svg class="constellation-svg" viewBox="0 0 ${W} ${H}">${bands}${guides}${rails}${arcs.join('')}${bubbles}${legend}</svg><div id="ov-const-tip" class="ov-const-tip" hidden></div></div>`;
 }
 
 /**
