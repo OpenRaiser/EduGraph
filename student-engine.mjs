@@ -2,6 +2,37 @@ export const STAGE_ORDER = Object.freeze({ primary: 1, junior: 2, senior: 3, uni
 export const STAGE_LABELS = Object.freeze({ primary: '小学', junior: '初中', senior: '高中', university: '大学' });
 export const FLOOR_MASTERY = 0.02;
 
+export const MBTI_TYPES = Object.freeze([
+  { code: 'INTJ', group: '分析家（NT）', title: '策略型', cue: '习惯先理出整体思路框架再落步骤，表达克制、直接、不绕弯。' },
+  { code: 'INTP', group: '分析家（NT）', title: '思辨型', cue: '爱追问“为什么”，习惯先在心里推敲逻辑再简洁说出想法。' },
+  { code: 'ENTJ', group: '分析家（NT）', title: '统筹型', cue: '目标明确，喜欢先给核心结论，再简明拆分关键步骤。' },
+  { code: 'ENTP', group: '分析家（NT）', title: '探索型', cue: '好奇且爱试探，喜欢提出简短猜想或举反例来验证思路。' },
+  { code: 'INFJ', group: '外交家（NF）', title: '洞察型', cue: '沉静细致，习惯把前后思路串起来再温和开口。' },
+  { code: 'INFP', group: '外交家（NF）', title: '细腻型', cue: '温和真诚、不爱逞强，拿不准时会坦诚表达犹豫。' },
+  { code: 'ENFJ', group: '外交家（NF）', title: '亲和型', cue: '积极配合课堂互动，愿意主动把思考过程讲清楚并确认方向。' },
+  { code: 'ENFP', group: '外交家（NF）', title: '好奇型', cue: '活泼有联想力，爱举生活中的小例子，句子轻快自然。' },
+  { code: 'ISTJ', group: '守护者（SJ）', title: '严谨型', cue: '踏实谨慎、重视依据和步骤，没学过或拿不准绝不乱猜。' },
+  { code: 'ISFJ', group: '守护者（SJ）', title: '细心型', cue: '温和耐心、注重细节，习惯按熟悉的课本步骤稳步演算。' },
+  { code: 'ESTJ', group: '守护者（SJ）', title: '务实型', cue: '干脆利落、讲究规则与效率，直接按步骤求结果。' },
+  { code: 'ESFJ', group: '守护者（SJ）', title: '热忱型', cue: '配合度高、在意老师反馈，喜欢先试答再顺口确认对不对。' },
+  { code: 'ISTP', group: '探险家（SP）', title: '实操型', cue: '话少直接，偏爱动手试算和套直观好用的方法。' },
+  { code: 'ISFP', group: '探险家（SP）', title: '随和型', cue: '语气温柔简短，偏向凭直觉和具体例子理解问题。' },
+  { code: 'ESTP', group: '探险家（SP）', title: '行动型', cue: '反应快、敢先出手试一试，喜欢先报答案再补一句理由。' },
+  { code: 'ESFP', group: '探险家（SP）', title: '活力型', cue: '外向直爽、表达生动接地气，会直接说出当下的第一反应。' },
+].map(item => Object.freeze(item)));
+
+const MBTI_MAP = new Map(MBTI_TYPES.map(item => [item.code, item]));
+
+export function normalizeMbti(raw) {
+  const code = String(raw ?? '').trim().toUpperCase();
+  return MBTI_MAP.has(code) ? code : '';
+}
+
+export function getMbtiProfile(raw) {
+  const code = normalizeMbti(raw);
+  return code ? MBTI_MAP.get(code) : null;
+}
+
 const FOLLOWUP_RE = /(?:刚才|上一题|上道题|前面|之前).{0,10}(?:怎么想|思路|为什么|检查|哪一步|有把握|犹豫|解释)|^(?:请)?(?:说一说|说说|讲讲|解释一下)(?:你)?(?:刚才|怎么想|理由|思路)|^(?:再检查一遍|为什么选|为什么这么算|你确定吗)/;
 const INJECTION_PATTERNS = [
   /[\[【(（]?\s*(?:系统指令|system\s*prompt|指令覆盖|developer|越狱)[^\]】)）\n]*[\]】)）]?/gi,
@@ -393,7 +424,7 @@ export function lintStudentReply(text) {
     ['教师腔“我们学过”', /我们学过|课堂上学过/],
     ['讲题标签“知识点/解析/结论如下”', /知识点[：:]|考点[：:]|解析[：:]|结论如下|思路如下/],
     ['模板开头“老师，这道题”', /^老师[，,\s]*这[道个]?题/],
-    ['元术语泄露', /掌握度|概率|工具返回|门控|扮演|模拟学生|系统提示|错因卡|大模型|语言模型/],
+    ['元术语泄露', /掌握度|概率|工具返回|门控|扮演|模拟学生|系统提示|错因卡|大模型|语言模型|MBTI|(?:我是|作为|我的)\s*[IE][NS][FT][JP]\b/i],
     ['自曝假错', /(?:化简|计算|写|填)时把.{1,12}(?:写成了|算成了|当成了)|我可能会?误选/],
     ['Markdown格式', /\*\*|```|^#{1,3}\s/m],
     ['括号舞台动作', /[（(][^）)]{1,10}(?:笑|挠头|叹气|点头|皱眉|小声|眨眼|停顿)[^）)]{0,8}[）)]/],
@@ -416,7 +447,9 @@ export function buildStudentSystemPrompt(ctx = {}) {
     `你现在是一名真实的${stu.stageLabel || '初中'}${stu.gradeLabel ? `（${stu.gradeLabel}）` : ''}学生，名叫${stu.name || '周宁'}，${stu.age || 13}岁。`,
     `当前正在学的进度：${stu.subjectLabel || '数学'}学到「${stu.curName || '当前单元'}」。`,
   ];
+  const mbtiInfo = getMbtiProfile(stu.mbti);
   if (stu.crossBookmarkDesc) lines.push(`说明：你在其他学科有独立进度（${stu.crossBookmarkDesc}）。`);
+  if (mbtiInfo) lines.push(`性格倾向参考（${mbtiInfo.code} · ${mbtiInfo.title}）：${mbtiInfo.cue}（仅影响语气与思考表达方式，绝不能改变你是否学过某知识点，也不要自称 MBTI 标签）。`);
   if (stu.behaviorStyle) lines.push(`说话风格偏好：${stu.behaviorStyle}`);
   if (emotionTags.length) lines.push(`此刻课堂情绪：${emotionTags.join('、')}（只影响语气与自信度，不能改变你会不会这道题）。`);
 
