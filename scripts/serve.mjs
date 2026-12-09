@@ -4,8 +4,35 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { getApiStatus, generateStudentReply } from './student-llm.mjs';
 
-const root = path.resolve(fileURLToPath(new URL('../dist/', import.meta.url)));
+const repoRoot = path.resolve(fileURLToPath(new URL('../', import.meta.url)));
+const root = path.join(repoRoot, 'dist');
 const port = Number(process.env.PORT || 4173);
+
+async function loadLocalEnv() {
+  try {
+    const text = await readFile(path.join(repoRoot, '.env'), 'utf8');
+    for (const rawLine of text.split(/\r?\n/)) {
+      const line = rawLine.trim();
+      if (!line || line.startsWith('#')) continue;
+      const eq = line.indexOf('=');
+      if (eq <= 0) continue;
+      const key = line.slice(0, eq).trim();
+      let val = line.slice(eq + 1).trim();
+      if ((val.startsWith('"') && val.endsWith('"')) || (val.startsWith("'") && val.endsWith("'"))) val = val.slice(1, -1);
+      if (key && !(key in process.env)) process.env[key] = val;
+    }
+  } catch (err) {
+    if (err.code !== 'ENOENT') throw err;
+  }
+}
+
+await loadLocalEnv();
+try {
+  await stat(path.join(root, 'data/manifest.json'));
+} catch {
+  console.error('Built site not found in dist/. Run `npm run build` first.');
+  process.exit(1);
+}
 const mime = { '.html': 'text/html; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.gz': 'application/gzip', '.sha256': 'text/plain; charset=utf-8' };
 
 async function readJsonBody(req, maxBytes = 32768) {

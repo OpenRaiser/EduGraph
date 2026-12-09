@@ -2,17 +2,19 @@ name: Publish EduGraph
 on:
   push:
     branches: [main]
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 permissions:
-  contents: write
-  pages: write
-  id-token: write
+  contents: read
 concurrency:
-  group: edugraph-pages
+  group: edugraph-pages-${{ github.ref }}
   cancel-in-progress: false
 jobs:
-  build:
+  check:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v6
@@ -23,8 +25,26 @@ jobs:
         run: npm run build
       - name: Check repository contracts and boundaries
         run: npm run lint
-      - name: Verify graph, resources and paths
+      - name: Verify graph, resources, CLI and paths
         run: npm test
+      - name: Verify Student Agent published benchmark
+        run: node student-agent/scripts/verify.mjs
+  publish:
+    if: github.event_name != 'pull_request'
+    needs: check
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pages: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - name: Build the public explorer
+        run: npm run build
       - name: Update the gh-pages branch
         run: node scripts/publish-branch.mjs
         env:
@@ -34,8 +54,12 @@ jobs:
         with:
           path: dist
   deploy:
-    needs: build
+    if: github.event_name != 'pull_request'
+    needs: publish
     runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
