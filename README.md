@@ -1,35 +1,87 @@
 <div align="center">
 
 <a href="https://openraiser.github.io/EduGraph/">
-  <img src="docs/assets/edugraph-banner.svg" alt="EduGraph — Open Education AI Infrastructure for the Chinese Curriculum" width="1100" />
+  <img src="docs/assets/edugraph-banner.svg" alt="EduGraph v0.34.0 — Open Education AI Infrastructure for the Chinese Curriculum" width="1100" />
 </a>
 
 # EduGraph
 
-Chinese K-12 & university curriculum knowledge graph, MCP server, Agent Skills, and evaluators. Runs locally with zero external npm dependencies.
+Chinese K-12 & university curriculum knowledge graph, interactive web explorer, dynamic student simulator, MCP server, Agent Skills, and evaluators. Runs locally with zero external npm dependencies.
 
 **English** · [简体中文](README.zh-CN.md)
 
 <p>
-  <a href="https://openraiser.github.io/EduGraph/"><img src="https://img.shields.io/badge/Live_Explorer-Try_Online-1d1f1b?style=for-the-badge&amp;logo=githubpages&amp;logoColor=dff48e" alt="Try EduGraph Explorer Online"></a>
+  <a href="https://openraiser.github.io/EduGraph/"><img src="https://img.shields.io/badge/Knowledge_Explorer-Try_Online-1d1f1b?style=for-the-badge&amp;logo=githubpages&amp;logoColor=dff48e" alt="Try EduGraph Knowledge Explorer Online"></a>
   <a href="https://openraiser.github.io/EduGraph/student-demo.html"><img src="https://img.shields.io/badge/Student_Simulator-Try_Online-228260?style=for-the-badge" alt="Try Dynamic Student Simulator Online"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/Code-Apache_2.0-4d5148?style=for-the-badge" alt="Code License: Apache 2.0"></a>
   <a href="LICENSE-DATA"><img src="https://img.shields.io/badge/Data-CC_BY--SA_4.0-34507d?style=for-the-badge" alt="Data License: CC BY-SA 4.0"></a>
 </p>
 
-[What It Does](#what-it-does) · [Claude Code / Codex Setup](#connect-to-claude-code--codex) · [Web UI](#interactive-web-ui) · [CLI & Evaluators](#cli-evaluators--local-dev) · [Data Card](DATA_CARD.md) · [Acknowledgements](#acknowledgements)
+[Interactive Web Apps](#interactive-web-apps) · [What It Does](#what-it-does) · [Claude Code / Codex Setup](#connect-to-claude-code--codex) · [CLI & Evaluators](#cli-evaluators--local-dev) · [Dataset Scale](#dataset-scale--coverage-v0340) · [Acknowledgements](#acknowledgements)
 
 </div>
 
 ---
 
+## Interactive Web Apps
+
+Open directly in the browser with nothing installed:
+
+### 1. Knowledge Graph Explorer (`Macro → Subject → Concept`) · [Open Live Explorer ↗](https://openraiser.github.io/EduGraph/)
+
+Start from the **18-subject × 4-stage knowledge constellation** (Primary → Junior → Senior → University) with real cross-stage prerequisite arcs, drill into any subject's **macro topic map & real-cover textbook shelf**, and zoom straight into any concept's **prerequisite/successor DAG, standards, explanations, and offline-rendered exercises**.
+
+<p align="center">
+  <a href="https://openraiser.github.io/EduGraph/"><img src="docs/assets/explorer-overview-preview.png" alt="EduGraph Macro Knowledge Constellation: 18 subjects across Primary, Junior, Senior, and University stages" width="1100" /></a>
+</p>
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="https://openraiser.github.io/EduGraph/#/subject/mathematics/junior"><img src="docs/assets/subject-map-preview.png" alt="Meso subject topic architecture and hub concepts" /></a>
+      <p align="center"><sub><b><a href="https://openraiser.github.io/EduGraph/#/subject/mathematics/junior">Subject Topic Map (Sample: Junior Math) ↗</a></b><br>Inspect cross-stage bridges, domain prerequisite flow, hub concepts, and real textbook covers in one view.</sub></p>
+    </td>
+    <td width="50%" valign="top">
+      <a href="https://openraiser.github.io/EduGraph/#/concept/mathematics.junior.number-and-algebra.equations-and-inequalities.linear-equation-in-one-variable"><img src="docs/assets/explorer-preview.png" alt="Micro concept prerequisite graph and details" /></a>
+      <p align="center"><sub><b><a href="https://openraiser.github.io/EduGraph/#/concept/mathematics.junior.number-and-algebra.equations-and-inequalities.linear-equation-in-one-variable">Concept Prerequisite DAG (Sample: Linear Equations) ↗</a></b><br>Left = prerequisites, right = successors, plus explanations, standards, exercises, and breadcrumb zoom-out.</sub></p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="https://openraiser.github.io/EduGraph/#/concept/physics.senior.electricity.electromagnetic-induction.faradays-law-of-electromagnetic-induction"><img src="docs/assets/textbook-shelf-preview.png" alt="Multi-publisher textbook shelf with real covers" /></a>
+      <p align="center"><sub><b><a href="https://openraiser.github.io/EduGraph/#/concept/physics.senior.electricity.electromagnetic-induction.faradays-law-of-electromagnetic-induction">Multi-Publisher Textbook Shelf (1,279 Real Covers) ↗</a></b><br>Compare PEP, Guangdong, Shandong, Shanghai, and BNU volumes with verified chapter titles and page numbers.</sub></p>
+    </td>
+    <td width="50%" valign="top">
+      <a href="https://openraiser.github.io/EduGraph/#/concept/mathematics.senior.mathematical-analysis.limits-and-continuity-of-functions.fundamental-exponential-limit"><img src="docs/assets/math-rendering-preview.png" alt="Offline LaTeX math rendering and learning path" /></a>
+      <p align="center"><sub><b><a href="https://openraiser.github.io/EduGraph/#/concept/mathematics.senior.mathematical-analysis.limits-and-continuity-of-functions.fundamental-exponential-limit">Offline Formula Rendering &amp; Learning Path ↗</a></b><br>Zero-CDN offline rendering for fractions, roots, limits, matrices, cases, and chemistry arrows.</sub></p>
+    </td>
+  </tr>
+</table>
+
+### 2. Dynamic Student Simulator & 18-Subject Mastery Panorama · [Open Student Simulator ↗](https://openraiser.github.io/EduGraph/student-demo.html)
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="https://openraiser.github.io/EduGraph/student-demo.html"><img src="docs/assets/student-graph-preview.png" alt="Interactive per-student subject knowledge graph" /></a>
+      <p align="center"><sub><b>Inspect a Student's Knowledge Map</b><br>Green = learned, black = current unit, red = out-of-scope, blue ring = question hit. Customize grade, cross-subject progress, misconceptions &amp; 16-type MBTI; click any node to quiz, repin, or teach live.</sub></p>
+    </td>
+    <td width="50%" valign="top">
+      <a href="https://openraiser.github.io/EduGraph/student-demo.html"><img src="docs/assets/student-panorama-preview.png" alt="18-subject student mastery panorama" /></a>
+      <p align="center"><sub><b>Compare All 18 Subjects at Once</b><br>See a student's progress across Primary → Junior → Senior → University in one view and click any card to drill into its graph.</sub></p>
+    </td>
+  </tr>
+</table>
+
+---
+
 ## What It Does
 
-LLMs mix concepts from every grade together and routinely explain 5th-grade problems with high-school math. EduGraph packages China's national curriculum standards (`2022-compulsory`, `2017-senior-2020`, Gaokao outlines, university syllabi), **9,242** concepts, **6,674** prerequisite edges, and **1,161** textbooks into a SHA-256-verified dataset, wired into coding agents via a 9-tool MCP server, 5 Skills, and deterministic evaluators.
+LLMs mix concepts from every grade together and routinely explain 5th-grade problems with high-school math. EduGraph packages China's national curriculum standards (`2022-compulsory`, `2017-senior-2020`, Gaokao outlines, university syllabi), **9,242** concepts, **6,674** prerequisite edges, **1,161** canonical textbooks, and **2,067** ChinaTextbook catalog views into a SHA-256-verified dataset, wired into coding agents via a 9-tool MCP server, 5 Skills, and deterministic evaluators.
 
 | Capability | Details | Entry Point |
 |:---|:---|:---|
-| **Curriculum & standards lookup** | Search 5,631 Chinese standard items, trace cross-stage prerequisite/successor progressions, and look up PEP/BNU/Jiangsu chapters | MCP `edugraph_search_standards` · `edugraph_standard_progression` · `edugraph_resources` |
+| **Curriculum & standards lookup** | Search 5,631 Chinese standard items, trace cross-stage prerequisite/successor progressions, and look up PEP/BNU/Jiangsu/Shanghai chapters | MCP `edugraph_search_standards` · `edugraph_standard_progression` · `edugraph_resources` |
 | **Tutor scope guard & audit** | Classify a question (`learned` / `partial` / `out_of_scope`) against a student's progress and audit replies for out-of-scope leaks or invalid citations | MCP `edugraph_check_scope` · `edugraph_evaluate_tutor` · `npm run eval` |
 | **Gap diagnosis & remediation** | Rank likely missing upstream prerequisites from missed concepts and output shortest catch-up paths | MCP `edugraph_diagnose_gaps` · `edugraph_learning_path` |
 | **Simulated student sandbox** | Red-team AI tutor prompts against graph-constrained student profiles (uneven subjects, misconceptions, 16-type MBTI) | MCP `edugraph_simulate_student` · [Student Simulator ↗](https://openraiser.github.io/EduGraph/student-demo.html) |
@@ -69,50 +121,6 @@ Also works with `npx skills add OpenRaiser/EduGraph`, or pass `--claude` / `--co
 
 ---
 
-## Interactive Web UI
-
-Open directly in the browser with nothing installed:
-
-### 1. Prerequisite Graph & Learning Path · [Open Live Explorer ↗](https://openraiser.github.io/EduGraph/)
-
-Search any of the 9,242 concepts across 18 subjects: **left side shows what you must know first**, **right side shows what it unlocks next**, while the detail pane displays explanations, Chinese curriculum standards, offline-rendered exercises, and the full prerequisite-ordered learning path.
-
-<p align="center">
-  <a href="https://openraiser.github.io/EduGraph/"><img src="docs/assets/explorer-preview.png" alt="EduGraph Explorer: prerequisite graph, explanations, and learning path" width="1100" /></a>
-</p>
-
-### 2. Multi-Publisher Textbook Shelf & Offline Formula Rendering
-
-<table>
-  <tr>
-    <td width="50%" valign="top">
-      <a href="https://openraiser.github.io/EduGraph/#/concept/mathematics.primary.number-and-algebra.number-and-operations.decimals-and-fractions.fractions"><img src="docs/assets/textbook-shelf-preview.png" alt="Multi-publisher textbook shelf comparison" /></a>
-      <p align="center"><sub><b><a href="https://openraiser.github.io/EduGraph/#/concept/mathematics.primary.number-and-algebra.number-and-operations.decimals-and-fractions.fractions">Compare Textbooks (Sample: Primary Math · Fractions) ↗</a></b><br>Switch publishers with one click to inspect exact volumes, verified chapter titles, and page numbers.</sub></p>
-    </td>
-    <td width="50%" valign="top">
-      <a href="https://openraiser.github.io/EduGraph/#/concept/mathematics.senior.mathematical-analysis.limits-and-continuity-of-functions.fundamental-exponential-limit"><img src="docs/assets/math-rendering-preview.png" alt="Offline LaTeX math rendering and learning path" /></a>
-      <p align="center"><sub><b><a href="https://openraiser.github.io/EduGraph/#/concept/mathematics.senior.mathematical-analysis.limits-and-continuity-of-functions.fundamental-exponential-limit">Inspect Formulas &amp; Paths (Sample: High School · Fundamental Limit) ↗</a></b><br>Zero-CDN offline rendering for fractions, roots, limits, matrices, cases, and chemistry arrows.</sub></p>
-    </td>
-  </tr>
-</table>
-
-### 3. Per-Student Subject Graph & 4. 18-Subject Mastery Panorama · [Open Student Simulator ↗](https://openraiser.github.io/EduGraph/student-demo.html)
-
-<table>
-  <tr>
-    <td width="50%" valign="top">
-      <a href="https://openraiser.github.io/EduGraph/student-demo.html"><img src="docs/assets/student-graph-preview.png" alt="Interactive per-student subject knowledge graph" /></a>
-      <p align="center"><sub><b>Inspect a Student's Knowledge Map</b><br>Green = learned, black = current unit, red = out-of-scope, blue ring = question hit. Customize grade, cross-subject progress, misconceptions &amp; 16-type MBTI; click any node to quiz, repin, or teach live.</sub></p>
-    </td>
-    <td width="50%" valign="top">
-      <a href="https://openraiser.github.io/EduGraph/student-demo.html"><img src="docs/assets/student-panorama-preview.png" alt="18-subject student mastery panorama" /></a>
-      <p align="center"><sub><b>Compare All 18 Subjects at Once</b><br>See a student's progress across Primary → Junior → Senior → University in one view and click any card to drill into its graph.</sub></p>
-    </td>
-  </tr>
-</table>
-
----
-
 ## CLI, Evaluators & Local Dev
 
 ```bash
@@ -139,7 +147,7 @@ npm run build && npm run dev
 
 ## Dataset Scale & Coverage (`v0.34.0`)
 
-Spans **18 subjects**, **4 stages** (`primary`, `junior`, `senior`, `university`), **5,631 Chinese curriculum standard items**, and **100% (2,067 / 2,067)** of textbook volumes from `TapXWorld/ChinaTextbook@e2b3f622`. See [DATA_CARD.md](DATA_CARD.md) for provenance and [k12-graph-v0.1.schema.json](docs/schemas/k12-graph-v0.1.schema.json) for the 100%-validated JSON Schema:
+Spans **18 subjects**, **4 stages** (`primary`, `junior`, `senior`, `university`), **5,631 Chinese curriculum standard items**, and **100% (2,067 / 2,067)** of textbook volumes from `TapXWorld/ChinaTextbook@e2b3f622` (with **1,279** verified cover previews). See [DATA_CARD.md](DATA_CARD.md) for provenance and [k12-graph-v0.1.schema.json](docs/schemas/k12-graph-v0.1.schema.json) for the 100%-validated JSON Schema:
 
 | Knowledge & Relations | Count | Teaching Resources | Count |
 |:---|---:|:---|---:|
@@ -163,7 +171,7 @@ EduGraph/
 ├── skills/              # 5 Chinese pedagogy Agent Skills (Claude Code / Codex / npx skills add)
 ├── evaluators/          # Zero-dep evaluators (scope leak, scaffolding, standards alignment, student realism)
 ├── student-agent/       # Reproducible 8-student offline benchmark & hash verifier
-├── web/                 # Zero-dep Explorer, offline LaTeX engine & Student Simulator
+├── web/                 # Zero-dep Macro→Micro Explorer, 1,279 textbook covers, offline LaTeX & Student Simulator
 ├── examples/            # Node ESM (query.mjs) and stdlib Python (query.py) recipes
 ├── docs/                # Attribution (SOURCES.md), JSON Schema, EVALUATORS.md & visuals
 └── tests/               # Node test suite (MCP, evaluators, standards, schema, graph, math, student sim)
@@ -173,7 +181,7 @@ EduGraph/
 
 ## Acknowledgements
 
-- **[TapXWorld/ChinaTextbook](https://github.com/TapXWorld/ChinaTextbook)** — Open Chinese textbook collection powering EduGraph's **2,067 / 2,067 (100%)** independent textbook catalog views (`data/source-views-v0.34.0`, pinned to commit `e2b3f622`; 1,405 parsed TOCs, 18,515 chapters, 5,750 `TEACHES` mappings across all 18 subjects and primary/junior/senior/university stages).
+- **[TapXWorld/ChinaTextbook](https://github.com/TapXWorld/ChinaTextbook)** — Open Chinese textbook collection powering EduGraph's **2,067 / 2,067 (100%)** independent textbook catalog views (`data/source-views-v0.34.0`, pinned to commit `e2b3f622`; 1,405 parsed TOCs, 18,515 chapters, 5,750 `TEACHES` mappings, and 1,279 attributed cover previews across all 18 subjects and primary/junior/senior/university stages).
 - **[Learning Commons](https://github.com/learning-commons-org)** — Inspiration for pairing an open educational knowledge graph with Agent Skills, MCP, and evaluators.
 - **Curriculum standards & syllabi** — Official MOE 2022 Compulsory / 2017–2020 Senior High standards and public university syllabi attributed in [docs/SOURCES.md](docs/SOURCES.md).
 

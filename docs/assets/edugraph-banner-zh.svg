@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="360" viewBox="0 0 1280 360" role="img" aria-label="EduGraph v0.34.0 — 面向中国课程体系的开源教育 AI 基础设施">
+  <defs>
+    <marker id="arr-ok" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto">
+      <path d="M1 1.6L8.8 5L1 8.4Q2.8 5 1 1.6Z" fill="#228260"/>
+    </marker>
+    <marker id="arr-oos" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto">
+      <path d="M1 1.6L8.8 5L1 8.4Q2.8 5 1 1.6Z" fill="#b8523b"/>
+    </marker>
+    <marker id="arr-top" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto">
+      <path d="M1 1.6L8.8 5L1 8.4Q2.8 5 1 1.6Z" fill="#34507d"/>
+    </marker>
+    <pattern id="dotgrid" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle cx="1" cy="1" r="1" fill="#1d1f1b" opacity="0.06"/>
+    </pattern>
+  </defs>
+
+  <rect x="1" y="1" width="1278" height="358" rx="22" fill="#faf9f5" stroke="#e4e1d7" stroke-width="1.5"/>
+  <rect x="616" y="22" width="640" height="316" rx="16" fill="#fffefa" stroke="#e4e1d7" stroke-width="1.2"/>
+  <rect x="616" y="22" width="640" height="316" rx="16" fill="url(#dotgrid)"/>
+
+  <g font-family="'PingFang SC','Noto Sans CJK SC','Microsoft YaHei',Inter,-apple-system,BlinkMacSystemFont,sans-serif">
+    <!-- Left Identity & Exact v0.34.0 Metrics -->
+    <rect x="52" y="34" width="244" height="24" rx="12" fill="#eef2f8" stroke="#d4e0f0"/>
+    <circle cx="66" cy="46" r="3.5" fill="#228260"/>
+    <text x="77" y="50" fill="#34507d" font-size="11.5" font-weight="700" letter-spacing="0.6">v0.34.0 · 开源 · 零外部依赖</text>
+
+    <text x="50" y="128" fill="#1d1f1b" font-size="66" font-weight="700" letter-spacing="-2">EduGraph<tspan fill="#228260" letter-spacing="0">.</tspan></text>
+    <text x="54" y="168" fill="#1d1f1b" font-size="21" font-weight="700">面向中国课程体系的开源教育知识图谱</text>
+    <text x="54" y="196" fill="#5f6359" font-size="13.5">18 个学科 · 小学 → 初中 → 高中 → 大学 · 100% ChinaTextbook 卷册覆盖</text>
+    <text x="54" y="217" fill="#5f6359" font-size="13.5">全学科图谱浏览器 · 动态学生模拟器 · 9 工具 MCP · 5 个教学 Skills</text>
+
+    <!-- 4 Exact v0.34.0 Stat Cards -->
+    <g transform="translate(52 246)">
+      <rect x="0" y="0" width="126" height="68" rx="11" fill="#fffefa" stroke="#e4e1d7"/>
+      <text x="15" y="31" fill="#1d1f1b" font-size="23" font-weight="700">9,242</text>
+      <text x="15" y="51" fill="#5f6359" font-size="12" font-weight="500">核心知识点</text>
+
+      <rect x="136" y="0" width="126" height="68" rx="11" fill="#fffefa" stroke="#e4e1d7"/>
+      <text x="151" y="31" fill="#1d1f1b" font-size="23" font-weight="700">5,631</text>
+      <text x="151" y="51" fill="#5f6359" font-size="12" font-weight="500">国家课标条文</text>
+
+      <rect x="272" y="0" width="126" height="68" rx="11" fill="#fffefa" stroke="#e4e1d7"/>
+      <text x="287" y="31" fill="#1d1f1b" font-size="23" font-weight="700">2,067</text>
+      <text x="287" y="51" fill="#5f6359" font-size="12" font-weight="500">教材卷册目录</text>
+
+      <rect x="408" y="0" width="126" height="68" rx="11" fill="#fffefa" stroke="#e4e1d7"/>
+      <text x="423" y="31" fill="#1d1f1b" font-size="23" font-weight="700">11,099</text>
+      <text x="423" y="51" fill="#5f6359" font-size="12" font-weight="500">配套例题</text>
+    </g>
+
+    <!-- Right Canvas Top Stage Spine -->
+    <g transform="translate(642 42)">
+      <text x="0" y="14" fill="#5f6359" font-size="11.5" font-weight="700" letter-spacing="0.5">跨学段进阶与先修依赖图谱</text>
+      <g transform="translate(384 0)" font-size="11" font-weight="600">
+        <rect x="0" y="0" width="46" height="21" rx="10" fill="#ebf6f0" stroke="#c3e3d3"/><text x="23" y="14.5" text-anchor="middle" fill="#228260">小学</text>
+        <rect x="52" y="0" width="46" height="21" rx="10" fill="#1d1f1b"/><text x="75" y="14.5" text-anchor="middle" fill="#dff48e">初中</text>
+        <rect x="104" y="0" width="46" height="21" rx="10" fill="#fcf0ec" stroke="#e8c5bc"/><text x="127" y="14.5" text-anchor="middle" fill="#b8523b">高中</text>
+        <rect x="156" y="0" width="46" height="21" rx="10" fill="#eef2f8" stroke="#d4e0f0"/><text x="179" y="14.5" text-anchor="middle" fill="#34507d">大学</text>
+      </g>
+    </g>
+
+    <!-- DAG Edges -->
+    <g fill="none" stroke-width="1.6">
+      <path d="M909 156 V114" stroke="#34507d" stroke-dasharray="4 4" opacity=".62" marker-end="url(#arr-top)"/>
+      <path d="M776 144 C808 144 808 178 836 178" stroke="#228260" marker-end="url(#arr-ok)"/>
+      <path d="M776 226 C808 226 808 186 836 186" stroke="#228260" marker-end="url(#arr-ok)"/>
+      <path d="M982 174 C1018 174 1018 134 1052 134" stroke="#b8523b" marker-end="url(#arr-oos)"/>
+      <path d="M982 182 C1018 182 1018 190 1052 190" stroke="#b8523b" marker-end="url(#arr-oos)"/>
+      <path d="M982 190 C1018 190 1018 246 1052 246" stroke="#b8523b" marker-end="url(#arr-oos)"/>
+    </g>
+
+    <!-- Topic Anchor -->
+    <rect x="832" y="78" width="154" height="32" rx="10" fill="#f3f1ea" stroke="#d8d4c8"/>
+    <circle cx="848" cy="94" r="3.6" fill="#34507d"/>
+    <text x="916" y="98.5" text-anchor="middle" fill="#383c34" font-size="12.5" font-weight="700">方程与不等式</text>
+
+    <!-- Prerequisites (Learned) -->
+    <rect x="644" y="126" width="132" height="36" rx="11" fill="#fffefa" stroke="#b4ddcd" stroke-width="1.3"/>
+    <circle cx="660" cy="144" r="3.8" fill="#228260"/>
+    <text x="716" y="148.5" text-anchor="middle" fill="#1d1f1b" font-size="13" font-weight="600">等式的性质</text>
+
+    <rect x="644" y="208" width="132" height="36" rx="11" fill="#fffefa" stroke="#b4ddcd" stroke-width="1.3"/>
+    <circle cx="660" cy="226" r="3.8" fill="#228260"/>
+    <text x="716" y="230.5" text-anchor="middle" fill="#1d1f1b" font-size="13" font-weight="600">用字母表示数</text>
+
+    <!-- Focus Concept -->
+    <rect x="836" y="156" width="146" height="52" rx="16" fill="none" stroke="rgba(29,31,27,0.16)" stroke-width="1.5"/>
+    <rect x="841" y="161" width="136" height="42" rx="13" fill="#1d1f1b"/>
+    <circle cx="858" cy="182" r="4.2" fill="#dff48e"/>
+    <text x="916" y="187" text-anchor="middle" fill="#fffefa" font-size="14" font-weight="700">一元一次方程</text>
+
+    <!-- Successors (Out-of-scope guard) -->
+    <rect x="1054" y="116" width="176" height="36" rx="11" fill="#fffefa" stroke="#e8c5bc" stroke-width="1.3"/>
+    <circle cx="1070" cy="134" r="3.8" fill="#b8523b"/>
+    <text x="1148" y="138.5" text-anchor="middle" fill="#1d1f1b" font-size="13" font-weight="600">二元一次方程组</text>
+
+    <rect x="1054" y="172" width="176" height="36" rx="11" fill="#fffefa" stroke="#e8c5bc" stroke-width="1.3"/>
+    <circle cx="1070" cy="190" r="3.8" fill="#b8523b"/>
+    <text x="1148" y="194.5" text-anchor="middle" fill="#1d1f1b" font-size="13" font-weight="600">一次函数</text>
+
+    <rect x="1054" y="228" width="176" height="36" rx="11" fill="#fffefa" stroke="#e8c5bc" stroke-width="1.3"/>
+    <circle cx="1070" cy="246" r="3.8" fill="#b8523b"/>
+    <text x="1148" y="250.5" text-anchor="middle" fill="#1d1f1b" font-size="13" font-weight="600">一元二次方程</text>
+
+    <!-- Bottom Infrastructure Pills -->
+    <line x1="642" y1="286" x2="1230" y2="286" stroke="#ece9df"/>
+    <g transform="translate(642 299)" font-size="11.5" font-weight="600" fill="#4d5148">
+      <rect x="0" y="0" width="114" height="24" rx="8" fill="#f3f1ea"/><text x="57" y="16" text-anchor="middle">9 工具 MCP</text>
+      <rect x="124" y="0" width="138" height="24" rx="8" fill="#f3f1ea"/><text x="193" y="16" text-anchor="middle">5 教学 Skills</text>
+      <rect x="272" y="0" width="138" height="24" rx="8" fill="#f3f1ea"/><text x="341" y="16" text-anchor="middle">4 防超纲评测器</text>
+      <rect x="420" y="0" width="168" height="24" rx="8" fill="#ebf6f0"/><text x="504" y="16" text-anchor="middle" fill="#228260">动态学生 · 16 型 MBTI</text>
+    </g>
+  </g>
+</svg>

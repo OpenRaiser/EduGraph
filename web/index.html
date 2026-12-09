@@ -11,11 +11,12 @@
 </head>
 <body>
   <header class="site-header">
-    <a class="brand" href="#/explore" aria-label="EduGraph 首页"><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M8 24L18 8L29 23L8 24M18 8V29"/><circle cx="8" cy="24" r="4"/><circle cx="18" cy="8" r="4"/><circle cx="29" cy="23" r="4"/><circle cx="18" cy="29" r="3"/></svg><span>EduGraph<span class="brand-light"> Explorer</span></span></a>
-    <nav aria-label="主导航"><a id="nav-explore" href="#/explore" class="nav-link active">知识探索</a><a id="nav-about" href="#/about" class="nav-link">关于数据集</a><a href="student-demo.html" class="nav-link">学生模拟</a></nav>
+    <a class="brand" href="#/overview" aria-label="EduGraph 首页"><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M8 24L18 8L29 23L8 24M18 8V29"/><circle cx="8" cy="24" r="4"/><circle cx="18" cy="8" r="4"/><circle cx="29" cy="23" r="4"/><circle cx="18" cy="29" r="3"/></svg><span>EduGraph<span class="brand-light"> Explorer</span></span></a>
+    <nav aria-label="主导航"><a id="nav-overview" href="#/overview" class="nav-link active">知识全景</a><a id="nav-explore" href="#/explore" class="nav-link">关系图谱</a><a href="student-demo.html" class="nav-link">学生模拟</a><a id="nav-about" href="#/about" class="nav-link">关于数据集</a></nav>
     <div class="header-end"><span class="release-pill"><i></i><span id="header-stat">开放知识图谱</span></span><a class="github-link" href="https://github.com/OpenRaiser/EduGraph" target="_blank" rel="noopener noreferrer">GitHub ↗</a><a id="download-top" class="button quiet compact" href="#/about">下载数据 <span aria-hidden="true">↗</span></a></div>
   </header>
   <div id="loading" class="loading-screen"><div class="loader-orbit"></div><h1>正在连接知识…</h1><p id="loading-text">加载 EduGraph 知识图谱与检索索引</p></div>
+  <main id="overview" class="overview-page" hidden></main>
   <main id="explorer" class="workspace" hidden>
     <section class="graph-panel" aria-label="知识图谱">
       <div class="atlas-bar">
@@ -45,6 +46,7 @@
       </div>
       <div id="graph-controls" class="graph-controls">
         <div class="flow-meta">
+          <div id="scope-crumb" class="scope-crumb" aria-label="视角层级"></div>
           <div id="graph-flow-cue" class="graph-flow-cue sr-only" aria-live="polite"></div>
           <div id="graph-status" class="graph-status" aria-live="polite"></div>
         </div>
@@ -74,7 +76,7 @@
   </main>
   <main id="about" class="about-page" hidden>
     <section class="about-hero">
-      <div class="hero-copy"><div class="eyebrow">开放教育知识图谱</div><h1>EduGraph<span>.</span></h1><h2>知识相连，<br>学习有迹可循。</h2><p>让课标、知识点、先修关系、教材与习题，<br class="desktop-break">在同一张图中相连。</p><div class="hero-actions"><a href="#/explore" class="button primary">进入知识图谱 ↗</a><a id="download-about" class="button secondary" download>下载公开数据 ↓</a></div><div id="hero-stats" class="hero-stats"></div></div>
+      <div class="hero-copy"><div class="eyebrow">开放教育知识图谱</div><h1>EduGraph<span>.</span></h1><h2>知识相连，<br>学习有迹可循。</h2><p>让课标、知识点、先修关系、教材与习题，<br class="desktop-break">在同一张图中相连。</p><div class="hero-actions"><a href="#/overview" class="button primary">进入知识全景 ↗</a><a id="download-about" class="button secondary" download>下载公开数据 ↓</a></div><div id="hero-stats" class="hero-stats"></div></div>
       <div class="hero-visual"><div id="hero-network" class="hero-network"></div><p class="hero-network-caption">以「分数」为例 · 点击节点探索真实关联</p></div>
     </section>
     <div id="about-stats" class="about-stats"></div>
