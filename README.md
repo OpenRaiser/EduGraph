@@ -32,7 +32,7 @@ Pick any school or university concept and inspect what comes before it, which te
 > **Language note:** The interactive Explorer and Student Simulator UI is in Chinese (matching Chinese K-12 & university curriculum standards), while durable `ConceptKey` identifiers, the JSON Schema, Data Card, CLI, and Python recipe are documented in English.
 
 ### 1. Try Online (1 click)
-- Open [**Fractions (分数)**](https://openraiser.github.io/EduGraph/#/concept/mathematics.primary.number-and-algebra.number-and-operations.decimals-and-fractions.fractions) to inspect prerequisites, explanations, exercises, curriculum standards, and 20 textbook alignments.
+- Open the [**Knowledge Graph Explorer**](https://openraiser.github.io/EduGraph/) to browse all 18 subjects (or jump straight to a rich sample concept, [**Primary Math · Fractions (分数)**](https://openraiser.github.io/EduGraph/#/concept/mathematics.primary.number-and-algebra.number-and-operations.decimals-and-fractions.fractions), to inspect prerequisites, explanations, exercises, curriculum standards, and 20 textbook alignments).
 - Open the [**Dynamic Student Simulator**](https://openraiser.github.io/EduGraph/student-demo.html) to switch or create student profiles, inspect per-subject mastery graphs across 18 subjects, and test real-time out-of-scope gating.
 
 ### 2. Query the Data in One Command (No Website Build)
@@ -121,7 +121,7 @@ Warm editorial two-column workspace with left-to-right Sugiyama prerequisite lay
 
 | Example | What to Inspect |
 |:---|:---|
-| [**Fractions · 分数** →](https://openraiser.github.io/EduGraph/#/concept/mathematics.primary.number-and-algebra.number-and-operations.decimals-and-fractions.fractions) | Prerequisite/successor DAG, explanations, exercises, curriculum standards, and 20 textbook alignments. |
+| [**Primary Math · Fractions (分数)** →](https://openraiser.github.io/EduGraph/#/concept/mathematics.primary.number-and-algebra.number-and-operations.decimals-and-fractions.fractions) | Prerequisite/successor DAG, explanations, exercises, curriculum standards, and 20 textbook alignments. |
 | [**Decimal–Fraction Conversion · 小数与分数的互化** →](https://openraiser.github.io/EduGraph/#/concept/mathematics.primary.number-and-algebra.number-and-operations.decimals-and-fractions.decimal-fraction-conversion) | Bidirectional prerequisites and topological learning-path planning. |
 | [**Fundamental Exponential Limit · 第二重要极限** →](https://openraiser.github.io/EduGraph/#/concept/mathematics.senior.mathematical-analysis.limits-and-continuity-of-functions.fundamental-exponential-limit) | High-school calculus prerequisites and offline LaTeX formula rendering. |
 | [**Curvature · 曲率（大学高数）** →](https://openraiser.github.io/EduGraph/#/concept/mathematics.university.advanced-mathematics.mean-value-theorems-and-derivative-applications.curvature) | Cross-stage prerequisite chains and university syllabus requirements. |
