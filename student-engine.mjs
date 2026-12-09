@@ -132,7 +132,10 @@ export function bookOrderScore(book) {
 }
 
 export function isFiveFourBook(book) {
-  return String(book?.volume ?? '').includes('-ff') || String(book?.volume_label ?? '').includes('五·四');
+  return String(book?.textbook_id ?? '').includes('-ff')
+    || String(book?.volume ?? '').includes('-ff')
+    || String(book?.volume_label ?? '').includes('五·四')
+    || String(book?.volume_label ?? '').includes('五四');
 }
 
 export function extractPlacements(shard, orderChapters) {
