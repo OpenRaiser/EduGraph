@@ -4,23 +4,13 @@ import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { InvertedIndex } from '../web/core/bm25.mjs';
-import {verifyPublicSite,verifyReleaseArchive} from './verify-public-site.mjs';
+import {verifyPublicSite} from './verify-public-site.mjs';
 import {indexSourceViews} from './source-view-shards.mjs';
+import {ensureVerifiedRelease} from './edugraph.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
-const release = JSON.parse(await readFile(path.join(root,'data/release.json'),'utf8'));
-if(!/^\d+\.\d+\.\d+$/.test(release.version)||release.sourceViews!==`source-views-v${release.version}`)throw new Error('Invalid release configuration');
-const source = path.join(root, `data/open/v${release.version}`);
+const { release, archive: pinnedArchive, archiveBytes: pinnedBytes, archiveSha256: pinnedDigest, sourceDir: source } = await ensureVerifiedRelease(root);
 const out = path.join(root, 'dist');
-try{await stat(path.join(source,'manifest.json'));}catch(error){
-  if(error.code!=='ENOENT')throw error;
-  const archive=path.join(root,`data/edugraph-v${release.version}.tar.gz`);
-  const expected=(await readFile(archive+'.sha256','utf8')).trim().split(/\s+/)[0];
-  if(!/^[0-9a-f]{64}$/.test(expected)||createHash('sha256').update(await readFile(archive)).digest('hex')!==expected)throw new Error('Source release archive checksum mismatch');
-  verifyReleaseArchive(archive,release.version);
-  await mkdir(path.dirname(source),{recursive:true});
-  execFileSync('tar',['-xzf',archive,'-C',path.dirname(source),`v${release.version}`],{stdio:'pipe'});
-}
 const readJson = async p => JSON.parse(await readFile(p, 'utf8'));
 const readLines = async p => (await readFile(p, 'utf8')).split(/\r?\n/).filter(Boolean).map(JSON.parse);
 async function files(dir, name) {
@@ -101,12 +91,12 @@ for (const scope of scopes) {
     return conceptData[byKey.get(k)] ??= { keypoints:[], exercises:[], standards:standardMap.get(k)??[], teaches:[], sourceTeaches:[] };
   };
   for (const n of nodes.filter(n=>`${n.subject}/${n.stage}`===scope)) entry(n.key);
-  for (const k of keypoints) entry(k.kp_key).keypoints.push(pick(k,['key','kind','title','body','derived_from','authored_by','review_status']));
-  for (const e of exercises) for (const k of e.kp_keys??[]) entry(k).exercises.push(pick(e,['key','kp_keys','question_kind','stem','choices','answer','explanation','difficulty','cognitive_level','license','authored_by','review_status']));
+  for (const k of keypoints) entry(k.kp_key).keypoints.push({...pick(k,['key','kind','title','body','derived_from','authored_by','review_status']),...(k.review_meta?.method?{review_method:k.review_meta.method}:{})});
+  for (const e of exercises) for (const k of e.kp_keys??[]) entry(k).exercises.push({...pick(e,['key','kp_keys','question_kind','stem','choices','answer','explanation','difficulty','cognitive_level','license','authored_by','review_status']),...(e.review_meta?.method?{review_method:e.review_meta.method}:{})});
   const chapterIds = new Set(chapters.map(c=>c.chapter_id));
   for (const t of teaches) {
     if(!chapterIds.has(t.from)) throw new Error(`Unknown chapter ${t.from}`);
-    entry(t.to).teaches.push(pick(t,['from','role','confidence','method','review_status','standard_anchor','uncertain']));
+    entry(t.to).teaches.push({...pick(t,['from','role','confidence','method','review_status','standard_anchor','uncertain']),...(t.review_meta?.method?{review_method:t.review_meta.method}:{})});
   }
 
   const chapterConcepts = Object.create(null);
@@ -119,7 +109,7 @@ for (const scope of scopes) {
 }
 for (const [actual,k] of [[exercisesTotal,'exercises'],[keypointsTotal,'keypoints'],[chaptersTotal,'textbook_chapters'],[textbooksTotal,'textbooks'],[teachesTotal,'teaches_edges']]) if(actual!==manifest.counts[k]) throw new Error(`${k} count mismatch`);
 const lightNodes=nodes.map(n=>pick(n,['key','name','subject','stage','node_kind','level_path','aliases','grade_band','summary','review_status']));
-await json('data/graph.json',{nodes:lightNodes,edges:edges.map(e=>[byKey.get(e.from),byKey.get(e.to),e.type,e.confidence??1,e.review_status??null,e.rationale??null])});
+await json('data/graph.json',{nodes:lightNodes,edges:edges.map(e=>[byKey.get(e.from),byKey.get(e.to),e.type,e.confidence??1,e.review_status??null,e.rationale??null,e.source_signal??null])});
 await json('data/standards.json',standards.map(s=>pick(s,['id','text','subject','standard_family','education_phase','school_stage','grade_band','applicable_stage','cognitive_level','alignable'])));
 const index = new InvertedIndex();
 for(const n of nodes) index.addDoc({key:n.key,name:n.name,aliases:n.aliases,levelPath:n.level_path});
@@ -127,10 +117,9 @@ await json('data/search.json', index.serialize());
 await json('data/manifest.json',{version:manifest.graph_version,publication_status:release.publicationStatus??manifest.publication_status,expansion_status:release.expansionStatus??manifest.expansion_status,counts:manifest.counts,coverage:manifest.coverage,review_status:manifest.review_status,sourceViews:sourceIndex,scopes:summary,defaultKey:nodes.find(n=>n.name==='分数'&&n.stage==='primary')?.key,generatedAt:new Date().toISOString()});
 await mkdir(path.join(out,'downloads'),{recursive:true});
 const archive = path.join(out,'downloads',`edugraph-v${manifest.graph_version}.tar.gz`);
-execFileSync('tar',['-czf',archive,'-C',path.dirname(source),path.basename(source),'-C',path.join(root,'data'),release.sourceViews,'-C',root,'LICENSE-DATA','DATA_CARD.md'],{stdio:'pipe'});
-const digest = createHash('sha256').update(await readFile(archive)).digest('hex');
-await writeFile(`${archive}.sha256`,`${digest}  ${path.basename(archive)}\n`);
-await json('data/download.json',{file:`downloads/${path.basename(archive)}`,sha256:digest,bytes:(await stat(archive)).size});
+await cp(pinnedArchive, archive);
+await writeFile(`${archive}.sha256`,`${pinnedDigest}  ${path.basename(archive)}\n`);
+await json('data/download.json',{file:`downloads/${path.basename(archive)}`,sha256:pinnedDigest,bytes:pinnedBytes.length});
 await writeFile(path.join(out,'404.html'),await readFile(path.join(out,'index.html'),'utf8'));
 console.log(JSON.stringify(await verifyPublicSite(out)));
 console.log(JSON.stringify({version:manifest.graph_version,nodes:nodes.length,prerequisites:manifest.counts.prerequisite_edges,resourceShards:scopes.length,exercises:exercisesTotal,downloadBytes:(await stat(archive)).size,output:out},null,2));

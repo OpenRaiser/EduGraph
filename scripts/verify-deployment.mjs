@@ -84,8 +84,12 @@ for(let offset=0;offset<coverList.length;offset+=8){
 }
 const release=await json('data/download.json');
 assert.match(release.file,/^downloads\/edugraph-v\d+\.\d+\.\d+\.tar\.gz$/);
+const pinnedSha=(await readFile(new URL(`../data/edugraph-v${configured.version}.tar.gz.sha256`,import.meta.url),'utf8')).trim().split(/\s+/)[0];
+assert.equal(release.sha256,pinnedSha,'Deployed download digest differs from Git-pinned release archive');
 const archive=await get(release.file);
 assert.equal(archive.length,release.bytes);
-assert.equal(createHash('sha256').update(archive).digest('hex'),release.sha256);
+assert.equal(createHash('sha256').update(archive).digest('hex'),pinnedSha);
+const deployedShaLine=(await get(`${release.file}.sha256`)).toString('utf8').trim().split(/\s+/)[0];
+assert.equal(deployedShaLine,pinnedSha);
 console.log(JSON.stringify({passed:true,url:base,authenticationRequired:false,resources:checks.length,subjectStageShards:manifest.scopes.length,subjects:new Set(manifest.scopes.map(s=>s.subject)).size,coverImages:coverList.length,chineseSearch:true,exerciseAndTextbookLinks:true,allSubjectResources:true,sourceAssetsMatch:true,downloadSha256Verified:true,checks},null,2));
 if(process.env.GITHUB_STEP_SUMMARY)await appendFile(process.env.GITHUB_STEP_SUMMARY,`## Public deployment verified\n\n[Open EduGraph](${base})\n\n- ${checks.length} public resources returned HTTP 200 without credentials.\n- All ${manifest.scopes.length} subject/stage resource partitions loaded.\n- Chinese search and exercise/textbook links passed.\n- Per-subject resource counts and unlinked textbook states passed.\n- Application files and both figures match the source.\n- Full dataset download passed SHA-256 verification.\n`);

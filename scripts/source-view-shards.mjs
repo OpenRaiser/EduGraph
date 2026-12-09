@@ -29,10 +29,11 @@ export function indexSourceViews({nodes,textbooks,sourceBooks,sourceChapters,sou
     const ts=teaches.get(book.textbook_id)??[],cc=Object.create(null),scopes=new Set([scopeOf(book)]);
     for(const t of ts){
       const id=nodeIds.get(t.to),scope=scopeOf(nodes[id]);scopes.add(scope);
-      (cc[t.from]??=[]).push({id,role:t.role,review_status:t.review_status,uncertain:t.uncertain});
+      const rm=t.review_meta?.method?{review_method:t.review_meta.method}:{};
+      (cc[t.from]??=[]).push({id,role:t.role,review_status:t.review_status,uncertain:t.uncertain,...rm});
       const index=shardFor(scope).conceptMappings;
       if(!index.has(t.to))index.set(t.to,[]);
-      index.get(t.to).push({source_id:link.source_id,from:t.from,role:t.role,review_status:t.review_status,uncertain:t.uncertain});
+      index.get(t.to).push({source_id:link.source_id,from:t.from,role:t.role,review_status:t.review_status,uncertain:t.uncertain,...rm});
     }
     const view={source_id:link.source_id,textbook:book,chapters:chapters.get(book.textbook_id)??[],teaches:ts,chapterConcepts:cc,
       existing_textbook_ids:link.existing_textbook_ids,preferred_textbook_id:link.preferred_textbook_id,source_url:link.source_url,catalog_status:link.catalog_status};
