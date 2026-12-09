@@ -196,13 +196,22 @@ export function buildStudentSubjectGraph(model, adj, options = {}) {
     const hn = model.byKey.get(hk);
     if (!hn || hn.subject !== targetSubject || selected.has(hk)) continue;
     const cmp = compareNodeToStudent({ model, adj, curKey, targetKey: hk, extraLearned, getPlacements, subjectBookmarks });
-    const role = cmp.status === 'learned' ? 'prerequisite' : cmp.status === 'out_of_scope' ? 'successor' : 'successor';
+    const role = cmp.status === 'learned' ? 'prerequisite' : 'successor';
     selected.set(hk, { role, depth: 1, parallelHit: true });
+    const hasBookOrder = Boolean(cmp.bookCompare);
+    const edgeType = hasBookOrder
+      ? 'TEXTBOOK_ORDER'
+      : cmp.relation === 'taught'
+        ? 'TAUGHT_EXTRA'
+        : cmp.relation === 'taught_pre'
+          ? 'TAUGHT_PRE'
+          : (cmp.status === 'ambiguous' ? 'UNLINKED_HIT' : 'STAGE_INFERRED');
     syntheticEdges.push({
       from: cmp.status === 'learned' ? hn.id : anchorNode.id,
       to: cmp.status === 'learned' ? anchorNode.id : hn.id,
-      type: 'TEXTBOOK_ORDER',
+      type: edgeType,
       synthetic: true,
+      directed: hasBookOrder,
     });
   }
 
@@ -385,13 +394,25 @@ export class StudentGraphView {
         : (e.a.studentState === 'learned' || e.b.studentState === 'learned' || e.a.studentState === 'taught' || e.b.studentState === 'taught') ? 'learned'
         : 'unmarked';
       const stroke = tone === 'hit' ? '#34507d' : (STATE_PALETTE[tone]?.edge ?? '#9a9e95');
-      const line = el('path', {
+      const showArrow = !isSynth || e.directed === true;
+      const lineAttrs = {
         class: `graph-edge sg-edge sg-tone-${tone}${isTopic || isSynth ? ' sg-dashed' : ''}${isHitEdge ? ' sg-hit-edge' : ''}`,
         stroke,
-        'marker-end': `url(#sg-arr-${tone})`,
-      });
-      const lbl = isSynth ? '教材顺序对照' : relationLabel(e.type);
-      line.append(el('title', {}, `${e.a.name} → ${e.b.name}\n${lbl}`));
+      };
+      if (showArrow) lineAttrs['marker-end'] = `url(#sg-arr-${tone})`;
+      const line = el('path', lineAttrs);
+      const lbl = e.type === 'TEXTBOOK_ORDER'
+        ? '教材章节顺序对照'
+        : e.type === 'TAUGHT_EXTRA'
+          ? '已教会节点（演示中补充学习）'
+          : e.type === 'TAUGHT_PRE'
+            ? '已教会节点的前置推导（未直接单独教会）'
+            : e.type === 'STAGE_INFERRED'
+              ? '学段顺序推断（无同册教材章节对照）'
+              : e.type === 'UNLINKED_HIT'
+                ? '本题命中（暂无先修或教材顺序对照）'
+                : relationLabel(e.type);
+      line.append(el('title', {}, showArrow ? `${e.a.name} → ${e.b.name}\n${lbl}` : `${e.a.name} · ${e.b.name}\n${lbl}`));
       this.group.append(line);
       return line;
     });

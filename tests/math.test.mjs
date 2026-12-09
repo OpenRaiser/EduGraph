@@ -97,6 +97,17 @@ test('renderRichText handles delimited, bare LaTeX, plain scripts, ANSI chemistr
   const xss=renderRichText('<img src=x onerror=alert(1)> \\(x<1\\)');
   assert.doesNotMatch(xss,/<img/i);
   assert.match(xss,/&lt;img/);
+  for(const malformed of [
+    '\\begin{pmatrix} a} & b \\end{pmatrix}',
+    '\\begin{cases} x \\right) & y \\end{cases}',
+    '\\begin{bmatrix} 1 & 2 \\\\ } \\right.',
+    '\\left( a + b }',
+    '\\frac{1}{\\begin{array}{c} x} \\end{array}}'
+  ]){
+    const out=renderTeX(malformed);
+    assert.equal(typeof out,'string');
+    assert.ok(out.length>0);
+  }
 });
 
 test('Full dataset sweep leaves zero unrendered LaTeX commands or ANSI escapes across all built shards and standards',async()=>{

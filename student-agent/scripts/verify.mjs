@@ -70,6 +70,15 @@ export async function verifyPackage(root=defaultRoot){
     json(path.join(root,'results/summary.json')),json(path.join(root,'data-manifest.json')),
     json(path.join(root,'evaluation/rubrics.json')),fs.readFile(path.join(root,'results/summary.csv'),'utf8')
   ]);
+  const requiredManifestPaths = [
+    'profiles/profiles.json', 'questions/questions.jsonl', 'results/answers.jsonl',
+    'results/style-evaluations.jsonl', 'results/summary.json', 'results/summary.csv',
+    ...profiles.map(p => `profiles/${p.student_id}.zh.txt`)
+  ];
+  const manifestPaths = new Set((manifest.files ?? []).map(f => f.path));
+  for (const reqPath of requiredManifestPaths) {
+    assert(manifestPaths.has(reqPath), `data-manifest.json missing required file: ${reqPath}`);
+  }
   for(const entry of manifest.files){
     const file=path.resolve(root,entry.path),relative=path.relative(path.resolve(root),file);
     assert(relative&&!relative.startsWith('..')&&!path.isAbsolute(relative),'Manifest path must stay within package');
@@ -119,12 +128,34 @@ export async function verifyPackage(root=defaultRoot){
     assert.equal(group.items.length,3);assert.equal(group.rubric.length,3);
     assert.deepEqual(group.rubric,rubricByStudent.get(group.student_id),`Style rubric mismatch: ${group.evaluation_id}`);
     assert.equal(group.dialogue.length,group.mode==='continuous-academic-dialogue'?3:5);
-    for(const id of group.question_ids)assert(byQuestion.has(id),id);
-    for(const turn of group.dialogue){
-      if(turn.question_id){const question=byQuestion.get(turn.question_id);assert(question);assert.equal(question.question,turn.question);assert.equal(byAnswer.get(turn.question_id).answer,turn.answer);}
-      if(turn.root_question_id)assert(byQuestion.has(turn.root_question_id));
+    assert(Array.isArray(group.question_ids) && group.question_ids.length > 0, `Empty style question_ids: ${group.evaluation_id}`);
+    const dialogueQuestionIds = new Set();
+    for(const id of group.question_ids){
+      const q=byQuestion.get(id);assert(q,id);
+      assert.equal(q.student_id,group.student_id,`Style question student mismatch: ${group.evaluation_id}/${id}`);
+      assert.equal(q.subject,group.subject,`Style question subject mismatch: ${group.evaluation_id}/${id}`);
     }
+    for(const turn of group.dialogue){
+      assert(turn.question_id || turn.root_question_id, `Dialogue turn missing question reference: ${group.evaluation_id}/turn-${turn.turn}`);
+      if(turn.question_id){
+        dialogueQuestionIds.add(turn.question_id);
+        const question=byQuestion.get(turn.question_id);assert(question);
+        assert.equal(question.student_id,group.student_id,`Turn student mismatch: ${group.evaluation_id}/${turn.question_id}`);
+        assert.equal(question.subject,group.subject,`Turn subject mismatch: ${group.evaluation_id}/${turn.question_id}`);
+        assert.equal(question.question,turn.question);assert.equal(byAnswer.get(turn.question_id).answer,turn.answer);
+      }
+      if(turn.root_question_id){
+        dialogueQuestionIds.add(turn.root_question_id);
+        const rootQ=byQuestion.get(turn.root_question_id);assert(rootQ);
+        assert.equal(rootQ.student_id,group.student_id,`Root turn student mismatch: ${group.evaluation_id}/${turn.root_question_id}`);
+        assert.equal(rootQ.subject,group.subject,`Root turn subject mismatch: ${group.evaluation_id}/${turn.root_question_id}`);
+      }
+    }
+    assert.deepEqual([...new Set(group.question_ids)].sort(),[...dialogueQuestionIds].sort(),`Style question_ids do not match dialogue: ${group.evaluation_id}`);
+    const seenItemIds = new Set();
     for(const item of group.items){
+      assert(!seenItemIds.has(item.id),`Duplicate rubric item id: ${group.evaluation_id}/${item.id}`);
+      seenItemIds.add(item.id);
       assert(group.rubric.some(r=>r.id===item.id));
       if(item.verdict==='conforms'||item.verdict==='contradicts')assert((item.evidence?.length??0)>0,`Missing style evidence: ${group.evaluation_id}/${item.id}`);
       for(const evidence of item.evidence??[]){const turn=group.dialogue.find(t=>t.turn===evidence.turn);assert(hasText(evidence.quote)&&turn?.answer.includes(evidence.quote),`Style evidence: ${group.evaluation_id}`);}

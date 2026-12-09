@@ -4,7 +4,7 @@
 
 **中文档案驱动 · 知识图谱支撑 · 可核验学科评测集**
 
-[学生档案](profiles/README.md) · [完整题库](questions/questions.jsonl) · [评测方案](evaluation/README.md) · [提示词](evaluation/prompts.md) · [结果汇总](results/summary.json) · [在线动态试玩](../web/student-demo.html)
+[学生档案](profiles/README.md) · [完整题库](questions/questions.jsonl) · [评测方案](evaluation/README.md) · [提示词](evaluation/prompts.md) · [结果汇总](results/summary.json) · [在线动态试玩](https://openraiser.github.io/EduGraph/student-demo.html)
 
 <img src="assets/overview.svg" alt="中文学生档案通过EduGraph建立个人知识状态，模型调用知识工具回答学科问题，评估器独立评价能力、范围和表达风格" width="1100">
 
