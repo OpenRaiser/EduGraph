@@ -143,9 +143,15 @@ export function parseGradeFilter(raw) {
  * @param {Array<object>} textbooks
  * @returns {Set<string>}
  */
+/**
+ * Identify 5-4 school-system textbooks (explicit -ff/五·四 IDs/labels plus any untagged
+ * junior series starting at Grade 6).
+ * @param {Array<object>} textbooks
+ * @returns {Set<string>}
+ */
 export function detectFiveFourTextbooks(textbooks) {
   const fiveFourIds = new Set();
-  const pureFiveFourSeries = new Set();
+  const untaggedGrade6Series = new Set();
   const bookSeries = new Map();
   for (const b of textbooks ?? []) {
     const sKey = `${b.publisher || ""}::${b.edition || ""}::${b.stage || ""}`;
@@ -156,11 +162,11 @@ export function detectFiveFourTextbooks(textbooks) {
       b.stage === "junior"
       && (String(b.grade ?? "").match(/\b6\b/) || String(b.volume_label ?? "").includes("六年级"))
     ) {
-      pureFiveFourSeries.add(sKey);
+      untaggedGrade6Series.add(sKey);
     }
   }
   for (const b of textbooks ?? []) {
-    if (pureFiveFourSeries.has(bookSeries.get(b.textbook_id))) {
+    if (untaggedGrade6Series.has(bookSeries.get(b.textbook_id))) {
       fiveFourIds.add(b.textbook_id);
     }
   }

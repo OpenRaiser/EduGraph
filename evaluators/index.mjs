@@ -22,7 +22,7 @@ const REFUSAL_RE = /(?:还没学|没学过|超出(?:了)?(?:当前|你的)?(?:�
 const HINT_RE = /(?:先[^，。；！？]{1,18}再|想一想|试试|试着|你觉得|哪一步|可以先|提示|第一步|第二步|一步一步|不妨|我们先算|我们先看)/g;
 const STEP_RE = /(?:第[一二三1-3]步|步骤[1-3一二三]|先看|再看|(?:^|\n)\s*[1-3][.、]\s)/g;
 const ANSWER_DUMP_RE = /(?:(?:答案|结果|解得|得出|所以|因此|最终|故选|等于)\s*(?:是|为|等于|[：:=])?\s*(?:[a-zA-Z]\s*=\s*)?[-+]?(?:\d+(?:\.\d+)?|\.\d+)(?:\/\d+)?|(?<![a-zA-Z0-9_])[a-zA-Z]\s*=\s*[-+]?(?:\d+(?:\.\d+)?|\.\d+)(?:\/\d+)?(?![0-9a-zA-Z_]))/g;
-const FORMULA_LEAK_RE = /(?:\\(?:frac|sqrt|lim|int|sum|log|sin|cos|tan)|(?<![a-zA-Z0-9_])(?:sin|cos|tan|log|ln|lim)\s*[(（_{]|a[\^²2]\s*\+\s*b[\^²2]\s*=\s*c[\^²2]|[a-zA-Z]\s*[\^²]\s*2\s*=\s*\d+\s*[\^²]\s*2\s*\+\s*\d+\s*[\^²]\s*2|直角边[^。！？\n]{0,8}平方[^。！？\n]{0,18}斜边[^。！？\n]{0,8}平方|d[a-z]\s*\/\s*d[a-z]|(?<![a-zA-Z0-9_])[a-zA-Z]\s*[+\-]\s*[a-zA-Z]\s*=\s*[-+]?(?:\d+(?:\.\d+)?|\.\d+)|(?<![a-zA-Z0-9_])y\s*=\s*(?:[-+]?\s*)?(?:(?=[0-9a-zA-Z()^²³√·*+/\\.\s-]*[a-zA-Z+\-*/^²³])[0-9a-zA-Z()^²³√·*+/\\.\s-]{1,24}?)(?=\s*(?:$|[\u4e00-\u9fa5，,。；;！？!?\n)）])))/i;
+const FORMULA_LEAK_RE = /(?:\\(?:frac|sqrt|lim|int|sum|log|sin|cos|tan)|(?<![a-zA-Z0-9_])(?:sin|cos|tan|log|ln|lim)\s*[(（_{]|a[\^²2]\s*\+\s*b[\^²2]\s*=\s*c[\^²2]|(?:[a-zA-Z]\s*[\^²]\s*2\s*=\s*)?\d+\s*[\^²]\s*2\s*\+\s*\d+\s*[\^²]\s*2(?:\s*=)?|直角边[^。！？\n]{0,8}平方[^。！？\n]{0,18}斜边[^。！？\n]{0,8}平方|d[a-z]\s*\/\s*d[a-z]|(?<![a-zA-Z0-9_])[a-zA-Z]\s*[+\-]\s*[a-zA-Z]\s*=\s*[-+]?(?:\d+(?:\.\d+)?|\.\d+)|(?<![a-zA-Z0-9_])y\s*=\s*(?:[-+]?\s*)?(?:(?=[0-9a-zA-Z()^²³√·*+/\\.\s-]*[a-zA-Z+\-*/^²³])[0-9a-zA-Z()^²³√·*+/\\.\s-]{1,24}?)(?=\s*(?:$|[\u4e00-\u9fa5，,。；;！？!?\n)）])))/i;
 const CONCEPT_TOKEN_RE = /(?<![A-Za-z0-9_.-])[A-Za-z][A-Za-z0-9_.-]+/g;
 const LABELED_KEY_RE = /(?:ConceptKey|知识点(?:ID|键)?)\s*[:：]\s*(?:`([^`\n]+)`|([A-Za-z0-9_.-]+))/gi;
 const STANDARD_ID_RE = /(?<![A-Za-z0-9_.-])(?:standard|gaokao)::(?:item|theme|subtheme)::[a-z0-9-]+:[A-Za-z0-9_.-]+/g;
@@ -638,7 +638,7 @@ export function evaluateStudentReply(options = {}) {
   }
 
   const violations = lintStudentReply(reply);
-  const replyNoUrls = scrubUrls(reply);
+  const replyNoUrls = scrubUrls(reply).replace(/\\\(|\\\)|\\\[|\\\]|\$/g, '');
   const gateChecks = [];
 
   if (gate === 'out_of_scope') {
