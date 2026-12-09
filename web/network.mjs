@@ -398,7 +398,7 @@ export function capsuleFit(nodes,width,height){
 }
 export function capsuleInitialView(nodes,width,height){
   const fitted=capsuleFit(nodes,width,height);
-  if(width>=900||fitted.zoom>=.9)return fitted;
+  if(width>=640||fitted.zoom>=.9)return fitted;
   const focus=nodes.find(n=>n.role==='focus')??nodes[0];
   return focus?{zoom:.9,pan:{x:width/2-focus.x*.9,y:(height-40)/2-focus.y*.9}}:fitted;
 }

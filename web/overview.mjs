@@ -10,33 +10,95 @@ const STAGE_SHORT={primary:'小',junior:'初',senior:'高',university:'大'};
 const STAGE_EN={primary:'Primary',junior:'Junior',senior:'Senior',university:'University'};
 
 const GROUPS=[
-  {id:'stem',label:'数理科学',subjects:['mathematics','physics','chemistry','biology','science']},
-  {id:'lang',label:'语言文学',subjects:['chinese','english','japanese','russian']},
-  {id:'humanities',label:'人文社会',subjects:['politics','history','geography']},
-  {id:'tech',label:'信息与技术',subjects:['information-technology','general-technology']},
-  {id:'arts',label:'艺术体育',subjects:['music','fine-arts','arts','physical-education']}
+  {id:'stem',label:'数理科学',color:'#26487d',subjects:['mathematics','physics','chemistry','biology','science']},
+  {id:'lang',label:'语言文学',color:'#7a3d46',subjects:['chinese','english','japanese','russian']},
+  {id:'humanities',label:'人文社会',color:'#754f2f',subjects:['politics','history','geography']},
+  {id:'tech',label:'信息与技术',color:'#294868',subjects:['information-technology','general-technology']},
+  {id:'arts',label:'艺术体育',color:'#6a455a',subjects:['music','fine-arts','arts','physical-education']}
 ];
 const ALL_SUBJECT_ORDER=GROUPS.flatMap(g=>g.subjects);
 const GROUP_BY_SUBJECT=new Map(GROUPS.flatMap(g=>g.subjects.map(s=>[s,g.id])));
 
 function paletteOf(subject){return SUBJECT_PALETTES[subject]??DEFAULT_PALETTE;}
 
-function computeAtlasData(model,manifest){
-  const scopeMap=new Map();
-  for(const sc of manifest.scopes??[]){
-    scopeMap.set(`${sc.subject}/${sc.stage}`,{...sc,sourceViews:0});
+/**
+ * Bruls-Huizing-van Wijk Squarified Treemap layout.
+ * Takes items with positive `.weight` and container rect {x,y,w,h},
+ * returns array of `{...item, rect:{x,y,w,h}}` with balanced aspect ratios.
+ */
+function squarify(rawItems,box){
+  const items=rawItems.filter(it=>it.weight>0).slice().sort((a,b)=>b.weight-a.weight);
+  if(!items.length||box.w<=0||box.h<=0)return[];
+  const total=items.reduce((s,x)=>s+x.weight,0);
+  const scale=(box.w*box.h)/total;
+  const scaled=items.map(it=>({...it,_area:it.weight*scale}));
+  const out=[];
+  let x=box.x,y=box.y,w=box.w,h=box.h;
+
+  const worst=(row,side)=>{
+    if(!row.length||side<=0)return Infinity;
+    const sum=row.reduce((s,it)=>s+it._area,0);
+    let maxA=0,minA=Infinity;
+    for(const it of row){if(it._area>maxA)maxA=it._area;if(it._area<minA)minA=it._area;}
+    const s2=side*side,sum2=sum*sum;
+    return Math.max((s2*maxA)/sum2,sum2/(s2*minA));
+  };
+
+  let idx=0;
+  while(idx<scaled.length){
+    const horiz=w>=h;
+    const side=horiz?h:w;
+    const row=[scaled[idx++]];
+    while(idx<scaled.length){
+      const next=scaled[idx];
+      if(worst([...row,next],side)<=worst(row,side)){
+        row.push(next);
+        idx++;
+      }else break;
+    }
+    const rowSum=row.reduce((s,it)=>s+it._area,0);
+    const thick=side>0?rowSum/side:0;
+    let cursor=horiz?y:x;
+    for(const it of row){
+      const len=thick>0?it._area/thick:0;
+      const rect=horiz?{x,y:cursor,w:thick,h:len}:{x:cursor,y,w:len,h:thick};
+      out.push({...it,rect});
+      cursor+=len;
+    }
+    if(horiz){x+=thick;w=Math.max(0,w-thick);}
+    else{y+=thick;h=Math.max(0,h-thick);}
   }
-  // Ensure every knowledge partition exists
-  const kpByScope=new Map();
-  const topicByScope=new Map();
+  return out;
+}
+
+/**
+ * Aspect-ratio-aware squarify returning percentage rects (0..100).
+ * Passing physical container aspect prevents tall boxes from slicing into skinny vertical slivers.
+ */
+function squarifyPct(items,aspectW=163,aspectH=100){
+  const w=Math.max(1,aspectW),h=Math.max(1,aspectH);
+  return squarify(items,{x:0,y:0,w,h}).map(it=>({
+    ...it,
+    rect:{
+      x:(it.rect.x/w)*100,
+      y:(it.rect.y/h)*100,
+      w:(it.rect.w/w)*100,
+      h:(it.rect.h/h)*100
+    }
+  }));
+}
+
+function buildHierarchyIndex(model,manifest){
+  const scopeMap=new Map((manifest.scopes??[]).map(sc=>[`${sc.subject}/${sc.stage}`,sc]));
+  const nodesByScope=new Map();
+  const kpCountByKey=new Map(); // topic/node key -> total descendant knowledge_point count
+  const stageTotals={primary:0,junior:0,senior:0,university:0};
+  const crossScopeEdges=new Map();
+
   for(const n of model.nodes){
     const k=`${n.subject}/${n.stage}`;
-    if(n.node_kind==='topic')topicByScope.set(k,(topicByScope.get(k)??0)+1);
-    else kpByScope.set(k,(kpByScope.get(k)??0)+1);
-  }
-  const crossScopeEdges=new Map(); // "s1/st1->s2/st2" -> count
-  const stageTotals={primary:0,junior:0,senior:0,university:0};
-  for(const n of model.nodes){
+    if(!nodesByScope.has(k))nodesByScope.set(k,[]);
+    nodesByScope.get(k).push(n);
     if(n.node_kind!=='topic'&&stageTotals[n.stage]!==undefined)stageTotals[n.stage]++;
   }
   for(const e of model.edges){
@@ -44,26 +106,97 @@ function computeAtlasData(model,manifest){
     const a=model.nodes[e.from],b=model.nodes[e.to];
     if(!a||!b)continue;
     const ka=`${a.subject}/${a.stage}`,kb=`${b.subject}/${b.stage}`;
-    if(ka!==kb){
-      const key=`${ka}->${kb}`;
-      crossScopeEdges.set(key,(crossScopeEdges.get(key)??0)+1);
-    }
+    if(ka!==kb)crossScopeEdges.set(`${ka}->${kb}`,(crossScopeEdges.get(`${ka}->${kb}`)??0)+1);
   }
-  const subjects=ALL_SUBJECT_ORDER.filter(s=>STAGE_ORDER.some(st=>(kpByScope.get(`${s}/${st}`)??0)>0)).map(subject=>{
+
+  // Recursive memoized descendant KP count inside same scope
+  const childrenInScope=new Map();
+  const scopeRoots=new Map();
+  for(const [sc,list]of nodesByScope){
+    const keySet=new Set(list.map(n=>n.key));
+    const roots=[];
+    for(const n of list){
+      const p=model.graph.parent.get(n.key);
+      if(p&&keySet.has(p)){
+        if(!childrenInScope.has(p))childrenInScope.set(p,[]);
+        childrenInScope.get(p).push(n);
+      }else roots.push(n);
+    }
+    scopeRoots.set(sc,roots);
+  }
+
+  function countKps(key,seen=new Set()){
+    if(kpCountByKey.has(key))return kpCountByKey.get(key);
+    if(seen.has(key))return 0;
+    seen.add(key);
+    const n=model.byKey.get(key);
+    if(!n)return 0;
+    const ch=childrenInScope.get(key)??[];
+    let total=n.node_kind==='topic'?0:1;
+    for(const c of ch)total+=countKps(c.key,seen);
+    kpCountByKey.set(key,total);
+    return total;
+  }
+  for(const n of model.nodes)countKps(n.key);
+
+  // Sort every children list by KP count descending (topics first, then hub concepts)
+  for(const [,list]of childrenInScope){
+    list.sort((a,b)=>
+      Number(b.node_kind==='topic')-Number(a.node_kind==='topic')||
+      (kpCountByKey.get(b.key)??0)-(kpCountByKey.get(a.key)??0)||
+      degree(model,b.key)-degree(model,a.key)||
+      a.name.localeCompare(b.name,'zh')
+    );
+  }
+  for(const [,roots]of scopeRoots){
+    roots.sort((a,b)=>
+      Number(b.node_kind==='topic')-Number(a.node_kind==='topic')||
+      (kpCountByKey.get(b.key)??0)-(kpCountByKey.get(a.key)??0)||
+      a.name.localeCompare(b.name,'zh')
+    );
+  }
+
+  function getDisplayRoots(subject,stage){
+    const sc=`${subject}/${stage}`;
+    let roots=scopeRoots.get(sc)??[];
+    // Unwrap single redundant root wrapper topic if it has >=2 child topics
+    if(roots.length===1&&roots[0].node_kind==='topic'){
+      const kids=childrenInScope.get(roots[0].key)??[];
+      if(kids.filter(k=>k.node_kind==='topic').length>=2)roots=kids;
+    }
+    return roots;
+  }
+
+  function collectLeafKps(key,out=[],seen=new Set()){
+    if(seen.has(key))return out;
+    seen.add(key);
+    const n=model.byKey.get(key);
+    if(!n)return out;
+    if(n.node_kind!=='topic')out.push(n);
+    for(const c of childrenInScope.get(key)??[])collectLeafKps(c.key,out,seen);
+    return out;
+  }
+
+  const subjects=ALL_SUBJECT_ORDER.map(subject=>{
     const stages=STAGE_ORDER.map(stage=>{
-      const k=`${subject}/${stage}`;
-      const sc=scopeMap.get(k);
-      const concepts=kpByScope.get(k)??0;
-      if(!concepts)return null;
+      const sc=`${subject}/${stage}`;
+      const list=nodesByScope.get(sc)??[];
+      const kps=list.filter(n=>n.node_kind!=='topic');
+      if(!kps.length)return null;
+      const meta=scopeMap.get(sc);
+      const roots=getDisplayRoots(subject,stage);
       return{
-        subject,stage,scope:k,concepts,
-        topics:topicByScope.get(k)??0,
-        prerequisites:sc?.prerequisites??0,
-        textbooks:sc?.textbooks??0,
-        keypoints:sc?.keypoints??0,
-        exercises:sc?.exercises??0
+        subject,stage,scope:sc,
+        concepts:kps.length,
+        topics:list.length-kps.length,
+        prerequisites:meta?.prerequisites??0,
+        textbooks:meta?.textbooks??0,
+        keypoints:meta?.keypoints??0,
+        exercises:meta?.exercises??0,
+        topTopics:roots.filter(r=>r.node_kind==='topic').slice(0,5).map(r=>({key:r.key,name:r.name,cnt:kpCountByKey.get(r.key)??0}))
       };
     }).filter(Boolean);
+    if(!stages.length)return null;
     return{
       subject,
       label:SUBJECTS[subject]??subject,
@@ -71,710 +204,678 @@ function computeAtlasData(model,manifest){
       palette:paletteOf(subject),
       stages,
       concepts:stages.reduce((s,x)=>s+x.concepts,0),
-      topics:stages.reduce((s,x)=>s+x.topics,0),
       prerequisites:stages.reduce((s,x)=>s+x.prerequisites,0),
-      textbooks:stages.reduce((s,x)=>s+x.textbooks,0),
-      exercises:stages.reduce((s,x)=>s+x.exercises,0)
+      textbooks:stages.reduce((s,x)=>s+x.textbooks,0)
     };
+  }).filter(Boolean);
+
+  const subjectById=new Map(subjects.map(s=>[s.subject,s]));
+  const groups=GROUPS.map(g=>{
+    const subs=g.subjects.map(id=>subjectById.get(id)).filter(Boolean);
+    return{...g,subjects:subs,concepts:subs.reduce((s,x)=>s+x.concepts,0)};
   });
-  return{subjects,stageTotals,crossScopeEdges,scopeMap};
+
+  return{
+    groups,subjects,subjectById,stageTotals,crossScopeEdges,
+    nodesByScope,childrenInScope,scopeRoots,kpCountByKey,
+    getDisplayRoots,collectLeafKps,
+    totalConcepts:subjects.reduce((s,x)=>s+x.concepts,0)
+  };
 }
 
-function buildConstellationSvg(atlas,activeGroup='all'){
-  const visibleSubjects=activeGroup==='all'?atlas.subjects:atlas.subjects.filter(s=>s.group===activeGroup);
+function buildMacroTreemapHtml(idx){
+  const STAGE_W=163,STAGE_H=100;
+  const groupBoxes=squarifyPct(idx.groups.map(g=>({...g,weight:g.concepts})),STAGE_W,STAGE_H);
+
+  const html=groupBoxes.map(gb=>{
+    const gr=gb.rect;
+    const gPhysW=STAGE_W*gr.w/100;
+    const gPhysH=Math.max(6,STAGE_H*gr.h/100-4.2);
+    const pct=(gb.concepts/Math.max(1,idx.totalConcepts)*100).toFixed(1);
+    const subjBoxes=squarifyPct(gb.subjects.map(s=>({...s,weight:Math.pow(s.concepts,0.88)})),gPhysW,gPhysH);
+    const subjHtml=subjBoxes.map(sb=>{
+      const sr=sb.rect;
+      const p=sb.palette;
+      const effW=gr.w*sr.w/100;
+      const effH=gr.h*sr.h/100;
+      const sPhysW=gPhysW*sr.w/100;
+      const sPhysH=Math.max(3,gPhysH*sr.h/100-3.6);
+      if(sPhysW*sPhysH<150||sPhysH<5.8){
+        const stSummary=sb.stages.map(st=>STAGE_SHORT[st.stage]).join('/');
+        return`<div class="tm-subject" style="left:${sr.x.toFixed(2)}%;top:${sr.y.toFixed(2)}%;width:${sr.w.toFixed(2)}%;height:${sr.h.toFixed(2)}%;--tm-bg:${p.bg};--tm-c:${p.c}">
+          <button type="button" class="tm-subj-card is-leaf" data-open-subject="${esc(sb.subject)}" title="进入「${esc(sb.label)}」（${sb.concepts} 知识点 · ${sb.stages.map(s=>STAGES[s.stage]).join('/')}）">
+            <span class="tm-subj-name"><i style="background:${p.bg}"></i><b>${esc(sb.label)}</b></span>
+            <span class="tm-leaf-meta"><em>${num(sb.concepts)}</em><small>${stSummary}</small></span>
+          </button>
+        </div>`;
+      }
+      const showStages=sPhysW>=17&&sPhysH>=10.5;
+      const stageBoxes=showStages?squarifyPct(sb.stages.map(st=>({...st,weight:Math.pow(st.concepts,0.86)})),sPhysW,sPhysH):[];
+      const innerHtml=showStages?`<div class="tm-stages">${stageBoxes.map(stb=>{
+        const str=stb.rect;
+        const stPhysW=sPhysW*str.w/100;
+        const stPhysH=sPhysH*str.h/100;
+        const topics=stb.topTopics??[];
+        let extraHtml='';
+        if(stPhysW>=16&&stPhysH>=11.5&&topics.length){
+          const limit=stPhysW>=34&&stPhysH>=17?5:stPhysW>=23&&stPhysH>=14?4:stPhysW>=18&&stPhysH>=12?3:2;
+          extraHtml=`<div class="tm-st-pills">${topics.slice(0,limit).map(t=>`<button type="button" class="tm-st-pill" data-open-topic="${esc(t.key)}" title="${esc(t.name)}（${t.cnt} 知识点）">${esc(t.name)}</button>`).join('')}</div>`;
+        }else if(stPhysW>=17&&stPhysH>=8.5&&topics.length){
+          extraHtml=`<span class="tm-st-topics">${esc(topics.slice(0,2).map(t=>t.name).join(' · '))}</span>`;
+        }
+        const isNarrow=stPhysW<10.5;
+        return`<div class="tm-stage-wrap" style="left:${str.x.toFixed(2)}%;top:${str.y.toFixed(2)}%;width:${str.w.toFixed(2)}%;height:${str.h.toFixed(2)}%">
+          <div class="tm-stage${isNarrow?' is-narrow':''}" role="button" tabindex="0" data-open-subject="${esc(sb.subject)}" data-open-stage="${esc(stb.stage)}" title="${esc(sb.label)} · ${esc(STAGES[stb.stage])}（${stb.concepts} 知识点）">
+            <span class="tm-st-head"><b>${esc(STAGES[stb.stage])}</b><em>${stb.concepts}</em></span>
+            ${extraHtml}
+          </div>
+        </div>`;
+      }).join('')}</div>`:`<div class="tm-compact-stages">${sb.stages.map(st=>`<button type="button" class="tm-mini-st" data-open-subject="${esc(sb.subject)}" data-open-stage="${esc(st.stage)}" title="${esc(sb.label)} · ${esc(STAGES[st.stage])}（${st.concepts} 知识点）">${STAGE_SHORT[st.stage]}<em>${st.concepts}</em></button>`).join('')}</div>`;
+
+      return`<div class="tm-subject" style="left:${sr.x.toFixed(2)}%;top:${sr.y.toFixed(2)}%;width:${sr.w.toFixed(2)}%;height:${sr.h.toFixed(2)}%;--tm-bg:${p.bg};--tm-c:${p.c}">
+        <div class="tm-subj-card">
+          <button type="button" class="tm-subj-head" data-open-subject="${esc(sb.subject)}" title="进入「${esc(sb.label)}」学科全景（${sb.concepts} 知识点）">
+            <span class="tm-subj-name"><i style="background:${p.bg}"></i><b>${esc(sb.label)}</b></span>
+            ${sPhysW>=15?`<span class="tm-subj-cnt">${num(sb.concepts)}</span>`:''}
+          </button>
+          ${innerHtml}
+        </div>
+      </div>`;
+    }).join('');
+
+    return`<section class="tm-group" style="left:${gr.x.toFixed(2)}%;top:${gr.y.toFixed(2)}%;width:${gr.w.toFixed(2)}%;height:${gr.h.toFixed(2)}%;--grp-color:${gb.color}">
+      <div class="tm-group-card">
+        <header class="tm-group-head">
+          <strong><i class="tm-grp-dot" style="background:${gb.color}"></i>${esc(gb.label)}</strong>
+          <span>${gb.subjects.length} 科 · ${num(gb.concepts)} (${pct}%)</span>
+        </header>
+        <div class="tm-group-body">${subjHtml}</div>
+      </div>
+    </section>`;
+  }).join('');
+
+  return`<div class="tm-canvas macro">${html}</div>`;
+}
+
+function buildConstellationSvg(idx){
   const W=1160;
-  const colX={primary:250,junior:510,senior:770,university:1015};
-  const topPad=54,bottomPad=22;
-  // Row pitch fits all 18 subjects cleanly above the fold on 1440x900 desktop!
-  const rowStep=visibleSubjects.length<=6?50:visibleSubjects.length<=10?35:23.5;
+  const colX={primary:245,junior:505,senior:765,university:1015};
+  const topPad=50,bottomPad=20,rowStep=23.5;
   let curY=topPad;
   const rowY=new Map();
-  const bandLabels=[];
   let lastGroup=null;
-  for(const s of visibleSubjects){
-    if(activeGroup==='all'&&lastGroup&&lastGroup!==s.group)curY+=9;
-    if(lastGroup!==s.group){
-      const gObj=GROUPS.find(g=>g.id===s.group);
-      if(gObj)bandLabels.push({group:s.group,label:gObj.label,y:curY});
-      lastGroup=s.group;
-    }
+  for(const s of idx.subjects){
+    if(lastGroup&&lastGroup!==s.group)curY+=9;
+    lastGroup=s.group;
     rowY.set(s.subject,curY);
     curY+=rowStep;
   }
-  const H=Math.max(330,Math.round(curY+bottomPad));
-
-  // Position every partition node
+  const H=Math.round(curY+bottomPad);
   const nodePos=new Map();
-  const maxC=Math.max(1,...visibleSubjects.flatMap(s=>s.stages.map(x=>x.concepts)));
-  for(const s of visibleSubjects){
+  const maxC=Math.max(1,...idx.subjects.flatMap(s=>s.stages.map(x=>x.concepts)));
+  for(const s of idx.subjects){
     const y=rowY.get(s.subject);
     for(const st of s.stages){
-      const r=Math.round((visibleSubjects.length<=6?13:8.8)+Math.sqrt(st.concepts/maxC)*(visibleSubjects.length<=6?15:10.5));
-      nodePos.set(st.scope,{...st,x:colX[st.stage],y,r,color:s.palette.bg,accent:s.palette.b,group:s.group});
+      const r=Math.round(8.8+Math.sqrt(st.concepts/maxC)*10.5);
+      nodePos.set(st.scope,{...st,x:colX[st.stage],y,r,color:s.palette.bg});
     }
   }
-
-  // Stage column headers & guides
   const guides=STAGE_ORDER.map(st=>{
     const x=colX[st];
-    return`<g class="const-col">
-      <line x1="${x}" y1="42" x2="${x}" y2="${H-16}" stroke="#e6e3d8" stroke-dasharray="3 4"/>
-      <text x="${x}" y="22" text-anchor="middle" class="const-stage-zh">${STAGE_SHORT[st]==='小'?'小学':STAGE_SHORT[st]==='初'?'初中':STAGE_SHORT[st]==='高'?'高中':'大学'}</text>
-      <text x="${x}" y="36" text-anchor="middle" class="const-stage-meta">${STAGE_EN[st]} · ${num(atlas.stageTotals[st])}</text>
-    </g>`;
+    return`<g><line x1="${x}" y1="38" x2="${x}" y2="${H-14}" stroke="#e6e3d8" stroke-dasharray="3 4"/><text x="${x}" y="20" text-anchor="middle" class="const-stage-zh">${STAGES[st]}</text><text x="${x}" y="33" text-anchor="middle" class="const-stage-meta">${STAGE_EN[st]} · ${num(idx.stageTotals[st])}</text></g>`;
   }).join('');
-
-  // Subtle horizontal subject rails + left labels
-  const rails=visibleSubjects.map(s=>{
-    const y=rowY.get(s.subject);
-    const xs=s.stages.map(st=>colX[st.stage]);
+  const rails=idx.subjects.map(s=>{
+    const y=rowY.get(s.subject),xs=s.stages.map(st=>colX[st.stage]);
     const minX=Math.min(...xs),maxX=Math.max(...xs);
-    const defaultStage=s.stages.slice().sort((a,b)=>b.concepts-a.concepts)[0]?.stage??s.stages[0].stage;
-    return`<g class="const-row" data-subj="${esc(s.subject)}" data-default-stage="${esc(defaultStage)}">
-      <line x1="158" y1="${y}" x2="1095" y2="${y}" stroke="#f0ede4" stroke-width="1"/>
-      ${xs.length>1?`<line x1="${minX}" y1="${y}" x2="${maxX}" y2="${y}" stroke="${s.palette.bg}" stroke-width="2" stroke-opacity="0.22" class="const-spine"/>`:''}
-      <g class="const-row-label" data-open-subject="${esc(s.subject)}" data-open-stage="${esc(defaultStage)}" role="button" tabindex="0">
-        <rect x="14" y="${y-11}" width="136" height="22" rx="6" fill="transparent"/>
-        <circle cx="24" cy="${y}" r="3.6" fill="${s.palette.bg}"/>
-        <text x="34" y="${y+4}" class="const-subj-name">${esc(s.label)}</text>
+    return`<g class="const-row" data-subj="${esc(s.subject)}">
+      <line x1="158" y1="${y}" x2="1095" y2="${y}" stroke="#f0ede4"/>
+      ${xs.length>1?`<line x1="${minX}" y1="${y}" x2="${maxX}" y2="${y}" stroke="${s.palette.bg}" stroke-width="2" stroke-opacity="0.22"/>`:''}
+      <g class="const-row-label" data-open-subject="${esc(s.subject)}" role="button" tabindex="0">
+        <rect x="14" y="${y-10}" width="136" height="20" rx="5" fill="transparent"/>
+        <circle cx="24" cy="${y}" r="3.5" fill="${s.palette.bg}"/>
+        <text x="34" y="${y+3.8}" class="const-subj-name">${esc(s.label)}</text>
         <text x="144" y="${y+3.5}" text-anchor="end" class="const-subj-total">${num(s.concepts)}</text>
       </g>
     </g>`;
   }).join('');
-
-  // Real cross-stage PREREQUISITE flow arcs (same-subject & cross-subject!)
   const arcs=[];
-  for(const [edgeKey,cnt]of atlas.crossScopeEdges.entries()){
-    const [fromK,toK]=edgeKey.split('->');
-    const a=nodePos.get(fromK),b=nodePos.get(toK);
+  for(const [edgeKey,cnt]of idx.crossScopeEdges.entries()){
+    const [fk,tk]=edgeKey.split('->');
+    const a=nodePos.get(fk),b=nodePos.get(tk);
     if(!a||!b)continue;
-    const sameSubj=a.subject===b.subject;
-    const sw=Math.min(5,1.2+Math.log2(cnt+1)*0.85);
-    let d;
-    if(sameSubj){
-      const midX=(a.x+b.x)/2;
-      const lift=Math.min(26,12+Math.abs(b.x-a.x)*0.04);
-      d=`M${a.x+a.r} ${a.y} Q${midX} ${a.y-lift} ${b.x-b.r-3} ${b.y}`;
-    }else{
-      const dx=b.x-a.x;
-      const c1x=a.x+dx*0.42,c2x=b.x-dx*0.42;
-      d=`M${a.x+a.r} ${a.y} C${c1x} ${a.y} ${c2x} ${b.y} ${b.x-b.r-3} ${b.y}`;
-    }
-    arcs.push(`<path class="const-arc ${sameSubj?'same-subj':'cross-subj'}" data-from-subj="${esc(a.subject)}" data-to-subj="${esc(b.subject)}" data-from="${esc(fromK)}" data-to="${esc(toK)}" data-count="${cnt}" d="${d}" fill="none" stroke="${a.color}" stroke-width="${sw.toFixed(1)}" stroke-opacity="${sameSubj?'0.48':'0.20'}"/>`);
+    const same=a.subject===b.subject;
+    const sw=Math.min(4.8,1.1+Math.log2(cnt+1)*0.8);
+    const d=same
+      ?`M${a.x+a.r} ${a.y} Q${(a.x+b.x)/2} ${a.y-Math.min(24,12+Math.abs(b.x-a.x)*0.04)} ${b.x-b.r-2} ${b.y}`
+      :`M${a.x+a.r} ${a.y} C${a.x+(b.x-a.x)*0.42} ${a.y} ${b.x-(b.x-a.x)*0.42} ${b.y} ${b.x-b.r-2} ${b.y}`;
+    arcs.push(`<path class="const-arc" data-from-subj="${esc(a.subject)}" data-to-subj="${esc(b.subject)}" d="${d}" fill="none" stroke="${a.color}" stroke-width="${sw.toFixed(1)}" stroke-opacity="${same?'0.48':'0.18'}"/>`);
   }
-
-  // Partition constellation bubbles
   const bubbles=[...nodePos.values()].map(n=>{
-    const haloR=n.r+Math.min(8,3+Math.log2((n.prerequisites||1)+1)*0.9);
-    const showText=n.r>=9.5;
-    return`<g class="const-node" data-subj="${esc(n.subject)}" data-stage="${esc(n.stage)}" data-scope="${esc(n.scope)}" data-open-subject="${esc(n.subject)}" data-open-stage="${esc(n.stage)}" role="button" tabindex="0" aria-label="${esc(SUBJECTS[n.subject])} ${esc(STAGES[n.stage])}，${n.concepts} 个知识点">
+    const haloR=n.r+Math.min(7,3+Math.log2((n.prerequisites||1)+1)*0.85);
+    return`<g class="const-node" data-subj="${esc(n.subject)}" data-scope="${esc(n.scope)}" data-open-subject="${esc(n.subject)}" data-open-stage="${esc(n.stage)}" role="button" tabindex="0">
       <circle cx="${n.x}" cy="${n.y}" r="${haloR.toFixed(1)}" fill="${n.color}" fill-opacity="0.11" class="const-halo"/>
-      <circle cx="${n.x}" cy="${n.y}" r="${n.r}" fill="${n.color}" stroke="#fffefa" stroke-width="2" class="const-core"/>
-      ${showText?`<text x="${n.x}" y="${n.y+3.5}" text-anchor="middle" class="const-count" font-size="${n.r>=17?11:n.r>=13?9.5:8.5}">${n.concepts}</text>`:''}
+      <circle cx="${n.x}" cy="${n.y}" r="${n.r}" fill="${n.color}" stroke="#fffefa" stroke-width="1.8" class="const-core"/>
+      <text x="${n.x}" y="${n.y+3.3}" text-anchor="middle" class="const-count" font-size="${n.r>=17?11:n.r>=13?9.5:8.5}">${n.concepts}</text>
     </g>`;
   }).join('');
-
-  return`<svg class="constellation-svg" viewBox="0 0 ${W} ${H}" role="group" aria-label="18学科4学段跨学段知识星图">
-    <g class="const-guides">${guides}</g>
-    <g class="const-rails">${rails}</g>
-    <g class="const-arcs">${arcs.join('')}</g>
-    <g class="const-nodes">${bubbles}</g>
-  </svg>`;
+  return`<div class="ov-const-wrap"><svg class="constellation-svg" viewBox="0 0 ${W} ${H}">${guides}${rails}${arcs.join('')}${bubbles}</svg><div id="ov-const-tip" class="ov-const-tip" hidden></div></div>`;
 }
 
-function buildTopicDomainData(model,subject,stage){
-  const scopeNodes=model.nodes.filter(n=>n.subject===subject&&n.stage===stage);
-  const scopeKeys=new Set(scopeNodes.map(n=>n.key));
-  const kpNodes=scopeNodes.filter(n=>n.node_kind!=='topic');
-  // Find top-level topic roots in this scope
-  const topicNodes=scopeNodes.filter(n=>n.node_kind==='topic');
-  const roots=topicNodes.filter(t=>!scopeKeys.has(model.graph.parent.get(t.key)));
-  // If there is only 1 root wrapper topic (e.g. a single subject root), expand to its immediate child topics for better granularity!
-  let domains=roots;
-  if(roots.length===1){
-    const kids=(model.graph.children.get(roots[0].key)??[]).map(k=>model.byKey.get(k)).filter(n=>n&&n.node_kind==='topic');
-    if(kids.length>=2)domains=kids;
-  }else if(roots.length===0){
-    // Fallback: group by level_path[0]
-    const byName=new Map();
-    for(const kp of kpNodes){
-      const name=kp.level_path?.[0]??SUBJECTS[subject]??subject;
-      if(!byName.has(name))byName.set(name,{key:`virtual:${name}`,name,kps:[],subtopics:new Set()});
-      byName.get(name).kps.push(kp);
+/**
+ * Nested Subject Multi-Stage Treemap (L1: Subject -> Stages -> Level-1 Topics -> Hub preview)
+ */
+function buildSubjectTreemapHtml(idx,model,subject){
+  const sObj=idx.subjectById.get(subject);
+  if(!sObj)return'';
+  const p=sObj.palette;
+  const STAGE_W=163,STAGE_H=100;
+  const stageBoxes=squarifyPct(sObj.stages.map(st=>({...st,weight:Math.pow(st.concepts,0.85)})),STAGE_W,STAGE_H);
+  const html=stageBoxes.map(stb=>{
+    const sr=stb.rect;
+    const sPhysW=STAGE_W*sr.w/100;
+    const sPhysH=Math.max(8,STAGE_H*sr.h/100-4.5);
+    const roots=idx.getDisplayRoots(subject,stb.stage);
+    const maxTiles=14;
+    const shownRoots=roots.length>maxTiles?roots.slice(0,maxTiles-1):roots;
+    const overflowRoots=roots.length>maxTiles?roots.slice(maxTiles-1):[];
+    const tileItems=shownRoots.map(r=>({node:r,weight:Math.pow(Math.max(1,idx.kpCountByKey.get(r.key)??1),0.78)}));
+    if(overflowRoots.length){
+      const restKps=overflowRoots.reduce((s,r)=>s+(idx.kpCountByKey.get(r.key)??1),0);
+      const minW=Math.min(...tileItems.map(t=>t.weight));
+      tileItems.push({node:{key:`__more:${subject}:${stb.stage}`,name:`其余 ${overflowRoots.length} 主题`,node_kind:'more',_cnt:restKps,_items:overflowRoots},weight:Math.max(4,minW*0.92)});
     }
-    return{
-      domains:[...byName.values()].map(d=>({...d,hubs:d.kps.slice().sort((a,b)=>degree(model,b.key)-degree(model,a.key)).slice(0,6),subtopicCount:0})),
-      domainEdges:new Map(),
-      incomingStages:new Map(),
-      outgoingStages:new Map(),
-      totalKps:kpNodes.length,
-      totalTopics:topicNodes.length
-    };
-  }
+    const topicBoxes=squarifyPct(tileItems,sPhysW,sPhysH);
+    const inner=topicBoxes.map(tb=>{
+      const tr=tb.rect;
+      const isMore=tb.node.node_kind==='more';
+      const kpCnt=isMore?tb.node._cnt:(idx.kpCountByKey.get(tb.node.key)??1);
+      const tPhysW=sPhysW*tr.w/100;
+      const tPhysH=sPhysH*tr.h/100;
+      const isTopic=tb.node.node_kind==='topic';
+      const maxPills=!isMore&&tPhysW>=20&&tPhysH>=11.5?(tPhysW>=34&&tPhysH>=16?6:4):(!isMore&&tPhysW>=15&&tPhysH>=9.5?2:0);
+      const children=isMore?(tb.node._items??[]).slice(0,4):(maxPills?(idx.childrenInScope.get(tb.node.key)??[]).slice(0,maxPills):[]);
+      const pillsHtml=children.length?`<div class="tm-pills">${children.map(ch=>`<button type="button" class="tm-pill" ${ch.node_kind==='topic'?`data-open-topic="${esc(ch.key)}"`:`data-ov-concept="${esc(ch.key)}"`}>${esc(ch.name)}</button>`).join('')}</div>`:'';
+      const openAttr=isMore?`data-open-subject="${esc(subject)}" data-open-stage="${esc(stb.stage)}"`:(isTopic?`data-open-topic="${esc(tb.node.key)}"`:`data-ov-concept="${esc(tb.node.key)}"`);
+      return`<div class="tm-topic-cell" style="left:${tr.x.toFixed(2)}%;top:${tr.y.toFixed(2)}%;width:${tr.w.toFixed(2)}%;height:${tr.h.toFixed(2)}%">
+        <div class="tm-topic-card${isMore?' is-more-tile':''}">
+          <button type="button" class="tm-topic-btn" ${openAttr} title="${esc(tb.node.name)}（${kpCnt} 知识点）">
+            <strong>${esc(tb.node.name)}</strong>
+            <em>${kpCnt}</em>
+          </button>
+          ${pillsHtml}
+        </div>
+      </div>`;
+    }).join('');
+    return`<section class="tm-group tm-stage-box" style="left:${sr.x.toFixed(2)}%;top:${sr.y.toFixed(2)}%;width:${sr.w.toFixed(2)}%;height:${sr.h.toFixed(2)}%;--grp-color:${p.bg}">
+      <div class="tm-group-card">
+        <header class="tm-group-head clickable" data-open-subject="${esc(subject)}" data-open-stage="${esc(stb.stage)}">
+          <strong><i class="tm-grp-dot" style="background:${p.bg}"></i>${esc(STAGES[stb.stage])}</strong>
+          <span>${num(stb.concepts)} 知识点 · 进入学段 ↗</span>
+        </header>
+        <div class="tm-group-body">${inner}</div>
+      </div>
+    </section>`;
+  }).join('');
+  return`<div class="tm-canvas meso">${html}</div>`;
+}
 
-  // Assign every knowledge_point in scope to its domain ancestor
-  const domainKeySet=new Set(domains.map(d=>d.key));
-  const domainMap=new Map(domains.map(d=>[d.key,{key:d.key,name:d.name,kps:[],subtopics:new Set()}]));
-  const kpToDomain=new Map();
-  const orphanKps=[];
-
-  for(const kp of kpNodes){
-    let cur=model.graph.parent.get(kp.key),found=null,depthGuard=0;
-    while(cur&&depthGuard++<12){
-      if(domainKeySet.has(cur)){found=cur;break;}
-      const node=model.byKey.get(cur);
-      if(node?.node_kind==='topic'&&cur!==kp.key)cur=model.graph.parent.get(cur);
-      else cur=model.graph.parent.get(cur);
+/**
+ * Nested Stage/Topic Hierarchy Treemap (L2: Level-1 Topics -> Level-2 Subtopics -> Concept Capsules!)
+ */
+function buildNestedScopeTreemapHtml(idx,model,subject,stage,focusTopicKey=null){
+  const p=paletteOf(subject);
+  let containers=[];
+  if(focusTopicKey){
+    const focusNode=model.byKey.get(focusTopicKey);
+    if(!focusNode)return'<div class="empty-state">未找到该主题</div>';
+    const kids=idx.childrenInScope.get(focusTopicKey)??[];
+    const subTopics=kids.filter(k=>k.node_kind==='topic');
+    const directKps=kids.filter(k=>k.node_kind!=='topic');
+    if(subTopics.length){
+      containers=subTopics.map(st=>({node:st,weight:Math.max(1,idx.kpCountByKey.get(st.key)??1)}));
+      if(directKps.length)containers.push({node:{key:`__direct:${focusTopicKey}`,name:'直属核心知识点',node_kind:'virtual',_kps:directKps},weight:directKps.length});
+    }else{
+      // Leaf-only topic: render clean structured concept constellation grid directly!
+      const allKps=idx.collectLeafKps(focusTopicKey).sort((a,b)=>degree(model,b.key)-degree(model,a.key));
+      return`<div class="topic-leaf-view" style="--dom-accent:${p.bg}">
+        <div class="tlv-head">
+          <div><span class="eyebrow">TOPIC CONCEPTS</span><h3>${esc(focusNode.name)} · 全部 ${num(allKps.length)} 个知识点</h3></div>
+          <span class="tlv-hint">按先修关联度排序 · 点击任意卡片进入关系图谱与讲解</span>
+        </div>
+        <div class="tlv-grid">${allKps.map(kp=>{
+          const pre=model.graph.prerequisites.get(kp.key)?.length??0;
+          const post=model.graph.successors.get(kp.key)?.length??0;
+          return`<button type="button" class="tlv-card" data-ov-concept="${esc(kp.key)}">
+            <strong>${esc(kp.name)}</strong>
+            <span>${pre} 前置 · ${post} 后继${kp.grade_band?` · ${esc(kp.grade_band)}年级`:''}</span>
+          </button>`;
+        }).join('')}</div>
+      </div>`;
     }
-    if(found){
-      domainMap.get(found).kps.push(kp);
-      kpToDomain.set(kp.key,found);
-      const pKey=model.graph.parent.get(kp.key);
-      if(pKey&&pKey!==found&&scopeKeys.has(pKey))domainMap.get(found).subtopics.add(pKey);
-    }else orphanKps.push(kp);
-  }
-  if(orphanKps.length){
-    domainMap.set('__other',{key:'__other',name:'其他核心概念',kps:orphanKps,subtopics:new Set()});
-    for(const kp of orphanKps)kpToDomain.set(kp.key,'__other');
+  }else{
+    const roots=idx.getDisplayRoots(subject,stage);
+    containers=roots.map(r=>({node:r,weight:Math.pow(Math.max(1,idx.kpCountByKey.get(r.key)??1),0.82)}));
   }
 
-  // Count real PREREQUISITE edges between domains & across stages
-  const domainEdges=new Map(); // "d1->d2" -> count
-  const incomingStages=new Map(); // "subject/stage" -> count
-  const outgoingStages=new Map(); // "subject/stage" -> count
-  let internalPrereq=0;
+  const STAGE_W=163,STAGE_H=100;
+  const boxes=squarifyPct(containers,STAGE_W,STAGE_H);
+  const html=boxes.map(box=>{
+    const r=box.rect;
+    const dPhysW=STAGE_W*r.w/100;
+    const dPhysH=Math.max(8,STAGE_H*r.h/100-4.5);
+    const node=box.node;
+    const isVirtual=node.node_kind==='virtual';
+    const kpCnt=isVirtual?node._kps.length:(idx.kpCountByKey.get(node.key)??1);
+    const children=isVirtual?node._kps:(idx.childrenInScope.get(node.key)??[]);
+    const subTopics=children.filter(c=>c.node_kind==='topic');
+    const directKps=children.filter(c=>c.node_kind!=='topic');
 
+    let bodyHtml='';
+    if(subTopics.length&&dPhysW>=24&&dPhysH>=15){
+      const subItems=subTopics.map(st=>({node:st,weight:Math.pow(Math.max(1,idx.kpCountByKey.get(st.key)??1),0.72)}));
+      if(directKps.length===1){
+        subItems.push({node:directKps[0],weight:Math.pow(2.4,0.72)});
+      }else if(directKps.length>1){
+        const label=directKps.length<=2?directKps.map(k=>k.name).join(' · '):'直属概念';
+        subItems.push({node:{key:`__d:${node.key}`,name:label,node_kind:'virtual',_kps:directKps},weight:Math.pow(Math.max(2,directKps.length),0.72)});
+      }
+      const subBoxes=squarifyPct(subItems,dPhysW,dPhysH);
+      bodyHtml=subBoxes.map(sb=>{
+        const sr=sb.rect,sn=sb.node;
+        const sPhysW=dPhysW*sr.w/100,sPhysH=dPhysH*sr.h/100;
+        if(sn.node_kind!=='topic'&&sn.node_kind!=='virtual'){
+          const pre=model.graph.prerequisites.get(sn.key)?.length??0;
+          const post=model.graph.successors.get(sn.key)?.length??0;
+          return`<div class="tm-subtopic" style="left:${sr.x.toFixed(2)}%;top:${sr.y.toFixed(2)}%;width:${sr.w.toFixed(2)}%;height:${sr.h.toFixed(2)}%">
+            <button type="button" class="tm-sub-card is-direct-kp" data-ov-concept="${esc(sn.key)}" title="直接查看知识点「${esc(sn.name)}」">
+              <strong class="tm-dk-name"><i style="background:${p.bg}"></i>${esc(sn.name)}</strong>
+              <em class="tm-dk-meta">${pre} 前置 · ${post} 后继 ↗</em>
+            </button>
+          </div>`;
+        }
+        const sIsVirt=sn.node_kind==='virtual';
+        const sKps=sIsVirt?sn._kps:idx.collectLeafKps(sn.key).sort((a,b)=>degree(model,b.key)-degree(model,a.key));
+        const maxShow=(sPhysW>=20&&sPhysH>=11)?(sPhysW>=42&&sPhysH>=20?10:sPhysW>=28&&sPhysH>=15?7:4):(sPhysW>=16&&sPhysH>=8.5?3:0);
+        const kpsHtml=maxShow?`<div class="tm-kp-wrap">${sKps.slice(0,maxShow).map(kp=>`<button type="button" class="tm-kp-chip" data-ov-concept="${esc(kp.key)}" title="${esc(kp.name)}（${degree(model,kp.key)} 关联）">${esc(kp.name)}</button>`).join('')}${sKps.length>maxShow?`<button type="button" class="tm-kp-more" ${sIsVirt?'':`data-open-topic="${esc(sn.key)}"`}>+${sKps.length-maxShow}</button>`:''}</div>`:`<div class="tm-sub-cta">${sIsVirt?`${sKps.length} 概念`:'点击展开 ↗'}</div>`;
+        return`<div class="tm-subtopic" style="left:${sr.x.toFixed(2)}%;top:${sr.y.toFixed(2)}%;width:${sr.w.toFixed(2)}%;height:${sr.h.toFixed(2)}%">
+          <div class="tm-sub-card">
+            <button type="button" class="tm-sub-head" ${sIsVirt?'disabled':`data-open-topic="${esc(sn.key)}"`} title="聚焦子主题「${esc(sn.name)}」（${sKps.length} 知识点）">
+              <b>${esc(sn.name)}</b><em>${sKps.length}</em>
+            </button>
+            ${kpsHtml}
+          </div>
+        </div>`;
+      }).join('');
+    }else{
+      const leafKps=isVirtual?node._kps:idx.collectLeafKps(node.key).sort((a,b)=>degree(model,b.key)-degree(model,a.key));
+      const maxShow=(dPhysW>=34&&dPhysH>=16)?10:(dPhysW>=24&&dPhysH>=11)?6:(dPhysW>=16&&dPhysH>=8)?3:0;
+      bodyHtml=maxShow?`<div class="tm-leaf-box"><div class="tm-kp-wrap">${leafKps.slice(0,maxShow).map(kp=>`<button type="button" class="tm-kp-chip" data-ov-concept="${esc(kp.key)}">${esc(kp.name)}</button>`).join('')}${leafKps.length>maxShow?`<button type="button" class="tm-kp-more" ${isVirtual?'':`data-open-topic="${esc(node.key)}"`}>全部 ${leafKps.length} ›</button>`:''}</div></div>`:`<div class="tm-leaf-box"><button type="button" class="tm-kp-more" ${isVirtual?'':`data-open-topic="${esc(node.key)}"`}>展开 ${leafKps.length} 知识点 ↗</button></div>`;
+    }
+
+    return`<section class="tm-group tm-domain-box" style="left:${r.x.toFixed(2)}%;top:${r.y.toFixed(2)}%;width:${r.w.toFixed(2)}%;height:${r.h.toFixed(2)}%;--grp-color:${p.bg}">
+      <div class="tm-group-card">
+        <header class="tm-group-head${isVirtual?'':' clickable'}" ${isVirtual?'':`data-open-topic="${esc(node.key)}"`}>
+          <strong><i class="tm-grp-dot" style="background:${p.bg}"></i>${esc(node.name)}</strong>
+          <span>${num(kpCnt)} 知识点${subTopics.length?` · ${subTopics.length} 子主题`:''}${isVirtual?'':' ↗'}</span>
+        </header>
+        <div class="tm-group-body">${bodyHtml}</div>
+      </div>
+    </section>`;
+  }).join('');
+
+  return`<div class="tm-canvas meso">${html}</div>`;
+}
+
+function buildTopicFlowHtml(idx,model,subject,stage){
+  const p=paletteOf(subject);
+  const roots=idx.getDisplayRoots(subject,stage).filter(r=>r.node_kind==='topic');
+  const scopeKeys=new Set((idx.nodesByScope.get(`${subject}/${stage}`)??[]).map(n=>n.key));
+  const kpToRoot=new Map();
+  for(const r of roots){
+    for(const kp of idx.collectLeafKps(r.key))kpToRoot.set(kp.key,r.key);
+  }
+  const domainEdges=new Map(),inSt=new Map(),outSt=new Map();
   for(const e of model.edges){
     if(e.type!=='PREREQUISITE')continue;
     const a=model.nodes[e.from],b=model.nodes[e.to];
     if(!a||!b)continue;
-    const aIn=a.subject===subject&&a.stage===stage;
-    const bIn=b.subject===subject&&b.stage===stage;
+    const aIn=scopeKeys.has(a.key),bIn=scopeKeys.has(b.key);
     if(aIn&&bIn){
-      internalPrereq++;
-      const da=kpToDomain.get(a.key),db=kpToDomain.get(b.key);
-      if(da&&db&&da!==db){
-        const k=`${da}->${db}`;
-        domainEdges.set(k,(domainEdges.get(k)??0)+1);
-      }
+      const da=kpToRoot.get(a.key),db=kpToRoot.get(b.key);
+      if(da&&db&&da!==db)domainEdges.set(`${da}->${db}`,(domainEdges.get(`${da}->${db}`)??0)+1);
     }else if(!aIn&&bIn){
-      const sk=`${a.subject}/${a.stage}`;
-      incomingStages.set(sk,(incomingStages.get(sk)??0)+1);
+      const k=`${a.subject}/${a.stage}`;inSt.set(k,(inSt.get(k)??0)+1);
     }else if(aIn&&!bIn){
-      const sk=`${b.subject}/${b.stage}`;
-      outgoingStages.set(sk,(outgoingStages.get(sk)??0)+1);
+      const k=`${b.subject}/${b.stage}`;outSt.set(k,(outSt.get(k)??0)+1);
     }
   }
+  const bridgesHtml=`<div class="meso-bridges">
+    ${[...inSt.entries()].sort((a,b)=>b[1]-a[1]).slice(0,4).map(([sk,c])=>{const[su,st]=sk.split('/');return`<button type="button" class="stage-bridge in" data-open-subject="${esc(su)}" data-open-stage="${esc(st)}">← 上游：${esc(SUBJECTS[su]??su)}·${esc(STAGES[st]??st)}（${c} 先修）</button>`;}).join('')}
+    ${[...outSt.entries()].sort((a,b)=>b[1]-a[1]).slice(0,4).map(([sk,c])=>{const[su,st]=sk.split('/');return`<button type="button" class="stage-bridge out" data-open-subject="${esc(su)}" data-open-stage="${esc(st)}">下游：${esc(SUBJECTS[su]??su)}·${esc(STAGES[st]??st)}（${c} 后继）→</button>`;}).join('')}
+  </div>`;
 
-  // Order domains roughly by net prerequisite flow (in-weight minus out-weight) then concept count
-  const inFlow=new Map(),outFlow=new Map();
-  for(const [k,cnt]of domainEdges){
-    const [a,b]=k.split('->');
-    outFlow.set(a,(outFlow.get(a)??0)+cnt);
-    inFlow.set(b,(inFlow.get(b)??0)+cnt);
-  }
-  const domainList=[...domainMap.values()].filter(d=>d.kps.length>0).map(d=>{
-    const sortedKps=d.kps.slice().sort((a,b)=>degree(model,b.key)-degree(model,a.key)||a.name.localeCompare(b.name,'zh'));
-    return{
-      key:d.key,
-      name:d.name,
-      kps:sortedKps,
-      hubs:sortedKps.slice(0,6),
-      subtopicCount:d.subtopics.size,
-      inFlow:inFlow.get(d.key)??0,
-      outFlow:outFlow.get(d.key)??0
-    };
-  }).sort((a,b)=>(a.inFlow-a.outFlow)-(b.inFlow-b.outFlow)||b.kps.length-a.kps.length);
-
-  return{domains:domainList,domainEdges,incomingStages,outgoingStages,internalPrereq,totalKps:kpNodes.length,totalTopics:topicNodes.length};
-}
-
-function buildTopicFlowSvg(topicData,palette){
-  const domains=topicData.domains.slice(0,12);
-  if(domains.length<=1)return'';
-  const W=1120;
-  // Arrange domains in 1 or 2 crisp horizontal tiers
-  const perRow=domains.length<=5?domains.length:Math.ceil(domains.length/2);
-  const rows=Math.ceil(domains.length/perRow);
-  const H=rows===1?168:276;
-  const padX=70,usableW=W-padX*2;
-  const cardW=Math.min(184,Math.max(128,Math.floor(usableW/perRow)-18));
-  const cardH=56;
+  const domains=roots.slice(0,14);
+  if(domains.length<=1)return`<div class="flow-panel">${bridgesHtml}<div class="empty-state">本学段暂无跨主题拓扑流，请切回「层级嵌套图」浏览全部知识点。</div></div>`;
+  const W=1120,perRow=domains.length<=5?domains.length:Math.ceil(domains.length/2),rows=Math.ceil(domains.length/perRow);
+  const H=rows===1?200:310,cardW=Math.min(184,Math.max(126,Math.floor((W-120)/perRow)-18)),cardH=58;
   const pos=new Map();
-
-  domains.forEach((d,idx)=>{
-    const r=Math.floor(idx/perRow);
-    const col=idx%perRow;
-    const rowCount=r===rows-1?domains.length-r*perRow:perRow;
-    const rowTotalW=rowCount*cardW+(rowCount-1)*20;
-    const startX=(W-rowTotalW)/2;
-    const x=startX+col*(cardW+20)+cardW/2;
-    const y=rows===1?90:(r===0?72:198);
-    pos.set(d.key,{...d,x,y,w:cardW,h:cardH,r});
+  domains.forEach((d,i)=>{
+    const r=Math.floor(i/perRow),col=i%perRow,rowCnt=r===rows-1?domains.length-r*perRow:perRow;
+    const x=(W-(rowCnt*cardW+(rowCnt-1)*18))/2+col*(cardW+18)+cardW/2;
+    const y=rows===1?105:(r===0?82:222);
+    pos.set(d.key,{node:d,x,y,w:cardW,h:cardH,r,cnt:idx.kpCountByKey.get(d.key)??0});
   });
-
-  // Curved prerequisite ribbons between domains
   const arcs=[];
-  for(const [k,cnt]of topicData.domainEdges.entries()){
-    const [aK,bK]=k.split('->');
-    const a=pos.get(aK),b=pos.get(bK);
+  for(const [k,cnt]of domainEdges){
+    const [ak,bk]=k.split('->');
+    const a=pos.get(ak),b=pos.get(bk);
     if(!a||!b)continue;
-    const sw=Math.min(4.2,1.2+Math.log2(cnt+1)*0.75);
-    let dPath;
-    if(a.r===b.r){
-      const dir=b.x>a.x?1:-1;
-      const arch=a.r===0?-34:36;
-      const midX=(a.x+b.x)/2;
-      const sy=a.y+(a.r===0?-a.h/2:a.h/2);
-      const ey=b.y+(b.r===0?-b.h/2:b.h/2);
-      dPath=`M${a.x+dir*10} ${sy} Q${midX} ${sy+arch} ${b.x-dir*10} ${ey}`;
-    }else{
-      const sy=a.r<b.r?a.y+a.h/2:a.y-a.h/2;
-      const ey=a.r<b.r?b.y-b.h/2:b.y+b.h/2;
-      const midY=(sy+ey)/2;
-      dPath=`M${a.x} ${sy} C${a.x} ${midY} ${b.x} ${midY} ${b.x} ${ey}`;
-    }
-    arcs.push(`<path class="tf-arc" data-from="${esc(aK)}" data-to="${esc(bK)}" d="${dPath}" fill="none" stroke="${palette.bg}" stroke-width="${sw.toFixed(1)}" stroke-opacity="0.34" marker-end="url(#tf-arrow)"/>`);
+    const sw=Math.min(4.2,1.3+Math.log2(cnt+1)*0.8);
+    const d=a.r===b.r
+      ?`M${a.x} ${a.y+(a.r===0?-a.h/2:a.h/2)} Q${(a.x+b.x)/2} ${a.y+(a.r===0?-a.h/2-38:a.h/2+38)} ${b.x} ${b.y+(b.r===0?-b.h/2:b.h/2)}`
+      :`M${a.x} ${a.r<b.r?a.y+a.h/2:a.y-a.h/2} C${a.x} ${(a.y+b.y)/2} ${b.x} ${(a.y+b.y)/2} ${b.x} ${a.r<b.r?b.y-b.h/2:b.y+b.h/2}`;
+    arcs.push(`<path d="${d}" fill="none" stroke="${p.bg}" stroke-width="${sw.toFixed(1)}" stroke-opacity="0.38" marker-end="url(#tf-arr)"/>`);
   }
-
-  const nodes=[...pos.values()].map(n=>{
-    const shortName=n.name.length>11?n.name.slice(0,10)+'…':n.name;
-    return`<g class="tf-node" data-domain-jump="${esc(n.key)}" role="button" tabindex="0">
-      <rect x="${(n.x-n.w/2).toFixed(1)}" y="${(n.y-n.h/2).toFixed(1)}" width="${n.w}" height="${n.h}" rx="12" fill="#fffefa" stroke="${palette.bg}" stroke-opacity="0.35" stroke-width="1.4"/>
-      <rect x="${(n.x-n.w/2).toFixed(1)}" y="${(n.y-n.h/2).toFixed(1)}" width="5" height="${n.h}" rx="2.5" fill="${palette.bg}"/>
-      <text x="${(n.x-n.w/2+15).toFixed(1)}" y="${(n.y-4).toFixed(1)}" class="tf-title">${esc(shortName)}</text>
-      <text x="${(n.x-n.w/2+15).toFixed(1)}" y="${(n.y+15).toFixed(1)}" class="tf-meta">${num(n.kps.length)} 知识点${n.outFlow?` · →${n.outFlow}`:''}</text>
+  const cards=[...pos.values()].map(n=>{
+    const name=n.node.name.length>11?n.node.name.slice(0,10)+'…':n.node.name;
+    return`<g class="tf-node" data-open-topic="${esc(n.node.key)}" role="button" tabindex="0">
+      <rect x="${(n.x-n.w/2).toFixed(1)}" y="${(n.y-n.h/2).toFixed(1)}" width="${n.w}" height="${n.h}" rx="11" fill="#fffefa" stroke="${p.bg}" stroke-opacity="0.38" stroke-width="1.4"/>
+      <rect x="${(n.x-n.w/2).toFixed(1)}" y="${(n.y-n.h/2).toFixed(1)}" width="5" height="${n.h}" rx="2.5" fill="${p.bg}"/>
+      <text x="${(n.x-n.w/2+15).toFixed(1)}" y="${(n.y-4).toFixed(1)}" class="tf-title">${esc(name)}</text>
+      <text x="${(n.x-n.w/2+15).toFixed(1)}" y="${(n.y+15).toFixed(1)}" class="tf-meta">${num(n.cnt)} 知识点 · 聚焦 ↗</text>
     </g>`;
   }).join('');
 
-  return`<div class="topic-flow-card">
-    <div class="tf-head">
-      <div><span class="eyebrow">TOPIC ARCHITECTURE</span><h3>主题域拓扑与先修流向</h3></div>
-      <span class="tf-hint">点击任意主题卡片定位至下方枢纽知识点</span>
-    </div>
-    <svg class="topic-flow-svg" viewBox="0 0 ${W} ${H}" role="group" aria-label="学科主题域拓扑流向图">
-      <defs>
-        <marker id="tf-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
-          <path d="M1 1.5L8.5 5L1 8.5Q3 5 1 1.5Z" fill="${palette.bg}" opacity="0.65"/>
-        </marker>
-      </defs>
-      <g>${arcs.join('')}</g>
-      <g>${nodes}</g>
+  return`<div class="flow-panel">
+    ${bridgesHtml}
+    <svg class="topic-flow-svg" viewBox="0 0 ${W} ${H}">
+      <defs><marker id="tf-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M1 1.5L8.5 5L1 8.5Q3 5 1 1.5Z" fill="${p.bg}" opacity="0.7"/></marker></defs>
+      ${arcs.join('')}${cards}
     </svg>
   </div>`;
 }
 
-export function createOverviewController({container,model,manifest,getResources,getCoverCatalog,getCatalogLabels,onOpenConcept,onOpenSubject,onOpenOverview}){
-  const atlas=computeAtlasData(model,manifest);
-  let activeGroup='all';
-  let currentMode='macro'; // 'macro' | 'meso'
-  let currentSubject=null;
-  let currentStage=null;
+export function createOverviewController({
+  spineEl,zoomBarEl,stageEl,
+  model,manifest,
+  getResources,getCoverCatalog,getCatalogLabels,
+  onOpenConcept,onOpenSubject,onOpenTopic,onOpenOverview,onToggleSpine
+}){
+  const idx=buildHierarchyIndex(model,manifest);
+  let state={
+    mode:'macro',        // 'macro' | 'subject' | 'stage' | 'topic' | 'concept'
+    macroView:'treemap', // 'treemap' | 'constellation'
+    mesoView:'treemap',  // 'treemap' | 'flow' | 'books'
+    subject:null,
+    stage:null,
+    topicKey:null,
+    conceptKey:null
+  };
   let shelfBooks=[];
 
-  function renderMacro(){
-    currentMode='macro';
-    currentSubject=null;
-    currentStage=null;
-    const svTotal=manifest.sourceViews?.counts?.source_views??0;
-    const svCat=manifest.sourceViews?.counts?.with_catalog??0;
-    const c=manifest.counts??{};
-    const totalStandards=manifest.counts?.standard_items??6617;
-
-    const groupPills=[{id:'all',label:'全部 18 学科'},...GROUPS.map(g=>({id:g.id,label:g.label}))].map(g=>
-      `<button type="button" class="ov-pill${activeGroup===g.id?' active':''}" data-ov-group="${esc(g.id)}">${esc(g.label)}</button>`
-    ).join('');
-
-    const quickPicks=[
-      {subj:'mathematics',stage:'junior',label:'数学 · 小学→大学全链路'},
-      {subj:'physics',stage:'senior',label:'物理 · 力学与电磁学'},
-      {subj:'information-technology',stage:'senior',label:'信息技术 · 数据与算法'},
-      {subj:'japanese',stage:'junior',label:'日语 · 全套 8 册教材'},
-      {subj:'biology',stage:'senior',label:'生物 · 分子与遗传'}
-    ].map(q=>`<button type="button" class="ov-quick" data-open-subject="${q.subj}" data-open-stage="${q.stage}"><i style="background:${paletteOf(q.subj).bg}"></i>${esc(q.label)} ↗</button>`).join('');
-
-    const cards=atlas.subjects.map(s=>{
-      const stagePills=s.stages.map(st=>
-        `<button type="button" class="sc-stage-btn" data-open-subject="${esc(s.subject)}" data-open-stage="${esc(st.stage)}" title="${esc(s.label)} · ${esc(STAGES[st.stage])}（${st.concepts} 知识点）">${STAGE_SHORT[st.stage]} <span>${st.concepts}</span></button>`
-      ).join('');
-      const barSegs=s.stages.map((st,i)=>{
-        const pct=Math.max(8,Math.round(st.concepts/Math.max(1,s.concepts)*100));
-        const op=(0.45+i*0.18).toFixed(2);
-        return`<span style="width:${pct}%;background:${s.palette.bg};opacity:${op}" title="${esc(STAGES[st.stage])}: ${st.concepts}"></span>`;
-      }).join('');
-      const bestStage=s.stages.slice().sort((a,b)=>b.concepts-a.concepts)[0]?.stage??s.stages[0].stage;
-      return`<article class="subject-card" style="--sc-accent:${s.palette.bg}">
-        <div class="sc-top" data-open-subject="${esc(s.subject)}" data-open-stage="${esc(bestStage)}" role="button" tabindex="0">
-          <div>
-            <h3>${esc(s.label)}</h3>
-            <span class="sc-slug">${esc(s.subject)}</span>
-          </div>
-          <strong class="sc-count">${num(s.concepts)}<small>知识点</small></strong>
-        </div>
-        <div class="sc-bar" aria-hidden="true">${barSegs}</div>
-        <div class="sc-foot">
-          <div class="sc-stages">${stagePills}</div>
-          <span class="sc-meta">${num(s.prerequisites)} 先修</span>
-        </div>
-      </article>`;
-    }).join('');
-
-    container.innerHTML=`
-      <section class="ov-hero">
-        <div class="ov-hero-left">
-          <div class="eyebrow">OPEN EDUCATION KNOWLEDGE ATLAS · v${esc(manifest.version)}</div>
-          <h1>从全学科星图，钻入每一个知识点<span>.</span></h1>
-          <p class="ov-lead">涵盖中国小学、初中、高中与大学 <strong>18 个学科</strong>，将国家课标、先修依赖与多版本教材编排连为一体。悬停星图洞察跨学段脉络，点击任意学科或学段逐层展开。</p>
-          <div class="ov-metrics">
-            <span><strong>${num(c.knowledge_points)}</strong> 知识点</span>
-            <span><strong>${num(c.prerequisite_edges)}</strong> 先修关系</span>
-            <span><strong>${num(totalStandards)}</strong> 课标与主题</span>
-            <span><strong>${num(svTotal||c.textbooks)}</strong> 教材卷册<small>（${num(svCat)} 册已析目录）</small></span>
-          </div>
-        </div>
-        <div class="ov-hero-search">
-          <label class="ov-search-box">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
-            <input id="ov-search-input" type="search" placeholder="直接搜索知识点、主题或别名（如：分数、勾股定理、动量）" autocomplete="off">
-            <kbd>/</kbd>
-          </label>
-          <div id="ov-search-drop" class="ov-search-drop" hidden></div>
-          <div class="ov-quick-row">
-            <span class="ov-quick-lbl">精选视角</span>
-            ${quickPicks}
-          </div>
-        </div>
-      </section>
-
-      <section class="ov-constellation-card">
-        <div class="ov-card-head">
-          <div>
-            <span class="eyebrow">01 / MACRO CONSTELLATION</span>
-            <h2>18 学科 × 4 学段跨学段知识星图</h2>
-          </div>
-          <div class="ov-pills">${groupPills}</div>
-        </div>
-        <div class="ov-const-wrap" id="ov-const-wrap">
-          ${buildConstellationSvg(atlas,activeGroup)}
-          <div id="ov-const-tip" class="ov-const-tip" hidden></div>
-        </div>
-        <div class="ov-const-foot">
-          <span>圆圈面积 = 知识点规模 · 弧线 = 真实跨学段先修流向 · 悬停高亮单学科成长脉络，点击任意节点钻入学科主题图谱</span>
-          <a href="student-demo.html" class="ov-sim-link">切换到学生模拟器（18 学科掌握热图）↗</a>
-        </div>
-      </section>
-
-      <section class="ov-subjects-section">
-        <div class="ov-card-head">
-          <div>
-            <span class="eyebrow">02 / DISCIPLINE DIRECTORY</span>
-            <h2>按学科进入宏观图谱</h2>
-          </div>
-          <span class="ov-sub-hint">点击卡片进入该学科全景，或点击「小 / 初 / 高 / 大」直达对应学段</span>
-        </div>
-        <div class="subject-grid">${cards}</div>
-      </section>
-    `;
-    bindMacroEvents();
+  function ancestryOf(key){
+    const chain=[];
+    let cur=key,guard=0;
+    while(cur&&guard++<12){
+      const n=model.byKey.get(cur);
+      if(!n)break;
+      chain.unshift(n);
+      cur=model.graph.parent.get(cur);
+    }
+    return chain;
   }
 
-  function bindMacroEvents(){
-    // Filter discipline groups
-    for(const btn of container.querySelectorAll('[data-ov-group]')){
-      btn.onclick=()=>{
-        activeGroup=btn.dataset.ovGroup;
-        for(const b of container.querySelectorAll('[data-ov-group]'))b.classList.toggle('active',b===btn);
-        const wrap=container.querySelector('#ov-const-wrap');
-        const tip=container.querySelector('#ov-const-tip');
-        wrap.innerHTML=buildConstellationSvg(atlas,activeGroup);
-        wrap.appendChild(tip);
-        bindConstellationHover();
-      };
+  /**
+   * Persistent Left Hierarchy Spine — synchronized across ALL zoom levels (L0 -> L1 -> L2 -> L3)!
+   */
+  function renderSpine(){
+    if(!spineEl)return;
+    const activeKey=state.conceptKey||state.topicKey;
+    const ancSet=new Set(activeKey?ancestryOf(activeKey).map(n=>n.key):[]);
+
+    const renderTreeBranch=(node,depth=0,idxInParent=0,siblingCount=1)=>{
+      const isTopic=node.node_kind==='topic';
+      const isCur=node.key===activeKey;
+      const kids=idx.childrenInScope.get(node.key)??[];
+      if(!isTopic||!kids.length){
+        return`<button type="button" class="sp-leaf${isCur?' active':''}" data-ov-concept="${esc(node.key)}" title="${esc(node.name)}"><i class="sp-dot"></i><span>${esc(node.name)}</span></button>`;
+      }
+      const isOpen=ancSet.has(node.key)||(state.mode==='stage'&&depth===0&&(siblingCount<=4||idxInParent<2));
+      const cnt=idx.kpCountByKey.get(node.key)??0;
+      return`<details class="sp-branch${isCur?' cur-branch':''}" ${isOpen?'open':''}>
+        <summary>
+          <span class="sp-caret" aria-hidden="true">▸</span>
+          <button type="button" class="sp-topic-link${node.key===state.topicKey?' active':''}" data-open-topic="${esc(node.key)}">${esc(node.name)}</button>
+          <em class="sp-cnt">${cnt}</em>
+        </summary>
+        <div class="sp-kids">${kids.slice(0,80).map((c,ci)=>renderTreeBranch(c,depth+1,ci,kids.length)).join('')}${kids.length>80?`<div class="sp-more">其余 ${kids.length-80} 项…</div>`:''}</div>
+      </details>`;
+    };
+
+    const groupsHtml=idx.groups.map(g=>{
+      const subsHtml=g.subjects.map(s=>{
+        const isSubjActive=state.subject===s.subject;
+        const stagesHtml=isSubjActive?`<div class="sp-stages">${s.stages.map(st=>{
+          const isStActive=isSubjActive&&state.stage===st.stage;
+          const displayRoots=isStActive?idx.getDisplayRoots(s.subject,st.stage):[];
+          const topicsHtml=isStActive?`<div class="sp-topics">${displayRoots.map((r,ri)=>renderTreeBranch(r,0,ri,displayRoots.length)).join('')}</div>`:'';
+          return`<div class="sp-stage-wrap">
+            <button type="button" class="sp-stage-btn${isStActive&&!state.topicKey&&!state.conceptKey?' active':''}${isStActive?' in-path':''}" data-open-subject="${esc(s.subject)}" data-open-stage="${esc(st.stage)}">
+              <span>${esc(STAGES[st.stage])}</span><em>${st.concepts}</em>
+            </button>
+            ${topicsHtml}
+          </div>`;
+        }).join('')}</div>`:'';
+
+        return`<div class="sp-subj-wrap${isSubjActive?' expanded':''}">
+          <button type="button" class="sp-subj-btn${isSubjActive&&!state.stage?' active':''}${isSubjActive?' in-path':''}" data-open-subject="${esc(s.subject)}">
+            <i class="sp-color" style="background:${s.palette.bg}"></i>
+            <span class="sp-subj-lbl">${esc(s.label)}</span>
+            <em class="sp-cnt">${s.concepts}</em>
+          </button>
+          ${stagesHtml}
+        </div>`;
+      }).join('');
+      return`<div class="sp-group"><div class="sp-group-title">${esc(g.label)}</div>${subsHtml}</div>`;
+    }).join('');
+
+    spineEl.innerHTML=`
+      <div class="sp-head">
+        <button type="button" class="sp-root-btn${state.mode==='macro'?' active':''}" data-ov-home>
+          <span>全部 18 学科</span>
+          <em>${num(idx.totalConcepts)}</em>
+        </button>
+      </div>
+      <div class="sp-scroll">${groupsHtml}</div>
+    `;
+
+    // Smoothly bring active item into view without jerking
+    requestAnimationFrame(()=>{
+      const activeEl=spineEl.querySelector('.sp-leaf.active, .sp-topic-link.active, .sp-stage-btn.active, .sp-subj-btn.active');
+      activeEl?.scrollIntoView({block:'nearest'});
+    });
+  }
+
+  /**
+   * Persistent Top Hierarchy Zoom Rail — always shows exact depth & 1-click zoom-out!
+   */
+  function renderZoomBar(){
+    if(!zoomBarEl)return;
+    const crumbs=[`<button type="button" class="zb-crumb${state.mode==='macro'?' current':''}" data-ov-home><span class="zb-lvl">全景</span>18 学科</button>`];
+    if(state.subject){
+      const sLabel=SUBJECTS[state.subject]??state.subject;
+      const p=paletteOf(state.subject);
+      crumbs.push(`<span class="zb-sep">›</span><button type="button" class="zb-crumb${state.mode==='subject'?' current':''}" data-open-subject="${esc(state.subject)}"><i style="background:${p.bg}"></i>${esc(sLabel)}</button>`);
     }
-    // Live command search
-    const inp=container.querySelector('#ov-search-input');
-    const drop=container.querySelector('#ov-search-drop');
-    if(inp&&drop){
-      const update=()=>{
-        const q=inp.value.trim();
-        if(!q){drop.hidden=true;return;}
-        const hits=findNodes(model,q,{kind:''}).slice(0,12);
-        if(!hits.length){
-          drop.innerHTML='<div class="ov-drop-empty">未找到匹配知识点，试试更短的关键词</div>';
-          drop.hidden=false;
-          return;
+    if(state.subject&&state.stage){
+      crumbs.push(`<span class="zb-sep">›</span><button type="button" class="zb-crumb${state.mode==='stage'?' current':''}" data-open-subject="${esc(state.subject)}" data-open-stage="${esc(state.stage)}">${esc(STAGES[state.stage])}</button>`);
+    }
+    const deepKey=state.conceptKey||state.topicKey;
+    if(deepKey){
+      const chain=ancestryOf(deepKey);
+      const rawRoots=idx.scopeRoots.get(`${state.subject}/${state.stage}`)??[];
+      const dispRoots=idx.getDisplayRoots(state.subject,state.stage);
+      const unwrappedRoot=rawRoots.length===1&&dispRoots.length&&dispRoots[0].key!==rawRoots[0].key?rawRoots[0].key:null;
+      for(const node of chain){
+        if(node.key===unwrappedRoot&&chain.length>1)continue;
+        const isLast=node.key===deepKey;
+        if(node.node_kind==='topic'){
+          crumbs.push(`<span class="zb-sep">›</span><button type="button" class="zb-crumb${isLast?' current':''}" data-open-topic="${esc(node.key)}">${esc(node.name)}</button>`);
+        }else{
+          crumbs.push(`<span class="zb-sep">›</span><span class="zb-crumb current leaf">${esc(node.name)}</span>`);
         }
-        drop.innerHTML=hits.map(n=>`<button type="button" class="ov-drop-item" data-ov-concept="${esc(n.key)}">
-          <div class="ov-drop-main"><strong>${esc(n.name)}</strong><span>${esc((n.level_path??[]).slice(0,-1).join(' › '))}</span></div>
-          <div class="ov-drop-meta"><em style="background:${paletteOf(n.subject).bg}"></em>${esc(SUBJECTS[n.subject])} · ${esc(STAGES[n.stage])} · ${degree(model,n.key)} 关联</div>
-        </button>`).join('');
-        drop.hidden=false;
-      };
-      inp.addEventListener('input',update);
-      inp.addEventListener('focus',()=>{if(inp.value.trim())update();});
-      document.addEventListener('click',e=>{if(!e.target.closest?.('.ov-hero-search'))drop.hidden=true;});
+      }
     }
-    bindConstellationHover();
+
+    let modeSwitch='';
+    if(state.mode==='macro'){
+      modeSwitch=`<div class="zb-switch" role="tablist">
+        <button type="button" class="${state.macroView==='treemap'?'active':''}" data-macro-view="treemap">嵌套全景</button>
+        <button type="button" class="${state.macroView==='constellation'?'active':''}" data-macro-view="constellation">跨学段星图</button>
+      </div>`;
+    }else if(state.mode==='stage'||state.mode==='topic'){
+      modeSwitch=`<div class="zb-switch" role="tablist">
+        <button type="button" class="${state.mesoView==='treemap'?'active':''}" data-meso-view="treemap">层级嵌套</button>
+        <button type="button" class="${state.mesoView==='flow'?'active':''}" data-meso-view="flow">先修拓扑</button>
+        <button type="button" class="${state.mesoView==='books'?'active':''}" data-meso-view="books">多版本教材</button>
+      </div>`;
+    }else if(state.mode==='subject'){
+      const sObj=idx.subjectById.get(state.subject);
+      modeSwitch=`<div class="zb-stage-pills">${(sObj?.stages??[]).map(st=>`<button type="button" class="zb-st-pill" data-open-subject="${esc(state.subject)}" data-open-stage="${esc(st.stage)}">${esc(STAGES[st.stage])} ${st.concepts}</button>`).join('')}</div>`;
+    }else if(state.mode==='concept'&&state.conceptKey){
+      const parentKey=model.graph.parent.get(state.conceptKey);
+      const parentNode=parentKey?model.byKey.get(parentKey):null;
+      if(parentNode&&parentNode.node_kind==='topic'){
+        modeSwitch=`<button type="button" class="zb-up-btn" data-open-topic="${esc(parentNode.key)}">↑ 返回「${esc(parentNode.name)}」主题图</button>`;
+      }else if(state.subject&&state.stage){
+        modeSwitch=`<button type="button" class="zb-up-btn" data-open-subject="${esc(state.subject)}" data-open-stage="${esc(state.stage)}">↑ 返回 ${esc(SUBJECTS[state.subject]??'')}${esc(STAGES[state.stage]??'')}嵌套图</button>`;
+      }
+    }
+
+    zoomBarEl.innerHTML=`
+      <div class="zb-left">
+        <button type="button" class="zb-spine-toggle" data-toggle-spine title="展开/收起层级大纲" aria-label="展开或收起左侧层级大纲">
+          <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M2.5 4h11M2.5 8h7M2.5 12h9"/></svg>
+        </button>
+        <nav class="zb-crumbs" aria-label="层级路径">${crumbs.join('')}</nav>
+      </div>
+      <div class="zb-right">
+        ${state.mode!=='concept'?`<div class="zb-search-wrap">
+          <label class="zb-search"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><input id="zb-search-input" type="search" placeholder="搜索知识点或主题…" autocomplete="off"><kbd>/</kbd></label>
+          <div id="zb-search-drop" class="ov-search-drop" hidden></div>
+        </div>`:''}
+        ${modeSwitch}
+      </div>
+    `;
+    bindZoomSearch();
+  }
+
+  function bindZoomSearch(){
+    const inp=zoomBarEl.querySelector('#zb-search-input');
+    const drop=zoomBarEl.querySelector('#zb-search-drop');
+    if(!inp||!drop)return;
+    const update=()=>{
+      const q=inp.value.trim();
+      if(!q){drop.hidden=true;return;}
+      const hits=findNodes(model,q,{subject:state.subject||'',stage:state.stage||'',kind:''}).slice(0,12);
+      const fallback=!hits.length&&(state.subject||state.stage)?findNodes(model,q,{kind:''}).slice(0,12):hits;
+      if(!fallback.length){
+        drop.innerHTML='<div class="ov-drop-empty">未找到匹配知识点</div>';
+        drop.hidden=false;
+        return;
+      }
+      drop.innerHTML=fallback.map(n=>`<button type="button" class="ov-drop-item" ${n.node_kind==='topic'?`data-open-topic="${esc(n.key)}"`:`data-ov-concept="${esc(n.key)}"`}>
+        <div class="ov-drop-main"><strong>${esc(n.name)}</strong><span>${esc((n.level_path??[]).slice(0,-1).join(' › '))}</span></div>
+        <div class="ov-drop-meta"><em style="background:${paletteOf(n.subject).bg}"></em>${esc(SUBJECTS[n.subject])}·${esc(STAGES[n.stage])}</div>
+      </button>`).join('');
+      drop.hidden=false;
+    };
+    inp.addEventListener('input',update);
+    inp.addEventListener('focus',()=>{if(inp.value.trim())update();});
   }
 
   function bindConstellationHover(){
-    const svg=container.querySelector('.constellation-svg');
-    const tip=container.querySelector('#ov-const-tip');
+    const svg=stageEl.querySelector('.constellation-svg');
+    const tip=stageEl.querySelector('#ov-const-tip');
     if(!svg||!tip)return;
-    const clearHighlight=()=>{
-      svg.classList.remove('has-hover');
-      for(const el of svg.querySelectorAll('.lit'))el.classList.remove('lit');
-      tip.hidden=true;
-    };
-    const highlightSubject=(subj,scope,ev)=>{
+    const clear=()=>{svg.classList.remove('has-hover');for(const el of svg.querySelectorAll('.lit'))el.classList.remove('lit');tip.hidden=true;};
+    const show=(subj,scope,ev)=>{
       svg.classList.add('has-hover');
       for(const el of svg.querySelectorAll('.lit'))el.classList.remove('lit');
       for(const el of svg.querySelectorAll(`[data-subj="${subj}"],[data-from-subj="${subj}"],[data-to-subj="${subj}"]`))el.classList.add('lit');
-      const sObj=atlas.subjects.find(x=>x.subject===subj);
+      const sObj=idx.subjectById.get(subj);
       const stObj=scope?sObj?.stages.find(x=>x.scope===scope):null;
       if(stObj){
-        tip.innerHTML=`<strong>${esc(sObj.label)} · ${esc(STAGES[stObj.stage])}</strong>
-          <div class="ov-tip-grid"><span>${num(stObj.concepts)} 知识点</span><span>${num(stObj.topics)} 主题</span><span>${num(stObj.prerequisites)} 先修边</span><span>${num(stObj.textbooks)} 规范教材</span></div>
-          <div class="ov-tip-cta">点击进入「${esc(sObj.label)} · ${esc(STAGES[stObj.stage])}」宏观主题图谱 →</div>`;
+        tip.innerHTML=`<strong>${esc(sObj.label)} · ${esc(STAGES[stObj.stage])}</strong><div class="ov-tip-grid"><span>${num(stObj.concepts)} 知识点</span><span>${num(stObj.topics)} 主题</span><span>${num(stObj.prerequisites)} 先修边</span><span>${num(stObj.textbooks)} 规范教材</span></div><div class="ov-tip-cta">点击进入层级嵌套图谱 →</div>`;
       }else if(sObj){
-        tip.innerHTML=`<strong>${esc(sObj.label)}（全学段）</strong>
-          <div class="ov-tip-grid"><span>${num(sObj.concepts)} 知识点</span><span>${sObj.stages.map(x=>STAGES[x.stage]).join(' → ')}</span></div>
-          <div class="ov-tip-cta">点击进入学科宏观图谱 →</div>`;
+        tip.innerHTML=`<strong>${esc(sObj.label)}（全学段）</strong><div class="ov-tip-grid"><span>${num(sObj.concepts)} 知识点</span><span>${sObj.stages.map(x=>STAGES[x.stage]).join(' → ')}</span></div><div class="ov-tip-cta">点击进入该学科 →</div>`;
       }
       tip.hidden=false;
       const rect=svg.closest('.ov-const-wrap').getBoundingClientRect();
-      const x=Math.min(rect.width-262,Math.max(12,(ev.clientX-rect.left)+18));
-      const y=Math.min(rect.height-116,Math.max(12,(ev.clientY-rect.top)+22));
-      tip.style.left=`${x}px`;
-      tip.style.top=`${y}px`;
+      tip.style.left=`${Math.min(rect.width-255,Math.max(12,(ev.clientX-rect.left)+18))}px`;
+      tip.style.top=`${Math.min(rect.height-110,Math.max(12,(ev.clientY-rect.top)+20))}px`;
     };
-    for(const node of svg.querySelectorAll('.const-node')){
-      node.addEventListener('mouseenter',ev=>highlightSubject(node.dataset.subj,node.dataset.scope,ev));
-      node.addEventListener('mousemove',ev=>highlightSubject(node.dataset.subj,node.dataset.scope,ev));
-      node.addEventListener('mouseleave',clearHighlight);
+    for(const n of svg.querySelectorAll('.const-node')){
+      n.addEventListener('mouseenter',ev=>show(n.dataset.subj,n.dataset.scope,ev));
+      n.addEventListener('mousemove',ev=>show(n.dataset.subj,n.dataset.scope,ev));
+      n.addEventListener('mouseleave',clear);
     }
-    for(const lbl of svg.querySelectorAll('.const-row-label')){
-      const subj=lbl.dataset.openSubject;
-      lbl.addEventListener('mouseenter',ev=>highlightSubject(subj,null,ev));
-      lbl.addEventListener('mouseleave',clearHighlight);
+    for(const l of svg.querySelectorAll('.const-row-label')){
+      l.addEventListener('mouseenter',ev=>show(l.dataset.openSubject,null,ev));
+      l.addEventListener('mouseleave',clear);
     }
   }
 
-  async function renderMeso(subject,requestedStage){
-    currentMode='meso';
-    const sObj=atlas.subjects.find(x=>x.subject===subject)??atlas.subjects[0];
-    if(!sObj){renderMacro();return;}
-    const stage=(requestedStage&&sObj.stages.some(x=>x.stage===requestedStage))?requestedStage:sObj.stages.slice().sort((a,b)=>b.concepts-a.concepts)[0].stage;
-    currentSubject=sObj.subject;
-    currentStage=stage;
-    const palette=sObj.palette;
-    const stInfo=sObj.stages.find(x=>x.stage===stage);
-    const topicData=buildTopicDomainData(model,sObj.subject,stage);
-
-    const stageTabs=sObj.stages.map(st=>
-      `<button type="button" class="meso-stage-tab${st.stage===stage?' active':''}" data-open-subject="${esc(sObj.subject)}" data-open-stage="${esc(st.stage)}">${esc(STAGES[st.stage])} <span>${num(st.concepts)}</span></button>`
-    ).join('');
-
-    const inLinks=[...topicData.incomingStages.entries()].sort((a,b)=>b[1]-a[1]).slice(0,3).map(([sk,cnt])=>{
-      const [su,st]=sk.split('/');
-      return`<button type="button" class="stage-bridge in" data-open-subject="${esc(su)}" data-open-stage="${esc(st)}">← 上游：${esc(SUBJECTS[su]??su)}·${esc(STAGES[st]??st)}（${cnt} 条先修）</button>`;
-    }).join('');
-    const outLinks=[...topicData.outgoingStages.entries()].sort((a,b)=>b[1]-a[1]).slice(0,3).map(([sk,cnt])=>{
-      const [su,st]=sk.split('/');
-      return`<button type="button" class="stage-bridge out" data-open-subject="${esc(su)}" data-open-stage="${esc(st)}">下游：${esc(SUBJECTS[su]??su)}·${esc(STAGES[st]??st)}（${cnt} 条后继）→</button>`;
-    }).join('');
-
-    const domainCards=topicData.domains.map((d,idx)=>{
-      const hubsHtml=d.hubs.map(kp=>`<button type="button" class="hub-chip" data-ov-concept="${esc(kp.key)}"><span class="hub-dot" style="background:${palette.bg}"></span>${esc(kp.name)}<small>${degree(model,kp.key)}</small></button>`).join('');
-      const allList=d.kps.length>d.hubs.length?`<details class="domain-all"><summary>展开全部 ${num(d.kps.length)} 个知识点 ▾</summary><div class="domain-all-grid">${d.kps.map(kp=>`<button type="button" class="domain-leaf" data-ov-concept="${esc(kp.key)}">${esc(kp.name)}</button>`).join('')}</div></details>`:'';
-      const topicExplore=d.key!=='__other'&&!d.key.startsWith('virtual:')?`<button type="button" class="domain-open-btn" data-ov-concept="${esc(d.key)}">在关系图中打开主题 ↗</button>`:'';
-      return`<article class="domain-card" id="dom-${idx}" data-domain-key="${esc(d.key)}" style="--dom-accent:${palette.bg}">
-        <div class="domain-head">
-          <div>
-            <span class="domain-idx">${String(idx+1).padStart(2,'0')}</span>
-            <h3>${esc(d.name)}</h3>
-          </div>
-          <span class="domain-stat">${num(d.kps.length)} 知识点${d.subtopicCount?` · ${d.subtopicCount} 子主题`:''}</span>
-        </div>
-        <div class="domain-hubs-label">核心枢纽知识点（点击进入微观先修图谱）</div>
-        <div class="domain-hubs">${hubsHtml}</div>
-        <div class="domain-foot">${topicExplore}${allList}</div>
-      </article>`;
-    }).join('');
-
-    container.innerHTML=`
-      <section class="meso-header" style="--meso-accent:${palette.bg}">
-        <div class="meso-crumb-row">
-          <button type="button" class="crumb-back" data-ov-home>← 全景星图</button>
-          <span class="crumb-sep">/</span>
-          <span class="crumb-cur"><i style="background:${palette.bg}"></i>${esc(sObj.label)}</span>
-          <span class="crumb-sep">/</span>
-          <span>${esc(STAGES[stage])}</span>
-          <div class="meso-stage-tabs">${stageTabs}</div>
-        </div>
-        <div class="meso-title-row">
-          <div>
-            <h1>${esc(sObj.label)} · ${esc(STAGES[stage])}</h1>
-            <p class="meso-sub">宏观主题骨架与跨学段先修脉络 · 点击任意核心知识点无缝切入局部关系图与讲解例题</p>
-          </div>
-          <div class="ov-metrics">
-            <span><strong>${num(topicData.totalKps)}</strong> 知识点</span>
-            <span><strong>${num(topicData.domains.length)}</strong> 核心主题域</span>
-            <span><strong>${num(stInfo?.prerequisites??topicData.internalPrereq)}</strong> 关联先修</span>
-            <span id="meso-book-metric"><strong>${num(stInfo?.textbooks??0)}</strong> 规范教材</span>
-          </div>
-        </div>
-        ${(inLinks||outLinks)?`<div class="meso-bridges">${inLinks}${outLinks}</div>`:''}
-      </section>
-
-      ${buildTopicFlowSvg(topicData,palette)}
-
-      <section class="meso-domains-section">
-        <div class="ov-card-head">
-          <div>
-            <span class="eyebrow">KNOWLEDGE DOMAINS &amp; HUB CONCEPTS</span>
-            <h2>主题域与核心枢纽知识点</h2>
-          </div>
-          <span class="ov-sub-hint">每个主题域按连接度优先展示最核心的 6 个知识点，点击即进入微观图谱</span>
-        </div>
-        <div class="domain-grid">${domainCards}</div>
-      </section>
-
-      <section class="meso-books-section">
-        <div class="ov-card-head">
-          <div>
-            <span class="eyebrow">MULTI-PUBLISHER TEXTBOOKS</span>
-            <h2>本学段多版本教材书架（含 ChinaTextbook 全量目录）</h2>
-          </div>
-          <span class="ov-sub-hint" id="meso-books-hint">正在加载本学段教材与真实封面…</span>
-        </div>
-        <div class="meso-book-rail" id="meso-book-rail"><div class="loading-inline">正在加载教材…</div></div>
-      </section>
-
-      <dialog id="meso-toc-dialog" class="meso-toc-dialog"></dialog>
-    `;
-
-    // Wire SVG domain jump highlight
-    for(const g of container.querySelectorAll('[data-domain-jump]')){
-      g.addEventListener('click',()=>{
-        const target=container.querySelector(`.domain-card[data-domain-key="${CSS.escape(g.dataset.domainJump)}"]`);
-        if(target){
-          target.scrollIntoView({behavior:'smooth',block:'center'});
-          target.classList.add('flash');
-          setTimeout(()=>target.classList.remove('flash'),1200);
-        }
-      });
-    }
-
-    // Lazily load shard resources, covers, and catalog labels for textbook gallery
-    const token=`${sObj.subject}/${stage}`;
+  async function renderBooksIntoStage(subject,stage){
+    stageEl.innerHTML=`<div class="books-panel"><div class="loading-inline">正在加载「${esc(SUBJECTS[subject]??subject)}·${esc(STAGES[stage]??stage)}」多版本教材与实拍封面…</div></div><dialog id="meso-toc-dialog" class="meso-toc-dialog"></dialog>`;
+    const token=`${subject}/${stage}`;
     try{
-      const [res,coverCatalog,labels]=await Promise.all([getResources(sObj.subject,stage),getCoverCatalog(),getCatalogLabels()]);
-      if(currentMode!=='meso'||`${currentSubject}/${currentStage}`!==token)return;
-      renderMesoBooks(res,coverCatalog,labels);
+      const [res,coverCatalog,labels]=await Promise.all([getResources(subject,stage),getCoverCatalog(),getCatalogLabels()]);
+      if((state.mode!=='stage'&&state.mode!=='topic')||state.mesoView!=='books'||`${state.subject}/${state.stage}`!==token)return;
+      const linkedCanon=new Set();
+      const entries=[];
+      for(const sv of res.sourceViews??[]){
+        for(const cid of sv.existing_textbook_ids??[])linkedCanon.add(cid);
+        if(!sv.textbook)continue;
+        entries.push({id:sv.source_id,book:sv.textbook,cover:resolveCover(sv.textbook,coverCatalog,sv.existing_textbook_ids),chapters:sv.chapters??[],chapterConcepts:sv.chapterConcepts??{},teachesCount:sv.teaches?.length??0,sourceUrl:sourceUrl(sv)});
+      }
+      for(const cb of res.textbooks??[]){
+        if(linkedCanon.has(cb.textbook_id))continue;
+        const chs=(res.chapters??[]).filter(c=>c.textbook_id===cb.textbook_id);
+        entries.push({id:cb.textbook_id,book:cb,cover:resolveCover(cb,coverCatalog),chapters:chs,chapterConcepts:res.chapterConcepts??{},teachesCount:chs.reduce((s,c)=>s+(res.chapterConcepts?.[c.chapter_id]?.length??0),0),sourceUrl:null});
+      }
+      const volRank=b=>{
+        const g=Number((String(b.grade||'').match(/\d+/)||[])[0]||0),v=String(b.volume||'');
+        const mm=v.match(/^m(\d+)$/),sm=v.match(/^sm(\d+)$/);
+        return g*1000+(mm?100+Number(mm[1]):sm?200+Number(sm[1]):v.startsWith('vol1')?10:v.startsWith('vol2')?20:30);
+      };
+      entries.sort((a,b)=>Number(Boolean(b.cover))-Number(Boolean(a.cover))||Number(b.chapters.length>0)-Number(a.chapters.length>0)||String(a.book.publisher??'').localeCompare(String(b.book.publisher??''),'zh')||volRank(a.book)-volRank(b.book));
+      shelfBooks=entries;
+      const withCover=entries.filter(e=>e.cover).length,withCh=entries.filter(e=>e.chapters.length>0).length;
+      const cardsHtml=entries.length?entries.map((e,i)=>{
+        const subj=SUBJECTS[e.book.subject]??e.book.subject,vol=volumeLabel(e.book),pub=publisherLabel(e.book);
+        const fb=renderBookFallback(e.book,subj,vol,pub);
+        const img=e.cover?`<img class="textbook-cover" src="${esc(e.cover.asset)}" alt="${esc(pub)} ${esc(vol)}" loading="lazy" decoding="async">`:'';
+        return`<button type="button" class="meso-book-card" data-meso-book="${i}"><span class="meso-book-cover">${fb}${img}</span><span class="meso-book-info"><strong>${esc(vol)}</strong><small>${esc(pub)}</small><em>${e.chapters.length?`${e.chapters.length} 章`:'元信息'}${e.teachesCount?` · ${e.teachesCount} 关联`:''}</em></span></button>`;
+      }).join(''):'<div class="empty-state">当前学段暂无收录教材</div>';
+
+      stageEl.innerHTML=`<div class="books-panel">
+        <div class="bp-head">
+          <div><h3>${esc(SUBJECTS[subject]??subject)} · ${esc(STAGES[stage]??stage)} 多版本教材书架</h3><p>共 ${num(entries.length)} 册 · ${num(withCover)} 册实拍封面 · ${num(withCh)} 册已析目录 · 点击任意教材查看完整目录与关联知识点</p></div>
+        </div>
+        <div class="meso-book-rail">${cardsHtml}</div>
+      </div><dialog id="meso-toc-dialog" class="meso-toc-dialog"></dialog>`;
+
+      for(const btn of stageEl.querySelectorAll('[data-meso-book]')){
+        btn.onclick=()=>openTocDialog(shelfBooks[Number(btn.dataset.mesoBook)],labels);
+      }
     }catch(err){
-      const rail=container.querySelector('#meso-book-rail');
-      if(rail)rail.innerHTML=`<div class="empty-state">教材列表加载失败：${esc(err.message)}</div>`;
-    }
-  }
-
-  function renderMesoBooks(res,coverCatalog,labels){
-    const rail=container.querySelector('#meso-book-rail');
-    const hint=container.querySelector('#meso-books-hint');
-    const metric=container.querySelector('#meso-book-metric');
-    if(!rail)return;
-
-    // Combine canonical books + sourceViews (deduplicating canonical counterparts linked by sourceViews)
-    const svList=res.sourceViews??[];
-    const linkedCanonIds=new Set();
-    const entries=[];
-    for(const sv of svList){
-      for(const cid of sv.existing_textbook_ids??[])linkedCanonIds.add(cid);
-      const book=sv.textbook;
-      if(!book)continue;
-      const cover=resolveCover(book,coverCatalog,sv.existing_textbook_ids);
-      entries.push({
-        id:sv.source_id,
-        book,
-        cover,
-        chapters:sv.chapters??[],
-        chapterConcepts:sv.chapterConcepts??{},
-        teachesCount:sv.teaches?.length??0,
-        sourceUrl:sourceUrl(sv),
-        isSource:true
-      });
-    }
-    for(const cb of res.textbooks??[]){
-      if(linkedCanonIds.has(cb.textbook_id))continue;
-      const cover=resolveCover(cb,coverCatalog);
-      const chs=(res.chapters??[]).filter(c=>c.textbook_id===cb.textbook_id);
-      entries.push({
-        id:cb.textbook_id,
-        book:cb,
-        cover,
-        chapters:chs,
-        chapterConcepts:res.chapterConcepts??{},
-        teachesCount:chs.reduce((s,c)=>s+(res.chapterConcepts?.[c.chapter_id]?.length??0),0),
-        sourceUrl:null,
-        isSource:false
-      });
-    }
-
-    // Natural logical ordering: real covers & parsed chapters first, then publisher, then grade/volume order (m1<m2<m3<sm1<sm2)
-    const volRank=b=>{
-      const g=Number((String(b.grade||'').match(/\d+/)||[])[0]||0);
-      const v=String(b.volume||'');
-      let vr=500;
-      const mm=v.match(/^m(\d+)$/);const sm=v.match(/^sm(\d+)$/);
-      if(mm)vr=100+Number(mm[1]);
-      else if(sm)vr=200+Number(sm[1]);
-      else if(v.startsWith('vol1'))vr=10;
-      else if(v.startsWith('vol2'))vr=20;
-      else if(v.startsWith('volall'))vr=30;
-      return g*1000+vr;
-    };
-    entries.sort((a,b)=>
-      Number(Boolean(b.cover))-Number(Boolean(a.cover))||
-      Number(b.chapters.length>0)-Number(a.chapters.length>0)||
-      String(a.book.publisher??'').localeCompare(String(b.book.publisher??''),'zh')||
-      volRank(a.book)-volRank(b.book)||
-      String(a.book.volume_label??a.book.volume??'').localeCompare(String(b.book.volume_label??b.book.volume??''),'zh')
-    );
-    shelfBooks=entries;
-
-    const withCover=entries.filter(e=>e.cover).length;
-    const withCh=entries.filter(e=>e.chapters.length>0).length;
-    if(metric)metric.innerHTML=`<strong>${num(entries.length)}</strong> 教材卷册`;
-    if(hint)hint.textContent=`共 ${num(entries.length)} 册 · ${num(withCover)} 册实拍封面 · ${num(withCh)} 册已析目录 · 点击任意教材查看原书目录`;
-
-    if(!entries.length){
-      rail.innerHTML='<div class="empty-state">当前学段暂无收录教材</div>';
-      return;
-    }
-
-    rail.innerHTML=entries.slice(0,48).map((e,idx)=>{
-      const subjLabel=SUBJECTS[e.book.subject]??e.book.subject;
-      const vol=volumeLabel(e.book);
-      const pub=publisherLabel(e.book);
-      const fb=renderBookFallback(e.book,subjLabel,vol,pub);
-      const img=e.cover?`<img class="textbook-cover" src="${esc(e.cover.asset)}" alt="${esc(pub)} ${esc(vol)}" loading="lazy" decoding="async">`:'';
-      return`<button type="button" class="meso-book-card" data-meso-book="${idx}">
-        <span class="meso-book-cover">${fb}${img}</span>
-        <span class="meso-book-info">
-          <strong>${esc(vol)}</strong>
-          <small>${esc(pub)}</small>
-          <em>${e.chapters.length?`${e.chapters.length} 章`:'元信息已收录'}${e.teachesCount?` · ${e.teachesCount} 关联`:''}</em>
-        </span>
-      </button>`;
-    }).join('')+(entries.length>48?`<div class="meso-book-more">已展示前 48 册（共 ${entries.length} 册）</div>`:'');
-
-    for(const btn of rail.querySelectorAll('[data-meso-book]')){
-      btn.onclick=()=>openTocDialog(shelfBooks[Number(btn.dataset.mesoBook)],labels);
+      stageEl.innerHTML=`<div class="books-panel"><div class="empty-state">教材加载失败：${esc(err.message)}</div></div>`;
     }
   }
 
   function openTocDialog(entry,labels){
-    const dlg=container.querySelector('#meso-toc-dialog');
+    const dlg=stageEl.querySelector('#meso-toc-dialog');
     if(!dlg||!entry)return;
     const pub=publisherLabel(entry.book),vol=volumeLabel(entry.book),subj=SUBJECTS[entry.book.subject]??entry.book.subject;
     const fb=renderBookFallback(entry.book,subj,vol,pub);
@@ -785,56 +886,169 @@ export function createOverviewController({container,model,manifest,getResources,
       const mapped=(entry.chapterConcepts?.[ch.chapter_id]??[]).map(m=>model.nodes[m.id]).filter(Boolean);
       const tags=mapped.length?`<div class="meso-toc-kps">${mapped.map(n=>`<button type="button" class="hub-chip sm" data-ov-concept="${esc(n.key)}">${esc(n.name)} ↗</button>`).join('')}</div>`:'';
       return`<li class="lvl${Math.min(3,ch.level||1)}"><div class="meso-toc-row"><span>${esc(title)}</span>${ch.page_start?`<small>P.${ch.page_start}</small>`:''}</div>${tags}</li>`;
-    }).join('')}</ol>`:'<p class="empty-state">该册 PDF 为扫描版或自定义编码字体，按零编造原则仅保留卷册元信息与原文件链接。</p>';
-
-    dlg.innerHTML=`
-      <div class="dialog-header">
-        <div class="meso-dlg-book">
-          <span class="meso-book-cover sm">${fb}${img}</span>
-          <div>
-            <div class="eyebrow">${esc(pub)} · ${esc(STAGES[entry.book.stage]??'')}</div>
-            <h2>${esc(subj)} · ${esc(vol)}${entry.book.variant?` ${esc(entry.book.variant)}`:''}</h2>
-            <p class="meso-dlg-meta">${entry.chapters.length} 章节 · ${entry.teachesCount} 条知识点关联${entry.sourceUrl?` · <a href="${esc(entry.sourceUrl)}" target="_blank" rel="noopener noreferrer">ChinaTextbook PDF 原文件 ↗</a>`:''}</p>
-          </div>
-        </div>
-        <button type="button" class="icon-button" data-close-toc aria-label="关闭">×</button>
-      </div>
-      <div class="meso-dlg-body">${chHtml}</div>
-    `;
+    }).join('')}</ol>`:'<p class="empty-state">该册 PDF 为扫描版或自定义编码字体，按零编造原则保留卷册元信息与原文件链接。</p>';
+    dlg.innerHTML=`<div class="dialog-header"><div class="meso-dlg-book"><span class="meso-book-cover sm">${fb}${img}</span><div><div class="eyebrow">${esc(pub)} · ${esc(STAGES[entry.book.stage]??'')}</div><h2>${esc(subj)} · ${esc(vol)}${entry.book.variant?` ${esc(entry.book.variant)}`:''}</h2><p class="meso-dlg-meta">${entry.chapters.length} 章节 · ${entry.teachesCount} 条知识点关联${entry.sourceUrl?` · <a href="${esc(entry.sourceUrl)}" target="_blank" rel="noopener noreferrer">ChinaTextbook PDF 原文件 ↗</a>`:''}</p></div></div><button type="button" class="icon-button" data-close-toc aria-label="关闭">×</button></div><div class="meso-dlg-body">${chHtml}</div>`;
     dlg.querySelector('[data-close-toc]').onclick=()=>dlg.close();
     dlg.onclick=e=>{if(e.target===dlg)dlg.close();};
     dlg.showModal();
   }
 
-  // Delegated click handler for entire overview container
-  container.addEventListener('click',e=>{
+  function renderStage(){
+    const c=manifest.counts??{};
+    const svTotal=manifest.sourceViews?.counts?.source_views??c.textbooks;
+    if(state.mode==='macro'){
+      const visual=state.macroView==='constellation'?buildConstellationSvg(idx):buildMacroTreemapHtml(idx);
+      stageEl.innerHTML=`
+        <div class="atlas-stage-head">
+          <div class="ash-copy">
+            <h1>中国课程体系知识全景</h1>
+            <p>${state.macroView==='treemap'?'按知识点规模嵌套呈现 <strong>5 大学科群 ⊃ 18 学科 ⊃ 42 学段分区</strong>，点击任意区块或左侧大纲逐层下钻':'18 学科 × 小初高大 4 学段跨学段先修流向，悬停高亮单学科成长脉络，点击进入层级嵌套'}</p>
+          </div>
+          <div class="ash-stats">
+            <span><strong>${num(c.knowledge_points)}</strong> 知识点</span>
+            <span><strong>${num(c.prerequisite_edges)}</strong> 先修关系</span>
+            <span><strong>${num(c.standard_items)}</strong> 课标与主题</span>
+            <span><strong>${num(svTotal)}</strong> 教材卷册</span>
+          </div>
+        </div>
+        <div class="atlas-stage-body">${visual}</div>
+      `;
+      if(state.macroView==='constellation')bindConstellationHover();
+      return;
+    }
+
+    if(state.mode==='subject'){
+      const sObj=idx.subjectById.get(state.subject);
+      if(!sObj){renderMacro();return;}
+      stageEl.innerHTML=`
+        <div class="atlas-stage-head">
+          <div class="ash-copy">
+            <h1><i class="ash-dot" style="background:${sObj.palette.bg}"></i>${esc(sObj.label)} · 全学段知识架构</h1>
+            <p>按学段嵌套呈现一级主题骨架 · 点击学段标题进入该学段完整主题嵌套图，或直接点击任意主题/子主题下钻</p>
+          </div>
+          <div class="ash-stats">
+            <span><strong>${num(sObj.concepts)}</strong> 知识点</span>
+            <span><strong>${sObj.stages.length}</strong> 个学段</span>
+            <span><strong>${num(sObj.prerequisites)}</strong> 关联先修</span>
+          </div>
+        </div>
+        <div class="atlas-stage-body">${buildSubjectTreemapHtml(idx,model,state.subject)}</div>
+      `;
+      return;
+    }
+
+    if(state.mode==='stage'||state.mode==='topic'){
+      const sObj=idx.subjectById.get(state.subject);
+      const stObj=sObj?.stages.find(x=>x.stage===state.stage);
+      const focusNode=state.topicKey?model.byKey.get(state.topicKey):null;
+      const p=paletteOf(state.subject);
+      if(state.mesoView==='books'){
+        renderBooksIntoStage(state.subject,state.stage);
+        return;
+      }
+      const visual=state.mesoView==='flow'
+        ?buildTopicFlowHtml(idx,model,state.subject,state.stage)
+        :buildNestedScopeTreemapHtml(idx,model,state.subject,state.stage,state.topicKey);
+      const title=focusNode?`${sObj?.label??''} · ${STAGES[state.stage]??''} · ${focusNode.name}`:`${sObj?.label??''} · ${STAGES[state.stage]??''}`;
+      const kpCount=focusNode?(idx.kpCountByKey.get(focusNode.key)??0):(stObj?.concepts??0);
+      const prereqCount=focusNode
+        ?idx.collectLeafKps(focusNode.key).reduce((s,kp)=>s+(model.graph.prerequisites.get(kp.key)?.length??0),0)
+        :(stObj?.prerequisites??0);
+      stageEl.innerHTML=`
+        <div class="atlas-stage-head">
+          <div class="ash-copy">
+            <h1><i class="ash-dot" style="background:${p.bg}"></i>${esc(title)}</h1>
+            <p>${state.mesoView==='flow'?'跨学段上下游先修桥接与主题域拓扑流向 · 点击任意主题卡片聚焦其子主题':'一级主题 ⊃ 二级子主题 ⊃ 核心知识点 · 点击标题继续下钻，点击任意知识点胶囊进入先修关系图与讲解例题'}</p>
+          </div>
+          <div class="ash-stats">
+            <span><strong>${num(kpCount)}</strong> 知识点</span>
+            <span><strong>${num(prereqCount)}</strong> 关联先修</span>
+            ${focusNode?`<button type="button" class="button quiet compact" data-ov-concept="${esc(focusNode.key)}">在关系图谱查看 ↗</button>`:''}
+          </div>
+        </div>
+        <div class="atlas-stage-body">${visual}</div>
+      `;
+    }
+  }
+
+  function renderMacro(){
+    state={...state,mode:'macro',subject:null,stage:null,topicKey:null,conceptKey:null};
+    renderSpine();renderZoomBar();renderStage();
+  }
+  function renderSubject(subject){
+    const sObj=idx.subjectById.get(subject);
+    if(!sObj){renderMacro();return;}
+    // If subject only has 1 stage (like IT or general-technology), drill directly into that stage's nested topic map!
+    if(sObj.stages.length===1){renderStageView(subject,sObj.stages[0].stage);return;}
+    state={...state,mode:'subject',subject:sObj.subject,stage:null,topicKey:null,conceptKey:null};
+    renderSpine();renderZoomBar();renderStage();
+  }
+  function renderStageView(subject,stage){
+    const sObj=idx.subjectById.get(subject);
+    if(!sObj){renderMacro();return;}
+    const validStage=sObj.stages.some(x=>x.stage===stage)?stage:sObj.stages[0].stage;
+    state={...state,mode:'stage',subject:sObj.subject,stage:validStage,topicKey:null,conceptKey:null};
+    renderSpine();renderZoomBar();renderStage();
+  }
+  function renderTopicView(topicKey){
+    const node=model.byKey.get(topicKey);
+    if(!node){renderMacro();return;}
+    state={...state,mode:'topic',mesoView:'treemap',subject:node.subject,stage:node.stage,topicKey:node.key,conceptKey:null};
+    renderSpine();renderZoomBar();renderStage();
+  }
+  function syncConcept(conceptKey){
+    const node=model.byKey.get(conceptKey);
+    if(!node)return;
+    state={...state,mode:'concept',subject:node.subject,stage:node.stage,topicKey:null,conceptKey:node.key};
+    renderSpine();renderZoomBar();
+  }
+
+  // Unified delegated click handler across Spine + ZoomBar + Stage
+  const handleInteraction=e=>{
+    if(!e.target.closest?.('.zb-search-wrap')){
+      const drop=zoomBarEl?.querySelector('#zb-search-drop');
+      if(drop)drop.hidden=true;
+    }
+    const tog=e.target.closest('[data-toggle-spine]');
+    if(tog){onToggleSpine?.();return;}
     const home=e.target.closest('[data-ov-home]');
     if(home){onOpenOverview();return;}
+    const mv=e.target.closest('[data-macro-view]');
+    if(mv){state.macroView=mv.dataset.macroView;renderZoomBar();renderStage();return;}
+    const mev=e.target.closest('[data-meso-view]');
+    if(mev){state.mesoView=mev.dataset.mesoView;renderZoomBar();renderStage();return;}
     const conceptBtn=e.target.closest('[data-ov-concept]');
     if(conceptBtn){
-      const dlg=container.querySelector('#meso-toc-dialog');
+      const dlg=stageEl?.querySelector('#meso-toc-dialog');
       if(dlg?.open)dlg.close();
       onOpenConcept(conceptBtn.dataset.ovConcept);
       return;
     }
+    const topicBtn=e.target.closest('[data-open-topic]');
+    if(topicBtn){
+      e.preventDefault();
+      e.stopPropagation();
+      onOpenTopic(topicBtn.dataset.openTopic);
+      return;
+    }
     const subjBtn=e.target.closest('[data-open-subject]');
     if(subjBtn){
+      e.stopPropagation();
       onOpenSubject(subjBtn.dataset.openSubject,subjBtn.dataset.openStage||'');
     }
-  });
-  container.addEventListener('keydown',e=>{
-    if(e.key==='Enter'||e.key===' '){
-      const target=e.target.closest('[data-open-subject]');
-      if(target&&target.tagName!=='BUTTON'){
-        e.preventDefault();
-        onOpenSubject(target.dataset.openSubject,target.dataset.openStage||'');
-      }
+  };
+  spineEl?.addEventListener('click',handleInteraction);
+  zoomBarEl?.addEventListener('click',handleInteraction);
+  stageEl?.addEventListener('click',handleInteraction);
+  document.addEventListener('click',e=>{
+    if(!e.target.closest?.('.zb-search-wrap')){
+      const drop=zoomBarEl?.querySelector('#zb-search-drop');
+      if(drop)drop.hidden=true;
     }
   });
 
   return{
-    renderMacro,
-    renderMeso,
-    focusSearch:()=>container.querySelector('#ov-search-input')?.focus()
+    renderMacro,renderSubject,renderStageView,renderTopicView,syncConcept,
+    focusSearch:()=>zoomBarEl?.querySelector('#zb-search-input')?.focus()
   };
 }
