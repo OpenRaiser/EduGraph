@@ -27,23 +27,23 @@ Chinese K-12 & university curriculum knowledge graph, interactive web explorer, 
 
 Open directly in the browser with nothing installed:
 
-### 1. Knowledge Graph Explorer (`Macro → Subject → Concept`) · [Open Live Explorer ↗](https://openraiser.github.io/EduGraph/)
+### 1. Knowledge Graph Explorer (`Unified Zoomable Hierarchy Atlas`) · [Open Live Explorer ↗](https://openraiser.github.io/EduGraph/)
 
-Start from the **18-subject × 4-stage knowledge constellation** (Primary → Junior → Senior → University) with real cross-stage prerequisite arcs, drill into any subject's **macro topic map & real-cover textbook shelf**, and zoom straight into any concept's **prerequisite/successor DAG, standards, explanations, and offline-rendered exercises**.
+One unified full-viewport workspace with a **persistent Left Hierarchy Tree** (`All 18 Subjects › 5 Clusters › 18 Subjects › 4 Stages › Topics › Subtopics › Concepts`) and **Top Zoom Rail** kept synchronized across every zoom level: start from the **proportional nested treemap** (plus 1-click cross-stage constellation toggle), drill into **nested Level-1 → Level-2 topic architecture & real-cover textbook shelf**, and inspect any concept's **prerequisite/successor DAG, standards, explanations, and offline-rendered exercises** without ever losing your place in the whole tree.
 
 <p align="center">
-  <a href="https://openraiser.github.io/EduGraph/"><img src="docs/assets/explorer-overview-preview.png" alt="EduGraph Macro Knowledge Constellation: 18 subjects across Primary, Junior, Senior, and University stages" width="1100" /></a>
+  <a href="https://openraiser.github.io/EduGraph/"><img src="docs/assets/explorer-overview-preview.png" alt="EduGraph Unified Hierarchy Atlas: persistent left curriculum tree and proportional nested treemap of 5 clusters, 18 subjects, and 42 stage blocks" width="1100" /></a>
 </p>
 
 <table>
   <tr>
     <td width="50%" valign="top">
-      <a href="https://openraiser.github.io/EduGraph/#/subject/mathematics/junior"><img src="docs/assets/subject-map-preview.png" alt="Meso subject topic architecture and hub concepts" /></a>
-      <p align="center"><sub><b><a href="https://openraiser.github.io/EduGraph/#/subject/mathematics/junior">Subject Topic Map (Sample: Junior Math) ↗</a></b><br>Inspect cross-stage bridges, domain prerequisite flow, hub concepts, and real textbook covers in one view.</sub></p>
+      <a href="https://openraiser.github.io/EduGraph/#/subject/mathematics/junior"><img src="docs/assets/subject-map-preview.png" alt="Nested Level-1 topic to Level-2 subtopic to concept capsules treemap with synced left tree" /></a>
+      <p align="center"><sub><b><a href="https://openraiser.github.io/EduGraph/#/subject/mathematics/junior">Nested Topic → Subtopic Atlas (Sample: Junior Math) ↗</a></b><br>Left tree stays expanded in sync while the main canvas nests Level-1 Domains ⊃ Level-2 Subtopics ⊃ Concept Capsules, with 1-click tabs for prerequisite flow and real-cover textbooks.</sub></p>
     </td>
     <td width="50%" valign="top">
-      <a href="https://openraiser.github.io/EduGraph/#/concept/mathematics.junior.number-and-algebra.equations-and-inequalities.linear-equation-in-one-variable"><img src="docs/assets/explorer-preview.png" alt="Micro concept prerequisite graph and details" /></a>
-      <p align="center"><sub><b><a href="https://openraiser.github.io/EduGraph/#/concept/mathematics.junior.number-and-algebra.equations-and-inequalities.linear-equation-in-one-variable">Concept Prerequisite DAG (Sample: Linear Equations) ↗</a></b><br>Left = prerequisites, right = successors, plus explanations, standards, exercises, and breadcrumb zoom-out.</sub></p>
+      <a href="https://openraiser.github.io/EduGraph/#/concept/mathematics.junior.number-and-algebra.equations-and-inequalities.linear-equation-in-one-variable"><img src="docs/assets/explorer-preview.png" alt="Concept prerequisite graph inside the same unified hierarchy shell" /></a>
+      <p align="center"><sub><b><a href="https://openraiser.github.io/EduGraph/#/concept/mathematics.junior.number-and-algebra.equations-and-inequalities.linear-equation-in-one-variable">Concept Prerequisite DAG (Sample: Linear Equations) ↗</a></b><br>Same persistent left tree &amp; top zoom rail highlight the exact concept inside its parent topics while showing prerequisites (left), successors (right), and full teaching details.</sub></p>
     </td>
   </tr>
   <tr>

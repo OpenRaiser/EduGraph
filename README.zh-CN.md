@@ -27,23 +27,23 @@
 
 无需安装任何软件，打开浏览器即可直接体验：
 
-### 1. 学科知识图谱浏览器（全景星图 → 学科图谱 → 知识点详情）· [打开图谱浏览器 ↗](https://openraiser.github.io/EduGraph/)
+### 1. 学科知识图谱浏览器（统一全层级图谱工作台）· [打开图谱浏览器 ↗](https://openraiser.github.io/EduGraph/)
 
-打开即见 **18 个学科 × 小初高大 4 学段跨学段知识星图**（悬停实时高亮单学科全学段成长脉络与真实跨学段先修弧线）；点击任意学科钻入 **主题域骨架与实拍封面教材书架**；再点任意枢纽知识点进入 **先修/后继依赖图、核心讲解、课标原文与离线渲染例题**。
+全视口统一布局：**常驻左侧真实层级大纲树**（`全部 18 学科 › 5 大学科群 › 18 学科 › 4 学段 › 一级主题 › 二级子主题 › 知识点`）+ **顶部缩放路径条**与主画布全程双向联动——默认以 **等比嵌套矩阵树图** 一屏呈现整个课程体系的包含结构（可一键切换跨学段先修星图），逐层下钻到 **一级主题 ⊃ 二级子主题 ⊃ 核心知识点** 与 **多版本实拍封面教材**，直到具体知识点的 **先修/后继 DAG、讲解、课标与例题**，任何层级都不会丢失整体坐标。
 
 <p align="center">
-  <a href="https://openraiser.github.io/EduGraph/"><img src="docs/assets/explorer-overview-preview.png" alt="EduGraph 全学科知识星图：18 学科 × 小初高大 4 学段跨学段先修全景" width="1100" /></a>
+  <a href="https://openraiser.github.io/EduGraph/"><img src="docs/assets/explorer-overview-preview.png" alt="EduGraph 统一全层级知识全景：左侧常驻层级树与右侧 5 大学科群 ⊃ 18 学科 ⊃ 42 学段等比嵌套树图" width="1100" /></a>
 </p>
 
 <table>
   <tr>
     <td width="50%" valign="top">
-      <a href="https://openraiser.github.io/EduGraph/#/subject/mathematics/junior"><img src="docs/assets/subject-map-preview.png" alt="学科宏观主题图谱与核心枢纽知识点" /></a>
-      <p align="center"><sub><b><a href="https://openraiser.github.io/EduGraph/#/subject/mathematics/junior">学科宏观主题图谱（示例：初中数学）↗</a></b><br>一屏浏览跨学段上下游先修桥接、主题域拓扑、核心枢纽知识点与该学段实拍封面教材书架。</sub></p>
+      <a href="https://openraiser.github.io/EduGraph/#/subject/mathematics/junior"><img src="docs/assets/subject-map-preview.png" alt="学段一级主题嵌套二级子主题与核心知识点胶囊" /></a>
+      <p align="center"><sub><b><a href="https://openraiser.github.io/EduGraph/#/subject/mathematics/junior">学段层级嵌套图（示例：初中数学）↗</a></b><br>左侧树同步展开到各级主题，主画布以「一级主题 ⊃ 二级子主题 ⊃ 核心知识点」嵌套呈现，右上角可一键切到先修拓扑与多版本教材。</sub></p>
     </td>
     <td width="50%" valign="top">
-      <a href="https://openraiser.github.io/EduGraph/#/concept/mathematics.junior.number-and-algebra.equations-and-inequalities.linear-equation-in-one-variable"><img src="docs/assets/explorer-preview.png" alt="单知识点先修后继依赖图与详情" /></a>
-      <p align="center"><sub><b><a href="https://openraiser.github.io/EduGraph/#/concept/mathematics.junior.number-and-algebra.equations-and-inequalities.linear-equation-in-one-variable">知识点微观依赖图（示例：一元一次方程）↗</a></b><br>左边看前置、右边看后继，搭配讲解、例题、课标及顶部「全景 › 学科」一键回溯。</sub></p>
+      <a href="https://openraiser.github.io/EduGraph/#/concept/mathematics.junior.number-and-algebra.equations-and-inequalities.linear-equation-in-one-variable"><img src="docs/assets/explorer-preview.png" alt="同一层级外壳内的单知识点先修后继依赖图与详情" /></a>
+      <p align="center"><sub><b><a href="https://openraiser.github.io/EduGraph/#/concept/mathematics.junior.number-and-algebra.equations-and-inequalities.linear-equation-in-one-variable">知识点先修依赖图（示例：一元一次方程）↗</a></b><br>左侧层级树精准定位高亮当前节点，顶部路径条支持一键回溯上级主题，主画布与右侧详情联动展示前置、后继、讲解、例题与课标。</sub></p>
     </td>
   </tr>
   <tr>

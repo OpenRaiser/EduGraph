@@ -35,6 +35,7 @@ function setTray(open){
 function setFocusMode(on){
   state.focusMode=Boolean(on)&&window.innerWidth>950;
   $('#explorer').classList.toggle('focus-mode',state.focusMode);
+  $('#atlas-shell')?.classList.toggle('spine-collapsed',state.focusMode);
   const btn=$('#toggle-focus');
   if(btn){btn.setAttribute('aria-pressed',String(state.focusMode));btn.classList.toggle('active',state.focusMode);btn.textContent=state.focusMode?'显示详情':'专注';}
   if(state.view==='network')requestAnimationFrame(()=>renderCenter());
@@ -115,15 +116,18 @@ function navigate(key,options={}){
   }
   setTray(false);
   location.hash=`/concept/${encodeURIComponent(key)}`;
-  if(state.key===key){$('#overview').hidden=true;$('#about').hidden=true;$('#explorer').hidden=false;$('#nav-overview')?.classList.remove('active');$('#nav-about')?.classList.remove('active');$('#nav-explore')?.classList.add('active');document.title=`${model.byKey.get(key).name} · EduGraph Explorer`;requestAnimationFrame(renderCenter);}
+  if(state.key===key){setActivePage('explorer');overview?.syncConcept(key);document.title=`${model.byKey.get(key).name} · EduGraph Explorer`;requestAnimationFrame(renderCenter);}
 }
 function pathFromHash(){const match=location.hash.match(/^#\/concept\/(.+)$/);if(!match)return null;try{return decodeURIComponent(match[1]);}catch{return null;}}
+function topicFromHash(){const match=location.hash.match(/^#\/topic\/(.+)$/);if(!match)return null;try{return decodeURIComponent(match[1]);}catch{return null;}}
 function subjectFromHash(){const match=location.hash.match(/^#\/subject\/([a-z-]+)(?:\/([a-z]+))?$/);return match?{subject:match[1],stage:match[2]||''}:null;}
 function setActivePage(mode){
-  $('#overview').hidden=mode!=='overview';
+  const inAtlas=mode==='stage'||mode==='explorer';
+  $('#atlas-shell').hidden=!inAtlas;
+  $('#atlas-stage').hidden=mode!=='stage';
   $('#explorer').hidden=mode!=='explorer';
   $('#about').hidden=mode!=='about';
-  $('#nav-overview')?.classList.toggle('active',mode==='overview');
+  $('#nav-overview')?.classList.toggle('active',mode==='stage');
   $('#nav-explore')?.classList.toggle('active',mode==='explorer');
   $('#nav-about')?.classList.toggle('active',mode==='about');
 }
@@ -135,18 +139,34 @@ async function route(){
     loadHeroResources();
     return;
   }
+  const topicKey=topicFromHash();
+  if(topicKey){
+    setActivePage('stage');
+    const node=model.byKey.get(topicKey);
+    if(node){
+      document.title=`${node.name} · ${SUBJECTS[node.subject]??''} · EduGraph`;
+      overview.renderTopicView(topicKey);
+      return;
+    }
+    toast('未找到该主题，已返回全学科知识全景。');
+    overview.renderMacro();
+    return;
+  }
   const subjMatch=subjectFromHash();
   if(subjMatch){
-    setActivePage('overview');
-    document.title=`${SUBJECTS[subjMatch.subject]??subjMatch.subject}${subjMatch.stage?` · ${STAGES[subjMatch.stage]??''}`:''} · EduGraph 学科图谱`;
-    window.scrollTo({top:0});
-    await overview.renderMeso(subjMatch.subject,subjMatch.stage);
+    setActivePage('stage');
+    if(subjMatch.stage){
+      document.title=`${SUBJECTS[subjMatch.subject]??subjMatch.subject} · ${STAGES[subjMatch.stage]??''} · EduGraph`;
+      overview.renderStageView(subjMatch.subject,subjMatch.stage);
+    }else{
+      document.title=`${SUBJECTS[subjMatch.subject]??subjMatch.subject} · EduGraph 学科全景`;
+      overview.renderSubject(subjMatch.subject);
+    }
     return;
   }
   if(!h||h==='#'||h==='#/'||h==='#/overview'){
-    setActivePage('overview');
+    setActivePage('stage');
     document.title='EduGraph — 全学科知识全景';
-    window.scrollTo({top:0});
     overview.renderMacro();
     return;
   }
@@ -155,11 +175,12 @@ async function route(){
   if(requested&&!model.byKey.has(requested))toast('这个链接中的知识点不存在，已返回默认知识点。');
   const key=model.byKey.has(requested)?requested:(state.key??manifest.defaultKey);
   if(state.key!==key||!currentResources)await select(key);
-  else{document.title=`${model.byKey.get(key).name} · EduGraph Explorer`;requestAnimationFrame(renderCenter);}
+  else{overview?.syncConcept(key);document.title=`${model.byKey.get(key).name} · EduGraph Explorer`;requestAnimationFrame(renderCenter);}
 }
 async function select(key){
   state.key=key;currentResources=null;const token=++state.request;
   const node=model.byKey.get(key);document.title=`${node.name} · EduGraph Explorer`;
+  overview?.syncConcept(key);
   $('#graph-title').textContent=node.name;renderBackChip();renderHeading();renderResults();renderCenter();
   $('#detail-content').innerHTML='<div class="loading-inline">正在加载内容…</div>';
   try{const loaded=await resources(node);if(token!==state.request)return;currentResources=loaded;renderHeading();renderTabCounts();await renderDetail();if(state.view==='textbooks')renderTextbookView();}
@@ -575,7 +596,7 @@ function bind(){
       return;
     }
     if(e.metaKey||e.ctrlKey||e.altKey)return;
-    if(!$('#overview').hidden&&e.key==='/'&&!typing){e.preventDefault();overview?.focusSearch();return;}
+    if(!$('#atlas-stage').hidden&&e.key==='/'&&!typing){e.preventDefault();overview?.focusSearch();return;}
     if($('#explorer').hidden)return;
     if(e.key==='/'&&!typing&&!$('#path-dialog').open){e.preventDefault();$('#search').focus();setTray(true);}
     else if((e.key==='f'||e.key==='F')&&!typing&&!$('#path-dialog').open&&window.innerWidth>950){e.preventDefault();setFocusMode(!state.focusMode);}
@@ -589,16 +610,25 @@ try{
   $('#loading-text').textContent='正在准备知识网络…';model=createModel(data,index);manifest=meta;download=dl;
   const availableSubjects=new Set(manifest.scopes.map(s=>s.subject));
   for(const [key,label]of Object.entries(SUBJECTS))if(availableSubjects.has(key))$('#subject').insertAdjacentHTML('beforeend',`<option value="${key}">${label}</option>`);
+  if(window.innerWidth<=900)$('#atlas-shell').classList.add('spine-collapsed');
+  const closeSpineOnMobile=()=>{if(window.innerWidth<=900)$('#atlas-shell').classList.add('spine-collapsed');};
   overview=createOverviewController({
-    container:$('#overview'),
+    spineEl:$('#atlas-spine'),
+    zoomBarEl:$('#atlas-zoom-bar'),
+    stageEl:$('#atlas-stage'),
     model,
     manifest,
     getResources:(su,st)=>resourcesByScope(su,st),
     getCoverCatalog:()=>loadCovers(),
     getCatalogLabels:()=>loadCatalogLabels(),
-    onOpenConcept:key=>navigate(key),
-    onOpenSubject:(su,st)=>{location.hash=st?`/subject/${encodeURIComponent(su)}/${encodeURIComponent(st)}`:`/subject/${encodeURIComponent(su)}`;},
-    onOpenOverview:()=>{location.hash='/overview';}
+    onOpenConcept:key=>{closeSpineOnMobile();navigate(key);},
+    onOpenSubject:(su,st)=>{closeSpineOnMobile();location.hash=st?`/subject/${encodeURIComponent(su)}/${encodeURIComponent(st)}`:`/subject/${encodeURIComponent(su)}`;},
+    onOpenTopic:key=>{closeSpineOnMobile();location.hash=`/topic/${encodeURIComponent(key)}`;},
+    onOpenOverview:()=>{closeSpineOnMobile();location.hash='/overview';},
+    onToggleSpine:()=>{
+      $('#atlas-shell').classList.toggle('spine-collapsed');
+      if(!$('#explorer').hidden&&state.view==='network')requestAnimationFrame(renderCenter);
+    }
   });
   populateAbout();bind();$('#loading').hidden=true;await route();
 }catch(error){$('#loading').innerHTML=`<h1>暂时无法打开 EduGraph</h1><p>${esc(error.message)}</p><p style="margin-top:12px">请通过本地预览服务或 GitHub Pages 访问，而非直接双击 HTML 文件。</p><button class="button secondary" style="margin-top:20px" onclick="location.reload()">重试</button>`;console.error(error);}
