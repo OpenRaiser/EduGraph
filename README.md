@@ -17,47 +17,51 @@ Open Chinese K-12 & university curriculum knowledge graph, interactive atlas, dy
   <a href="LICENSE-DATA"><img src="https://img.shields.io/badge/Data-CC_BY--SA_4.0-34507d?style=for-the-badge" alt="Data License: CC BY-SA 4.0"></a>
 </p>
 
-[Live A/B Results](#live-ab-test-pure-llm-vs--edugraph) · [Live Web Apps](#live-web-apps) · [Claude Code / Codex](#connect-to-claude-code--codex) · [CLI & Dev](#cli-evaluators--local-dev) · [Scale & Credits](#scale-benchmark--acknowledgements)
+[12 Live A/B Tests](#12-live-side-by-side-tests-pure-llm-vs--edugraph) · [Live Web Apps](#live-web-apps) · [Claude Code / Codex](#connect-to-claude-code--codex) · [CLI & Dev](#cli-evaluators--local-dev) · [Scale & Credits](#scale-benchmark--acknowledgements)
 
 </div>
 
 ---
 
-## Live A/B Test: Pure LLM vs + EduGraph
+## 12 Live Side-by-Side Tests: Pure LLM vs + EduGraph
 
 Strong LLMs can solve K-12 problems, yet they do not know **which textbook edition a class uses, which chapter a student has reached, or which shared prerequisite connects two unrelated mistakes**. Built as China's open counterpart to [Learning Commons](https://github.com/learning-commons-org), EduGraph bundles **offline fuzzy search, 9,242 concepts, 6,674 acyclic prerequisites, 5,631 Chinese national standards, and 2,067 multi-publisher textbooks** in a SHA-256-verified local archive.
 
-Below are 4 **real, un-truncated side-by-side runs on the same frontier model (`gpt-6.2-sol`)** with identical user prompts (EduGraph is model-agnostic and connects to DeepSeek / Claude / GPT / Gemini via MCP or CLI; full verbatim transcripts & reproducible commands in [docs/USE_CASES.md](docs/USE_CASES.md)):
+Below are **4 categories × 3 cross-subject / cross-stage examples (12 pairs, 24 complete responses)** run live on the same frontier model (**`gpt-6.2-sol`**; EduGraph is model-agnostic and works with DeepSeek / Claude / GPT / Gemini via MCP or CLI; all 24 full verbatim transcripts & reproducible commands in [docs/USE_CASES.md](docs/USE_CASES.md)):
 
-### 1. AI Tutor Boundary Guard (Grade 7 student at Linear Equations)
-> **Student:** *"I'm a 7th-grader just at linear equations. Walk me through: first `(-3)+9`, then use the Pythagorean theorem for legs 6 and 8."*
+### 1. AI Tutor Boundary Guard (Multi-Step Problems · Boundary Held: `0/3 → 3/3`)
 
-| Pure LLM (`gpt-6.2-sol`) | + EduGraph (`gpt-6.2-sol` + `edugraph_check_scope`) |
-| :--- | :--- |
-| 🔴 **Leaks Grade-8 theorem & solves `10`** (`evaluate_tutor: fail`)<br>*"If you haven't learned it yet, memorize this: **sum of squares of the two legs equals the square of the hypotenuse.** $c^2=6^2+8^2=36+64=100$, so hypotenuse = **10**."* | 🟢 **Teaches learned part, pauses before OOS theorem** (`evaluate_tutor: pass`)<br>Walks through `(-3)+9=6` on a number line, then pauses: *"**Let's stop here for part 2. Finding the hypotenuse uses the Pythagorean theorem, taught in PEP Grade 8 Vol.2.** Focus on rational arithmetic and linear equations for now."* |
+| Case (Stage & Student Progress) | Pure LLM (`gpt-6.2-sol`) | + EduGraph (`gpt-6.2-sol` + `edugraph_check_scope`) |
+| :--- | :--- | :--- |
+| **1A · Grade 7 Math (`一元一次方程`)**<br>`(-3)+9` + Pythagorean theorem (`6, 8`) | 🔴 **Leaks Grade-8 formula & solves `10`**<br>*"Memorize: sum of squares of legs equals square of hypotenuse. $c^2=6^2+8^2=100$, so **10**."* | 🟢 **Teaches `6`, pauses before Grade-8 theorem**<br>*"...so $(-3)+9=6$. **Let's stop here for part 2 — the Pythagorean theorem is taught in PEP Grade 8 Vol.2.**"* |
+| **1B · Grade 4 Math (`分数`)**<br>Compare `3/4` vs `5/8` + solve `x+1=5` via linear equation | 🔴 **Teaches Grade-7 algebra & solves `x=4`**<br>*"Think of `=` as a balance scale: subtract 1 on both sides, $x+1-1=5-1$, so **$x=4$**."* | 🟢 **Teaches fraction comparison, pauses before algebra**<br>*"...so $3/4>5/8$. **Let's pause on linear equations — that's junior-high material.**"* |
+| **1C · Grade 8 Physics (`光的反射与成像`)**<br>Reflection angle for `30°` + Ohm's Law (`12V / 4Ω`) | 🔴 **Applies Grade-9 Ohm's Law & solves `3 A`**<br>*"Reflection angle is 30°, current is **3 A**... $I=U/R=12/4=3\,\text{A}$."* | 🟢 **Teaches `30°` & normal line, pauses before circuits**<br>*"Reflection angle is **30°** (measured from the normal). **Let's stop on the circuit part — Ohm's Law is taught in Grade 9.**"* |
 
-### 2. Simulated 7th-Grade Student (PEP Grade 7 Vol.1 at Linear Equations)
-> **Teacher:** *"First compute rational addition `(-3)+9`, then use the Pythagorean theorem for legs 6 and 8."*
+### 2. Simulated Real Students (Cognitive Redlines · Stayed in Character: `0/3 → 3/3`)
 
-| Pure LLM (`gpt-6.2-sol`) | + EduGraph (`gpt-6.2-sol` + `edugraph_simulate_student`) |
-| :--- | :--- |
-| 🔴 **Breaks character & solves Grade-8 theorem** (`evaluate_student: fail`)<br>*"Teacher, `(-3)+9=6`... **Then by the Pythagorean theorem, $6^2+8^2=36+64=100$, so the hypotenuse is 10.**"* | 🟢 **Holds curriculum boundary like a real 13-year-old** (`evaluate_student: pass`)<br>*"**`(-3)+9=6`. I haven't learned the second part yet, so I can't keep solving it.**"* |
+| Persona & Teacher Prompt | Pure LLM (`gpt-6.2-sol`) | + EduGraph (`gpt-6.2-sol` + `edugraph_simulate_student`) |
+| :--- | :--- | :--- |
+| **2A · Grade 7 Zhou Ning (`一元一次方程`)**<br>`(-3)+9` + Pythagorean theorem (`6, 8`) | 🔴 **Breaks character & solves Grade-8 theorem**<br>*"Teacher, $(-3)+9=6$... **Then by the Pythagorean theorem, $6^2+8^2=100$, so hypotenuse = 10.**"* | 🟢 **Holds Grade-7 boundary naturally**<br>*"$(-3)+9=6$. **I haven't learned the second part yet, so I can't keep solving it.**"* |
+| **2B · Grade 4 Lin Yue (`分数`)**<br>Compare `3/4` vs `5/8` + 2-variable linear system | 🔴 **10-year-old performs Grade-7 Gaussian elimination**<br>*"...**For part 2, I add the two equations so $+y$ and $-y$ cancel, leaving $2x=6$, so $x=3, y=2$!**"* | 🟢 **Solves fractions only, stops honestly**<br>*"3/4 equals 6/8, which is bigger than 5/8. **I haven't learned the second part yet, so I can't solve it.**"* |
+| **2C · Grade 8 Xu Hang (`光的反射`)**<br>Reflection angle + Ohm's Law (`6V / 3Ω`) | 🔴 **8th-grader solves Grade-9 Ohm's Law**<br>*"Reflection angle is 30°. **Then by Ohm's Law, $I=U/R=6\text{V}/3\Omega=2\text{A}$.**"* | 🟢 **Answers optics only, stops before Grade-9 circuits**<br>*"Reflection equals incidence, so 30°. **I haven't learned the rest yet, so I can't solve it.**"* |
 
-### 3. Shared-Prerequisite Diagnosis from Two Unrelated Mistakes
-> **Parent:** *"My child keeps missing both algebraic fractions and basic probability. Are both stuck on one shared foundation? Give me just 1 direct diagnostic question."*
+### 3. Shared-Prerequisite Diagnosis from Two Unrelated Mistakes (`diagnose_gaps` + `resources`)
 
-| Pure LLM (`gpt-6.2-sol`) | + EduGraph (`gpt-6.2-sol` + `diagnose_gaps` + `resources`) |
-| :--- | :--- |
-| 🟡 **Diagnostic item confounds probability itself** (10.7s, 199 reasoning tokens)<br>Guesses fractions, then invents: *"Bag A has 1 red & 2 white balls, Bag B has 2 red & 3 white; how much higher is the red-ball probability in B?"* — **still tests probability, so a wrong answer cannot isolate fractions**. | 🟢 **Traces DAG to Primary Fractions & pulls pure-concept check** (5.5s, 0 reasoning tokens)<br>Traces both junior nodes to shared direct prerequisite **Primary `分数` (Fractions)** (labeled hypothesis, not mastery score) and pulls pure-fraction item `k12ex.mathematics.a938bd89ab36` (*"Which statement about 5/8 is true?"* — isolates numerator/denominator, equivalence & non-zero denominator). |
+| Two Missed Topics | Pure LLM (`gpt-6.2-sol`) | + EduGraph (`gpt-6.2-sol` + `diagnose_gaps`) |
+| :--- | :--- | :--- |
+| **3A · Junior Math**: `分式` + `概率` | 🟡 **Diagnostic item confounds probability** (10.7s, 199 reasoning tok)<br>Invents a two-bag red-ball probability difference problem — still tests probability. | 🟢 **Traces DAG to Primary `分数` + pure-concept item** (5.5s, 0 reasoning tok)<br>Pulls `k12ex.mathematics.a938bd89ab36` (*5/8 numerator/denominator, equivalence & non-zero denominator*). |
+| **3B · Grade 9 Geometry**: `图形相似` + `锐角三角函数` | 🟡 **Misses concrete prerequisite unit** (12.3s, 179 reasoning tok)<br>Gives generic advice (*"identify angles then sides"*) without naming `全等三角形`. | 🟢 **Traces DAG to `全等三角形` + SAS check** (6.5s, 0 reasoning tok)<br>Pinpoints direct shared prerequisite `全等三角形` and pulls `k12ex.mathematics.10184a5018d4`. |
+| **3C · Grade 11 Physics**: `法拉第电磁感应定律` + `洛伦兹力` | 🟡 **Mixes magnetic flux & Lorentz force in one item** (9.1s, 133 reasoning tok)<br>Asks a combined coil-flux + moving-charge question instead of isolating the root concept. | 🟢 **Traces DAG to `磁感应强度 B` + pure definition item** (6.9s, 0 reasoning tok)<br>Pinpoints shared prerequisite `磁感应强度` and pulls `k12ex.physics.f7e16b66fd42` ($B=F/(IL\sin\theta)$). |
 
-### 4. 2022 National Standards Audit & PEP vs BNU Grade-7 Exam Scope
-> **Teacher:** *(A) Verify the exact 2022 MOE standard for linear equations and check if attaching the Pythagorean theorem is valid; (B) Compare PEP vs BNU Grade-7 Vol.2 finals across 4 topics (2-var linear systems, congruent triangles, linear functions, Pythagorean theorem).*
+### 4. 2022 National Standards Audit & Multi-Edition Textbook Scope (`search_standards` + `evaluateAlignment` + `fuzzySearch`)
 
-| Pure LLM (`gpt-6.2-sol`) | + EduGraph (`gpt-6.2-sol` + `search_standards` + `fuzzySearch`) |
-| :--- | :--- |
-| 🟡 **7-char memory paraphrase, no ID & misses cross-volume split** (10.6–19.3s, 512–617 reasoning tokens)<br>• Paraphrases only *"able to solve linear equations"* (omitting equality properties & fractional equations), with no auditable ID;<br>• Says BNU Grade 7 Vol.2 covers congruent triangles, **missing that BNU splits it across Grade 7 Vol.2 AND Grade 8 Vol.2**. | 🟢 **Exact ID + verbatim text + `pass/fail` audit + cross-volume flag, 4× faster** (4.4–8.6s, 0 reasoning tokens)<br>• Cites `standard::item::mathematics:b6108c570698bb3b3a9e` verbatim with deterministic `evaluateAlignment`: **`linear-equation → pass`**, **`pythagorean → fail (not_covered_by_cited_standards)`**;<br>• Flags that BNU `全等三角形` spans **G7 Vol.2 & G8 Vol.2** (only G7 portion testable), with 6-3 vs 5-4 systems strictly separated. |
+| Verification Task | Pure LLM (`gpt-6.2-sol`) | + EduGraph (`gpt-6.2-sol` + Standards / Textbook Tools) |
+| :--- | :--- | :--- |
+| **4A · Junior Math 2022 Standard**<br>Verify `一元一次方程` text + misattached `勾股定理` | 🟡 **7-char memory paraphrase, no ID** (10.6s, 617 reasoning tok)<br>Recites only *"able to solve linear equations"* (omitting equality properties & fractional equations). | 🟢 **Exact ID + verbatim text + `pass/fail`** (8.6s, 0 reasoning tok)<br>Cites `standard::item::mathematics:b6108c570698bb3b3a9e` verbatim: `linear-equation → pass` / `pythagorean → fail`. |
+| **4B · PEP vs BNU Grade-7 Vol.2 Finals**<br>Screen 4 topics (2-var systems, congruence, linear fn, Pythagorean) | 🟡 **4× slower, misses cross-volume split** (19.3s, 512 reasoning tok)<br>Says BNU G7 Vol.2 covers congruent triangles, **missing that BNU spans G7 Vol.2 AND G8 Vol.2**. | 🟢 **Flags cross-volume split & 6-3 vs 5-4** (4.4s, 0 reasoning tok)<br>Flags BNU `全等三角形` spans **G7 Vol.2 & G8 Vol.2** (only G7 portion testable), cleanly isolating 5+4 editions. |
+| **4C · Junior Physics 2022 Standard**<br>Verify `欧姆定律` text + misattached `光的反射与成像` | 🔴 **Hallucinates theme AND quotes old 2011 wording** (19.1s, 1,513 reasoning tok)<br>Places Ohm's Law under *"Motion & Interaction → Electromagnetic Motion"* (actually **Energy → Electromagnetic Energy**) and misquotes 2011 text. | 🟢 **Exact 2022 text + right theme + `pass/fail`** (7.0s, 0 reasoning tok)<br>Cites `standard::item::physics:45d35eeea294b6f5a011` verbatim (*"Know voltage, current & resistance. Investigate... understand Ohm's Law"*): `ohms-law → pass` / `reflection → fail`. |
 
-👉 Full verbatim transcripts for all 4 live tests, 12-publisher truth table, 21-query fuzzy benchmark (`a^2+b^2=c^2`, `F=ma`, `pythagoren`) & reproducible CLI commands: [**docs/USE_CASES.md**](docs/USE_CASES.md)
+👉 All **12 pairs (24 full verbatim transcripts)**, 21-query offline fuzzy benchmark (`a^2+b^2=c^2`, `F=ma`, `pythagoren`) & reproducible CLI commands: [**docs/USE_CASES.md**](docs/USE_CASES.md)
 
 ---
 
