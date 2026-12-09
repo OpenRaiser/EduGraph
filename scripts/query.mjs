@@ -12,6 +12,7 @@ Usage:
   npm run query -- path <concept_key> [--known <k1,k2,...>] [--limit <n>]
   npm run query -- resources <concept_key>
   npm run query -- gaps <k1,k2,...> [--known <k1,k2,...>] [--depth <n>] [--limit <n>]
+  npm run query -- scope <current_concept_key> --question <text> [--target <concept_key>]
 `;
 
 function splitCsv(value) {
@@ -28,6 +29,8 @@ async function main() {
       depth: { type: 'string' },
       limit: { type: 'string' },
       known: { type: 'string' },
+      question: { type: 'string' },
+      target: { type: 'string' },
       help: { type: 'boolean', short: 'h' }
     }
   });
@@ -72,6 +75,14 @@ async function main() {
       known: splitCsv(values.known),
       maxDepth: values.depth ? Number(values.depth) : 3,
       limit: values.limit ? Number(values.limit) : 10
+    });
+  } else if (cmd === 'scope') {
+    if (!rest[0]) throw new Error('scope requires a <current_concept_key>');
+    if (!values.question && !values.target) throw new Error('scope requires --question <text> or --target <concept_key>');
+    output = await eg.checkScope({
+      currentKey: rest[0],
+      question: values.question,
+      targetKey: values.target
     });
   } else {
     throw new Error(`Unknown command "${cmd}". Run with --help for usage.`);

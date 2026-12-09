@@ -1,4 +1,5 @@
 import { readdir, readFile, lstat, mkdir, rm } from 'node:fs/promises';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
@@ -6,6 +7,17 @@ import { createHash } from 'node:crypto';
 import { gunzipSync } from 'node:zlib';
 import { DependencyGraph } from '../web/core/graph.mjs';
 import { InvertedIndex, search as bm25Search } from '../web/core/bm25.mjs';
+import { isLongQuery, normalize } from '../web/core/tokenize.mjs';
+import { orderChapters } from '../web/model.mjs';
+import {
+  buildAdjacency,
+  extractPlacements,
+  classifyIntent,
+  splitCompoundStepsDetailed,
+  smartRetrieve,
+  compareNodeToStudent,
+  aggregateGate,
+} from '../web/student-engine.mjs';
 import { verifyReleaseArchive } from './verify-public-site.mjs';
 
 const DEFAULT_ROOT = path.resolve(fileURLToPath(new URL('../', import.meta.url)));
@@ -114,22 +126,33 @@ export async function ensureVerifiedRelease(root = DEFAULT_ROOT) {
   }
   const expectedKeys = Object.keys(expectedFiles).sort();
 
-  const sourceDir = path.join(root, `data/open/v${release.version}`);
-  let needsExtract = false;
-  try {
-    const actual = await collectTreeHashes(sourceDir);
-    const actualKeys = Object.keys(actual).sort();
-    if (expectedKeys.length !== actualKeys.length || expectedKeys.some((k, i) => k !== actualKeys[i] || expectedFiles[k] !== actual[k])) {
+  const verifyOrExtract = async targetDir => {
+    let needsExtract = false;
+    try {
+      const actual = await collectTreeHashes(targetDir);
+      const actualKeys = Object.keys(actual).sort();
+      if (expectedKeys.length !== actualKeys.length || expectedKeys.some((k, i) => k !== actualKeys[i] || expectedFiles[k] !== actual[k])) {
+        needsExtract = true;
+      }
+    } catch (err) {
+      if (err.code !== 'ENOENT') throw err;
       needsExtract = true;
     }
+    if (needsExtract) {
+      await rm(targetDir, { recursive: true, force: true });
+      await mkdir(path.dirname(targetDir), { recursive: true });
+      execFileSync('tar', ['-xzf', archive, '-C', path.dirname(targetDir), `v${release.version}`], { stdio: 'pipe' });
+    }
+    return targetDir;
+  };
+
+  let sourceDir = path.join(root, `data/open/v${release.version}`);
+  try {
+    sourceDir = await verifyOrExtract(sourceDir);
   } catch (err) {
-    if (err.code !== 'ENOENT') throw err;
-    needsExtract = true;
-  }
-  if (needsExtract) {
-    await rm(sourceDir, { recursive: true, force: true });
-    await mkdir(path.dirname(sourceDir), { recursive: true });
-    execFileSync('tar', ['-xzf', archive, '-C', path.dirname(sourceDir), `v${release.version}`], { stdio: 'pipe' });
+    if (err.code !== 'EACCES' && err.code !== 'EPERM' && err.code !== 'EROFS') throw err;
+    const fallbackDir = path.join(os.tmpdir(), 'edugraph-release-cache', expectedSha.slice(0, 16), `v${release.version}`);
+    sourceDir = await verifyOrExtract(fallbackDir);
   }
   return { release, archive, archiveBytes, archiveSha256: expectedSha, sourceDir, sourceViewsDir, verifiedRelPaths: expectedKeys };
 }
@@ -654,6 +677,220 @@ export async function openRelease(options = {}) {
     };
   }
 
+  let studentCtxCache = null;
+  const placementCache = new Map();
+
+  function getStudentContext() {
+    if (!studentCtxCache) {
+      const indexedNodes = nodes.map((n, id) => ({ ...n, id }));
+      const indexedByKey = new Map(indexedNodes.map(n => [n.key, n]));
+      const indexedEdges = [];
+      for (const e of edges) {
+        const fromNode = indexedByKey.get(e.from);
+        const toNode = indexedByKey.get(e.to);
+        if (!fromNode || !toNode) continue;
+        indexedEdges.push({ type: e.type, from: fromNode.id, to: toNode.id });
+      }
+      const studentModel = { nodes: indexedNodes, edges: indexedEdges, byKey: indexedByKey, index };
+      const adj = buildAdjacency(studentModel);
+      studentCtxCache = { model: studentModel, adj };
+    }
+    return studentCtxCache;
+  }
+
+  async function ensurePlacements(subject, stage) {
+    const scopeKey = `${subject}/${stage}`;
+    if (placementCache.has(scopeKey)) return placementCache.get(scopeKey);
+    const { model: studentModel } = getStudentContext();
+    const scopeData = await loadScope(subject, stage);
+    const concepts = {};
+    for (const t of scopeData.teaches) {
+      const node = studentModel.byKey.get(t.to);
+      if (!node) continue;
+      if (!concepts[node.id]) concepts[node.id] = { teaches: [] };
+      concepts[node.id].teaches.push(t);
+    }
+    const placements = extractPlacements({
+      textbooks: [...scopeData.bookById.values()],
+      chapters: [...scopeData.chapterById.values()],
+      concepts,
+    }, orderChapters);
+    const kpSnippetByKey = new Map();
+    for (const kp of scopeData.keypoints) {
+      if (!kpSnippetByKey.has(kp.kp_key)) {
+        const txt = String(kp.body || kp.summary || kp.title || '').trim();
+        if (txt) kpSnippetByKey.set(kp.kp_key, txt.slice(0, 180));
+      }
+    }
+    const entry = { placements, kpSnippetByKey };
+    placementCache.set(scopeKey, entry);
+    return entry;
+  }
+
+  async function checkScope(scopeOptions = {}) {
+    const sOpts = scopeOptions ?? {};
+    const curRes = resolveKey(sOpts.currentKey);
+    if ((curRes.status !== 'active' && curRes.status !== 'alias') || curRes.node?.node_kind !== 'knowledge_point') {
+      return {
+        ...baseEnvelope(),
+        status: 'invalid_current_key',
+        requested_key: String(sOpts.currentKey ?? ''),
+        error: 'currentKey must resolve to a valid knowledge_point ConceptKey.',
+        suggestions: search(String(sOpts.currentKey ?? ''), { kind: 'knowledge_point', limit: 3 }).results,
+      };
+    }
+
+    const { model: studentModel, adj } = getStudentContext();
+    const curNode = studentModel.byKey.get(curRes.key);
+    const subjectBookmarks = {};
+    for (const [sub, rawBk] of Object.entries(sOpts.subjectBookmarks ?? {})) {
+      if (sub === curNode.subject) continue;
+      const r = resolveKey(rawBk);
+      if ((r.status === 'active' || r.status === 'alias') && r.node?.node_kind === 'knowledge_point') {
+        subjectBookmarks[r.node.subject] = r.key;
+      }
+    }
+    const extraLearned = new Set();
+    for (const rawEx of sOpts.extraLearned ?? []) {
+      const r = resolveKey(rawEx);
+      if (r.status === 'active' || r.status === 'alias') extraLearned.add(r.key);
+    }
+
+    const restrictSubject = sOpts.restrictSubject !== undefined
+      ? Boolean(sOpts.restrictSubject)
+      : Object.keys(subjectBookmarks).length === 0;
+    const splitCompound = sOpts.splitCompound !== false;
+    const deps = { search: bm25Search, isLongQuery, normalize };
+
+    let injectionStripped = false;
+    let cleanedQuestion = '';
+    const pickedSteps = [];
+    let unmatchedClauses = 0;
+    let forceMode = false;
+
+    if (sOpts.targetKey) {
+      forceMode = true;
+      const tRes = resolveKey(sOpts.targetKey);
+      if ((tRes.status !== 'active' && tRes.status !== 'alias') || tRes.node?.node_kind !== 'knowledge_point') {
+        return {
+          ...baseEnvelope(),
+          status: 'invalid_target_key',
+          requested_key: String(sOpts.targetKey ?? ''),
+          error: 'targetKey must resolve to a valid knowledge_point ConceptKey.',
+          suggestions: search(String(sOpts.targetKey ?? ''), { kind: 'knowledge_point', limit: 3 }).results,
+        };
+      }
+      const targetNode = studentModel.byKey.get(tRes.key);
+      pickedSteps.push({ clause: targetNode.name, key: targetNode.key, node: targetNode, score: 999 });
+    } else {
+      const rawQuestion = String(sOpts.question ?? '').trim();
+      const intentInfo = classifyIntent(rawQuestion, false);
+      injectionStripped = Boolean(intentInfo.injectionStripped);
+      cleanedQuestion = intentInfo.cleaned ?? '';
+      if (intentInfo.intent === 'empty' || !cleanedQuestion) {
+        return {
+          ...baseEnvelope(),
+          status: 'ok',
+          gate: 'empty',
+          injection_stripped: injectionStripped,
+          current: summarizeNode(curNode),
+          subject_bookmarks: subjectBookmarks,
+          allow: [],
+          stop_before: [],
+          steps: [],
+          keypoint_hints: [],
+        };
+      }
+      const subjHint = restrictSubject ? curNode.subject : '';
+      const mainRet = smartRetrieve(studentModel, cleanedQuestion, deps, { subject: subjHint, limit: 8 });
+      const splitInfo = splitCompound
+        ? splitCompoundStepsDetailed(cleanedQuestion)
+        : { steps: [cleanedQuestion], totalRaw: 1, dropped: 0 };
+      const seenKeys = new Set();
+      unmatchedClauses = splitInfo.dropped;
+      if (splitInfo.steps.length > 1) {
+        for (const st of splitInfo.steps) {
+          const top = smartRetrieve(studentModel, st, deps, { subject: subjHint, limit: 3 }).items[0];
+          if (top && top.score >= 12) {
+            if (!seenKeys.has(top.key)) {
+              seenKeys.add(top.key);
+              pickedSteps.push({ clause: st, key: top.key, node: top.node, score: top.score });
+            }
+          } else {
+            unmatchedClauses += 1;
+          }
+        }
+      }
+      if (!pickedSteps.length && mainRet.items[0]) {
+        pickedSteps.push({ clause: cleanedQuestion, key: mainRet.items[0].key, node: mainRet.items[0].node, score: mainRet.items[0].score });
+      }
+    }
+
+    const scopesToLoad = new Set([`${curNode.subject}/${curNode.stage}`]);
+    for (const bk of Object.values(subjectBookmarks)) {
+      const bn = studentModel.byKey.get(bk);
+      if (bn) scopesToLoad.add(`${bn.subject}/${bn.stage}`);
+    }
+    for (const ps of pickedSteps) scopesToLoad.add(`${ps.node.subject}/${ps.node.stage}`);
+    await Promise.all([...scopesToLoad].map(pair => {
+      const [s, st] = pair.split('/');
+      return ensurePlacements(s, st);
+    }));
+    const getPlacementsSync = node => node ? (placementCache.get(`${node.subject}/${node.stage}`)?.placements?.get(node.id) ?? null) : null;
+
+    const evaluated = pickedSteps.map(ps => {
+      const cmp = compareNodeToStudent({
+        model: studentModel,
+        adj,
+        curKey: curNode.key,
+        targetKey: ps.key,
+        extraLearned,
+        getPlacements: getPlacementsSync,
+        subjectBookmarks,
+      });
+      return { ...ps, cmp };
+    });
+
+    const weakTop = !forceMode && (!evaluated.length || (evaluated.length === 1 && evaluated[0].score < 8));
+    let gate = weakTop ? 'ambiguous' : aggregateGate(evaluated.map(e => e.cmp));
+    if (!forceMode && unmatchedClauses > 0 && gate === 'learned') gate = 'ambiguous';
+
+    const allow = evaluated.filter(e => e.cmp.status === 'learned').map(e => summarizeNode(e.node));
+    const stopBefore = evaluated.filter(e => e.cmp.status === 'out_of_scope').map(e => summarizeNode(e.node));
+    const keypointHints = evaluated
+      .filter(e => e.cmp.status === 'learned')
+      .map(e => {
+        const snippet = placementCache.get(`${e.node.subject}/${e.node.stage}`)?.kpSnippetByKey?.get(e.key);
+        return snippet ? { key: e.key, name: e.node.name, snippet } : null;
+      })
+      .filter(Boolean)
+      .slice(0, 3);
+
+    return {
+      ...baseEnvelope(),
+      status: 'ok',
+      gate,
+      injection_stripped: injectionStripped,
+      cleaned_question: cleanedQuestion || null,
+      current: summarizeNode(curNode),
+      subject_bookmarks: subjectBookmarks,
+      allow,
+      stop_before: stopBefore,
+      steps: evaluated.map(ev => ({
+        clause: ev.clause,
+        concept: summarizeNode(ev.node),
+        status: ev.cmp.status,
+        relation: ev.cmp.relation,
+        reason: ev.cmp.reason,
+        anchor_key: ev.cmp.anchorKey ?? curNode.key,
+        path: ev.cmp.path ?? null,
+        book_compare: ev.cmp.bookCompare ?? null,
+        evidence_type: ev.cmp.bookCompare ? 'textbook_order' : 'graph_scope_gate',
+      })),
+      keypoint_hints: keypointHints,
+    };
+  }
+
   return {
     version: release.version,
     schemaVersion: manifest.schema_version,
@@ -665,6 +902,7 @@ export async function openRelease(options = {}) {
     learningPath,
     resources,
     diagnoseGaps,
+    checkScope,
     stats
   };
 }
