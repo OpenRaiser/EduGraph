@@ -1,37 +1,77 @@
 <div align="center">
 
 <a href="https://openraiser.github.io/EduGraph/">
-  <img src="docs/assets/edugraph-banner.svg" alt="EduGraph — Connected Knowledge for Education Agents" width="1100" />
+  <img src="docs/assets/edugraph-banner.svg" alt="EduGraph — Open Educational Knowledge Graph for AI Agents" width="1100" />
 </a>
 
 # EduGraph
 
-**Connected Knowledge for Education Agents**
+**Open Educational Knowledge Graph, Interactive Explorer & Dynamic Student Simulator for AI Agents**
 
 **English** · [简体中文](README.zh-CN.md)
 
-An open curriculum knowledge graph, zero-dependency static explorer, interactive multi-subject student simulator, and reproducible Student Agent evaluation suite — linking curriculum standards, prerequisite DAGs, multi-publisher textbooks, explanations, and exercises through durable `Concept` keys.
+Pick any school or university concept and inspect what comes before it, which textbooks teach it, which curriculum standards require it, and how a simulated student reasons within that exact knowledge boundary.
 
 <p>
-  <a href="https://openraiser.github.io/EduGraph/"><img src="https://img.shields.io/badge/EXPLORE-LIVE-1d1f1b?style=for-the-badge&amp;logo=githubpages&amp;logoColor=dff48e" alt="Explore EduGraph online"></a>
-  <a href="https://openraiser.github.io/EduGraph/student-demo.html"><img src="https://img.shields.io/badge/STUDENT_SIMULATOR-LIVE-228260?style=for-the-badge" alt="Interactive Student Simulator"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/CODE-Apache_2.0-4d5148?style=for-the-badge" alt="Code license Apache 2.0"></a>
-  <a href="LICENSE-DATA"><img src="https://img.shields.io/badge/DATA-CC_BY--SA_4.0-34507d?style=for-the-badge" alt="Data license CC BY-SA 4.0"></a>
+  <a href="https://openraiser.github.io/EduGraph/"><img src="https://img.shields.io/badge/Live_Explorer-Try_Online-1d1f1b?style=for-the-badge&amp;logo=githubpages&amp;logoColor=dff48e" alt="Try EduGraph Explorer Online"></a>
+  <a href="https://openraiser.github.io/EduGraph/student-demo.html"><img src="https://img.shields.io/badge/Student_Simulator-Try_Online-228260?style=for-the-badge" alt="Try Dynamic Student Simulator Online"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/Code-Apache_2.0-4d5148?style=for-the-badge" alt="Code License: Apache 2.0"></a>
+  <a href="LICENSE-DATA"><img src="https://img.shields.io/badge/Data-CC_BY--SA_4.0-34507d?style=for-the-badge" alt="Data License: CC BY-SA 4.0"></a>
 </p>
 
-[Live Explorer](https://openraiser.github.io/EduGraph/) · [Student Simulator](https://openraiser.github.io/EduGraph/student-demo.html) · [Student Agent Benchmark](student-agent/README.md) · [Data Card](DATA_CARD.md) · [Sources & Attribution](docs/SOURCES.md)
+[Live Explorer](https://openraiser.github.io/EduGraph/) · [Student Simulator](https://openraiser.github.io/EduGraph/student-demo.html) · [Data Card](DATA_CARD.md) · [JSON Schema](docs/schemas/k12-graph-v0.1.schema.json) · [Student Agent Benchmark](student-agent/README.md) · [Contributing](CONTRIBUTING.md) · [Citation](CITATION.cff)
 
 </div>
 
 ---
 
-## Highlights
+## 60-Second Quick Start
 
-- **Connected Cross-Stage Curriculum Graph** — `9,242` durable concepts and `1,717` topic nodes across **18 subjects** and **4 learning stages** (Primary, Junior High, Senior High, University), linked by `6,674` prerequisite edges and `13,956` curriculum standard alignments.
-- **Multi-Publisher Textbook & Editorial Chapter Views** — `1,161` textbooks and `1,217` independent catalog views with attributed cover previews, publisher quick-jump navigation, and deterministic Swiss-style unit covers.
-- **Offline-First LaTeX Math Rendering** — Zero-dependency recursive-descent TeX renderer supporting delimited and bare LaTeX (`\frac`, `\binom`, `\sqrt`, `\lim`, `\begin{pmatrix|vmatrix|cases|array}`, `\xrightarrow`), plain scripts, and chemical reaction conditions with zero external CDN requests.
-- **Interactive Student Simulator & Multi-Subject Visual Graph** — Inspect each simulated student's knowledge map across all 18 subjects, visualize learned prerequisites vs. out-of-scope successors in real time, create custom student profiles with reference templates and cross-subject bookmarks, and optionally connect any OpenAI-compatible LLM for live role-played replies.
-- **Zero External npm Dependencies** — Built entirely on standard Node.js (`≥ 20.11`) and native browser ES modules; builds directly into a static GitHub Pages bundle with full SHA-256 verification.
+**Requirements:** Node.js `≥ 20.11` and `tar` — **no `npm install`, no external npm dependencies, no API key required.**
+
+> **Language note:** The interactive Explorer and Student Simulator UI is in Chinese (matching Chinese K-12 & university curriculum standards), while durable `ConceptKey` identifiers, the JSON Schema, Data Card, CLI, and Python recipe are documented in English.
+
+### 1. Try Online (1 click)
+- Open [**Fractions (分数)**](https://openraiser.github.io/EduGraph/#/concept/mathematics.primary.number-and-algebra.number-and-operations.decimals-and-fractions.fractions) to inspect prerequisites, explanations, exercises, curriculum standards, and 20 textbook alignments.
+- Open the [**Dynamic Student Simulator**](https://openraiser.github.io/EduGraph/student-demo.html) to switch or create student profiles, inspect per-subject mastery graphs across 18 subjects, and test real-time out-of-scope gating.
+
+### 2. Query the Data in One Command (No Website Build)
+
+**Zero-clone check** (count primary mathematics textbooks in `v0.33.0` → expected: `113`):
+
+```bash
+node --input-type=module -e "const m = await (await fetch('https://openraiser.github.io/EduGraph/data/manifest.json')).json(); console.log(m.counts.textbook_partitions['mathematics/primary'])"
+```
+
+**Local CLI & Examples** (verifies the pinned `v0.33.0` archive SHA-256 automatically — no `npm run build` needed):
+
+```bash
+git clone --depth 1 https://github.com/OpenRaiser/EduGraph.git
+cd EduGraph
+
+# Zero-dependency CLI (search, lookup, prereqs, path, resources, gaps, stats)
+npm run query -- search 分数 --subject mathematics --stage primary --limit 3
+npm run query -- path mathematics.junior.number-and-algebra.numbers-and-expressions.integral-and-fractional-expressions.fractional-expression
+npm run query -- resources mathematics.primary.number-and-algebra.number-and-operations.decimals-and-fractions.fractions
+
+# Tested programmatic examples (Node ESM + standard-library Python)
+node examples/query.mjs
+python3 examples/query.py data/edugraph-v0.33.0.tar.gz
+```
+
+Every CLI command and `openRelease()` query result includes `version`, `schema_version`, and immutable `archive_sha256` (the JS handle itself exposes `version`, `schemaVersion`, and `archiveSha256`). Concept and edge queries return durable `ConceptKey` IDs with `review_status` plus alias-chain and split-tombstone resolution; `evidence_type` labels each prerequisite/path/resource item and the `gaps` ranking response. Inside `resources`, `review_meta` appears on `keypoints`, `exercises`, `textbooks`, and `source_catalogs`, while `uncertain` appears on `textbooks` and `source_catalogs`.
+
+### 3. Run the Web Explorer Locally
+
+```bash
+npm run build && npm run dev
+```
+
+Open `http://127.0.0.1:4173/EduGraph/` (Explorer) or `http://127.0.0.1:4173/EduGraph/student-demo.html` (Student Simulator). After editing `web/`, rerun `npm run build`.
+
+> **Optional LLM mode for the Student Simulator:**
+> - **Local proxy:** copy `.env.example` to `.env` (automatically loaded by `npm run dev`, or pass `node --env-file=.env scripts/serve.mjs`) and set `OPENAI_BASE_URL`, `OPENAI_API_KEY`, `OPENAI_MODEL`.
+> - **Browser-direct mode:** enter any OpenAI-compatible endpoint and API key in the simulator panel. **Privacy disclosure:** EduGraph does not save or collect your key; browser-direct mode sends your key, question, and recent turns directly from your browser to the model provider endpoint you configure. Only use a trusted endpoint that permits browser requests.
 
 ---
 
@@ -39,127 +79,69 @@ An open curriculum knowledge graph, zero-dependency static explorer, interactive
 
 ### Knowledge Graph Explorer
 
-Explore prerequisite DAGs, topic hierarchies, explanations, exercises, curriculum standards, and prerequisite-ordered learning paths in a distraction-free editorial workspace.
+Warm editorial two-column workspace with left-to-right Sugiyama prerequisite layout, drag-to-reroute obstacle avoidance, topic hierarchy, explanations, exercises, curriculum standards, and topological learning paths.
 
 <p align="center">
-  <a href="https://openraiser.github.io/EduGraph/"><img src="docs/assets/explorer-preview.png" alt="EduGraph Knowledge Graph Explorer" width="1100" /></a>
+  <a href="https://openraiser.github.io/EduGraph/"><img src="docs/assets/explorer-preview.png" alt="EduGraph Knowledge Graph Explorer preview" width="1100" /></a>
 </p>
 
-### Multi-Publisher Textbooks & Offline Math Rendering
+### Multi-Publisher Textbook Shelf & Offline LaTeX Rendering
 
 <table>
   <tr>
     <td width="50%" valign="top">
       <a href="https://openraiser.github.io/EduGraph/#/concept/mathematics.primary.number-and-algebra.number-and-operations.decimals-and-fractions.fractions"><img src="docs/assets/textbook-shelf-preview.png" alt="Multi-publisher textbook shelf and Swiss chapter covers" /></a>
-      <p align="center"><sub><b>Textbook &amp; Chapter Shelf</b> — Compare chapter placements across publishers with real book covers and deterministic unit covers.</sub></p>
+      <p align="center"><sub><b>Textbook Shelf &amp; Verified Chapter Labels</b> — Switch publishers with one click, inspect verified printed chapter titles &amp; page numbers, real covers, and geometric unit plates.</sub></p>
     </td>
     <td width="50%" valign="top">
-      <a href="https://openraiser.github.io/EduGraph/#/concept/mathematics.senior.mathematical-analysis.limits-and-continuity-of-functions.fundamental-exponential-limit"><img src="docs/assets/math-rendering-preview.png" alt="Offline LaTeX formula rendering and learning path bar" /></a>
-      <p align="center"><sub><b>Offline LaTeX &amp; Learning Paths</b> — Native offline formula typesetting for fractions, limits, matrices, cases, and chemical arrows.</sub></p>
+      <a href="https://openraiser.github.io/EduGraph/#/concept/mathematics.senior.mathematical-analysis.limits-and-continuity-of-functions.fundamental-exponential-limit"><img src="docs/assets/math-rendering-preview.png" alt="Zero-dependency offline LaTeX math rendering" /></a>
+      <p align="center"><sub><b>Offline Native Math Rendering</b> — Zero-CDN recursive-descent LaTeX renderer for fractions, roots, limits, matrices, piecewise cases, and chemistry reaction arrows.</sub></p>
     </td>
   </tr>
 </table>
 
-### Interactive Student Simulator & Multi-Subject Panorama
+### Per-Student Subject Knowledge Graph & 18-Subject Panorama
 
 <table>
   <tr>
     <td width="50%" valign="top">
-      <a href="https://openraiser.github.io/EduGraph/student-demo.html"><img src="docs/assets/student-graph-preview.png" alt="Per-student interactive subject knowledge graph with live question hit highlighting" /></a>
-      <p align="center"><sub><b>Per-Student Subject Graph</b> — Green learned prerequisites, obsidian current progress, terracotta out-of-scope successors, and live question hit highlighting.</sub></p>
+      <a href="https://openraiser.github.io/EduGraph/student-demo.html"><img src="docs/assets/student-graph-preview.png" alt="Interactive per-student subject knowledge graph" /></a>
+      <p align="center"><sub><b>Per-Student Subject Graph</b> — Color-codes mastered prerequisites, current bookmark, out-of-scope successors, and active question hits; click any node to ask, repin, or teach.</sub></p>
     </td>
     <td width="50%" valign="top">
       <a href="https://openraiser.github.io/EduGraph/student-demo.html"><img src="docs/assets/student-panorama-preview.png" alt="18-subject student mastery panorama" /></a>
-      <p align="center"><sub><b>18-Subject Mastery Panorama</b> — Inspect cross-subject progress (e.g., Grade 3 math + Junior High English) and drill into any subject graph in one click.</sub></p>
+      <p align="center"><sub><b>18-Subject Mastery Panorama</b> — Inspect cross-subject progress across all 4 stages (including custom profiles with uneven subject mastery) and drill into any subject graph.</sub></p>
     </td>
   </tr>
 </table>
 
 ---
 
-## Live Entry Points
+## Direct Explorer Examples
 
-| Entry | What to explore |
+| Example | What to Inspect |
 |:---|:---|
-| [**Fractions** →](https://openraiser.github.io/EduGraph/#/concept/mathematics.primary.number-and-algebra.number-and-operations.decimals-and-fractions.fractions) | Prerequisite/successor DAG, explanations, exercises, curriculum standards, and 20 aligned textbook volumes. |
-| [**Decimal–Fraction Conversion** →](https://openraiser.github.io/EduGraph/#/concept/mathematics.primary.number-and-algebra.number-and-operations.decimals-and-fractions.decimal-fraction-conversion) | Bidirectional prerequisite graph and prerequisite-ordered learning path dialog. |
-| [**Fundamental Exponential Limit** →](https://openraiser.github.io/EduGraph/#/concept/mathematics.senior.mathematical-analysis.limits-and-continuity-of-functions.fundamental-exponential-limit) | Senior-high calculus prerequisites with offline LaTeX formula rendering in exercises and solutions. |
-| [**Curvature (University)** →](https://openraiser.github.io/EduGraph/#/concept/mathematics.university.advanced-mathematics.mean-value-theorems-and-derivative-applications.curvature) | Cross-stage prerequisite chains reaching university advanced mathematics syllabi. |
-| [**Interactive Student Simulator** →](https://openraiser.github.io/EduGraph/student-demo.html) | Switch presets or create custom student profiles, inspect 18-subject graphs, ask arbitrary questions for live out-of-scope gating, and optionally chat with an OpenAI-compatible model. |
-| [**Open Dataset Download** →](https://openraiser.github.io/EduGraph/#/about) | Complete JSONL release archive with SHA-256 checksum. |
+| [**Fractions · 分数** →](https://openraiser.github.io/EduGraph/#/concept/mathematics.primary.number-and-algebra.number-and-operations.decimals-and-fractions.fractions) | Prerequisite/successor DAG, explanations, exercises, curriculum standards, and 20 textbook alignments. |
+| [**Decimal–Fraction Conversion · 小数与分数的互化** →](https://openraiser.github.io/EduGraph/#/concept/mathematics.primary.number-and-algebra.number-and-operations.decimals-and-fractions.decimal-fraction-conversion) | Bidirectional prerequisites and topological learning-path planning. |
+| [**Fundamental Exponential Limit · 第二重要极限** →](https://openraiser.github.io/EduGraph/#/concept/mathematics.senior.mathematical-analysis.limits-and-continuity-of-functions.fundamental-exponential-limit) | High-school calculus prerequisites and offline LaTeX formula rendering. |
+| [**Curvature · 曲率（大学高数）** →](https://openraiser.github.io/EduGraph/#/concept/mathematics.university.advanced-mathematics.mean-value-theorems-and-derivative-applications.curvature) | Cross-stage prerequisite chains and university syllabus requirements. |
+| [**Dynamic Student Simulator** →](https://openraiser.github.io/EduGraph/student-demo.html) | Preset & custom profiles, 18-subject graphs, real-time boundary gating, and opt-in LLM dialogue. |
+| [**Public Release Download** →](https://openraiser.github.io/EduGraph/#/about) | Immutable `v0.33.0` JSONL archive with pinned SHA-256 (`311543a18c38…`). |
 
 ---
 
-## Dataset Coverage & Scale
+## Dataset Scale & Coverage (`v0.33.0`)
 
-Covering **18 subjects** across **4 learning stages** (Primary, Junior High, Senior High, University; see [Data Card](DATA_CARD.md) for schema and provenance):
+Spans **18 subjects** across **4 stages** (`primary`, `junior`, `senior`, `university`). See [DATA_CARD.md](DATA_CARD.md) for full provenance, review-status breakdown, and known errata, and [docs/schemas/k12-graph-v0.1.schema.json](docs/schemas/k12-graph-v0.1.schema.json) for the machine-readable schema:
 
 | Knowledge & Relations | Count | Teaching Resources | Count |
 |:---|---:|:---|---:|
-| Concepts | **9,242** | KeyPoints | **20,215** |
-| Topics | **1,717** | Exercises | **11,099** |
-| PREREQUISITE | **6,674** | Textbooks | **1,161** |
-| REFINES | **10,644** | Independent catalog views | **1,217** |
-| COVERS | **13,956** | Catalog chapter nodes | **11,738** |
-| TEACHES | **23,411** | Chapter-to-Concept mappings | **3,198** |
-
----
-
-## Quick Start
-
-Requires **Node.js ≥ 20.11** and `tar`, with **zero external npm dependencies**:
-
-```bash
-git clone https://github.com/OpenRaiser/EduGraph.git
-cd EduGraph
-npm run build
-npm run lint
-npm test
-npm run dev
-```
-
-Open:
-- Explorer: `http://127.0.0.1:4173/EduGraph/`
-- Student Simulator: `http://127.0.0.1:4173/EduGraph/student-demo.html`
-
-### Optional: Real LLM Student Replies
-
-To enable live natural-language student replies in local `npm run dev`, configure an OpenAI-compatible endpoint (see [.env.example](.env.example)):
-
-```bash
-OPENAI_BASE_URL=https://api.openai.com/v1 OPENAI_API_KEY=your_key OPENAI_MODEL=gpt-4o-mini npm run dev
-```
-
-*(On static GitHub Pages deployments, you can also click **连接大模型** inside the Student Simulator to enter a personal OpenAI-compatible API key — kept strictly in current tab memory, never uploaded or persisted.)*
-
----
-
-## Programmatic Usage
-
-After running `npm run build`, import `web/model.mjs` and `web/student-engine.mjs` directly in Node.js to retrieve concepts, assemble agent context, or gate out-of-scope questions:
-
-```javascript
-import { readFile } from 'node:fs/promises';
-import { createModel, findNodes } from './web/model.mjs';
-import { buildAdjacency, compareNodeToStudent } from './web/student-engine.mjs';
-
-const read = async file => JSON.parse(await readFile(new URL(`./dist/${file}`, import.meta.url), 'utf8'));
-const model = createModel(await read('data/graph.json'), await read('data/search.json'));
-const adj = buildAdjacency(model);
-
-const [current] = findNodes(model, '一元一次方程', { subject: 'mathematics', stage: 'junior' });
-const [questionTarget] = findNodes(model, '二元一次方程组', { subject: 'mathematics', stage: 'junior' });
-const shard = await read(`data/resources/${current.subject}/${current.stage}.json`);
-
-console.log({
-  concept: current.name,
-  learningPath: model.graph.learningPath([current.key], []),
-  outOfScopeCheck: compareNodeToStudent({ model, adj, curKey: current.key, targetKey: questionTarget.key }),
-  keypoints: shard.concepts[current.id].keypoints.length,
-});
-```
-
-Always persist durable string `concept.key` identifiers; numeric `concept.id` indices are build-local.
+| Concepts (`knowledge_point`) | **9,242** | KeyPoints (explanations) | **20,215** |
+| Topics (`topic`) | **1,717** | Exercises | **11,099** |
+| `PREREQUISITE` edges (acyclic) | **6,674** | Textbooks (canonical volumes) | **1,161** |
+| `REFINES` edges | **10,644** | Independent catalog views | **1,217** |
+| `COVERS` edges | **13,956** | Catalog chapter nodes | **11,738** |
+| `TEACHES` edges | **23,411** | Chapter-to-Concept mappings | **3,198** |
 
 ---
 
@@ -167,24 +149,32 @@ Always persist durable string `concept.key` identifiers; numeric `concept.id` in
 
 ```text
 EduGraph/
-├── data/                  # Versioned open release archive (.tar.gz + sha256) & source textbook catalogs
-├── docs/                  # Source attribution & README visual assets
-├── scripts/               # Zero-dep build, mechanical lint, static dev/proxy server, deployment checks
-├── student-agent/         # 8-student / 2,880-question Student Agent benchmark & verifier
-├── tests/                 # 60 Node.js unit/integration tests + Playwright smoke checks
-└── web/                   # Browser ES modules: Explorer, DAG layout, covers, offline LaTeX, Student Simulator
+├── data/                # Pinned release archive (edugraph-v0.33.0.tar.gz + .sha256) & source views
+├── docs/                # Attribution (SOURCES.md), JSON Schema (schemas/), README assets
+├── examples/            # Tested Node ESM (query.mjs) and stdlib Python (query.py) recipes
+├── scripts/             # Build, openRelease SDK, query CLI, dev server, lint, publication verifiers
+├── web/                 # Zero-dependency Explorer, offline LaTeX engine, Student Simulator & core graph
+├── student-agent/       # Reproducible 8-student benchmark (2,880 answers, 504 style groups, verifier)
+├── tests/               # Node test suite (graph, schema, CLI/Python, math, covers, catalogs, student sim)
+├── DATA_CARD.md         # Dataset contract, provenance breakdown, and release errata
+├── CITATION.cff         # Version-pinned dataset citation metadata
+└── CONTRIBUTING.md      # Verification steps, data-issue reporting, and repo boundaries
 ```
 
 ---
 
-## Student Agent Benchmark
+## Student Agent Benchmark & Verification
 
-[student-agent/](student-agent/README.md) publishes 8 simulated student profiles (Grade 5 to Grade 12 across Chinese, Mathematics, and English), 2,880 evaluation questions, and per-question boundary-adherence and style-conformity evidence. Run `node student-agent/scripts/verify.mjs` to independently reproduce all checksums and aggregate statistics.
+[student-agent/](student-agent/README.md) publishes an offline, hash-pinned benchmark across **8 simulated students** (grades 5–12, Chinese / Mathematics / English):
+- **2,880 answer records** (`2,878` distinct question texts), including **480 out-of-scope questions** scored for boundary adherence, plus **504 style groups** (`1,512` rubric observations including 24 three-turn dialogues).
+- Baseline results: **17 / 24** student–subject pairs fall inside target mastery ranges, **82.1%** overall scope adherence (`394 / 480`), and **98.3%** style conformity (`1,486 / 1,512`).
+- Run `npm run check` to execute the full contributor verification pipeline (`build` + `lint` + `test` + `student-agent/scripts/verify.mjs`). Optional Playwright smoke verification is in [tests/browser-smoke.cjs](tests/browser-smoke.cjs) (requires external Playwright + Chromium and `npm run dev`).
 
 ---
 
-## License & Attribution
+## License & Citation
 
-- **Code**: [Apache 2.0](LICENSE)
-- **Structured Education Data**: [CC BY-SA 4.0](LICENSE-DATA) (see [Data Card](DATA_CARD.md) and [Sources](docs/SOURCES.md))
-- **Textbook Content & Cover Previews**: Copyright belongs to the respective publishers and rights holders (see [NOTICE](web/assets/covers/NOTICE.txt))
+- **Code**: [Apache License 2.0](LICENSE)
+- **Structured Public Data**: [Creative Commons Attribution-ShareAlike 4.0 International](LICENSE-DATA)
+- **Source Attribution & Cover Notices**: [docs/SOURCES.md](docs/SOURCES.md) · [web/assets/covers/NOTICE.txt](web/assets/covers/NOTICE.txt)
+- **Citation**: see [CITATION.cff](CITATION.cff)

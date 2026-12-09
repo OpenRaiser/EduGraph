@@ -26,7 +26,7 @@ function extractModuleSpecifiers(code) {
 export function lintPackageConfig(pkg, gitignore) {
   const errors = [];
   if (pkg.type !== 'module') errors.push('package.json must set "type": "module".');
-  if (!pkg.engines?.node || !pkg.engines.node.includes('20')) {
+  if (!pkg.engines?.node || !/^>=\s*20\.11(?:\.\d+)?$/.test(pkg.engines.node.trim())) {
     errors.push('package.json must declare Node.js >=20.11 engine requirement.');
   }
   for (const field of ['dependencies', 'devDependencies', 'peerDependencies', 'optionalDependencies']) {
@@ -244,15 +244,24 @@ export function lintDocDataSync({ release, sourceViewsIndex, coverCatalog, sourc
   if (existingPaths) {
     for (const [docName, content] of Object.entries(docsMap)) {
       const baseDir = path.posix.dirname(docName);
-      for (const [, rawTarget] of content.matchAll(/\]\(([^)\s]+)\)/g)) {
+      const targets = [
+        ...[...content.matchAll(/\]\(([^)\s]+)\)/g)].map(m => m[1]),
+        ...[...content.matchAll(/\b(?:src|href)=["']([^"'\s]+)["']/g)].map(m => m[1]),
+      ];
+      for (const rawTarget of targets) {
         if (/^(?:https?:|mailto:|#)/.test(rawTarget)) continue;
-        const cleanTarget = rawTarget.split('#')[0].replace(/\/$/, '');
+        const cleanTarget = rawTarget.split('#')[0].split('?')[0].replace(/\/$/, '');
         if (!cleanTarget) continue;
         const resolved = path.posix.normalize(baseDir === '.' ? cleanTarget : `${baseDir}/${cleanTarget}`);
         if (!existingPaths.has(resolved)) {
           errors.push(`${docName}: broken relative link "${rawTarget}" (resolved: "${resolved}").`);
         }
       }
+    }
+  }
+  if (docsMap['CITATION.cff'] && release?.version) {
+    if (!docsMap['CITATION.cff'].includes(`version: "${release.version}"`)) {
+      errors.push(`CITATION.cff: version does not match data/release.json (${release.version}).`);
     }
   }
   if (sourceManifest) {
@@ -265,6 +274,7 @@ export function lintDocDataSync({ release, sourceViewsIndex, coverCatalog, sourc
       [/(?:\|\s*TEACHES\b[^|\n]*\|\s*\*{0,2})([\d,]+)\*{0,2}/g, sourceManifest.counts.teaches_edges, 'teaches_edges'],
       [/(?:\|\s*KeyPoints?\b[^|\n]*\|\s*\*{0,2})([\d,]+)\*{0,2}/g, sourceManifest.counts.keypoints, 'keypoints'],
       [/(?:\|\s*Exercises?\b[^|\n]*\|\s*\*{0,2})([\d,]+)\*{0,2}/g, sourceManifest.counts.exercises, 'exercises'],
+      [/(?:\|\s*(?:Canonical\s+)?Textbooks?\b[^|\n]*\|\s*\*{0,2})([\d,]+)\*{0,2}/g, sourceManifest.counts.textbooks, 'textbooks'],
       [/(?:\|\s*Independent catalog views\s*\|\s*\*{0,2})([\d,]+)\*{0,2}/g, sourceViewsIndex.counts.source_views, 'source_views'],
       [/(?:\|\s*Catalog chapter nodes\s*\|\s*\*{0,2})([\d,]+)\*{0,2}/g, sourceViewsIndex.counts.chapters, 'source_view_chapters'],
       [/(?:\|\s*Chapter-to-Concept mappings\s*\|\s*\*{0,2})([\d,]+)\*{0,2}/g, sourceViewsIndex.counts.teaches, 'source_view_teaches'],
@@ -382,6 +392,8 @@ export async function runLint(rootDir = DEFAULT_ROOT) {
   const docCandidates = [
     'README.md',
     'README.zh-CN.md',
+    'CONTRIBUTING.md',
+    'CITATION.cff',
     'DATA_CARD.md',
     'docs/SOURCES.md',
     'AGENTS.md',
@@ -439,9 +451,12 @@ export async function runLint(rootDir = DEFAULT_ROOT) {
   const saSummaryRaw = await readOptional(path.join(rootDir, 'student-agent/results/summary.json'));
   if (saSummaryRaw) studentSummary = JSON.parse(saSummaryRaw);
 
+  const skipped = [];
+  if (!sourceManifest) skipped.push('manifest-counts');
+  if (!graphKeys) skipped.push('dist-concept-links');
   const existingPaths = await collectAllPaths(rootDir);
   errors.push(...lintDocDataSync({ release, sourceViewsIndex, coverCatalog, sourceManifest, graphKeys, studentSummary, docsMap, existingPaths }));
-  return { ok: errors.length === 0, checkedFiles: Object.keys(filesMap).length, errors };
+  return { ok: errors.length === 0, checkedFiles: Object.keys(filesMap).length, skipped, errors };
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

@@ -10,7 +10,7 @@
 
 [English](README.md) · **简体中文**
 
-以稳定持久的 `Concept` 标识，将课程标准、先修依赖图、多版本教材目录、知识讲解与习题连接在同一张开放图谱中，并提供零依赖静态图谱浏览器、多学科学生知识图谱可视化与可复现的 Student Agent 评测集。
+任选一个中小学或大学知识点，立刻看清它的前置基础、哪些出版社教材在哪个章节讲它、对应哪些课标与例题，以及一个受真实图谱约束的模拟学生在面对提问时会如何思考与止步。
 
 <p>
   <a href="https://openraiser.github.io/EduGraph/"><img src="https://img.shields.io/badge/图谱浏览器-在线体验-1d1f1b?style=for-the-badge&amp;logo=githubpages&amp;logoColor=dff48e" alt="在线体验 EduGraph 图谱浏览器"></a>
@@ -19,22 +19,57 @@
   <a href="LICENSE-DATA"><img src="https://img.shields.io/badge/数据许可-CC_BY--SA_4.0-34507d?style=for-the-badge" alt="数据许可 CC BY-SA 4.0"></a>
 </p>
 
-[图谱浏览器](https://openraiser.github.io/EduGraph/) · [动态学生模拟器](https://openraiser.github.io/EduGraph/student-demo.html) · [Student Agent 评测集](student-agent/README.md) · [Data Card](DATA_CARD.md) · [来源与归属](docs/SOURCES.md)
+[图谱浏览器](https://openraiser.github.io/EduGraph/) · [动态学生模拟器](https://openraiser.github.io/EduGraph/student-demo.html) · [Data Card](DATA_CARD.md) · [JSON Schema](docs/schemas/k12-graph-v0.1.schema.json) · [Student Agent 评测集](student-agent/README.md) · [贡献指南](CONTRIBUTING.md) · [引用信息](CITATION.cff)
 
 </div>
 
 ---
 
-## 核心特性
+## 60 秒快速上手
 
-- **跨学段课程知识图谱**：覆盖 **18 个学科**、**小学 / 初中 / 高中 / 大学 4 个学段**，收录 `9,242` 个知识点、`1,717` 个主题、`6,674` 条先修依赖与 `13,956` 条课标/教学大纲关联。
-- **多出版社教材书架与章节封面**：关联 `1,161` 册教材与 `1,217` 份独立目录视角，支持按出版社一键跳转对比编排顺序，同时结合真实教材封面预览与确定性几何单元封面。
-- **离线原生 LaTeX 公式渲染**：内置零外部依赖的递归下降公式排版引擎，完整支持定界符与裸写 LaTeX（分数、组合数、根号、极限、矩阵/行列式/增广矩阵、分段大括号、化学反应条件箭头与上下标），断网或无 CDN 环境下依然清晰渲染。
-- **交互式学生模拟与全学科图谱可视化**：
-  - 为每个模拟学生实时绘制 **18 个学科的知识掌握图谱**（黑曜石当前进度、翠绿前置已学、砖红后继超纲、靛蓝本题命中高亮）与 **全学科四学段总览卡片**；
-  - 支持任意提问实时判定已学/部分学过/超纲、点击图上节点直接提问/设进度/教会，支持 **自定义新建/编辑学生画像**（内置 3 套参考示例模板与跨科偏科进度配置）；
-  - 可选接入本地或浏览器端个人 OpenAI 兼容大模型 API，让模拟学生严格按图谱认知边界当场用自然语言作答。
-- **零外部 npm 依赖**：纯 Node.js（`≥ 20.11`）与原生浏览器 ES Module 构建，一键产出带 SHA-256 校验的静态站点数据包。
+**环境要求**：Node.js `≥ 20.11` 与 `tar` —— **无需 `npm install`、零外部 npm 依赖、无需 API Key 即可完整体验。**
+
+### 1. 一键在线体验
+- 打开 [**分数**](https://openraiser.github.io/EduGraph/#/concept/mathematics.primary.number-and-algebra.number-and-operations.decimals-and-fractions.fractions)：查看先修/后继知识图谱、讲解、例题、课标与 20 册多版本教材编排。
+- 打开 [**动态学生模拟器**](https://openraiser.github.io/EduGraph/student-demo.html)：切换或自定义学生画像，查看 18 学科知识掌握图谱与全学科总览，任意提问实时检验超纲边界。
+
+### 2. 一行命令直接查数据（无需构建网页）
+
+**免克隆查询**（查看 `v0.33.0` 小学数学教材册数 → 预期输出：`113`）：
+
+```bash
+node --input-type=module -e "const m = await (await fetch('https://openraiser.github.io/EduGraph/data/manifest.json')).json(); console.log(m.counts.textbook_partitions['mathematics/primary'])"
+```
+
+**本地 CLI 与编程示例**（自动校验 Git 锁定的 `v0.33.0` 发布包 SHA-256，无需先构建站点）：
+
+```bash
+git clone --depth 1 https://github.com/OpenRaiser/EduGraph.git
+cd EduGraph
+
+# 零依赖查询 CLI（支持 search / lookup / prereqs / path / resources / gaps / stats）
+npm run query -- search 分数 --subject mathematics --stage primary --limit 3
+npm run query -- path mathematics.junior.number-and-algebra.numbers-and-expressions.integral-and-fractional-expressions.fractional-expression
+npm run query -- resources mathematics.primary.number-and-algebra.number-and-operations.decimals-and-fractions.fractions
+
+# 已通过自动化测试的 Node ESM 与 Python 标准库示例
+node examples/query.mjs
+python3 examples/query.py data/edugraph-v0.33.0.tar.gz
+```
+
+每条 CLI 命令与 `openRelease()` 查询结果均包含 `version`、`schema_version` 与不可变发布包 `archive_sha256`（JS 句柄对象本身提供 `version`、`schemaVersion` 与 `archiveSha256` 属性）。知识点与关系类查询返回稳定 `ConceptKey`、`review_status` 及多跳历史别名/拆分重定向解析；`evidence_type` 标注于各条先修/路径/资源结果项以及 `gaps` 排序响应整体；在 `resources` 中，`review_meta` 见于 `keypoints`/`exercises`/`textbooks`/`source_catalogs`，正交标志 `uncertain` 见于 `textbooks` 与 `source_catalogs`。
+
+### 3. 本地启动网页浏览器
+
+```bash
+npm run build && npm run dev
+```
+
+浏览器访问 `http://127.0.0.1:4173/EduGraph/`（图谱浏览器）或 `http://127.0.0.1:4173/EduGraph/student-demo.html`（学生模拟器）。修改 `web/` 后重新执行 `npm run build` 即可刷新。
+
+> **学生模拟器可选大模型对话模式**：
+> - **本地代理**：复制 `.env.example` 为 `.env`（`npm run dev` 会自动加载，也支持 `node --env-file=.env scripts/serve.mjs`），填入 `OPENAI_BASE_URL`、`OPENAI_API_KEY`、`OPENAI_MODEL`。
+> - **浏览器直连**：在学生模拟器面板中填入任意 OpenAI 兼容端点与密钥。**隐私说明**：EduGraph 不保存也不收集你的密钥；浏览器直连模式会由你的浏览器直接将密钥、当前问题及近期对话发往你所填写的模型服务商端点，请仅填写你信任且允许浏览器请求的接口。
 
 ---
 
@@ -42,23 +77,23 @@
 
 ### 知识图谱浏览器
 
-双栏暖纸编辑排版，支持左进右出先修依赖有向图、主题归属层级、讲解、例题、课标与按先修依赖排列的学习路径。
+暖纸编辑风双栏工作台，支持左进右出 Sugiyama 分层先修依赖图、拖拽平滑绕障、主题层级、讲解、例题、课标与按先修依赖排序的学习路径。
 
 <p align="center">
   <a href="https://openraiser.github.io/EduGraph/"><img src="docs/assets/explorer-preview.png" alt="EduGraph 知识图谱浏览器界面预览" width="1100" /></a>
 </p>
 
-### 多版本教材编排与离线公式排版
+### 多版本教材书架与离线公式排版
 
 <table>
   <tr>
     <td width="50%" valign="top">
       <a href="https://openraiser.github.io/EduGraph/#/concept/mathematics.primary.number-and-algebra.number-and-operations.decimals-and-fractions.fractions"><img src="docs/assets/textbook-shelf-preview.png" alt="多出版社教材书架与章节封面预览" /></a>
-      <p align="center"><sub><b>教材书架与章节封面</b> — 顶部一键切换出版社对比编排，搭配真实书封与单元几何封面。</sub></p>
+      <p align="center"><sub><b>教材书架与原书章节标题</b> — 顶部一键切换出版社对比编排，展示已核验的原书章节名与页码、真实书封及几何单元封面。</sub></p>
     </td>
     <td width="50%" valign="top">
       <a href="https://openraiser.github.io/EduGraph/#/concept/mathematics.senior.mathematical-analysis.limits-and-continuity-of-functions.fundamental-exponential-limit"><img src="docs/assets/math-rendering-preview.png" alt="离线 LaTeX 公式渲染与学习路径条预览" /></a>
-      <p align="center"><sub><b>离线公式渲染与学习路径</b> — 支持分数、极限、矩阵、大括号与化学条件箭头，零 CDN 依赖。</sub></p>
+      <p align="center"><sub><b>离线原生公式排版</b> — 零 CDN 依赖的递归下降 LaTeX 引擎，覆盖分数、根号、极限、矩阵、分段大括号与化学反应条件箭头。</sub></p>
     </td>
   </tr>
 </table>
@@ -69,33 +104,33 @@
   <tr>
     <td width="50%" valign="top">
       <a href="https://openraiser.github.io/EduGraph/student-demo.html"><img src="docs/assets/student-graph-preview.png" alt="学生单学科交互知识图谱与本题命中高亮" /></a>
-      <p align="center"><sub><b>学生学科图谱</b> — 按个人进度实时着色前置已学与后继超纲，并标注本题命中路径，点击节点可直接交互。</sub></p>
+      <p align="center"><sub><b>学生学科图谱</b> — 按个人进度实时着色前置已学、当前进度与后继超纲，并高亮本题命中路径，点击节点可直接提问、调进度或教会。</sub></p>
     </td>
     <td width="50%" valign="top">
       <a href="https://openraiser.github.io/EduGraph/student-demo.html"><img src="docs/assets/student-panorama-preview.png" alt="学生 18 学科掌握总览卡片视图" /></a>
-      <p align="center"><sub><b>全学科总览</b> — 一屏直观对比全部 18 个学科的四学段进度（如小学数学 + 初中英语跨科偏科），点击卡片即刻钻取图谱。</sub></p>
+      <p align="center"><sub><b>全学科总览</b> — 一屏直观对比全部 18 科的四学段掌握进度（支持自定义跨科偏科学生画像），点击卡片即刻钻取学科图谱。</sub></p>
     </td>
   </tr>
 </table>
 
 ---
 
-## 在线体验入口
+## 推荐在线探索入口
 
 | 入口 | 体验内容 |
 |:---|:---|
 | [**分数** →](https://openraiser.github.io/EduGraph/#/concept/mathematics.primary.number-and-algebra.number-and-operations.decimals-and-fractions.fractions) | 查看先修/后继知识图谱、讲解、例题、课标与 20 册多版本教材章节编排。 |
-| [**小数与分数的互化** →](https://openraiser.github.io/EduGraph/#/concept/mathematics.primary.number-and-algebra.number-and-operations.decimals-and-fractions.decimal-fraction-conversion) | 探索双向先修关系并打开按依赖排序的学习路径。 |
+| [**小数与分数的互化** →](https://openraiser.github.io/EduGraph/#/concept/mathematics.primary.number-and-algebra.number-and-operations.decimals-and-fractions.decimal-fraction-conversion) | 探索双向先修关系并打开按先修依赖排序的学习路径。 |
 | [**第二重要极限** →](https://openraiser.github.io/EduGraph/#/concept/mathematics.senior.mathematical-analysis.limits-and-continuity-of-functions.fundamental-exponential-limit) | 查看高中微积分前置依赖以及例题与解析中的离线公式排版。 |
 | [**曲率（大学高数）** →](https://openraiser.github.io/EduGraph/#/concept/mathematics.university.advanced-mathematics.mean-value-theorems-and-derivative-applications.curvature) | 探索跨学段先修关系与大学高等数学教学大纲。 |
-| [**动态学生模拟器** →](https://openraiser.github.io/EduGraph/student-demo.html) | 切换预设或新建自定义学生画像，浏览 18 学科图谱与总览，任意提问判超纲并可选接入大模型实时对话。 |
-| [**公开数据包下载** →](https://openraiser.github.io/EduGraph/#/about) | 下载完整 JSONL 公开数据包与 SHA-256 校验文件。 |
+| [**动态学生模拟器** →](https://openraiser.github.io/EduGraph/student-demo.html) | 切换预设或新建自定义学生画像，浏览 18 学科图谱与总览，任意提问判超纲并按需开启大模型对话。 |
+| [**公开数据包下载** →](https://openraiser.github.io/EduGraph/#/about) | 下载不可变 `v0.33.0` 完整 JSONL 公开包与锁定 SHA-256（`311543a18c38…`）。 |
 
 ---
 
-## 覆盖范围与数据规模
+## 数据规模与覆盖范围（`v0.33.0`）
 
-覆盖 **18 个学科**、**小学 / 初中 / 高中 / 大学 4 个学段**（完整字段定义与数据来源见 [Data Card](DATA_CARD.md)）：
+覆盖 **18 个学科**、**小学 / 初中 / 高中 / 大学 4 个学段**（完整字段溯源、复核状态分布与已知勘误见 [DATA_CARD.md](DATA_CARD.md)，机器可读契约见 [docs/schemas/k12-graph-v0.1.schema.json](docs/schemas/k12-graph-v0.1.schema.json)）：
 
 | 知识与关系 | 数量 | 教学资源 | 数量 |
 |:---|---:|:---|---:|
@@ -108,86 +143,36 @@
 
 ---
 
-## 快速开始
-
-环境要求：**Node.js ≥ 20.11** 与 `tar`，**零外部 npm 依赖**：
-
-```bash
-git clone https://github.com/OpenRaiser/EduGraph.git
-cd EduGraph
-npm run build
-npm run lint
-npm test
-npm run dev
-```
-
-启动后访问：
-- 知识图谱浏览器：`http://127.0.0.1:4173/EduGraph/`
-- 动态学生模拟器：`http://127.0.0.1:4173/EduGraph/student-demo.html`
-
-### 可选：接入真实大模型让学生当场作答
-
-本地运行 `npm run dev` 时，可参考 [.env.example](.env.example) 通过环境变量接入任意 OpenAI 兼容接口：
-
-```bash
-OPENAI_BASE_URL=https://api.openai.com/v1 OPENAI_API_KEY=your_key OPENAI_MODEL=gpt-4o-mini npm run dev
-```
-
-*（在 GitHub Pages 纯静态部署下，也可直接点击学生模拟页右上角 **「连接大模型」** 填入个人 OpenAI 兼容 API Key；密钥仅存于当前标签页内存，不上传也不落盘。）*
-
----
-
-## 代码接入最小示例
-
-执行 `npm run build` 后，可直接复用 `web/model.mjs` 与 `web/student-engine.mjs` 为教育 Agent 检索知识点、组装教学上下文或执行超纲判定：
-
-```javascript
-import { readFile } from 'node:fs/promises';
-import { createModel, findNodes } from './web/model.mjs';
-import { buildAdjacency, compareNodeToStudent } from './web/student-engine.mjs';
-
-const read = async file => JSON.parse(await readFile(new URL(`./dist/${file}`, import.meta.url), 'utf8'));
-const model = createModel(await read('data/graph.json'), await read('data/search.json'));
-const adj = buildAdjacency(model);
-
-const [current] = findNodes(model, '一元一次方程', { subject: 'mathematics', stage: 'junior' });
-const [questionTarget] = findNodes(model, '二元一次方程组', { subject: 'mathematics', stage: 'junior' });
-const shard = await read(`data/resources/${current.subject}/${current.stage}.json`);
-
-console.log({
-  concept: current.name,
-  learningPath: model.graph.learningPath([current.key], []),
-  outOfScopeCheck: compareNodeToStudent({ model, adj, curKey: current.key, targetKey: questionTarget.key }),
-  keypoints: shard.concepts[current.id].keypoints.length,
-});
-```
-
-持久化引用请始终使用稳定的字符串键 `concept.key`；数字 `concept.id` 仅作当前构建内的资源索引。
-
----
-
-## 仓库结构
+## 仓库目录结构
 
 ```text
 EduGraph/
-├── data/                  # 版本化公开数据包 (.tar.gz + sha256) 与多版本教材目录数据
-├── docs/                  # 数据来源归属说明与 README 预览图
-├── scripts/               # 零依赖构建脚本、静态校验 lint、本地开发与代理服务、部署验证
-├── student-agent/         # 8 名模拟学生 / 2,880 题 Student Agent 公开评测集与复核脚本
-├── tests/                 # 60 项 Node.js 单测/集成测试与 Playwright 浏览器烟测
-└── web/                   # 前端 ES 模块：图谱浏览器、布局引擎、封面生成、离线公式渲染、学生模拟
+├── data/                # Git 锁定的不可变公开包（edugraph-v0.33.0.tar.gz + .sha256）与独立目录视角
+├── docs/                # 数据来源归属（SOURCES.md）、JSON Schema（schemas/）与 README 预览图
+├── examples/            # 已测试的 Node ESM（query.mjs）与 Python 标准库（query.py）查询示例
+├── scripts/             # 构建脚本、openRelease 接口、查询 CLI、本地预览、静态检查与发布校验
+├── web/                 # 零依赖图谱浏览器、离线 LaTeX 引擎、学生模拟器与纯 JS 核心算法
+├── student-agent/       # 可复现的 8 学生离线评测集（2,880 条作答、504 组风格评价与核验脚本）
+├── tests/               # 完整自动化测试套件（图谱、Schema、CLI/Python、公式、书封、目录、学生模拟）
+├── DATA_CARD.md         # 数据契约、复核状态分布与版本勘误
+├── CITATION.cff         # 版本锁定的学术与工程引用文件
+└── CONTRIBUTING.md      # 贡献校验命令、数据问题反馈方式与仓库边界规范
 ```
 
 ---
 
-## EduGraph Student Agent 评测集
+## Student Agent 评测集与质量验证
 
-[student-agent/](student-agent/README.md) 公开了 8 名模拟学生（小学五年级至高中三年级，覆盖语数英 3 科）的中文档案、2,880 条测评题及逐题范围遵守率与表达风格评测证据。运行 `node student-agent/scripts/verify.mjs` 即可独立复核全部校验和与汇总指标。
+[student-agent/](student-agent/README.md) 公开了基于哈希锁定的 **8 名模拟学生**（小学五年级至高三，语/数/英 3 科）离线评测集：
+- 包含 **2,880 条学科作答**（`2,878` 个去重题面，含 **480 道超纲范围判定题**）与 **504 组风格评价**（`1,512` 条评价项，含 24 组三轮连续对话）。
+- 公开基线结果：**17 / 24** 个学生—学科组合落入设定正确率区间，总体范围遵守率 **82.1%**（`394 / 480`），表达风格符合率 **98.3%**（`1,486 / 1,512`）。
+- 贡献者校验命令：`npm run check` 一键执行完整构建、规则检查、全部自动化测试与 Student Agent 哈希证据核验。可选浏览器冒烟脚本见 [tests/browser-smoke.cjs](tests/browser-smoke.cjs)（需外部提供 Playwright/Chromium 与 `npm run dev`）。
 
 ---
 
-## 许可与版权归属
+## 许可协议与引用
 
-- **代码许可**：[Apache 2.0](LICENSE)
-- **结构化教育数据**：[CC BY-SA 4.0](LICENSE-DATA)（详见 [Data Card](DATA_CARD.md) 与 [来源与归属](docs/SOURCES.md)）
-- **教材内容与封面预览**：版权归相应出版社与权利人所有（详见 [NOTICE](web/assets/covers/NOTICE.txt)）
+- **代码许可**：[Apache License 2.0](LICENSE)
+- **结构化公开数据许可**：[Creative Commons Attribution-ShareAlike 4.0 International](LICENSE-DATA)
+- **来源归属与教材封面声明**：[docs/SOURCES.md](docs/SOURCES.md) · [web/assets/covers/NOTICE.txt](web/assets/covers/NOTICE.txt)
+- **引用元数据**：[CITATION.cff](CITATION.cff)
