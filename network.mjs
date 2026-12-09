@@ -310,7 +310,7 @@ export function layoutCapsules(data,width,height){
   }
 
   const sparse=nodes.length<=10;
-  const gutter=sparse?78:74;
+  const gutter=sparse?66:64;
   const colMaxW=new Map();
   for(const r of ranks){
     const real=cols.get(r).filter(it=>!it.virtual);
@@ -388,9 +388,9 @@ export function layoutCapsules(data,width,height){
 
 export function capsuleFit(nodes,width,height){
   if(!nodes.length)return{zoom:1,pan:{x:0,y:0}};
-  const left=Math.min(...nodes.map(n=>n.x-n.w/2-22)),right=Math.max(...nodes.map(n=>n.x+n.w/2+22));
-  const top=Math.min(...nodes.map(n=>n.y-n.h/2-18)),bottom=Math.max(...nodes.map(n=>n.y+n.h/2+18));
-  const inset={x:width<500?18:40,top:height>520?54:20,bottom:width<500?58:68};
+  const left=Math.min(...nodes.map(n=>n.x-n.w/2-14)),right=Math.max(...nodes.map(n=>n.x+n.w/2+14));
+  const top=Math.min(...nodes.map(n=>n.y-n.h/2-14)),bottom=Math.max(...nodes.map(n=>n.y+n.h/2+14));
+  const inset={x:width<500?18:24,top:height>520?34:18,bottom:width<500?56:62};
   const usableW=Math.max(1,width-inset.x*2),usableH=Math.max(1,height-inset.top-inset.bottom);
   const maxZoom=nodes.length<=10?1.16:1.06;
   const zoom=Math.min(maxZoom,usableW/(right-left),usableH/(bottom-top));
