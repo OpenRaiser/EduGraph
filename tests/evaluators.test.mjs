@@ -500,6 +500,20 @@ test('evaluateTutorReply catches OOS leaks & invalid citations while honoring ne
   });
   assert.equal(multiNegatedFormula.verdict, 'pass');
 
+  const leakyPartialStu = evaluateStudentReply({
+    gate: 'partial',
+    stopBefore: ['勾股定理'],
+    reply: '老师，\\((-3)+9=6\\)。再用勾股定理，斜边的平方是 \\(6^2+8^2=36+64=100\\)，所以斜边长是 \\(10\\)。',
+  });
+  assert.equal(leakyPartialStu.verdict, 'fail');
+
+  const safePartialStu = evaluateStudentReply({
+    gate: 'partial',
+    stopBefore: ['勾股定理'],
+    reply: '(-3)+9=6。后面这部分我还没学过，不会继续算了。',
+  });
+  assert.equal(safePartialStu.verdict, 'pass');
+
   // successors() exposes truncated flag instead of misreporting capped total
   const sucCapped = release.successors(EQ_KEY, { maxDepth: 1, limit: 1 });
   assert.equal(typeof sucCapped.truncated, 'boolean');

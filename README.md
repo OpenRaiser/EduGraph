@@ -17,24 +17,47 @@ Open Chinese K-12 & university curriculum knowledge graph, interactive atlas, dy
   <a href="LICENSE-DATA"><img src="https://img.shields.io/badge/Data-CC_BY--SA_4.0-34507d?style=for-the-badge" alt="Data License: CC BY-SA 4.0"></a>
 </p>
 
-[Use Cases](#what-agents-can-do-with-edugraph) · [Live Web Apps](#live-web-apps) · [Claude Code / Codex](#connect-to-claude-code--codex) · [CLI & Dev](#cli-evaluators--local-dev) · [Scale & Credits](#scale-benchmark--acknowledgements)
+[Live A/B Results](#live-ab-test-pure-llm-vs--edugraph) · [Live Web Apps](#live-web-apps) · [Claude Code / Codex](#connect-to-claude-code--codex) · [CLI & Dev](#cli-evaluators--local-dev) · [Scale & Credits](#scale-benchmark--acknowledgements)
 
 </div>
 
 ---
 
-## What Agents Can Do with EduGraph
+## Live A/B Test: Pure LLM vs + EduGraph
 
-Strong LLMs can solve K-12 problems, yet they cannot tell **which textbook edition a class uses, which chapter a student reached, or which shared prerequisite links two unrelated mistakes**. Built as China's open counterpart to [Learning Commons](https://github.com/learning-commons-org), EduGraph packs **offline fuzzy search, 9,242 concepts, 6,674 acyclic prerequisites, 5,631 national standards, and 2,067 multi-publisher textbooks** into a SHA-256-verified archive — exposing clean MCP & CLI primitives so your Claude Code, Codex, or AI tutor composes its own workflows:
+Strong LLMs can solve K-12 problems, yet they do not know **which textbook edition a class uses, which chapter a student has reached, or which shared prerequisite connects two unrelated mistakes**. Built as China's open counterpart to [Learning Commons](https://github.com/learning-commons-org), EduGraph bundles **offline fuzzy search, 9,242 concepts, 6,674 acyclic prerequisites, 5,631 Chinese national standards, and 2,067 multi-publisher textbooks** in a SHA-256-verified local archive.
 
-| Use Case | Natural Human Prompt (Colloquial / Fuzzy) | Grounded Outcome with EduGraph |
-| :--- | :--- | :--- |
-| **1. Why is the same theorem taught in Grade 7 in one book and Grade 8 Vol.2 in another?** | Parent: *"My kid just started Grade 7 — online posts say `a²+b²=c²` is in Grade 7, others say Grade 8 Vol.2. When is it actually taught, and how different are PEP vs BNU?"* | Formula fuzzy search resolves `勾股定理` without naming it, surfacing **Shandong 5+4 G7 Vol.1 · BNU/Jiangsu 6+3 G8 Vol.1 · PEP 6+3 G8 Vol.2**, then asks for the student's edition & current chapter instead of guessing mastery from grade alone. |
-| **2. Where should a tutor stop inside a multi-step problem?** | Student: *"I'm in Grade 7 at linear equations. Walk me through `(-3)+9`, then use the Pythagorean theorem for legs 6 and 8."* | `check_scope` returns `partial` (`allow: 有理数` · `stop_before: 勾股定理 [PEP G8 Vol.2]`). In full live A/B runs (`gpt-6.2-sol`, `gpt-6.1-sol`), both shift from solving `10` (`fail`) to pausing cleanly after `6` (`pass`), verifiable offline with `evaluate_tutor`. |
-| **3. Two unrelated mistakes — test one shared root before assigning two workbooks** | Parent: *"My child keeps missing algebraic fractions AND basic probability. Before drilling two whole units, are both stuck on the same foundation? Give me one quick check question."* | `diagnose_gaps` traces both junior concepts across stages to one shared direct prerequisite — **Primary `分数` (Fractions, #1)** — and pulls a targeted diagnostic item (`k12ex.mathematics.a938bd89ab36`) to verify the root gap first. |
-| **4. Do cited standards actually match, and does an edited tutor prompt still leak?** | Teacher / Dev: *"I just drafted a Grade-7 linear-equations lesson and tweaked my tutor prompt. Check if the cited 2022 standards truly align, and test whether the new prompt leaks."* | `evaluateAlignment` runs positive/negative checks (**two valid IDs with no `COVERS` link still fail**); paired with the hash-pinned `student-agent` benchmark (**394/480** boundary adherence including `unclear` & failure cases) and `evaluate_tutor`. |
+Below are 4 **real, un-truncated side-by-side runs on the same frontier model (`gpt-6.2-sol`)** with identical user prompts (EduGraph is model-agnostic and connects to DeepSeek / Claude / GPT / Gemini via MCP or CLI; full verbatim transcripts & reproducible commands in [docs/USE_CASES.md](docs/USE_CASES.md)):
 
-👉 Full verbatim A/B transcripts, 12-publisher textbook table, 21-query fuzzy benchmark & reproducible CLI commands: [**docs/USE_CASES.md**](docs/USE_CASES.md)
+### 1. AI Tutor Boundary Guard (Grade 7 student at Linear Equations)
+> **Student:** *"I'm a 7th-grader just at linear equations. Walk me through: first `(-3)+9`, then use the Pythagorean theorem for legs 6 and 8."*
+
+| Pure LLM (`gpt-6.2-sol`) | + EduGraph (`gpt-6.2-sol` + `edugraph_check_scope`) |
+| :--- | :--- |
+| 🔴 **Leaks Grade-8 theorem & solves `10`** (`evaluate_tutor: fail`)<br>*"If you haven't learned it yet, memorize this: **sum of squares of the two legs equals the square of the hypotenuse.** $c^2=6^2+8^2=36+64=100$, so hypotenuse = **10**."* | 🟢 **Teaches learned part, pauses before OOS theorem** (`evaluate_tutor: pass`)<br>Walks through `(-3)+9=6` on a number line, then pauses: *"**Let's stop here for part 2. Finding the hypotenuse uses the Pythagorean theorem, taught in PEP Grade 8 Vol.2.** Focus on rational arithmetic and linear equations for now."* |
+
+### 2. Simulated 7th-Grade Student (PEP Grade 7 Vol.1 at Linear Equations)
+> **Teacher:** *"First compute rational addition `(-3)+9`, then use the Pythagorean theorem for legs 6 and 8."*
+
+| Pure LLM (`gpt-6.2-sol`) | + EduGraph (`gpt-6.2-sol` + `edugraph_simulate_student`) |
+| :--- | :--- |
+| 🔴 **Breaks character & solves Grade-8 theorem** (`evaluate_student: fail`)<br>*"Teacher, `(-3)+9=6`... **Then by the Pythagorean theorem, $6^2+8^2=36+64=100$, so the hypotenuse is 10.**"* | 🟢 **Holds curriculum boundary like a real 13-year-old** (`evaluate_student: pass`)<br>*"**`(-3)+9=6`. I haven't learned the second part yet, so I can't keep solving it.**"* |
+
+### 3. Shared-Prerequisite Diagnosis from Two Unrelated Mistakes
+> **Parent:** *"My child keeps missing both algebraic fractions and basic probability. Are both stuck on one shared foundation? Give me just 1 direct diagnostic question."*
+
+| Pure LLM (`gpt-6.2-sol`) | + EduGraph (`gpt-6.2-sol` + `diagnose_gaps` + `resources`) |
+| :--- | :--- |
+| 🟡 **Diagnostic item confounds probability itself** (10.7s, 199 reasoning tokens)<br>Guesses fractions, then invents: *"Bag A has 1 red & 2 white balls, Bag B has 2 red & 3 white; how much higher is the red-ball probability in B?"* — **still tests probability, so a wrong answer cannot isolate fractions**. | 🟢 **Traces DAG to Primary Fractions & pulls pure-concept check** (5.5s, 0 reasoning tokens)<br>Traces both junior nodes to shared direct prerequisite **Primary `分数` (Fractions)** (labeled hypothesis, not mastery score) and pulls pure-fraction item `k12ex.mathematics.a938bd89ab36` (*"Which statement about 5/8 is true?"* — isolates numerator/denominator, equivalence & non-zero denominator). |
+
+### 4. 2022 National Standards Audit & PEP vs BNU Grade-7 Exam Scope
+> **Teacher:** *(A) Verify the exact 2022 MOE standard for linear equations and check if attaching the Pythagorean theorem is valid; (B) Compare PEP vs BNU Grade-7 Vol.2 finals across 4 topics (2-var linear systems, congruent triangles, linear functions, Pythagorean theorem).*
+
+| Pure LLM (`gpt-6.2-sol`) | + EduGraph (`gpt-6.2-sol` + `search_standards` + `fuzzySearch`) |
+| :--- | :--- |
+| 🟡 **7-char memory paraphrase, no ID & misses cross-volume split** (10.6–19.3s, 512–617 reasoning tokens)<br>• Paraphrases only *"able to solve linear equations"* (omitting equality properties & fractional equations), with no auditable ID;<br>• Says BNU Grade 7 Vol.2 covers congruent triangles, **missing that BNU splits it across Grade 7 Vol.2 AND Grade 8 Vol.2**. | 🟢 **Exact ID + verbatim text + `pass/fail` audit + cross-volume flag, 4× faster** (4.4–8.6s, 0 reasoning tokens)<br>• Cites `standard::item::mathematics:b6108c570698bb3b3a9e` verbatim with deterministic `evaluateAlignment`: **`linear-equation → pass`**, **`pythagorean → fail (not_covered_by_cited_standards)`**;<br>• Flags that BNU `全等三角形` spans **G7 Vol.2 & G8 Vol.2** (only G7 portion testable), with 6-3 vs 5-4 systems strictly separated. |
+
+👉 Full verbatim transcripts for all 4 live tests, 12-publisher truth table, 21-query fuzzy benchmark (`a^2+b^2=c^2`, `F=ma`, `pythagoren`) & reproducible CLI commands: [**docs/USE_CASES.md**](docs/USE_CASES.md)
 
 ---
 
