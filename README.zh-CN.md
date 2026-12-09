@@ -33,43 +33,37 @@
 - 打开 [**知识图谱浏览器**](https://openraiser.github.io/EduGraph/)：浏览全部 18 学科知识图谱（也可直接点开示范知识点 [**小学数学 · 分数**](https://openraiser.github.io/EduGraph/#/concept/mathematics.primary.number-and-algebra.number-and-operations.decimals-and-fractions.fractions)，一眼查看先修/后继图谱、讲解、例题、课标与 20 册多版本教材编排）。
 - 打开 [**动态学生模拟器**](https://openraiser.github.io/EduGraph/student-demo.html)：切换或自定义学生画像，查看 18 学科知识掌握图谱与全学科总览，任意提问实时检验超纲边界。
 
-### 2. 一行命令直接查数据（无需构建网页）
+### 2. 本地查询与调用
 
-**免克隆查询**（查看 `v0.33.0` 小学数学教材册数 → 预期输出：`113`）：
+```bash
+git clone --depth 1 https://github.com/OpenRaiser/EduGraph.git && cd EduGraph
+
+# CLI 查询（支持 search / lookup / prereqs / path / resources / gaps / stats）
+npm run query -- search 分数 --subject mathematics --stage primary --limit 3
+npm run query -- resources mathematics.primary.number-and-algebra.number-and-operations.decimals-and-fractions.fractions
+
+# Node / Python 示例（自动校验 v0.33.0 SHA-256，无需先构建网页）
+node examples/query.mjs
+python3 examples/query.py data/edugraph-v0.33.0.tar.gz
+```
+
+所有查询均附带版本指纹、稳定 `ConceptKey` 与复核溯源字段（完整字段契约见 [DATA_CARD.md](DATA_CARD.md#programmatic-query-contract)）。也可免克隆直接读取线上清单：
 
 ```bash
 node --input-type=module -e "const m = await (await fetch('https://openraiser.github.io/EduGraph/data/manifest.json')).json(); console.log(m.counts.textbook_partitions['mathematics/primary'])"
 ```
 
-**本地 CLI 与编程示例**（自动校验 Git 锁定的 `v0.33.0` 发布包 SHA-256，无需先构建站点）：
-
-```bash
-git clone --depth 1 https://github.com/OpenRaiser/EduGraph.git
-cd EduGraph
-
-# 零依赖查询 CLI（支持 search / lookup / prereqs / path / resources / gaps / stats）
-npm run query -- search 分数 --subject mathematics --stage primary --limit 3
-npm run query -- path mathematics.junior.number-and-algebra.numbers-and-expressions.integral-and-fractional-expressions.fractional-expression
-npm run query -- resources mathematics.primary.number-and-algebra.number-and-operations.decimals-and-fractions.fractions
-
-# 已通过自动化测试的 Node ESM 与 Python 标准库示例
-node examples/query.mjs
-python3 examples/query.py data/edugraph-v0.33.0.tar.gz
-```
-
-每条 CLI 命令与 `openRelease()` 查询结果均包含 `version`、`schema_version` 与不可变发布包 `archive_sha256`（JS 句柄对象本身提供 `version`、`schemaVersion` 与 `archiveSha256` 属性）。知识点与关系类查询返回稳定 `ConceptKey`、`review_status` 及多跳历史别名/拆分重定向解析；`evidence_type` 标注于各条先修/路径/资源结果项以及 `gaps` 排序响应整体；在 `resources` 中，`review_meta` 见于 `keypoints`/`exercises`/`textbooks`/`source_catalogs`，正交标志 `uncertain` 见于 `textbooks` 与 `source_catalogs`。
-
-### 3. 本地启动网页浏览器
+### 3. 本地启动网页
 
 ```bash
 npm run build && npm run dev
 ```
 
-浏览器访问 `http://127.0.0.1:4173/EduGraph/`（图谱浏览器）或 `http://127.0.0.1:4173/EduGraph/student-demo.html`（学生模拟器）。修改 `web/` 后重新执行 `npm run build` 即可刷新。
+访问 `http://127.0.0.1:4173/EduGraph/`（图谱）或 `http://127.0.0.1:4173/EduGraph/student-demo.html`（学生模拟器）。
 
-> **学生模拟器可选大模型对话模式**：
-> - **本地代理**：复制 `.env.example` 为 `.env`（`npm run dev` 会自动加载，也支持 `node --env-file=.env scripts/serve.mjs`），填入 `OPENAI_BASE_URL`、`OPENAI_API_KEY`、`OPENAI_MODEL`。
-> - **浏览器直连**：在学生模拟器面板中填入任意 OpenAI 兼容端点与密钥。**隐私说明**：EduGraph 不保存也不收集你的密钥；浏览器直连模式会由你的浏览器直接将密钥、当前问题及近期对话发往你所填写的模型服务商端点，请仅填写你信任且允许浏览器请求的接口。
+> **可选：为学生模拟器接入大模型**
+> - **本地代理**：复制 `.env.example` 为 `.env` 并填入 `OPENAI_BASE_URL` / `OPENAI_API_KEY` / `OPENAI_MODEL`，`npm run dev` 会自动加载。
+> - **浏览器直连**：在模拟器面板直接填入兼容端点与 Key；EduGraph 不存储密钥，请求将由浏览器直发至你填写的服务商。
 
 ---
 

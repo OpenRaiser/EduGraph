@@ -35,43 +35,37 @@ Pick any school or university concept and inspect what comes before it, which te
 - Open the [**Knowledge Graph Explorer**](https://openraiser.github.io/EduGraph/) to browse all 18 subjects (or jump straight to a rich sample concept, [**Primary Math · Fractions (分数)**](https://openraiser.github.io/EduGraph/#/concept/mathematics.primary.number-and-algebra.number-and-operations.decimals-and-fractions.fractions), to inspect prerequisites, explanations, exercises, curriculum standards, and 20 textbook alignments).
 - Open the [**Dynamic Student Simulator**](https://openraiser.github.io/EduGraph/student-demo.html) to switch or create student profiles, inspect per-subject mastery graphs across 18 subjects, and test real-time out-of-scope gating.
 
-### 2. Query the Data in One Command (No Website Build)
+### 2. Query Locally (Node & Python)
 
-**Zero-clone check** (count primary mathematics textbooks in `v0.33.0` → expected: `113`):
+```bash
+git clone --depth 1 https://github.com/OpenRaiser/EduGraph.git && cd EduGraph
+
+# Zero-dependency CLI (search / lookup / prereqs / path / resources / gaps / stats)
+npm run query -- search 分数 --subject mathematics --stage primary --limit 3
+npm run query -- resources mathematics.primary.number-and-algebra.number-and-operations.decimals-and-fractions.fractions
+
+# Node ESM & stdlib Python examples (auto-verifies pinned v0.33.0 SHA-256)
+node examples/query.mjs
+python3 examples/query.py data/edugraph-v0.33.0.tar.gz
+```
+
+Every query returns the release fingerprint, durable `ConceptKey` IDs, and review provenance (full output contract in [DATA_CARD.md](DATA_CARD.md#programmatic-query-contract)). Or inspect the live manifest without cloning:
 
 ```bash
 node --input-type=module -e "const m = await (await fetch('https://openraiser.github.io/EduGraph/data/manifest.json')).json(); console.log(m.counts.textbook_partitions['mathematics/primary'])"
 ```
 
-**Local CLI & Examples** (verifies the pinned `v0.33.0` archive SHA-256 automatically — no `npm run build` needed):
-
-```bash
-git clone --depth 1 https://github.com/OpenRaiser/EduGraph.git
-cd EduGraph
-
-# Zero-dependency CLI (search, lookup, prereqs, path, resources, gaps, stats)
-npm run query -- search 分数 --subject mathematics --stage primary --limit 3
-npm run query -- path mathematics.junior.number-and-algebra.numbers-and-expressions.integral-and-fractional-expressions.fractional-expression
-npm run query -- resources mathematics.primary.number-and-algebra.number-and-operations.decimals-and-fractions.fractions
-
-# Tested programmatic examples (Node ESM + standard-library Python)
-node examples/query.mjs
-python3 examples/query.py data/edugraph-v0.33.0.tar.gz
-```
-
-Every CLI command and `openRelease()` query result includes `version`, `schema_version`, and immutable `archive_sha256` (the JS handle itself exposes `version`, `schemaVersion`, and `archiveSha256`). Concept and edge queries return durable `ConceptKey` IDs with `review_status` plus alias-chain and split-tombstone resolution; `evidence_type` labels each prerequisite/path/resource item and the `gaps` ranking response. Inside `resources`, `review_meta` appears on `keypoints`, `exercises`, `textbooks`, and `source_catalogs`, while `uncertain` appears on `textbooks` and `source_catalogs`.
-
-### 3. Run the Web Explorer Locally
+### 3. Run the Web App Locally
 
 ```bash
 npm run build && npm run dev
 ```
 
-Open `http://127.0.0.1:4173/EduGraph/` (Explorer) or `http://127.0.0.1:4173/EduGraph/student-demo.html` (Student Simulator). After editing `web/`, rerun `npm run build`.
+Open `http://127.0.0.1:4173/EduGraph/` (Explorer) or `http://127.0.0.1:4173/EduGraph/student-demo.html` (Student Simulator).
 
-> **Optional LLM mode for the Student Simulator:**
-> - **Local proxy:** copy `.env.example` to `.env` (automatically loaded by `npm run dev`, or pass `node --env-file=.env scripts/serve.mjs`) and set `OPENAI_BASE_URL`, `OPENAI_API_KEY`, `OPENAI_MODEL`.
-> - **Browser-direct mode:** enter any OpenAI-compatible endpoint and API key in the simulator panel. **Privacy disclosure:** EduGraph does not save or collect your key; browser-direct mode sends your key, question, and recent turns directly from your browser to the model provider endpoint you configure. Only use a trusted endpoint that permits browser requests.
+> **Optional LLM mode (Student Simulator)**
+> - **Local proxy:** copy `.env.example` to `.env` and set `OPENAI_BASE_URL`, `OPENAI_API_KEY`, and `OPENAI_MODEL` (`npm run dev` loads `.env` automatically).
+> - **Browser-direct:** enter any OpenAI-compatible endpoint and key in the panel. EduGraph never stores keys; your browser sends requests directly to the endpoint you configure.
 
 ---
 
