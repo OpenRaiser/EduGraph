@@ -396,6 +396,7 @@ export async function runLint(rootDir = DEFAULT_ROOT) {
     'CITATION.cff',
     'DATA_CARD.md',
     'docs/SOURCES.md',
+    'skills/edugraph/SKILL.md',
     'AGENTS.md',
     'student-agent/README.md',
     'student-agent/profiles/README.md',
