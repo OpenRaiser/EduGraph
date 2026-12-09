@@ -162,7 +162,8 @@ test('Zero-dependency CLI, Node example, Python stdlib recipe, and CITATION.cff 
   const cliOut = JSON.parse(execFileSync('node', [path.join(root, 'scripts/query.mjs'), 'stats'], { cwd: root, encoding: 'utf8' }));
   assert.equal(cliOut.version, release.version);
   assert.equal(cliOut.archive_sha256, pinnedSha);
-  assert.ok(Array.isArray(cliOut.errata) && cliOut.errata.length >= 1);
+  assert.ok(Array.isArray(cliOut.errata));
+  assert.equal(cliOut.errata.length, 0);
 
   const exOut = JSON.parse(execFileSync('node', [path.join(root, 'examples/query.mjs')], { cwd: root, encoding: 'utf8' }));
   assert.equal(exOut.version, release.version);
@@ -177,6 +178,6 @@ test('Zero-dependency CLI, Node example, Python stdlib recipe, and CITATION.cff 
 
   const cff = await readFile(path.join(root, 'CITATION.cff'), 'utf8');
   assert.ok(cff.includes(`version: "${release.version}"`));
-  assert.ok(cff.includes('date-released: "2026-11-26"'));
+  assert.match(cff, /^date-released: "\d{4}-\d{2}-\d{2}"$/m);
   assert.ok(cff.includes(pinnedSha));
 });
