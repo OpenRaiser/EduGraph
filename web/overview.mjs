@@ -10,16 +10,44 @@ const STAGE_SHORT={primary:'小',junior:'初',senior:'高',university:'大'};
 const STAGE_EN={primary:'Primary',junior:'Junior',senior:'Senior',university:'University'};
 
 const GROUPS=[
-  {id:'stem',label:'数理科学',color:'#26487d',subjects:['mathematics','physics','chemistry','biology','science']},
-  {id:'lang',label:'语言文学',color:'#7a3d46',subjects:['chinese','english','japanese','russian']},
-  {id:'humanities',label:'人文社会',color:'#754f2f',subjects:['politics','history','geography']},
-  {id:'tech',label:'信息与技术',color:'#294868',subjects:['information-technology','general-technology']},
-  {id:'arts',label:'艺术体育',color:'#6a455a',subjects:['music','fine-arts','arts','physical-education']}
+  {id:'stem',label:'数理科学',color:'#23518c',tint:'#eef4fb',line:'#cddced',subjects:['mathematics','physics','chemistry','biology','science']},
+  {id:'lang',label:'语言文学',color:'#a8473a',tint:'#faf0ee',line:'#e9cdc7',subjects:['chinese','english','japanese','russian']},
+  {id:'humanities',label:'人文社会',color:'#9a6220',tint:'#fbf4e7',line:'#e8d5b5',subjects:['politics','history','geography']},
+  {id:'tech',label:'信息与技术',color:'#1c6b66',tint:'#e9f5f4',line:'#bee0dd',subjects:['information-technology','general-technology']},
+  {id:'arts',label:'艺术体育',color:'#774574',tint:'#f7eff6',line:'#dfcadd',subjects:['music','fine-arts','arts','physical-education']}
 ];
 const ALL_SUBJECT_ORDER=GROUPS.flatMap(g=>g.subjects);
 const GROUP_BY_SUBJECT=new Map(GROUPS.flatMap(g=>g.subjects.map(s=>[s,g.id])));
+const GROUP_BY_ID=new Map(GROUPS.map(g=>[g.id,g]));
 
 function paletteOf(subject){return SUBJECT_PALETTES[subject]??DEFAULT_PALETTE;}
+function groupOf(subject){return GROUP_BY_ID.get(GROUP_BY_SUBJECT.get(subject)??'stem')??GROUPS[0];}
+
+/**
+ * Strictly fit pill labels inside a tile's physical dimensions (in STAGE units, ~7px/unit)
+ * so NO pill ever clips halfway off the bottom edge.
+ */
+function fitPills(items,physW,physH,headerUnits=5.4,fontPx=10.5,rowPx=24,nameOf=x=>x.name){
+  const availPxW=Math.max(0,physW*6.0-16);
+  const availPxH=Math.max(0,(physH-headerUnits)*5.9-8);
+  const maxRows=Math.floor(availPxH/rowPx);
+  if(maxRows<1||availPxW<66)return[];
+  const picked=[];
+  let row=1,curX=0;
+  for(const it of items){
+    const label=String(nameOf(it)??'');
+    const cjk=(label.match(/[\u3400-\u9fff]/g)||[]).length;
+    const estW=Math.min(availPxW,Math.ceil(cjk*fontPx+(label.length-cjk)*fontPx*0.64+18));
+    if(curX>0&&curX+estW+4>availPxW){
+      row++;
+      curX=0;
+      if(row>maxRows)break;
+    }
+    picked.push(it);
+    curX+=estW+4;
+  }
+  return picked;
+}
 
 /**
  * Bruls-Huizing-van Wijk Squarified Treemap layout.
@@ -230,21 +258,20 @@ function buildMacroTreemapHtml(idx){
   const html=groupBoxes.map(gb=>{
     const gr=gb.rect;
     const gPhysW=STAGE_W*gr.w/100;
-    const gPhysH=Math.max(6,STAGE_H*gr.h/100-4.2);
+    const gPhysH=Math.max(6,STAGE_H*gr.h/100-4.4);
     const pct=(gb.concepts/Math.max(1,idx.totalConcepts)*100).toFixed(1);
-    const subjBoxes=squarifyPct(gb.subjects.map(s=>({...s,weight:Math.pow(s.concepts,0.88)})),gPhysW,gPhysH);
+    const exp=gb.subjects.length<=2?0.76:0.86;
+    const subjBoxes=squarifyPct(gb.subjects.map(s=>({...s,weight:Math.pow(s.concepts,exp)})),gPhysW,gPhysH);
     const subjHtml=subjBoxes.map(sb=>{
       const sr=sb.rect;
       const p=sb.palette;
-      const effW=gr.w*sr.w/100;
-      const effH=gr.h*sr.h/100;
       const sPhysW=gPhysW*sr.w/100;
-      const sPhysH=Math.max(3,gPhysH*sr.h/100-3.6);
+      const sPhysH=Math.max(3,gPhysH*sr.h/100-3.8);
       if(sPhysW*sPhysH<150||sPhysH<5.8){
         const stSummary=sb.stages.map(st=>STAGE_SHORT[st.stage]).join('/');
-        return`<div class="tm-subject" style="left:${sr.x.toFixed(2)}%;top:${sr.y.toFixed(2)}%;width:${sr.w.toFixed(2)}%;height:${sr.h.toFixed(2)}%;--tm-bg:${p.bg};--tm-c:${p.c}">
-          <button type="button" class="tm-subj-card is-leaf" data-open-subject="${esc(sb.subject)}" title="进入「${esc(sb.label)}」（${sb.concepts} 知识点 · ${sb.stages.map(s=>STAGES[s.stage]).join('/')}）">
-            <span class="tm-subj-name"><i style="background:${p.bg}"></i><b>${esc(sb.label)}</b></span>
+        return`<div class="tm-subject" style="left:${sr.x.toFixed(2)}%;top:${sr.y.toFixed(2)}%;width:${sr.w.toFixed(2)}%;height:${sr.h.toFixed(2)}%;--tm-bg:${gb.color};--tm-c:${p.c}">
+          <button type="button" class="tm-subj-card is-leaf" data-open-subject="${esc(sb.subject)}" title="进入「${esc(sb.label)}」（${num(sb.concepts)} 知识点 · ${sb.stages.map(s=>STAGES[s.stage]).join('/')}）">
+            <span class="tm-subj-name"><i style="background:${gb.color}"></i><b>${esc(sb.label)}</b></span>
             <span class="tm-leaf-meta"><em>${num(sb.concepts)}</em><small>${stSummary}</small></span>
           </button>
         </div>`;
@@ -256,34 +283,36 @@ function buildMacroTreemapHtml(idx){
         const stPhysW=sPhysW*str.w/100;
         const stPhysH=sPhysH*str.h/100;
         const topics=stb.topTopics??[];
+        const isLarge=stPhysW>=24&&stPhysH>=16;
+        const fitted=stPhysW>=14.5&&stPhysH>=11.5?fitPills(topics,stPhysW,stPhysH,5.2,10.5,24):[];
         let extraHtml='';
-        if(stPhysW>=16&&stPhysH>=11.5&&topics.length){
-          const limit=stPhysW>=34&&stPhysH>=17?5:stPhysW>=23&&stPhysH>=14?4:stPhysW>=18&&stPhysH>=12?3:2;
-          extraHtml=`<div class="tm-st-pills">${topics.slice(0,limit).map(t=>`<button type="button" class="tm-st-pill" data-open-topic="${esc(t.key)}" title="${esc(t.name)}（${t.cnt} 知识点）">${esc(t.name)}</button>`).join('')}</div>`;
-        }else if(stPhysW>=17&&stPhysH>=8.5&&topics.length){
+        if(fitted.length){
+          extraHtml=`<div class="tm-st-pills">${fitted.map(t=>`<button type="button" class="tm-st-pill" data-open-topic="${esc(t.key)}" title="${esc(t.name)}（${num(t.cnt)} 知识点）">${esc(t.name)}</button>`).join('')}</div>`;
+        }else if(stPhysW>=17&&stPhysH>=8.8&&topics.length){
           extraHtml=`<span class="tm-st-topics">${esc(topics.slice(0,2).map(t=>t.name).join(' · '))}</span>`;
         }
         const isNarrow=stPhysW<10.5;
         return`<div class="tm-stage-wrap" style="left:${str.x.toFixed(2)}%;top:${str.y.toFixed(2)}%;width:${str.w.toFixed(2)}%;height:${str.h.toFixed(2)}%">
-          <div class="tm-stage${isNarrow?' is-narrow':''}" role="button" tabindex="0" data-open-subject="${esc(sb.subject)}" data-open-stage="${esc(stb.stage)}" title="${esc(sb.label)} · ${esc(STAGES[stb.stage])}（${stb.concepts} 知识点）">
-            <span class="tm-st-head"><b>${esc(STAGES[stb.stage])}</b><em>${stb.concepts}</em></span>
+          <div class="tm-stage${isNarrow?' is-narrow':''}${isLarge?' is-large':''}" role="button" tabindex="0" data-open-subject="${esc(sb.subject)}" data-open-stage="${esc(stb.stage)}" title="${esc(sb.label)} · ${esc(STAGES[stb.stage])}（${num(stb.concepts)} 知识点）">
+            <span class="tm-st-head"><b>${esc(STAGES[stb.stage])}</b><em>${num(stb.concepts)}</em></span>
             ${extraHtml}
           </div>
         </div>`;
-      }).join('')}</div>`:`<div class="tm-compact-stages">${sb.stages.map(st=>`<button type="button" class="tm-mini-st" data-open-subject="${esc(sb.subject)}" data-open-stage="${esc(st.stage)}" title="${esc(sb.label)} · ${esc(STAGES[st.stage])}（${st.concepts} 知识点）">${STAGE_SHORT[st.stage]}<em>${st.concepts}</em></button>`).join('')}</div>`;
+      }).join('')}</div>`:`<div class="tm-compact-stages">${sb.stages.map(st=>`<button type="button" class="tm-mini-st" data-open-subject="${esc(sb.subject)}" data-open-stage="${esc(st.stage)}" title="${esc(sb.label)} · ${esc(STAGES[st.stage])}（${num(st.concepts)} 知识点）">${STAGE_SHORT[st.stage]}<em>${num(st.concepts)}</em></button>`).join('')}</div>`;
 
-      return`<div class="tm-subject" style="left:${sr.x.toFixed(2)}%;top:${sr.y.toFixed(2)}%;width:${sr.w.toFixed(2)}%;height:${sr.h.toFixed(2)}%;--tm-bg:${p.bg};--tm-c:${p.c}">
+      const compactHead=sPhysW<13.5;
+      return`<div class="tm-subject" style="left:${sr.x.toFixed(2)}%;top:${sr.y.toFixed(2)}%;width:${sr.w.toFixed(2)}%;height:${sr.h.toFixed(2)}%;--tm-bg:${gb.color};--tm-c:${p.c}">
         <div class="tm-subj-card">
-          <button type="button" class="tm-subj-head" data-open-subject="${esc(sb.subject)}" title="进入「${esc(sb.label)}」学科全景（${sb.concepts} 知识点）">
-            <span class="tm-subj-name"><i style="background:${p.bg}"></i><b>${esc(sb.label)}</b></span>
-            ${sPhysW>=15?`<span class="tm-subj-cnt">${num(sb.concepts)}</span>`:''}
+          <button type="button" class="tm-subj-head${compactHead?' is-compact':''}" data-open-subject="${esc(sb.subject)}" title="进入「${esc(sb.label)}」学科全景（${num(sb.concepts)} 知识点）">
+            <span class="tm-subj-name">${compactHead?'':`<i style="background:${gb.color}"></i>`}<b>${esc(sb.label)}</b></span>
+            ${sPhysW>=17?`<span class="tm-subj-cnt">${num(sb.concepts)}</span>`:''}
           </button>
           ${innerHtml}
         </div>
       </div>`;
     }).join('');
 
-    return`<section class="tm-group" style="left:${gr.x.toFixed(2)}%;top:${gr.y.toFixed(2)}%;width:${gr.w.toFixed(2)}%;height:${gr.h.toFixed(2)}%;--grp-color:${gb.color}">
+    return`<section class="tm-group" style="left:${gr.x.toFixed(2)}%;top:${gr.y.toFixed(2)}%;width:${gr.w.toFixed(2)}%;height:${gr.h.toFixed(2)}%;--grp-color:${gb.color};--grp-tint:${gb.tint};--grp-line:${gb.line}">
       <div class="tm-group-card">
         <header class="tm-group-head">
           <strong><i class="tm-grp-dot" style="background:${gb.color}"></i>${esc(gb.label)}</strong>
@@ -315,9 +344,10 @@ function buildConstellationSvg(idx){
   const maxC=Math.max(1,...idx.subjects.flatMap(s=>s.stages.map(x=>x.concepts)));
   for(const s of idx.subjects){
     const y=rowY.get(s.subject);
+    const col=groupOf(s.subject).color;
     for(const st of s.stages){
       const r=Math.round(8.8+Math.sqrt(st.concepts/maxC)*10.5);
-      nodePos.set(st.scope,{...st,x:colX[st.stage],y,r,color:s.palette.bg});
+      nodePos.set(st.scope,{...st,x:colX[st.stage],y,r,color:col});
     }
   }
   const guides=STAGE_ORDER.map(st=>{
@@ -327,12 +357,13 @@ function buildConstellationSvg(idx){
   const rails=idx.subjects.map(s=>{
     const y=rowY.get(s.subject),xs=s.stages.map(st=>colX[st.stage]);
     const minX=Math.min(...xs),maxX=Math.max(...xs);
+    const col=groupOf(s.subject).color;
     return`<g class="const-row" data-subj="${esc(s.subject)}">
       <line x1="158" y1="${y}" x2="1095" y2="${y}" stroke="#f0ede4"/>
-      ${xs.length>1?`<line x1="${minX}" y1="${y}" x2="${maxX}" y2="${y}" stroke="${s.palette.bg}" stroke-width="2" stroke-opacity="0.22"/>`:''}
+      ${xs.length>1?`<line x1="${minX}" y1="${y}" x2="${maxX}" y2="${y}" stroke="${col}" stroke-width="2" stroke-opacity="0.22"/>`:''}
       <g class="const-row-label" data-open-subject="${esc(s.subject)}" role="button" tabindex="0">
         <rect x="14" y="${y-10}" width="136" height="20" rx="5" fill="transparent"/>
-        <circle cx="24" cy="${y}" r="3.5" fill="${s.palette.bg}"/>
+        <circle cx="24" cy="${y}" r="3.5" fill="${col}"/>
         <text x="34" y="${y+3.8}" class="const-subj-name">${esc(s.label)}</text>
         <text x="144" y="${y+3.5}" text-anchor="end" class="const-subj-total">${num(s.concepts)}</text>
       </g>
@@ -367,13 +398,13 @@ function buildConstellationSvg(idx){
 function buildSubjectTreemapHtml(idx,model,subject){
   const sObj=idx.subjectById.get(subject);
   if(!sObj)return'';
-  const p=sObj.palette;
+  const grp=groupOf(subject);
   const STAGE_W=163,STAGE_H=100;
   const stageBoxes=squarifyPct(sObj.stages.map(st=>({...st,weight:Math.pow(st.concepts,0.85)})),STAGE_W,STAGE_H);
   const html=stageBoxes.map(stb=>{
     const sr=stb.rect;
     const sPhysW=STAGE_W*sr.w/100;
-    const sPhysH=Math.max(8,STAGE_H*sr.h/100-4.5);
+    const sPhysH=Math.max(8,STAGE_H*sr.h/100-4.6);
     const roots=idx.getDisplayRoots(subject,stb.stage);
     const maxTiles=14;
     const shownRoots=roots.length>maxTiles?roots.slice(0,maxTiles-1):roots;
@@ -392,24 +423,24 @@ function buildSubjectTreemapHtml(idx,model,subject){
       const tPhysW=sPhysW*tr.w/100;
       const tPhysH=sPhysH*tr.h/100;
       const isTopic=tb.node.node_kind==='topic';
-      const maxPills=!isMore&&tPhysW>=20&&tPhysH>=11.5?(tPhysW>=34&&tPhysH>=16?6:4):(!isMore&&tPhysW>=15&&tPhysH>=9.5?2:0);
-      const children=isMore?(tb.node._items??[]).slice(0,4):(maxPills?(idx.childrenInScope.get(tb.node.key)??[]).slice(0,maxPills):[]);
+      const rawChildren=isMore?(tb.node._items??[]):(idx.childrenInScope.get(tb.node.key)??[]);
+      const children=fitPills(rawChildren.slice(0,8),tPhysW,tPhysH,5.2,11,24);
       const pillsHtml=children.length?`<div class="tm-pills">${children.map(ch=>`<button type="button" class="tm-pill" ${ch.node_kind==='topic'?`data-open-topic="${esc(ch.key)}"`:`data-ov-concept="${esc(ch.key)}"`}>${esc(ch.name)}</button>`).join('')}</div>`:'';
       const openAttr=isMore?`data-open-subject="${esc(subject)}" data-open-stage="${esc(stb.stage)}"`:(isTopic?`data-open-topic="${esc(tb.node.key)}"`:`data-ov-concept="${esc(tb.node.key)}"`);
       return`<div class="tm-topic-cell" style="left:${tr.x.toFixed(2)}%;top:${tr.y.toFixed(2)}%;width:${tr.w.toFixed(2)}%;height:${tr.h.toFixed(2)}%">
         <div class="tm-topic-card${isMore?' is-more-tile':''}">
-          <button type="button" class="tm-topic-btn" ${openAttr} title="${esc(tb.node.name)}（${kpCnt} 知识点）">
+          <button type="button" class="tm-topic-btn" ${openAttr} title="${esc(tb.node.name)}（${num(kpCnt)} 知识点）">
             <strong>${esc(tb.node.name)}</strong>
-            <em>${kpCnt}</em>
+            <em>${num(kpCnt)}</em>
           </button>
           ${pillsHtml}
         </div>
       </div>`;
     }).join('');
-    return`<section class="tm-group tm-stage-box" style="left:${sr.x.toFixed(2)}%;top:${sr.y.toFixed(2)}%;width:${sr.w.toFixed(2)}%;height:${sr.h.toFixed(2)}%;--grp-color:${p.bg}">
+    return`<section class="tm-group tm-stage-box" style="left:${sr.x.toFixed(2)}%;top:${sr.y.toFixed(2)}%;width:${sr.w.toFixed(2)}%;height:${sr.h.toFixed(2)}%;--grp-color:${grp.color};--grp-tint:${grp.tint};--grp-line:${grp.line}">
       <div class="tm-group-card">
         <header class="tm-group-head clickable" data-open-subject="${esc(subject)}" data-open-stage="${esc(stb.stage)}">
-          <strong><i class="tm-grp-dot" style="background:${p.bg}"></i>${esc(STAGES[stb.stage])}</strong>
+          <strong><i class="tm-grp-dot" style="background:${grp.color}"></i>${esc(STAGES[stb.stage])}</strong>
           <span>${num(stb.concepts)} 知识点 · 进入学段 ↗</span>
         </header>
         <div class="tm-group-body">${inner}</div>
@@ -423,7 +454,8 @@ function buildSubjectTreemapHtml(idx,model,subject){
  * Nested Stage/Topic Hierarchy Treemap (L2: Level-1 Topics -> Level-2 Subtopics -> Concept Capsules!)
  */
 function buildNestedScopeTreemapHtml(idx,model,subject,stage,focusTopicKey=null){
-  const p=paletteOf(subject);
+  const grp=groupOf(subject);
+  const p={bg:grp.color};
   let containers=[];
   if(focusTopicKey){
     const focusNode=model.byKey.get(focusTopicKey);
@@ -495,12 +527,12 @@ function buildNestedScopeTreemapHtml(idx,model,subject,stage,focusTopicKey=null)
         }
         const sIsVirt=sn.node_kind==='virtual';
         const sKps=sIsVirt?sn._kps:idx.collectLeafKps(sn.key).sort((a,b)=>degree(model,b.key)-degree(model,a.key));
-        const maxShow=(sPhysW>=20&&sPhysH>=11)?(sPhysW>=42&&sPhysH>=20?10:sPhysW>=28&&sPhysH>=15?7:4):(sPhysW>=16&&sPhysH>=8.5?3:0);
-        const kpsHtml=maxShow?`<div class="tm-kp-wrap">${sKps.slice(0,maxShow).map(kp=>`<button type="button" class="tm-kp-chip" data-ov-concept="${esc(kp.key)}" title="${esc(kp.name)}（${degree(model,kp.key)} 关联）">${esc(kp.name)}</button>`).join('')}${sKps.length>maxShow?`<button type="button" class="tm-kp-more" ${sIsVirt?'':`data-open-topic="${esc(sn.key)}"`}>+${sKps.length-maxShow}</button>`:''}</div>`:`<div class="tm-sub-cta">${sIsVirt?`${sKps.length} 概念`:'点击展开 ↗'}</div>`;
+        const fittedKps=fitPills(sKps.slice(0,16),sPhysW,sPhysH,5.2,11,25);
+        const kpsHtml=fittedKps.length?`<div class="tm-kp-wrap">${fittedKps.map(kp=>`<button type="button" class="tm-kp-chip" data-ov-concept="${esc(kp.key)}" title="${esc(kp.name)}（${degree(model,kp.key)} 关联）">${esc(kp.name)}</button>`).join('')}${sKps.length>fittedKps.length?`<button type="button" class="tm-kp-more" ${sIsVirt?'':`data-open-topic="${esc(sn.key)}"`}>+${sKps.length-fittedKps.length}</button>`:''}</div>`:`<div class="tm-sub-cta">${sIsVirt?`${sKps.length} 概念`:'点击展开 ↗'}</div>`;
         return`<div class="tm-subtopic" style="left:${sr.x.toFixed(2)}%;top:${sr.y.toFixed(2)}%;width:${sr.w.toFixed(2)}%;height:${sr.h.toFixed(2)}%">
           <div class="tm-sub-card">
-            <button type="button" class="tm-sub-head" ${sIsVirt?'disabled':`data-open-topic="${esc(sn.key)}"`} title="聚焦子主题「${esc(sn.name)}」（${sKps.length} 知识点）">
-              <b>${esc(sn.name)}</b><em>${sKps.length}</em>
+            <button type="button" class="tm-sub-head" ${sIsVirt?'disabled':`data-open-topic="${esc(sn.key)}"`} title="聚焦子主题「${esc(sn.name)}」（${num(sKps.length)} 知识点）">
+              <b>${esc(sn.name)}</b><em>${num(sKps.length)}</em>
             </button>
             ${kpsHtml}
           </div>
@@ -508,14 +540,14 @@ function buildNestedScopeTreemapHtml(idx,model,subject,stage,focusTopicKey=null)
       }).join('');
     }else{
       const leafKps=isVirtual?node._kps:idx.collectLeafKps(node.key).sort((a,b)=>degree(model,b.key)-degree(model,a.key));
-      const maxShow=(dPhysW>=34&&dPhysH>=16)?10:(dPhysW>=24&&dPhysH>=11)?6:(dPhysW>=16&&dPhysH>=8)?3:0;
-      bodyHtml=maxShow?`<div class="tm-leaf-box"><div class="tm-kp-wrap">${leafKps.slice(0,maxShow).map(kp=>`<button type="button" class="tm-kp-chip" data-ov-concept="${esc(kp.key)}">${esc(kp.name)}</button>`).join('')}${leafKps.length>maxShow?`<button type="button" class="tm-kp-more" ${isVirtual?'':`data-open-topic="${esc(node.key)}"`}>全部 ${leafKps.length} ›</button>`:''}</div></div>`:`<div class="tm-leaf-box"><button type="button" class="tm-kp-more" ${isVirtual?'':`data-open-topic="${esc(node.key)}"`}>展开 ${leafKps.length} 知识点 ↗</button></div>`;
+      const fittedLeaf=fitPills(leafKps.slice(0,16),dPhysW,dPhysH,1.8,11,25);
+      bodyHtml=fittedLeaf.length?`<div class="tm-leaf-box"><div class="tm-kp-wrap">${fittedLeaf.map(kp=>`<button type="button" class="tm-kp-chip" data-ov-concept="${esc(kp.key)}">${esc(kp.name)}</button>`).join('')}${leafKps.length>fittedLeaf.length?`<button type="button" class="tm-kp-more" ${isVirtual?'':`data-open-topic="${esc(node.key)}"`}>全部 ${leafKps.length} ›</button>`:''}</div></div>`:`<div class="tm-leaf-box"><button type="button" class="tm-kp-more" ${isVirtual?'':`data-open-topic="${esc(node.key)}"`}>展开 ${leafKps.length} 知识点 ↗</button></div>`;
     }
 
-    return`<section class="tm-group tm-domain-box" style="left:${r.x.toFixed(2)}%;top:${r.y.toFixed(2)}%;width:${r.w.toFixed(2)}%;height:${r.h.toFixed(2)}%;--grp-color:${p.bg}">
+    return`<section class="tm-group tm-domain-box" style="left:${r.x.toFixed(2)}%;top:${r.y.toFixed(2)}%;width:${r.w.toFixed(2)}%;height:${r.h.toFixed(2)}%;--grp-color:${grp.color};--grp-tint:${grp.tint};--grp-line:${grp.line}">
       <div class="tm-group-card">
         <header class="tm-group-head${isVirtual?'':' clickable'}" ${isVirtual?'':`data-open-topic="${esc(node.key)}"`}>
-          <strong><i class="tm-grp-dot" style="background:${p.bg}"></i>${esc(node.name)}</strong>
+          <strong><i class="tm-grp-dot" style="background:${grp.color}"></i>${esc(node.name)}</strong>
           <span>${num(kpCnt)} 知识点${subTopics.length?` · ${subTopics.length} 子主题`:''}${isVirtual?'':' ↗'}</span>
         </header>
         <div class="tm-group-body">${bodyHtml}</div>
@@ -527,7 +559,7 @@ function buildNestedScopeTreemapHtml(idx,model,subject,stage,focusTopicKey=null)
 }
 
 function buildTopicFlowHtml(idx,model,subject,stage){
-  const p=paletteOf(subject);
+  const p={bg:groupOf(subject).color};
   const roots=idx.getDisplayRoots(subject,stage).filter(r=>r.node_kind==='topic');
   const scopeKeys=new Set((idx.nodesByScope.get(`${subject}/${stage}`)??[]).map(n=>n.key));
   const kpToRoot=new Map();
@@ -636,17 +668,18 @@ export function createOverviewController({
     const renderTreeBranch=(node,depth=0,idxInParent=0,siblingCount=1)=>{
       const isTopic=node.node_kind==='topic';
       const isCur=node.key===activeKey;
+      const isInAnc=ancSet.has(node.key);
       const kids=idx.childrenInScope.get(node.key)??[];
       if(!isTopic||!kids.length){
         return`<button type="button" class="sp-leaf${isCur?' active':''}" data-ov-concept="${esc(node.key)}" title="${esc(node.name)}"><i class="sp-dot"></i><span>${esc(node.name)}</span></button>`;
       }
-      const isOpen=ancSet.has(node.key)||(state.mode==='stage'&&depth===0&&(siblingCount<=4||idxInParent<2));
+      const isOpen=isInAnc||(state.mode==='stage'&&depth===0&&(siblingCount<=4||idxInParent<2));
       const cnt=idx.kpCountByKey.get(node.key)??0;
-      return`<details class="sp-branch${isCur?' cur-branch':''}" ${isOpen?'open':''}>
+      return`<details class="sp-branch${isCur?' cur-branch':''}${isInAnc?' in-anc':''}" ${isOpen?'open':''}>
         <summary>
           <span class="sp-caret" aria-hidden="true">▸</span>
-          <button type="button" class="sp-topic-link${node.key===state.topicKey?' active':''}" data-open-topic="${esc(node.key)}">${esc(node.name)}</button>
-          <em class="sp-cnt">${cnt}</em>
+          <button type="button" class="sp-topic-link${node.key===state.topicKey?' active':''}${isInAnc&&node.key!==state.topicKey?' in-path':''}" data-open-topic="${esc(node.key)}">${esc(node.name)}</button>
+          <em class="sp-cnt">${num(cnt)}</em>
         </summary>
         <div class="sp-kids">${kids.slice(0,80).map((c,ci)=>renderTreeBranch(c,depth+1,ci,kids.length)).join('')}${kids.length>80?`<div class="sp-more">其余 ${kids.length-80} 项…</div>`:''}</div>
       </details>`;
@@ -659,19 +692,19 @@ export function createOverviewController({
           const isStActive=isSubjActive&&state.stage===st.stage;
           const displayRoots=isStActive?idx.getDisplayRoots(s.subject,st.stage):[];
           const topicsHtml=isStActive?`<div class="sp-topics">${displayRoots.map((r,ri)=>renderTreeBranch(r,0,ri,displayRoots.length)).join('')}</div>`:'';
-          return`<div class="sp-stage-wrap">
+          return`<div class="sp-stage-wrap${isStActive?' is-active-stage':''}">
             <button type="button" class="sp-stage-btn${isStActive&&!state.topicKey&&!state.conceptKey?' active':''}${isStActive?' in-path':''}" data-open-subject="${esc(s.subject)}" data-open-stage="${esc(st.stage)}">
-              <span>${esc(STAGES[st.stage])}</span><em>${st.concepts}</em>
+              <span>${esc(STAGES[st.stage])}</span><em>${num(st.concepts)}</em>
             </button>
             ${topicsHtml}
           </div>`;
         }).join('')}</div>`:'';
 
-        return`<div class="sp-subj-wrap${isSubjActive?' expanded':''}">
+        return`<div class="sp-subj-wrap${isSubjActive?' expanded':''}" style="--spine-accent:${g.color}">
           <button type="button" class="sp-subj-btn${isSubjActive&&!state.stage?' active':''}${isSubjActive?' in-path':''}" data-open-subject="${esc(s.subject)}">
-            <i class="sp-color" style="background:${s.palette.bg}"></i>
+            <i class="sp-color" style="background:${g.color}"></i>
             <span class="sp-subj-lbl">${esc(s.label)}</span>
-            <em class="sp-cnt">${s.concepts}</em>
+            <em class="sp-cnt">${num(s.concepts)}</em>
           </button>
           ${stagesHtml}
         </div>`;
@@ -704,8 +737,8 @@ export function createOverviewController({
     const crumbs=[`<button type="button" class="zb-crumb${state.mode==='macro'?' current':''}" data-ov-home><span class="zb-lvl">全景</span>18 学科</button>`];
     if(state.subject){
       const sLabel=SUBJECTS[state.subject]??state.subject;
-      const p=paletteOf(state.subject);
-      crumbs.push(`<span class="zb-sep">›</span><button type="button" class="zb-crumb${state.mode==='subject'?' current':''}" data-open-subject="${esc(state.subject)}"><i style="background:${p.bg}"></i>${esc(sLabel)}</button>`);
+      const grp=groupOf(state.subject);
+      crumbs.push(`<span class="zb-sep">›</span><button type="button" class="zb-crumb${state.mode==='subject'?' current':''}" data-open-subject="${esc(state.subject)}"><i style="background:${grp.color}"></i>${esc(sLabel)}</button>`);
     }
     if(state.subject&&state.stage){
       crumbs.push(`<span class="zb-sep">›</span><button type="button" class="zb-crumb${state.mode==='stage'?' current':''}" data-open-subject="${esc(state.subject)}" data-open-stage="${esc(state.stage)}">${esc(STAGES[state.stage])}</button>`);
@@ -760,10 +793,10 @@ export function createOverviewController({
         <nav class="zb-crumbs" aria-label="层级路径">${crumbs.join('')}</nav>
       </div>
       <div class="zb-right">
-        ${state.mode!=='concept'?`<div class="zb-search-wrap">
+        <div class="zb-search-wrap">
           <label class="zb-search"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><input id="zb-search-input" type="search" placeholder="搜索知识点或主题…" autocomplete="off"><kbd>/</kbd></label>
           <div id="zb-search-drop" class="ov-search-drop" hidden></div>
-        </div>`:''}
+        </div>
         ${modeSwitch}
       </div>
     `;
@@ -920,10 +953,11 @@ export function createOverviewController({
     if(state.mode==='subject'){
       const sObj=idx.subjectById.get(state.subject);
       if(!sObj){renderMacro();return;}
+      const grp=groupOf(state.subject);
       stageEl.innerHTML=`
         <div class="atlas-stage-head">
           <div class="ash-copy">
-            <h1><i class="ash-dot" style="background:${sObj.palette.bg}"></i>${esc(sObj.label)} · 全学段知识架构</h1>
+            <h1><i class="ash-dot" style="background:${grp.color}"></i>${esc(sObj.label)} · 全学段知识架构</h1>
             <p>按学段嵌套呈现一级主题骨架 · 点击学段标题进入该学段完整主题嵌套图，或直接点击任意主题/子主题下钻</p>
           </div>
           <div class="ash-stats">
@@ -941,7 +975,7 @@ export function createOverviewController({
       const sObj=idx.subjectById.get(state.subject);
       const stObj=sObj?.stages.find(x=>x.stage===state.stage);
       const focusNode=state.topicKey?model.byKey.get(state.topicKey):null;
-      const p=paletteOf(state.subject);
+      const p={bg:groupOf(state.subject).color};
       if(state.mesoView==='books'){
         renderBooksIntoStage(state.subject,state.stage);
         return;

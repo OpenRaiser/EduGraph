@@ -41,21 +41,19 @@
         </aside>
         <div class="graph-top">
           <div class="graph-title-wrap sr-only"><h2 id="graph-title">知识关系</h2></div>
-          <div class="graph-toolbar">
+          <div class="graph-toolbar-left">
             <div class="view-switch" role="tablist"><button id="view-network" class="active" role="tab" aria-selected="true">关系图谱</button><button id="view-textbooks" role="tab" aria-selected="false">教材编排</button></div>
+            <div id="scope-crumb" class="scope-crumb" aria-label="视角层级"></div>
+            <div id="graph-flow-cue" class="graph-flow-cue sr-only" aria-live="polite"></div>
+            <div id="graph-status" class="graph-status" aria-live="polite"></div>
+          </div>
+          <div class="graph-toolbar">
+            <div id="graph-controls" class="graph-controls-inline">
+              <div class="segmented" aria-label="关系方向"><button class="active" data-direction="both" aria-pressed="true">全部</button><button data-direction="prerequisites" aria-pressed="false">前置</button><button data-direction="successors" aria-pressed="false">后继</button><button data-direction="topics" aria-pressed="false">主题</button></div>
+            </div>
             <label id="depth-control" class="depth-control">展开 <select id="depth" aria-label="关系层数"><option value="1">1 层</option><option value="2">2 层</option><option value="3" selected>3 层</option></select></label>
             <button id="toggle-focus" class="focus-toggle" type="button" aria-pressed="false" title="专注图谱 (F)">专注</button>
           </div>
-        </div>
-      </div>
-      <div id="graph-controls" class="graph-controls">
-        <div class="flow-meta">
-          <div id="scope-crumb" class="scope-crumb" aria-label="视角层级"></div>
-          <div id="graph-flow-cue" class="graph-flow-cue sr-only" aria-live="polite"></div>
-          <div id="graph-status" class="graph-status" aria-live="polite"></div>
-        </div>
-        <div class="controls-right">
-          <div class="segmented" aria-label="关系方向"><button class="active" data-direction="both" aria-pressed="true">全部</button><button data-direction="prerequisites" aria-pressed="false">前置</button><button data-direction="successors" aria-pressed="false">后继</button><button data-direction="topics" aria-pressed="false">主题</button></div>
         </div>
       </div>
       <div id="network-stage" class="network-stage">

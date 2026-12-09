@@ -267,7 +267,7 @@ function renderCenter(){
   if(!model||$('#explorer').hidden)return;
   const graph=state.view==='network';
   $('.graph-panel').classList.toggle('is-textbooks',!graph);
-  $('#network-stage').hidden=!graph;$('#textbook-stage').hidden=graph;$('#graph-controls').hidden=!graph;$('#depth-control').hidden=!graph;
+  $('#network-stage').hidden=!graph;$('#textbook-stage').hidden=graph;$('#graph-controls').hidden=!graph;$('#depth-control').hidden=!graph;$('#graph-status').hidden=!graph;
   if(!graph){renderTextbookView();return;}
   const width=$('#network-stage').clientWidth;
   const data=neighborhood(model,state.key,{depth:state.depth,direction:state.direction,limit:width<450?8:width<800?10:14});
@@ -596,10 +596,9 @@ function bind(){
       return;
     }
     if(e.metaKey||e.ctrlKey||e.altKey)return;
-    if(!$('#atlas-stage').hidden&&e.key==='/'&&!typing){e.preventDefault();overview?.focusSearch();return;}
+    if(!$('#atlas-shell').hidden&&e.key==='/'&&!typing&&!$('#path-dialog').open){e.preventDefault();overview?.focusSearch();return;}
     if($('#explorer').hidden)return;
-    if(e.key==='/'&&!typing&&!$('#path-dialog').open){e.preventDefault();$('#search').focus();setTray(true);}
-    else if((e.key==='f'||e.key==='F')&&!typing&&!$('#path-dialog').open&&window.innerWidth>950){e.preventDefault();setFocusMode(!state.focusMode);}
+    if((e.key==='f'||e.key==='F')&&!typing&&!$('#path-dialog').open&&window.innerWidth>950){e.preventDefault();setFocusMode(!state.focusMode);}
   });
   window.addEventListener('hashchange',()=>route());
   window.addEventListener('resize',()=>{if(state.focusMode&&window.innerWidth<=950)setFocusMode(false);});
