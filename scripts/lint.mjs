@@ -11,10 +11,164 @@ function stripComments(source) {
     .replace(/(^|[^:\\])\/\/.*$/gm, '$1 ');
 }
 
+const REGEX_PREV_KEYWORDS = new Set([
+  'return', 'case', 'throw', 'in', 'of', 'typeof', 'void', 'delete', 'new', 'else', 'do', 'yield', 'await',
+]);
+const PAREN_REGEX_KEYWORDS = new Set(['if', 'while', 'for', 'with']);
+
+function lastNonWsWord(out) {
+  let k = out.length - 1;
+  while (k >= 0 && (out[k] === ' ' || out[k] === '\t' || out[k] === '\r' || out[k] === '\n')) k--;
+  if (k < 0) return { ch: '', word: '' };
+  const ch = out[k];
+  if (/[A-Za-z0-9_$]/.test(ch)) {
+    let start = k;
+    while (start > 0 && /[A-Za-z0-9_$]/.test(out[start - 1])) start--;
+    return { ch, word: out.slice(start, k + 1) };
+  }
+  return { ch, word: '' };
+}
+
+function canStartRegexLiteral(out, lastCloseParenWasControl) {
+  const { ch, word } = lastNonWsWord(out);
+  if (!ch) return true;
+  if ('([{:;,=!?&|+-*%^~<>}'.includes(ch)) return true;
+  if (ch === ')') return lastCloseParenWasControl;
+  if (word) return REGEX_PREV_KEYWORDS.has(word);
+  return false;
+}
+
+function stripCommentsAndTemplates(rawSource) {
+  const source = rawSource.replace(/\r\n|\r|\u2028|\u2029/g, '\n');
+  let out = '';
+  let i = 0;
+  const n = source.length;
+  const templateBraceDepths = [];
+  const parenControlStack = [];
+  let lastCloseParenWasControl = false;
+  while (i < n) {
+    const ch = source[i];
+    const next = i + 1 < n ? source[i + 1] : '';
+    // Line comment (keep trailing newline intact)
+    if (ch === '/' && next === '/') {
+      i += 2;
+      while (i < n && source[i] !== '\n') i++;
+      out += ' ';
+      continue;
+    }
+    // Block comment (preserve embedded newlines so ASI/statement boundaries remain intact)
+    if (ch === '/' && next === '*') {
+      const start = i;
+      i += 2;
+      while (i + 1 < n && !(source[i] === '*' && source[i + 1] === '/')) i++;
+      i = Math.min(n, i + 2);
+      const nlCount = (source.slice(start, i).match(/\n/g) ?? []).length;
+      out += nlCount > 0 ? '\n'.repeat(nlCount) : ' ';
+      continue;
+    }
+    // Regex literal: skip `/.../` so backticks or quotes inside regexes cannot desync scanning
+    if (ch === '/' && canStartRegexLiteral(out, lastCloseParenWasControl)) {
+      i++;
+      let inClass = false;
+      while (i < n && source[i] !== '\n') {
+        const c = source[i++];
+        if (c === '\\' && i < n) {
+          i++;
+        } else if (c === '[') {
+          inClass = true;
+        } else if (c === ']') {
+          inClass = false;
+        } else if (c === '/' && !inClass) {
+          while (i < n && /[a-z]/i.test(source[i])) i++;
+          break;
+        }
+      }
+      out += ' 0 ';
+      lastCloseParenWasControl = false;
+      continue;
+    }
+    if (ch === '(') {
+      parenControlStack.push(PAREN_REGEX_KEYWORDS.has(lastNonWsWord(out).word));
+      out += ch;
+      i++;
+      continue;
+    }
+    if (ch === ')') {
+      lastCloseParenWasControl = parenControlStack.length > 0 ? parenControlStack.pop() : false;
+      out += ch;
+      i++;
+      continue;
+    }
+    // Single or double quoted string: preserve verbatim for import specifier extraction
+    if (ch === "'" || ch === '"') {
+      const quote = ch;
+      out += source[i++];
+      while (i < n) {
+        const c = source[i++];
+        out += c;
+        if (c === '\\' && i < n) {
+          out += source[i++];
+        } else if (c === quote) {
+          break;
+        }
+      }
+      continue;
+    }
+    // Template literal start (or continuation after closing '}' of `${...}`)
+    if (ch === '`') {
+      out += "''";
+      i++;
+      while (i < n) {
+        const c = source[i++];
+        if (c === '\\' && i < n) {
+          i++;
+        } else if (c === '`') {
+          break;
+        } else if (c === '$' && source[i] === '{') {
+          i++;
+          out += ' ';
+          templateBraceDepths.push(1);
+          break;
+        }
+      }
+      continue;
+    }
+    if (templateBraceDepths.length > 0) {
+      if (ch === '{') {
+        templateBraceDepths[templateBraceDepths.length - 1] += 1;
+      } else if (ch === '}') {
+        templateBraceDepths[templateBraceDepths.length - 1] -= 1;
+        if (templateBraceDepths[templateBraceDepths.length - 1] === 0) {
+          templateBraceDepths.pop();
+          out += ' ';
+          i++;
+          // Resume scanning template tail
+          while (i < n) {
+            const c = source[i++];
+            if (c === '\\' && i < n) {
+              i++;
+            } else if (c === '`') {
+              break;
+            } else if (c === '$' && source[i] === '{') {
+              i++;
+              templateBraceDepths.push(1);
+              break;
+            }
+          }
+          continue;
+        }
+      }
+    }
+    out += ch;
+    i++;
+  }
+  return out;
+}
+
 function extractModuleSpecifiers(code) {
-  const clean = stripComments(code);
+  const clean = stripCommentsAndTemplates(code);
   const specs = [];
-  const staticRe = /(?:^|[;\n{}])\s*(?:import|export)\s+(?:[^'"\n;]*?\s+from\s+)?['"]([^'"]+)['"]/g;
+  const staticRe = /(?:^|[;\n{}])\s*(?:import|export)\s+(?:[^'";]*?\s+from\s+)?['"]([^'"]+)['"]/g;
   const dynamicRe = /\bimport\s*\(\s*['"]([^'"]+)['"]\s*\)/g;
   for (const re of [staticRe, dynamicRe]) {
     let m;
@@ -71,7 +225,7 @@ export function lintModuleImportsAndBoundaries(filesMap) {
         }
       }
     }
-    if (relPath.startsWith('scripts/') || relPath.startsWith('student-agent/scripts/') || (relPath.startsWith('tests/') && relPath.endsWith('.mjs'))) {
+    if (relPath.startsWith('scripts/') || relPath.startsWith('evaluators/') || relPath.startsWith('student-agent/scripts/') || (relPath.startsWith('tests/') && relPath.endsWith('.mjs'))) {
       for (const s of specs) {
         if (!s.startsWith('node:') && !s.startsWith('./') && !s.startsWith('../')) {
           errors.push(`${relPath}: script/test must not import external npm package "${s}".`);
@@ -372,6 +526,7 @@ export async function runLint(rootDir = DEFAULT_ROOT) {
   const codePaths = [
     ...(await collectFiles(rootDir, 'web')),
     ...(await collectFiles(rootDir, 'scripts')),
+    ...(await collectFiles(rootDir, 'evaluators')),
     ...(await collectFiles(rootDir, 'student-agent/scripts')),
     ...(await collectFiles(rootDir, 'tests')),
   ];
@@ -389,6 +544,144 @@ export async function runLint(rootDir = DEFAULT_ROOT) {
     }
   }
 
+  const skillEntries = (await readdir(path.join(rootDir, 'skills'), { withFileTypes: true }).catch(() => []))
+    .filter(e => e.isDirectory())
+    .sort((a, b) => a.name.localeCompare(b.name));
+  const skillFiles = [];
+  const seenSkillNames = new Set();
+  for (const e of skillEntries) {
+    const rel = `skills/${e.name}/SKILL.md`;
+    const txt = await readOptional(path.join(rootDir, rel));
+    if (txt === null) {
+      errors.push(`skills/${e.name}: directory is missing SKILL.md.`);
+      continue;
+    }
+    skillFiles.push(rel);
+    const fmMatch = txt.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n([\s\S]*)$/);
+    if (!fmMatch) {
+      errors.push(`${rel}: missing valid YAML frontmatter block.`);
+      continue;
+    }
+    const [, fmBlock, body] = fmMatch;
+    const fields = new Map();
+    const fmLines = fmBlock.split(/\r?\n/);
+    for (let i = 0; i < fmLines.length; i++) {
+      const rawLine = fmLines[i];
+      if (/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f-\x84\x86-\x9f]/.test(rawLine)) {
+        errors.push(`${rel}: forbidden literal YAML 1.2 control character at frontmatter line ${i + 1}; escape control chars in double-quoted YAML strings.`);
+        continue;
+      }
+      const line = rawLine.replace(/^[ \t]+|[ \t]+$/g, '');
+      if (!line || line.startsWith('#')) continue;
+      if (/^[ \t]+/.test(rawLine)) {
+        errors.push(`${rel}: unsupported indented/multiline YAML construct at frontmatter line ${i + 1}; use single-line scalar values.`);
+        continue;
+      }
+      const m = line.match(/^([a-zA-Z0-9_-]+):[ \t]+(.*)$/);
+      if (!m) {
+        errors.push(`${rel}: malformed YAML frontmatter line "${line}" (expected "key: value" separated by ASCII space/tab).`);
+        continue;
+      }
+      const [, key, rawVal] = m;
+      if (fields.has(key)) errors.push(`${rel}: duplicate frontmatter key "${key}".`);
+      let val = rawVal.replace(/^[ \t]+|[ \t]+$/g, '');
+      if (val.startsWith('"')) {
+        let decoded = '';
+        let okStr = val.length >= 2 && val.endsWith('"');
+        if (okStr) {
+          const inner = val.slice(1, -1);
+          const SIMPLE_ESC = {
+            '0': '\0', a: '\x07', b: '\b', t: '\t', '\t': '\t', n: '\n', v: '\v',
+            f: '\f', r: '\r', e: '\x1b', ' ': ' ', '"': '"', '/': '/', '\\': '\\',
+            N: '\u0085', _: '\u00a0', L: '\u2028', P: '\u2029',
+          };
+          for (let j = 0; j < inner.length; j++) {
+            const ch = inner[j];
+            if (ch === '"') {
+              okStr = false;
+              break;
+            }
+            if (ch !== '\\') {
+              decoded += ch;
+              continue;
+            }
+            if (j + 1 >= inner.length) {
+              okStr = false;
+              break;
+            }
+            const next = inner[++j];
+            if (Object.hasOwn(SIMPLE_ESC, next)) {
+              decoded += SIMPLE_ESC[next];
+            } else if (next === 'x' && /^[0-9a-fA-F]{2}/.test(inner.slice(j + 1, j + 3))) {
+              decoded += String.fromCodePoint(parseInt(inner.slice(j + 1, j + 3), 16));
+              j += 2;
+            } else if (next === 'u' && /^[0-9a-fA-F]{4}/.test(inner.slice(j + 1, j + 5))) {
+              decoded += String.fromCodePoint(parseInt(inner.slice(j + 1, j + 5), 16));
+              j += 4;
+            } else if (next === 'U' && /^[0-9a-fA-F]{8}/.test(inner.slice(j + 1, j + 9))) {
+              const cp = parseInt(inner.slice(j + 1, j + 9), 16);
+              if (cp > 0x10ffff) { okStr = false; break; }
+              decoded += String.fromCodePoint(cp);
+              j += 8;
+            } else {
+              okStr = false;
+              break;
+            }
+          }
+        }
+        if (!okStr) {
+          errors.push(`${rel}: invalid double-quoted YAML scalar for "${key}".`);
+          val = '';
+        } else {
+          val = decoded;
+        }
+      } else if (val.startsWith("'")) {
+        const inner = val.length >= 2 && val.endsWith("'") ? val.slice(1, -1) : null;
+        if (inner === null || inner.replace(/''/g, '').includes("'")) {
+          errors.push(`${rel}: invalid single-quoted YAML scalar for "${key}".`);
+          val = '';
+        } else {
+          val = inner.replace(/''/g, "'");
+        }
+      } else {
+        if (/^(?:[-?:](?:[ \t]|$)|[\[\]{}#&*!|>'"%@`,])/.test(val) || /[ \t]#/.test(val) || /:[ \t]/.test(val) || val.endsWith(':')) {
+          errors.push(`${rel}: "${key}" uses invalid or unquoted YAML syntax; quote the string value.`);
+          val = '';
+        } else if (/^(?:null|Null|NULL|~|true|True|TRUE|false|False|FALSE|[+-]?(?:\.(?:inf|Inf|INF)|(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?)|\.nan|\.NaN|\.NAN|0x[0-9a-fA-F]+|0o[0-7]+)$/.test(val)) {
+          errors.push(`${rel}: "${key}" must be a string scalar, not YAML literal "${val}".`);
+          val = '';
+        }
+      }
+      fields.set(key, val);
+    }
+    const fmName = fields.get('name') ?? '';
+    const fmDesc = fields.get('description') ?? '';
+    const fmNameLen = [...fmName].length;
+    const fmDescLen = [...fmDesc].length;
+    if (fmNameLen > 64 || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(fmName)) {
+      errors.push(`${rel}: frontmatter name "${fmName}" must be lowercase kebab-case (1..64 chars, no leading/trailing/double hyphens).`);
+    }
+    if (fmName !== e.name) {
+      errors.push(`${rel}: frontmatter name "${fmName}" must exactly match directory "${e.name}".`);
+    }
+    if (seenSkillNames.has(fmName)) {
+      errors.push(`${rel}: duplicate skill name "${fmName}".`);
+    }
+    seenSkillNames.add(fmName);
+    if (!fmDesc) {
+      errors.push(`${rel}: frontmatter missing non-empty description.`);
+    } else if (fmDescLen > 1024) {
+      errors.push(`${rel}: frontmatter description exceeds Agent Skills 1,024-character limit (${fmDescLen}).`);
+    }
+    const bodyLines = body.replace(/\r?\n$/, '').split(/\r?\n/);
+    if (bodyLines.length > 500) {
+      errors.push(`${rel}: skill body (excluding frontmatter) exceeds 500 lines (${bodyLines.length}).`);
+    }
+  }
+  if (skillFiles.length === 0) {
+    errors.push('skills/: expected at least one skills/<name>/SKILL.md entry.');
+  }
+
   const docCandidates = [
     'README.md',
     'README.zh-CN.md',
@@ -396,7 +689,9 @@ export async function runLint(rootDir = DEFAULT_ROOT) {
     'CITATION.cff',
     'DATA_CARD.md',
     'docs/SOURCES.md',
-    'skills/edugraph/SKILL.md',
+    'docs/EVALUATORS.md',
+    'skills/README.md',
+    ...skillFiles,
     'AGENTS.md',
     'student-agent/README.md',
     'student-agent/profiles/README.md',
