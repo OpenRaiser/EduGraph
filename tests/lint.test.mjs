@@ -67,4 +67,28 @@ test('Lint rules catch architectural, dependency, persistence, selector-drift, a
   assert.ok(docErrors.some(e => e.includes('HTTPS')));
   assert.ok(docErrors.some(e => e.includes('within_mastery_range')));
   assert.ok(docErrors.some(e => e.includes('broken relative link')));
+
+  // Multiline browser imports (even after LF/CR block comments) are caught, while template examples after regexes are ignored
+  assert.equal(
+    lintModuleImportsAndBoundaries({
+      'web/repro1.mjs': "const hasBacktick = /`/;\nconst example = `\nimport {\n  readFile\n} from 'node:fs/promises';\n`;\n",
+      'web/repro1b.mjs': "if (true) /`/.test('x');\nconst example = `\nimport { readFile } from 'node:fs/promises';\n`;\n",
+    }).length,
+    0
+  );
+  assert.ok(
+    lintModuleImportsAndBoundaries({
+      'web/repro2.mjs': "const label = 'demo' /*\n*/import {\n  readFile\n} from 'node:fs/promises';\n",
+    }).some(e => e.includes('node:fs/promises'))
+  );
+  assert.ok(
+    lintModuleImportsAndBoundaries({
+      'web/repro3.mjs': "const label = 'demo' /*\r*/import {\n  readFile\n} from 'node:fs/promises';\n",
+    }).some(e => e.includes('node:fs/promises'))
+  );
+  assert.ok(
+    lintModuleImportsAndBoundaries({
+      'web/repro4.mjs': 'if (text.includes("(")) /`/.test(text) && flagMarkdown();\nimport "node:fs";\n',
+    }).some(e => e.includes('node:fs'))
+  );
 });
