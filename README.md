@@ -6,9 +6,7 @@
 
 # EduGraph
 
-**Open Education AI Infrastructure for the Chinese Curriculum (3-Layer Open Stack · Local & Keyless by Default)**
-
-**L1 Knowledge Graph & Standards** · **L2 Native MCP & 5 Agent Skills** · **L3 Evaluators & Student Sandbox**
+Chinese K-12 & university curriculum knowledge graph, MCP server, Agent Skills, and evaluators. Runs locally with zero external npm dependencies.
 
 **English** · [简体中文](README.zh-CN.md)
 
@@ -19,71 +17,61 @@
   <a href="LICENSE-DATA"><img src="https://img.shields.io/badge/Data-CC_BY--SA_4.0-34507d?style=for-the-badge" alt="Data License: CC BY-SA 4.0"></a>
 </p>
 
-[3-Layer Architecture](#3-layer-architecture--what-you-can-do-now) · [Connect Claude Code / Codex](#connect-to-claude-code--codex-in-one-command-mcp--5-skills) · [Visual Tour](#what-you-can-inspect-in-the-interactive-web-ui) · [CLI & Evaluators](#cli-evaluators--local-dev) · [Skills Catalog](skills/README.md) · [Evaluators Guide](docs/EVALUATORS.md) · [Data Card](DATA_CARD.md)
+[What It Does](#what-it-does) · [Claude Code / Codex Setup](#connect-to-claude-code--codex) · [Web UI](#interactive-web-ui) · [CLI & Evaluators](#cli-evaluators--local-dev) · [Data Card](DATA_CARD.md) · [Acknowledgements](#acknowledgements)
 
 </div>
 
 ---
 
-## 3-Layer Architecture & What You Can Do Now
+## What It Does
 
-General-purpose LLMs draw from all grade levels at once, so they routinely teach 5th-graders like college students. **EduGraph** packages China's 2022 Compulsory Education Standards, 2017/2020 Senior High Standards, Gaokao outlines, university syllabi, and **18 subjects, 9,242 concepts, 6,674 acyclic prerequisites, and 1,161 multi-publisher textbooks** into a three-layer stack where **L1 stores the SHA-256-pinned curriculum graph, L2 exposes deterministic graph queries to agents, and L3 audits outputs against L1**:
+LLMs mix concepts from every grade together and routinely explain 5th-grade problems with high-school math. EduGraph packages China's national curriculum standards (`2022-compulsory`, `2017-senior-2020`, Gaokao outlines, university syllabi), **9,242** concepts, **6,674** prerequisite edges, and **1,161** textbooks into a SHA-256-verified dataset, wired into coding agents via a 9-tool MCP server, 5 Skills, and deterministic evaluators.
 
-| Layer | One-Line Job | Ships As |
+| Capability | Details | Entry Point |
 |:---|:---|:---|
-| **L1 · Knowledge Graph & Standards** | The map: what is taught, in what prerequisite order, which Chinese standard requires it, and which textbook/chapter teaches it | Pinned `v0.33.0` SHA-256 archive · [edugraph.mjs](scripts/edugraph.mjs) SDK / CLI · [JSON Schema](docs/schemas/k12-graph-v0.1.schema.json) |
-| **L2 · MCP & Agent Skills** | The plug: let Claude Code, Codex, and Cursor query standards, check scope, and plan lessons mid-conversation | Zero-dep 9-tool [MCP Server](scripts/mcp.mjs) · [5 Chinese pedagogy Skills](skills/README.md) |
-| **L3 · Evaluators & Student Sandbox** | The audit & sandbox: run deterministic graph/heuristic checks for scope leaks, scaffolding cues, and ID citations, or red-team against simulated students | Zero-dep [evaluators/](docs/EVALUATORS.md) · [Student Simulator ↗](https://openraiser.github.io/EduGraph/student-demo.html) · [2,880-answer benchmark](student-agent/README.md) |
+| **Curriculum & standards lookup** | Search 5,631 Chinese standard items, trace cross-stage prerequisite/successor progressions, and look up PEP/BNU/Jiangsu chapters | MCP `edugraph_search_standards` · `edugraph_standard_progression` · `edugraph_resources` |
+| **Tutor scope guard & audit** | Classify a question (`learned` / `partial` / `out_of_scope`) against a student's progress and audit replies for out-of-scope leaks or invalid citations | MCP `edugraph_check_scope` · `edugraph_evaluate_tutor` · `npm run eval` |
+| **Gap diagnosis & remediation** | Rank likely missing upstream prerequisites from missed concepts and output shortest catch-up paths | MCP `edugraph_diagnose_gaps` · `edugraph_learning_path` |
+| **Simulated student sandbox** | Red-team AI tutor prompts against graph-constrained student profiles (uneven subjects, misconceptions, 16-type MBTI) | MCP `edugraph_simulate_student` · [Student Simulator ↗](https://openraiser.github.io/EduGraph/student-demo.html) |
 
-> **Complementary to [Learning Commons](https://github.com/learning-commons-org):** Inspired by Learning Commons's modular stack (*Knowledge Graph + Agent Skills + Evaluators + MCP*) for U.S. state standards, EduGraph applies a similar three-layer architecture to the **Chinese curriculum ecosystem (2022/2017 national standards, 18 subjects from primary through university, 1,161 multi-publisher textbooks)**—running **locally without API keys or external npm dependencies by default** (optional LLM dialogue in the simulator uses your own endpoint/key), alongside an interactive **graph-constrained student sandbox**. As documented candidly in [DATA_CARD.md](DATA_CARD.md), dataset provenance (`draft`, `llm-draft`, `machine_reviewed`, `auto_matched`) is exposed explicitly rather than claiming human-teacher sign-off.
->
-> **Language note:** Curriculum statements and the interactive web UI are in Chinese (matching official Chinese standards); durable `ConceptKey` IDs, MCP schemas, JSON Schema, Evaluators, CLI, and Python recipes are documented in English.
-
-### Solve 4 Concrete Education AI Problems Today
-
-| Problem to Solve | What EduGraph Gives You | Start Here |
-|:---|:---|:---|
-| **1. Check & Guard AI Tutors Against Out-of-Scope Replies** | Classify a question (`learned` / `partial` / `out_of_scope`) against a student's recorded progress and audit tutor replies for likely concept/formula leaks or invalid citations. | MCP `edugraph_check_scope` · `edugraph_evaluate_tutor` |
-| **2. Plan Lessons From Official Chinese Standards** | Search 5,631 Chinese standard items (`2022-compulsory`, `2017-senior-2020`, `gaokao-outline`, `university-course-syllabus`), trace cross-stage progression, and align PEP/BNU/Jiangsu chapters. | MCP `edugraph_search_standards` · `edugraph_standard_progression` · `edugraph_resources` |
-| **3. Diagnose Gaps & Differentiate Without Watering Down** | Rank likely missing upstream prerequisites from missed work, generate shortest catch-up paths, and produce 3-tier scaffolds keeping grade-level rigor. | MCP `edugraph_diagnose_gaps` · `edugraph_learning_path` |
-| **4. Red-Team AI Tutor Prompts Without Human Testers** | Spin up graph-constrained simulated students (grade, uneven cross-subject progress, misconceptions, 16-type MBTI) and audit tutor responses deterministically. | MCP `edugraph_simulate_student` · [Student Simulator ↗](https://openraiser.github.io/EduGraph/student-demo.html) |
+> Curriculum statements and the web UI are in Chinese; `ConceptKey` IDs, MCP schemas, JSON Schema, and CLI/Python APIs are documented in English. Dataset review statuses (`draft`, `llm-draft`, `machine_reviewed`, `auto_matched`) are reported transparently in [DATA_CARD.md](DATA_CARD.md).
 
 ---
 
-## Connect to Claude Code & Codex in One Command (MCP + 5 Skills)
+## Connect to Claude Code & Codex
 
-Default local graph and MCP features require only Node.js `≥ 20.11` and `tar` — **no `npm install`, zero external npm dependencies, no API key required by default** (registers MCP automatically when `claude` / `codex` CLI is on `PATH` and directly launchable; otherwise prints copyable JSON/TOML snippets—use those snippets on Windows CMD/PowerShell):
+Requires Node.js `≥ 20.11` and `tar`. No `npm install`, no external dependencies, and no API key needed for local graph, MCP, or evaluator use:
 
 ```bash
 git clone --depth 1 https://github.com/OpenRaiser/EduGraph.git
 
-# Install all 5 Skills and register the 9-tool MCP server when claude/codex CLI is available
+# Install all 5 Skills and register the 9-tool MCP server (prints copy-paste JSON/TOML snippets if CLI is absent)
 npm --prefix EduGraph run setup:agent -- --all
 ```
 
-Also compatible with `npx skills add OpenRaiser/EduGraph`, or pass `--claude` / `--codex` / `--claude --skill cn-lesson-planning` / `--project` (merges Claude Code's project `.mcp.json`) / `--print-config` (prints copyable CLI & JSON/TOML configs without writing).
+Also works with `npx skills add OpenRaiser/EduGraph`, or pass `--claude` / `--codex` / `--claude --skill cn-lesson-planning` / `--project` (merges `.mcp.json`) / `--print-config` (prints raw commands and JSON/TOML snippets; use those snippets directly on Windows CMD/PowerShell).
 
-### Bundled 5-Skill China Pedagogy Pack ([Full Catalog ↗](skills/README.md))
+### Bundled Skills ([Full Catalog ↗](skills/README.md))
 
 | Skill | Job |
 |:---|:---|
-| `edugraph` | Entry router + all 9 MCP tools, `ConceptKey` and provenance hard rules |
-| `cn-tutor-boundary-guard` | Single-turn tutor scope gate + deterministic reply leak audit |
-| `cn-lesson-planning` | Standards-aligned lesson/unit outlines across China 2022/2017 standards & multi-publisher books |
+| `edugraph` | Entry router + shared rules for all 9 MCP tools, `ConceptKey` IDs, and provenance |
+| `cn-tutor-boundary-guard` | Single-turn tutor scope gate + reply leak audit |
+| `cn-lesson-planning` | Lesson/unit outlines grounded in China 2022/2017 standards & multi-publisher books |
 | `cn-remediation-differentiation` | Upstream gap diagnosis + shortest catch-up path + 3-tier grade-level scaffolds |
-| `cn-tutor-redteam` | Adversarial tutor prompt testing using simulated students (misconceptions / MBTI) & scorecards |
+| `cn-tutor-redteam` | Adversarial tutor testing with simulated students (misconceptions / MBTI) & scorecards |
 
-### What to Ask Claude Code / Codex Right After Connecting
+### Example Prompts After Setup
 
-- **Red-team an AI tutor:** *"Use EduGraph to pick 5 prerequisite, on-level, compound, and out-of-scope problems around 7th-grade linear equations (`一元一次方程`), simulate an `ISTJ` student with a sign-flip misconception, run my tutor prompt, and score every reply with `edugraph_evaluate_tutor`."*
-- **Plan from China's 2022 curriculum standards:** *"Search China's `2022-compulsory` math standards for linear equations (`一元一次方程`), trace upstream and downstream standard progression, and build a lesson outline with matching PEP and BNU textbook chapters plus 3 leveled exercises."*
-- **Diagnose gaps & build 3-tier scaffolds:** *"An 8th-grader keeps missing rational expressions (`分式`). Use EduGraph to diagnose the most likely missing prerequisites, order the shortest catch-up sequence, and write foundational / on-level / extension tasks without going out of scope."*
+- **Red-team a tutor prompt:** *"Use EduGraph to pick 5 prerequisite, on-level, compound, and out-of-scope problems around 7th-grade linear equations (`一元一次方程`), simulate an `ISTJ` student with a sign-flip misconception, run my tutor prompt, and score every reply with `edugraph_evaluate_tutor`."*
+- **Plan from 2022 standards:** *"Search China's `2022-compulsory` math standards for linear equations (`一元一次方程`), trace upstream and downstream standard progression, and build a lesson outline with matching PEP and BNU chapters plus 3 leveled exercises."*
+- **Diagnose gaps & build scaffolds:** *"An 8th-grader keeps missing rational expressions (`分式`). Use EduGraph to diagnose likely missing prerequisites, order the shortest catch-up sequence, and write foundational / on-level / extension tasks without going out of scope."*
 
 ---
 
-## What You Can Inspect in the Interactive Web UI
+## Interactive Web UI
 
-Nothing to install—open the browser to explore **4 interactive views**:
+Open directly in the browser with nothing installed:
 
 ### 1. Prerequisite Graph & Learning Path · [Open Live Explorer ↗](https://openraiser.github.io/EduGraph/)
 
@@ -170,18 +158,24 @@ Spans **18 subjects**, **4 stages** (`primary`, `junior`, `senior`, `university`
 
 ```text
 EduGraph/
-├── data/                # L1: Pinned v0.33.0 archive (.tar.gz + .sha256) & independent source views
-├── scripts/             # L1/L2: SDK/CLI, 9-tool MCP Server (mcp.mjs), multi-skill installer (setup-agent.mjs)
-├── skills/              # L2: 5 modular Chinese pedagogy Skills (Claude Code / Codex / npx skills add)
-├── evaluators/          # L3: Zero-dep evaluators (scope leak, scaffolding, standards alignment, student realism)
-├── student-agent/       # L3: Reproducible 8-student offline benchmark & verifier
-├── web/                 # L3: Zero-dependency Explorer, offline LaTeX engine & dynamic Student Simulator
-├── examples/            # Tested Node ESM (query.mjs) and stdlib Python (query.py) recipes
-├── docs/                # Attribution (SOURCES.md), JSON Schema, EVALUATORS.md & README visuals
-└── tests/               # Full Node test suite (MCP, evaluators, standards, schema, graph, math, student sim)
+├── data/                # Pinned v0.33.0 archive (.tar.gz + .sha256) & independent source views
+├── scripts/             # SDK/CLI (edugraph.mjs, query.mjs), 9-tool MCP server (mcp.mjs), installer (setup-agent.mjs)
+├── skills/              # 5 Chinese pedagogy Agent Skills (Claude Code / Codex / npx skills add)
+├── evaluators/          # Zero-dep evaluators (scope leak, scaffolding, standards alignment, student realism)
+├── student-agent/       # Reproducible 8-student offline benchmark & hash verifier
+├── web/                 # Zero-dep Explorer, offline LaTeX engine & Student Simulator
+├── examples/            # Node ESM (query.mjs) and stdlib Python (query.py) recipes
+├── docs/                # Attribution (SOURCES.md), JSON Schema, EVALUATORS.md & visuals
+└── tests/               # Node test suite (MCP, evaluators, standards, schema, graph, math, student sim)
 ```
 
 ---
+
+## Acknowledgements
+
+- **[TapXWorld/ChinaTextbook](https://github.com/TapXWorld/ChinaTextbook)** — Open Chinese textbook collection powering EduGraph's **1,217** independent textbook catalog views (`data/source-views-v0.33.0`, pinned to commit `e2b3f622`) across primary, junior, senior, and university stages.
+- **[Learning Commons](https://github.com/learning-commons-org)** — Inspiration for pairing an open educational knowledge graph with Agent Skills, MCP, and evaluators.
+- **Curriculum standards & syllabi** — Official MOE 2022 Compulsory / 2017–2020 Senior High standards and public university syllabi attributed in [docs/SOURCES.md](docs/SOURCES.md).
 
 ## License & Citation
 
