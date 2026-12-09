@@ -229,7 +229,7 @@ test('normalize, tokenize, AliasDict, BM25 search, pagination window, and clampI
   assert.equal(clampInt('42.9', 1, 100, 20), 42);
 });
 
-test('Curriculum node breakdown and agent context assembly contract hold on built v0.33.0 data', async () => {
+test('Curriculum node breakdown and agent context assembly contract hold on built v0.34.0 data', async () => {
   const release = JSON.parse(await readFile(new URL('../data/release.json', import.meta.url), 'utf8'));
   const standardsRaw = await readFile(new URL(`../data/open/v${release.version}/standards/nodes.jsonl`, import.meta.url), 'utf8');
   const counts = { StandardItem: 0, ContentTheme: 0, ContentSubTheme: 0 };

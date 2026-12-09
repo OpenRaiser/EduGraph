@@ -118,7 +118,7 @@ npm --prefix EduGraph run setup:agent -- --all
 ```bash
 cd EduGraph
 
-# 1) 零依赖图谱 & 课标查询 CLI（自动校验 v0.33.0 SHA-256，无需先构建网页）
+# 1) 零依赖图谱 & 课标查询 CLI（自动校验 v0.34.0 SHA-256，无需先构建网页）
 npm run query -- standards "一元一次方程" --family 2022-compulsory --subject mathematics --limit 2
 npm run query -- scope mathematics.junior.number-and-algebra.equations-and-inequalities.linear-equation-in-one-variable --question "先算有理数加减法，再用勾股定理求斜边"
 
@@ -127,7 +127,7 @@ npm run eval -- --self-check
 
 # 3) Node ESM 与 Python 标准库示例
 node examples/query.mjs
-python3 examples/query.py data/edugraph-v0.33.0.tar.gz
+python3 examples/query.py data/edugraph-v0.34.0.tar.gz
 
 # 4) 本地启动图谱浏览器与学生模拟器（http://127.0.0.1:4173/EduGraph/）
 npm run build && npm run dev
@@ -137,18 +137,18 @@ npm run build && npm run dev
 
 ---
 
-## 数据规模与覆盖范围（`v0.33.0`）
+## 数据规模与覆盖范围（`v0.34.0`）
 
-覆盖 **18 个学科**、**小学 / 初中 / 高中 / 大学 4 个学段**、**5,631 条中国新课标与教学大纲条文**（完整溯源分布与勘误见 [DATA_CARD.md](DATA_CARD.md)，348,692 条全量机检 Schema 见 [k12-graph-v0.1.schema.json](docs/schemas/k12-graph-v0.1.schema.json)）：
+覆盖 **18 个学科**、**小学 / 初中 / 高中 / 大学 4 个学段**、**5,631 条中国新课标与教学大纲条文**，并实现 `TapXWorld/ChinaTextbook@e2b3f622` 全部 **2,067 / 2,067（100%）** 教材卷册覆盖（完整溯源分布见 [DATA_CARD.md](DATA_CARD.md)，全量机检 Schema 见 [k12-graph-v0.1.schema.json](docs/schemas/k12-graph-v0.1.schema.json)）：
 
 | 知识与关系 | 数量 | 教学资源 | 数量 |
 |:---|---:|:---|---:|
 | Concepts · 知识点 | **9,242** | KeyPoints · 讲解要点 | **20,215** |
 | Topics · 主题 | **1,717** | Exercises · 习题 | **11,099** |
 | PREREQUISITE · 先修关系 | **6,674** | Textbooks · 教材册次 | **1,161** |
-| REFINES · 分类层级 | **10,644** | Independent catalog views | **1,217** |
-| COVERS · 课程关联 | **13,956** | Catalog chapter nodes | **11,738** |
-| TEACHES · 教材关联 | **23,411** | Chapter-to-Concept mappings | **3,198** |
+| REFINES · 分类层级 | **10,644** | Independent catalog views（1,405 册已析目录） | **2,067** |
+| COVERS · 课程关联 | **13,956** | Catalog chapter nodes | **18,515** |
+| TEACHES · 教材关联 | **23,411** | Chapter-to-Concept mappings | **5,750** |
 
 ---
 
@@ -158,7 +158,7 @@ npm run build && npm run dev
 
 ```text
 EduGraph/
-├── data/                # Git 锁定的 v0.33.0 发布包（.tar.gz + .sha256）与独立教材目录视角
+├── data/                # Git 锁定的 v0.34.0 发布包（.tar.gz + .sha256）与独立教材目录视角
 ├── scripts/             # SDK/CLI（edugraph.mjs、query.mjs）、9 工具 MCP Server（mcp.mjs）、安装器（setup-agent.mjs）
 ├── skills/              # 5 个中国教学场景 Agent Skills（兼容 Claude Code / Codex / npx skills add）
 ├── evaluators/          # 零依赖教学评测器（超纲泄露 / 脚手架 / 课标与概念对齐 / 学生真实感）
@@ -173,7 +173,7 @@ EduGraph/
 
 ## 致谢
 
-- **[TapXWorld/ChinaTextbook](https://github.com/TapXWorld/ChinaTextbook)** — 开源中国教材整理项目，为 EduGraph 的 **1,217** 份独立教材目录视角（`data/source-views-v0.33.0`，锁定至提交 `e2b3f622`）提供了涵盖小初高大教材的目录来源基础。
+- **[TapXWorld/ChinaTextbook](https://github.com/TapXWorld/ChinaTextbook)** — 开源中国教材整理项目，为 EduGraph 覆盖全部 18 个学科与小初高大四学段的 **2,067 / 2,067（100%）** 独立教材目录视角（`data/source-views-v0.34.0`，锁定至提交 `e2b3f622`；其中 1,405 册已提取结构化目录，含 18,515 条章节与 5,750 条 `TEACHES` 映射）提供了开源教材来源基础。
 - **[Learning Commons](https://github.com/learning-commons-org)** — 为开源教育 AI 基础设施提供了「知识图谱 + Agent Skills + MCP + Evaluators」模块化架构参考。
 - **官方课标与高校大纲来源** — 教育部 2022 义教 / 2017–2020 高中课程标准及公开高校教学大纲，完整出处见 [docs/SOURCES.md](docs/SOURCES.md)。
 

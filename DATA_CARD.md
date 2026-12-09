@@ -4,9 +4,9 @@ EduGraph is an open educational knowledge graph connecting curriculum standards,
 
 ## Release identity
 
-- **Dataset version**: `0.33.0` (`schema_version: k12-graph/0.1`)
-- **Immutable archive**: `edugraph-v0.33.0.tar.gz`
-- **SHA-256**: `311543a18c38c5f7757016b945295f549b98b72c5a27780f1e5f0f0ac8bb8e9d`
+- **Dataset version**: `0.34.0` (`schema_version: k12-graph/0.1`)
+- **Immutable archive**: `edugraph-v0.34.0.tar.gz`
+- **SHA-256**: `8775f24aced94602d8295a4a7993add0ee2cf43f51336963dc712248dd555fbd`
 - **Formal JSON Schema**: [k12-graph-v0.1.schema.json](https://github.com/OpenRaiser/EduGraph/blob/main/docs/schemas/k12-graph-v0.1.schema.json)
 - **Citation**: [CITATION.cff](https://github.com/OpenRaiser/EduGraph/blob/main/CITATION.cff)
 
@@ -21,20 +21,20 @@ EduGraph is an open educational knowledge graph connecting curriculum standards,
 | `COVERS` edges | 13,956 | Canonical textbook chapters | 12,607 |
 | `TEACHES` edges | 23,411 | Subjects / stages | 18 / 4 |
 
-Independent textbook catalog views are tracked separately under `source-views-v0.33.0/`:
+Independent textbook catalog views are tracked separately under `source-views-v0.34.0/` (**100% — 2,067 / 2,067** textbook volume coverage of [TapXWorld/ChinaTextbook](https://github.com/TapXWorld/ChinaTextbook) commit `e2b3f622` across all 18 subjects):
 
 | Source-view resource | Count |
 |---|---:|
-| Independent catalog views | 1,217 |
-| Views with catalog structure | 1,006 |
-| Catalog chapter nodes | 11,738 |
-| Chapter-to-Concept mappings | 3,198 |
+| Independent catalog views | 2,067 |
+| Views with catalog structure | 1,405 |
+| Catalog chapter nodes | 18,515 |
+| Chapter-to-Concept mappings | 5,750 |
 
 ## Provenance and review status
 
 EduGraph publishes review metadata transparently so downstream agents can weight evidence appropriately. **Automated or `machine_reviewed` status is distinct from human teacher review.** In addition, `uncertain: true` is an orthogonal boolean flag that may co-occur with any `review_status` (for example `review_status: "draft"` and `uncertain: true`).
 
-| Record family | Total | Breakdown in `v0.33.0` |
+| Record family | Total | Breakdown in `v0.34.0` |
 |---|---:|---|
 | Nodes (Concepts + Topics) | 10,959 | `4,368` `draft` · `6,591` `reviewed` (`5,269` `llm-draft` + `1,322` `derived` / topic nodes) |
 | KeyPoints | 20,215 | `20,090` `machine_reviewed` · `125` `draft` · `0` `spot_checked` |
@@ -43,19 +43,19 @@ EduGraph publishes review metadata transparently so downstream agents can weight
 | Canonical Textbooks | 1,161 | `800` `draft` · `361` `machine_reviewed` |
 | Canonical `TEACHES` edges | 23,411 | `22,491` `draft` · `920` `machine_reviewed` |
 
-> **v0.33.0 Manifest Erratum**: In `v0.33.0/manifest.json`, `coverage.standards_covered.by_partition["english/senior"]` reports `209 / 223` alignable senior-English standard items covered (verified in `standards/nodes.jsonl` and `standards-alignment/covers.jsonl`), whereas `coverage.standards_corpus_gaps` still lists an outdated gap entry for `english/senior`. Because `v0.33.0` is immutable, downstream tools should treat `standards/nodes.jsonl` and `standards-alignment/covers.jsonl` as authoritative; the summary discrepancy will be corrected in the next data release.
+> **Resolved in `v0.34.0`**: The stale `english/senior` entry in `manifest.json` `coverage.standards_corpus_gaps` from immutable `v0.33.0` is resolved in `v0.34.0/manifest.json` (`standards_corpus_gaps.total = 0`); `standards/nodes.jsonl` and `standards-alignment/covers.jsonl` remain authoritative across all versions.
 
 ## Data layout
 
 Each `.jsonl` file contains one UTF-8 JSON record per nonempty line:
 
-- `v0.33.0/knowledge-points/<subject>/<stage>/{nodes,edges}.jsonl` — Concepts (`node_kind: "knowledge_point"`), Topics (`"topic"`), `REFINES` and `PREREQUISITE` edges. Note: cross-stage edges may be stored in the upstream stage's `edges.jsonl` (e.g. a primary edge targeting a junior Concept), so loaders should read all `edges.jsonl` files for complete prerequisite queries.
-- `v0.33.0/keypoints/` and `v0.33.0/exercises/` — Learning resources linked via `kp_key` / `kp_keys`.
-- `v0.33.0/standards/nodes.jsonl` and `v0.33.0/standards-alignment/covers.jsonl` — Curriculum requirements and `COVERS` edges.
-- `v0.33.0/textbook-alignment/` — Canonical textbook metadata, chapter trees, and `TEACHES` mappings (`primary`, `review`, `mentioned`).
-- `v0.33.0/keys/{aliases,tombstones}.jsonl` — Historical key redirects (`alias_key` → `target_key`) and split records (`key` → `successors[]`).
-- `source-views-v0.33.0/` — Independent publisher catalog trees (`textbooks.jsonl`, `chapters.jsonl`, `teaches.jsonl`, `source-links.jsonl`, `index.json`).
-- `v0.33.0/manifest.json` — Release counts, partition coverage, review summary, and snapshot identity.
+- `v0.34.0/knowledge-points/<subject>/<stage>/{nodes,edges}.jsonl` — Concepts (`node_kind: "knowledge_point"`), Topics (`"topic"`), `REFINES` and `PREREQUISITE` edges. Note: cross-stage edges may be stored in the upstream stage's `edges.jsonl` (e.g. a primary edge targeting a junior Concept), so loaders should read all `edges.jsonl` files for complete prerequisite queries.
+- `v0.34.0/keypoints/` and `v0.34.0/exercises/` — Learning resources linked via `kp_key` / `kp_keys`.
+- `v0.34.0/standards/nodes.jsonl` and `v0.34.0/standards-alignment/covers.jsonl` — Curriculum requirements and `COVERS` edges.
+- `v0.34.0/textbook-alignment/` — Canonical textbook metadata, chapter trees, and `TEACHES` mappings (`primary`, `review`, `mentioned`).
+- `v0.34.0/keys/{aliases,tombstones}.jsonl` — Historical key redirects (`alias_key` → `target_key`) and split records (`key` → `successors[]`).
+- `source-views-v0.34.0/` — Independent publisher catalog trees (`textbooks.jsonl`, `chapters.jsonl`, `teaches.jsonl`, `source-links.jsonl`, `index.json`).
+- `v0.34.0/manifest.json` — Release counts, partition coverage, review summary, and snapshot identity.
 
 ## Identifiers and relations
 

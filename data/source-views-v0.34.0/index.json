@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "version": "0.34.0",
+  "source_repository": "https://github.com/TapXWorld/ChinaTextbook",
+  "counts": {
+    "source_views": 2067,
+    "with_catalog": 1405,
+    "chapters": 18515,
+    "teaches": 5750
+  },
+  "checksums": {
+    "textbooks.jsonl": "dc5f75c74bb7e0a9f5fd6a6b019a76061d15e6574f42a249e27fd1ce652144ed",
+    "chapters.jsonl": "b261103b44a47e6876d6893110e0092ba2e80c22f5143eec1a124d08533fa82f",
+    "teaches.jsonl": "ad00c23e0d1feb5fdb50d8d69dfd8708856a04d4900d7d8bdb187d58ce1af9ab",
+    "source-links.jsonl": "b8e5a449de03c9c2f8a8406a6ea038d3035ee9e7493dfd35a81b4b7fd776b975"
+  },
+  "review": "Machine-derived source views; no claim of teacher review or canonical edition identity.",
+  "scope": "Independent source catalogs with directory or chapter-body evidence; textbook identities remain separate.",
+  "countDefinitions": {
+    "with_catalog": "Source views with at least one stored directory entry; this measures presence, not completeness of the original table of contents."
+  }
+}

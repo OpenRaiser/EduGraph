@@ -789,17 +789,22 @@ export async function openRelease(options = {}) {
     };
   }
 
+  const hasEnglishSeniorErratum = (manifest.coverage?.standards_corpus_gaps?.partitions ?? [])
+    .some(p => p?.partition === 'english/senior');
+
   function stats() {
     return {
       ...baseEnvelope(),
       counts: manifest.counts,
       review_status: manifest.review_status,
-      errata: [
-        {
-          partition: 'english/senior',
-          summary: 'standards/nodes.jsonl and standards-alignment/covers.jsonl contain 209/223 covered senior-English standard items; manifest.coverage.standards_corpus_gaps contains a stale legacy gap note.'
-        }
-      ]
+      errata: hasEnglishSeniorErratum
+        ? [
+            {
+              partition: 'english/senior',
+              summary: 'standards/nodes.jsonl and standards-alignment/covers.jsonl contain 209/223 covered senior-English standard items; manifest.coverage.standards_corpus_gaps contains a stale legacy gap note.'
+            }
+          ]
+        : []
     };
   }
 
@@ -1104,11 +1109,11 @@ export async function openRelease(options = {}) {
       return { ...baseEnvelope(), status: 'unknown', requested_id: id, standard: null };
     }
     const { item, warnings } = formatStandardItem(raw, stdData, { includeConcepts: opts?.includeConcepts ?? 'full' });
-    if (raw.subject === 'english' && raw.applicable_stage === 'senior') {
+    if (hasEnglishSeniorErratum && raw.subject === 'english' && raw.applicable_stage === 'senior') {
       warnings.push({
         code: 'manifest_erratum_english_senior',
         standard_id: raw.id,
-        detail: 'standards/nodes.jsonl and covers.jsonl are authoritative (209/223 senior English items covered); ignore stale gap text in v0.33.0 manifest.json.',
+        detail: `standards/nodes.jsonl and covers.jsonl are authoritative (209/223 senior English items covered); ignore stale gap text in v${release.version} manifest.json.`,
       });
     }
     const childItems = raw.type === 'ContentTheme'
@@ -1232,10 +1237,10 @@ export async function openRelease(options = {}) {
       return { ...item, score: Number(score.toFixed(4)) };
     });
 
-    if (items.some(it => it.subject === 'english' && it.applicable_stage === 'senior') || (subjectFilter === 'english' && stageFilter === 'senior')) {
+    if (hasEnglishSeniorErratum && (items.some(it => it.subject === 'english' && it.applicable_stage === 'senior') || (subjectFilter === 'english' && stageFilter === 'senior'))) {
       warnings.push({
         code: 'manifest_erratum_english_senior',
-        detail: 'standards/nodes.jsonl and covers.jsonl are authoritative (209/223 senior English items covered); ignore stale gap entry in v0.33.0 manifest.json.',
+        detail: `standards/nodes.jsonl and covers.jsonl are authoritative (209/223 senior English items covered); ignore stale gap entry in v${release.version} manifest.json.`,
       });
     }
 
@@ -1413,11 +1418,11 @@ export async function openRelease(options = {}) {
     const siblingsTotal = siblingMap.size + Math.max(0, totalThemeSiblings - [...siblingMap.values()].filter(s => s.relation === 'same-theme').length);
     if (siblingsTotal > limit) siblingsTruncated = true;
 
-    if (raw.subject === 'english' && raw.applicable_stage === 'senior') {
+    if (hasEnglishSeniorErratum && raw.subject === 'english' && raw.applicable_stage === 'senior') {
       warnings.push({
         code: 'manifest_erratum_english_senior',
         standard_id: raw.id,
-        detail: 'standards/nodes.jsonl and covers.jsonl are authoritative (209/223 senior English items covered); ignore stale gap entry in v0.33.0 manifest.json.',
+        detail: `standards/nodes.jsonl and covers.jsonl are authoritative (209/223 senior English items covered); ignore stale gap entry in v${release.version} manifest.json.`,
       });
     }
 

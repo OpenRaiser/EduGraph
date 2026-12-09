@@ -46,9 +46,10 @@ test('Chinese standards search & cross-stage progression cover 2022 compulsory, 
   assert.equal(nonAlignProg.previous.length, 0);
   assert.ok(nonAlignProg.warnings.some(w => w.code === 'non_alignable_standard'));
 
-  // English senior erratum surfaces transparent warning without mutating archive text
+  // v0.34.0 resolved the english/senior manifest erratum; searchStandards & stats stay clean
   const engSr = await eg.searchStandards('', { subject: 'english', stage: 'senior', limit: 2 });
-  assert.ok(engSr.warnings.some(w => w.code === 'manifest_erratum_english_senior'));
+  assert.ok(!engSr.warnings.some(w => w.code === 'manifest_erratum_english_senior'));
+  assert.equal(eg.stats().errata.length, 0);
 
   // Unknown filter value emits warning, and ContentTheme ID expands child items
   const badFam = await eg.searchStandards('方程', { family: 'nonexistent-family', limit: 2 });

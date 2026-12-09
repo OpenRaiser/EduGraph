@@ -2,7 +2,7 @@
 """Standard-library Python recipe for querying a verified EduGraph release tarball.
 
 Zero external packages and no website build required:
-    python3 examples/query.py data/edugraph-v0.33.0.tar.gz
+    python3 examples/query.py data/edugraph-v0.34.0.tar.gz
 """
 import hashlib
 import json
@@ -91,7 +91,7 @@ def main() -> None:
         else:
             positional.append(args[i])
             i += 1
-    archive = pathlib.Path(positional[0] if len(positional) > 0 else "data/edugraph-v0.33.0.tar.gz")
+    archive = pathlib.Path(positional[0] if len(positional) > 0 else "data/edugraph-v0.34.0.tar.gz")
     concept_key = positional[1] if len(positional) > 1 else DEFAULT_KEY
     print(json.dumps(query_tarball(archive, concept_key, expected_sha=expected_sha, skip_verify=skip_verify), ensure_ascii=False, indent=2))
 

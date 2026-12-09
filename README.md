@@ -118,7 +118,7 @@ Search any of the 9,242 concepts across 18 subjects: **left side shows what you 
 ```bash
 cd EduGraph
 
-# 1) Zero-dependency graph & Chinese standards CLI (auto-verifies pinned v0.33.0 SHA-256)
+# 1) Zero-dependency graph & Chinese standards CLI (auto-verifies pinned v0.34.0 SHA-256)
 npm run query -- standards "一元一次方程" --family 2022-compulsory --subject mathematics --limit 2
 npm run query -- scope mathematics.junior.number-and-algebra.equations-and-inequalities.linear-equation-in-one-variable --question "先算有理数加减法，再用勾股定理求斜边"
 
@@ -127,7 +127,7 @@ npm run eval -- --self-check
 
 # 3) Tested Node ESM & stdlib Python recipes
 node examples/query.mjs
-python3 examples/query.py data/edugraph-v0.33.0.tar.gz
+python3 examples/query.py data/edugraph-v0.34.0.tar.gz
 
 # 4) Run the local web explorer & student simulator (http://127.0.0.1:4173/EduGraph/)
 npm run build && npm run dev
@@ -137,18 +137,18 @@ npm run build && npm run dev
 
 ---
 
-## Dataset Scale & Coverage (`v0.33.0`)
+## Dataset Scale & Coverage (`v0.34.0`)
 
-Spans **18 subjects**, **4 stages** (`primary`, `junior`, `senior`, `university`), and **5,631 Chinese curriculum standard items**. See [DATA_CARD.md](DATA_CARD.md) for provenance & errata and [k12-graph-v0.1.schema.json](docs/schemas/k12-graph-v0.1.schema.json) for the 100%-validated JSON Schema (348,692 records):
+Spans **18 subjects**, **4 stages** (`primary`, `junior`, `senior`, `university`), **5,631 Chinese curriculum standard items**, and **100% (2,067 / 2,067)** of textbook volumes from `TapXWorld/ChinaTextbook@e2b3f622`. See [DATA_CARD.md](DATA_CARD.md) for provenance and [k12-graph-v0.1.schema.json](docs/schemas/k12-graph-v0.1.schema.json) for the 100%-validated JSON Schema:
 
 | Knowledge & Relations | Count | Teaching Resources | Count |
 |:---|---:|:---|---:|
 | Concepts (`knowledge_point`) | **9,242** | KeyPoints (explanations) | **20,215** |
 | Topics (`topic`) | **1,717** | Exercises | **11,099** |
 | `PREREQUISITE` edges (acyclic) | **6,674** | Textbooks (canonical volumes) | **1,161** |
-| `REFINES` edges | **10,644** | Independent catalog views | **1,217** |
-| `COVERS` edges | **13,956** | Catalog chapter nodes | **11,738** |
-| `TEACHES` edges | **23,411** | Chapter-to-Concept mappings | **3,198** |
+| `REFINES` edges | **10,644** | Independent catalog views (1,405 parsed TOCs) | **2,067** |
+| `COVERS` edges | **13,956** | Catalog chapter nodes | **18,515** |
+| `TEACHES` edges | **23,411** | Chapter-to-Concept mappings | **5,750** |
 
 ---
 
@@ -158,7 +158,7 @@ Spans **18 subjects**, **4 stages** (`primary`, `junior`, `senior`, `university`
 
 ```text
 EduGraph/
-├── data/                # Pinned v0.33.0 archive (.tar.gz + .sha256) & independent source views
+├── data/                # Pinned v0.34.0 archive (.tar.gz + .sha256) & independent source views
 ├── scripts/             # SDK/CLI (edugraph.mjs, query.mjs), 9-tool MCP server (mcp.mjs), installer (setup-agent.mjs)
 ├── skills/              # 5 Chinese pedagogy Agent Skills (Claude Code / Codex / npx skills add)
 ├── evaluators/          # Zero-dep evaluators (scope leak, scaffolding, standards alignment, student realism)
@@ -173,7 +173,7 @@ EduGraph/
 
 ## Acknowledgements
 
-- **[TapXWorld/ChinaTextbook](https://github.com/TapXWorld/ChinaTextbook)** — Open Chinese textbook collection powering EduGraph's **1,217** independent textbook catalog views (`data/source-views-v0.33.0`, pinned to commit `e2b3f622`) across primary, junior, senior, and university stages.
+- **[TapXWorld/ChinaTextbook](https://github.com/TapXWorld/ChinaTextbook)** — Open Chinese textbook collection powering EduGraph's **2,067 / 2,067 (100%)** independent textbook catalog views (`data/source-views-v0.34.0`, pinned to commit `e2b3f622`; 1,405 parsed TOCs, 18,515 chapters, 5,750 `TEACHES` mappings across all 18 subjects and primary/junior/senior/university stages).
 - **[Learning Commons](https://github.com/learning-commons-org)** — Inspiration for pairing an open educational knowledge graph with Agent Skills, MCP, and evaluators.
 - **Curriculum standards & syllabi** — Official MOE 2022 Compulsory / 2017–2020 Senior High standards and public university syllabi attributed in [docs/SOURCES.md](docs/SOURCES.md).
 
