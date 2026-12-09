@@ -1,16 +1,17 @@
 import {createModel,findNodes,neighborhood,degree,pathEvidence,orderChapters,standardLabel,SUBJECTS,STAGES} from './model.mjs';
 import {NetworkView} from './network.mjs';
-import {resolveCover,chapterCoverMeta,renderChapterCover} from './covers.mjs';
+import {resolveCover,renderBookFallback,chapterCoverMeta,renderChapterCover} from './covers.mjs';
 import {renderHero} from './hero.mjs';
 import {renderRichText} from './math.mjs';
 import {groupTextbooks,catalogForGroup,catalogOutline,publisherLabel,volumeLabel,sourceUrl} from './textbook-views.mjs';
+import {createOverviewController} from './overview.mjs';
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num=n=>Number(n??0).toLocaleString('en-US');
 const reducedMotion=()=>window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
 const yearLabel=book=>book?.edition?`${book.edition} 年版`:'';
 const state={key:null,history:[],tab:'keypoints',view:'network',browse:'results',direction:'both',depth:3,resultLimit:60,request:0,trayOpen:false,focusMode:false};
-let model,manifest,download,currentResources=null,standardsPromise=null;
+let model,manifest,download,currentResources=null,standardsPromise=null,overview=null;
 let coverCatalog=null,coverPromise=null;
 let catalogLabels=null,catalogLabelsPromise=null;
 let heroLoaded=false;
@@ -20,7 +21,8 @@ const network=new NetworkView($('#network'),key=>navigate(key),$('#graph-tooltip
 function toast(message){$('#toast').textContent=message;$('#toast').hidden=false;clearTimeout(toast.timer);toast.timer=setTimeout(()=>$('#toast').hidden=true,2400);}
 async function fetchJson(url){const r=await fetch(new URL(url,import.meta.url));if(!r.ok)throw new Error(`无法读取 ${url} (${r.status})`);return r.json();}
 function resourceScope(n){return`${n.subject}/${n.stage}`;}
-async function resources(n){const scope=resourceScope(n);if(!resourceCache.has(scope))resourceCache.set(scope,fetchJson(`data/resources/${scope}.json`).catch(e=>{resourceCache.delete(scope);throw e;}));return resourceCache.get(scope);}
+async function resourcesByScope(subject,stage){const scope=`${subject}/${stage}`;if(!resourceCache.has(scope))resourceCache.set(scope,fetchJson(`data/resources/${scope}.json`).catch(e=>{resourceCache.delete(scope);throw e;}));return resourceCache.get(scope);}
+async function resources(n){return resourcesByScope(n.subject,n.stage);}
 function entry(n=model.byKey.get(state.key)){return currentResources?.concepts[n?.id]??{keypoints:[],exercises:[],standards:[],teaches:[]};}
 function nodeLink(key,name,cls=''){return`<button class="${cls}" data-key="${esc(key)}">${esc(name)}</button>`;}
 function setTray(open){
@@ -41,13 +43,15 @@ function loadCovers(){
   if(!coverPromise)coverPromise=fetchJson('assets/covers/catalog.json').then(data=>{
     coverCatalog=data;
     const detailScroll=$('#detail-content')?.scrollTop??0;
-    if(state.tab==='textbooks')renderDetail().then(()=>{if($('#detail-content'))$('#detail-content').scrollTop=detailScroll;});
-    if(state.view==='textbooks'){
+    if(state.tab==='textbooks'&&!$('#explorer').hidden)renderDetail().then(()=>{if($('#detail-content'))$('#detail-content').scrollTop=detailScroll;});
+    if(state.view==='textbooks'&&!$('#explorer').hidden){
       const stageScroll=$('#textbook-stage')?.scrollTop??0;
       renderTextbookView();
       if($('#textbook-stage'))$('#textbook-stage').scrollTop=stageScroll;
     }
-  }).catch(()=>{});
+    return data;
+  }).catch(()=>null);
+  return coverPromise;
 }
 function loadCatalogLabels(){
   if(!catalogLabelsPromise)catalogLabelsPromise=fetchJson('assets/catalog-labels.json').then(data=>{
@@ -93,10 +97,11 @@ function chapterTitleText(ch,meta){
   }
   return meta?`第 ${meta.orderText} ${meta.unitLabel}`:(ch?`第 ${(ch.orderPath??[ch.order]).join('.')} 单元`:'');
 }
-function bookCover(book,size='detail'){
-  const cover=resolveCover(book,coverCatalog),label=`${publisherLabel(book)} · ${SUBJECTS[book.subject]??book.subject} · ${volumeLabel(book)}`;
+function bookCover(book,size='detail',fallbackIds=null){
+  const cover=resolveCover(book,coverCatalog,fallbackIds),pub=publisherLabel(book),subj=SUBJECTS[book.subject]??book.subject,vol=volumeLabel(book);
+  const label=`${pub} · ${subj} · ${vol}`;
   const dims=size==='shelf'?{w:86,h:118}:{w:58,h:80};
-  const fallback=`<span class="cover-fallback" aria-hidden="true"><strong>${esc(SUBJECTS[book.subject]??'教材')}</strong><span>${esc(volumeLabel(book))}</span></span>`;
+  const fallback=renderBookFallback(book,subj,vol,pub);
   if(!cover)return`<span class="cover-wrap ${size}"><span class="cover-link" role="img" aria-label="${esc(label)}">${fallback}</span></span>`;
   const title=`${label}（点击查看教材封面来源）`;
   return`<span class="cover-wrap ${size}"><a class="cover-link" href="${esc(cover.source)}" target="_blank" rel="noopener noreferrer" title="${esc(title)}">${fallback}<img class="textbook-cover" src="${esc(cover.asset)}" alt="${esc(label)}封面" width="${dims.w}" height="${dims.h}" loading="lazy" decoding="async"></a></span>`;
@@ -110,12 +115,42 @@ function navigate(key,options={}){
   }
   setTray(false);
   location.hash=`/concept/${encodeURIComponent(key)}`;
-  if(state.key===key){$('#about').hidden=true;$('#explorer').hidden=false;document.title=`${model.byKey.get(key).name} · EduGraph Explorer`;requestAnimationFrame(renderCenter);}
+  if(state.key===key){$('#overview').hidden=true;$('#about').hidden=true;$('#explorer').hidden=false;$('#nav-overview')?.classList.remove('active');$('#nav-about')?.classList.remove('active');$('#nav-explore')?.classList.add('active');document.title=`${model.byKey.get(key).name} · EduGraph Explorer`;requestAnimationFrame(renderCenter);}
 }
 function pathFromHash(){const match=location.hash.match(/^#\/concept\/(.+)$/);if(!match)return null;try{return decodeURIComponent(match[1]);}catch{return null;}}
+function subjectFromHash(){const match=location.hash.match(/^#\/subject\/([a-z-]+)(?:\/([a-z]+))?$/);return match?{subject:match[1],stage:match[2]||''}:null;}
+function setActivePage(mode){
+  $('#overview').hidden=mode!=='overview';
+  $('#explorer').hidden=mode!=='explorer';
+  $('#about').hidden=mode!=='about';
+  $('#nav-overview')?.classList.toggle('active',mode==='overview');
+  $('#nav-explore')?.classList.toggle('active',mode==='explorer');
+  $('#nav-about')?.classList.toggle('active',mode==='about');
+}
 async function route(){
-  const about=location.hash==='#/about';$('#about').hidden=!about;$('#explorer').hidden=about;$('#nav-about').classList.toggle('active',about);$('#nav-explore').classList.toggle('active',!about);
-  if(about){document.title='EduGraph — 关于数据集';loadHeroResources();return;}
+  const h=location.hash||'';
+  if(h==='#/about'){
+    setActivePage('about');
+    document.title='EduGraph — 关于数据集';
+    loadHeroResources();
+    return;
+  }
+  const subjMatch=subjectFromHash();
+  if(subjMatch){
+    setActivePage('overview');
+    document.title=`${SUBJECTS[subjMatch.subject]??subjMatch.subject}${subjMatch.stage?` · ${STAGES[subjMatch.stage]??''}`:''} · EduGraph 学科图谱`;
+    window.scrollTo({top:0});
+    await overview.renderMeso(subjMatch.subject,subjMatch.stage);
+    return;
+  }
+  if(!h||h==='#'||h==='#/'||h==='#/overview'){
+    setActivePage('overview');
+    document.title='EduGraph — 全学科知识全景';
+    window.scrollTo({top:0});
+    overview.renderMacro();
+    return;
+  }
+  setActivePage('explorer');
   const requested=pathFromHash();
   if(requested&&!model.byKey.has(requested))toast('这个链接中的知识点不存在，已返回默认知识点。');
   const key=model.byKey.has(requested)?requested:(state.key??manifest.defaultKey);
@@ -145,6 +180,8 @@ function renderHeading(){
   const books=currentResources?booksForConcept().length:'—';
   const metaParts=[n.node_kind==='topic'?'主题':null,SUBJECTS[n.subject],STAGES[n.stage],n.grade_band?`${n.grade_band} 年级`:null].filter(Boolean);
   $('#detail-heading').innerHTML=`<div class="meta-top"><span class="small-tag">${esc(metaParts.join(' · '))}</span></div><h2>${esc(n.name)}</h2><div class="breadcrumb">${breadcrumbs.join(' <span>›</span> ')||esc(SUBJECTS[n.subject])}</div><div class="node-counts"><button type="button" class="count-link" data-jump-dir="prerequisites" title="查看前置知识"><strong>${num(pre)}</strong><span>前置</span></button><button type="button" class="count-link" data-jump-dir="successors" title="查看后继知识"><strong>${num(post)}</strong><span>后继</span></button><button type="button" class="count-link" data-jump-tab="textbooks" title="查看关联教材"><strong>${books==='—'?books:num(books)}</strong><span>教材</span></button></div>`;
+  const crumb=$('#scope-crumb');
+  if(crumb)crumb.innerHTML=`<a href="#/overview" class="sc-link">全景</a><span>›</span><a href="#/subject/${encodeURIComponent(n.subject)}/${encodeURIComponent(n.stage)}" class="sc-link">${esc(SUBJECTS[n.subject]??n.subject)} · ${esc(STAGES[n.stage]??n.stage)}</a>`;
   $('#open-path').disabled=n.node_kind==='topic';
   renderPathPreview(n);
 }
@@ -279,7 +316,8 @@ async function renderDetail(){
           return`<button class="book-position chapter-mini-row" data-book="${esc(item.book.textbook_id)}" data-chapter="${esc(ch.chapter_id)}" data-source-id="${esc(srcId)}">${renderChapterCover(meta,{compact:true})}<span class="book-position-copy"><strong>${esc(chapterTitleText(ch,meta))}</strong>${details?`<small>${esc(details)}</small>`:''}</span><span class="book-position-arrow" aria-hidden="true">→</span></button>`;
         }).join('');
         const subMeta=[yearLabel(book),SUBJECTS[book.subject]].filter(Boolean).join(' · ');
-        return`<article class="resource-card textbook-mini"><div class="book-overview">${bookCover(book,'detail')}<div class="book-meta"><h3 class="publisher-name">${esc(publisherLabel(book))}</h3><p>${esc(volumeLabel(book))}</p>${subMeta?`<p class="book-edition">${esc(subMeta)}</p>`:''}</div></div>${chapterRows}<button class="button quiet compact" data-book="${esc(item.book.textbook_id)}" data-source-id="${esc(srcId)}">查看教材编排 →</button></article>`;
+        const coverIds=[item.book?.textbook_id,...(item.sources??[]).flatMap(s=>[s.textbook?.textbook_id,...(s.existing_textbook_ids??[])])].filter(Boolean);
+        return`<article class="resource-card textbook-mini"><div class="book-overview">${bookCover(book,'detail',coverIds)}<div class="book-meta"><h3 class="publisher-name">${esc(publisherLabel(book))}</h3><p>${esc(volumeLabel(book))}</p>${subMeta?`<p class="book-edition">${esc(subMeta)}</p>`:''}</div></div>${chapterRows}<button class="button quiet compact" data-book="${esc(item.book.textbook_id)}" data-source-id="${esc(srcId)}">查看教材编排 →</button></article>`;
       }).join('');
     }
     if(!books.length)html+='<div class="empty-state">暂无对应教材，可从其他知识点查看教材编排。</div>';
@@ -332,7 +370,8 @@ function renderVolumeRowHtml(item){
   const sourceLink=selected.source&&url?`<a class="source-inline-link" href="${esc(url)}" target="_blank" rel="noopener noreferrer">原书参考 ↗</a>`:'';
   const navHtml=track.total>1?`<div class="shelf-pager"><span class="shelf-range">${track.currentIdx>=0?`第 ${track.currentIdx+1} / ${track.total} 单元`:`${track.total} 个单元`}</span>${track.currentIdx>=0?`<button type="button" class="pager-btn" data-shelf-home>定位当前</button>`:''}<button type="button" class="pager-btn icon" data-shelf-step="-1" aria-label="上一组章节">‹</button><button type="button" class="pager-btn icon" data-shelf-step="1" aria-label="下一组章节">›</button></div>`:'';
   const toolbar=catalogSelector(item,selected)||navHtml||sourceLink?`<div class="shelf-bar">${catalogSelector(item,selected)}${sourceLink}${navHtml}</div>`:'';
-  return`<div class="volume-aside">${bookCover(book,'shelf')}<div class="volume-heading"><strong>${esc(volumeLabel(book))}</strong>${year?`<small>${esc(year)}</small>`:''}</div></div><div class="volume-shelf">${toolbar}${track.html}</div>`;
+  const coverIds=[item.book?.textbook_id,...(item.sources??[]).flatMap(s=>[s.textbook?.textbook_id,...(s.existing_textbook_ids??[])])].filter(Boolean);
+  return`<div class="volume-aside">${bookCover(book,'shelf',coverIds)}<div class="volume-heading"><strong>${esc(volumeLabel(book))}</strong>${year?`<small>${esc(year)}</small>`:''}</div></div><div class="volume-shelf">${toolbar}${track.html}</div>`;
 }
 function alignTrackToIndex(track,startIndex,smooth=false){
   const cards=[...track.querySelectorAll('.chapter-stop')];
@@ -535,7 +574,9 @@ function bind(){
       else if(state.trayOpen){setTray(false);$('#toggle-tray')?.focus();}
       return;
     }
-    if(e.metaKey||e.ctrlKey||e.altKey||$('#explorer').hidden)return;
+    if(e.metaKey||e.ctrlKey||e.altKey)return;
+    if(!$('#overview').hidden&&e.key==='/'&&!typing){e.preventDefault();overview?.focusSearch();return;}
+    if($('#explorer').hidden)return;
     if(e.key==='/'&&!typing&&!$('#path-dialog').open){e.preventDefault();$('#search').focus();setTray(true);}
     else if((e.key==='f'||e.key==='F')&&!typing&&!$('#path-dialog').open&&window.innerWidth>950){e.preventDefault();setFocusMode(!state.focusMode);}
   });
@@ -548,5 +589,16 @@ try{
   $('#loading-text').textContent='正在准备知识网络…';model=createModel(data,index);manifest=meta;download=dl;
   const availableSubjects=new Set(manifest.scopes.map(s=>s.subject));
   for(const [key,label]of Object.entries(SUBJECTS))if(availableSubjects.has(key))$('#subject').insertAdjacentHTML('beforeend',`<option value="${key}">${label}</option>`);
+  overview=createOverviewController({
+    container:$('#overview'),
+    model,
+    manifest,
+    getResources:(su,st)=>resourcesByScope(su,st),
+    getCoverCatalog:()=>loadCovers(),
+    getCatalogLabels:()=>loadCatalogLabels(),
+    onOpenConcept:key=>navigate(key),
+    onOpenSubject:(su,st)=>{location.hash=st?`/subject/${encodeURIComponent(su)}/${encodeURIComponent(st)}`:`/subject/${encodeURIComponent(su)}`;},
+    onOpenOverview:()=>{location.hash='/overview';}
+  });
   populateAbout();bind();$('#loading').hidden=true;await route();
 }catch(error){$('#loading').innerHTML=`<h1>暂时无法打开 EduGraph</h1><p>${esc(error.message)}</p><p style="margin-top:12px">请通过本地预览服务或 GitHub Pages 访问，而非直接双击 HTML 文件。</p><button class="button secondary" style="margin-top:20px" onclick="location.reload()">重试</button>`;console.error(error);}

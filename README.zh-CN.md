@@ -1,35 +1,87 @@
 <div align="center">
 
 <a href="https://openraiser.github.io/EduGraph/">
-  <img src="docs/assets/edugraph-banner.svg" alt="EduGraph — 面向中国课程体系的开放教育 AI 基础设施" width="1100" />
+  <img src="docs/assets/edugraph-banner-zh.svg" alt="EduGraph v0.34.0 — 面向中国课程体系的开源教育 AI 基础设施" width="1100" />
 </a>
 
 # EduGraph
 
-面向中国小初高大课程体系的开源知识图谱、MCP Server、Agent Skills 与教学评测工具。本地离线运行，零外部 npm 依赖。
+面向中国小初高大课程体系的开源知识图谱、全学科交互浏览器、动态学生模拟器、MCP Server、Agent Skills 与教学评测工具。本地离线运行，零外部 npm 依赖。
 
 [English](README.md) · **简体中文**
 
 <p>
-  <a href="https://openraiser.github.io/EduGraph/"><img src="https://img.shields.io/badge/图谱浏览器-在线体验-1d1f1b?style=for-the-badge&amp;logo=githubpages&amp;logoColor=dff48e" alt="在线体验 EduGraph 图谱浏览器"></a>
-  <a href="https://openraiser.github.io/EduGraph/student-demo.html"><img src="https://img.shields.io/badge/学生模拟器-在线体验-228260?style=for-the-badge" alt="在线体验动态学生模拟器"></a>
+  <a href="https://openraiser.github.io/EduGraph/"><img src="https://img.shields.io/badge/学科知识浏览器-在线体验-1d1f1b?style=for-the-badge&amp;logo=githubpages&amp;logoColor=dff48e" alt="在线体验 EduGraph 学科知识浏览器"></a>
+  <a href="https://openraiser.github.io/EduGraph/student-demo.html"><img src="https://img.shields.io/badge/动态学生模拟器-在线体验-228260?style=for-the-badge" alt="在线体验动态学生模拟器"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/代码许可-Apache_2.0-4d5148?style=for-the-badge" alt="代码许可 Apache 2.0"></a>
   <a href="LICENSE-DATA"><img src="https://img.shields.io/badge/数据许可-CC_BY--SA_4.0-34507d?style=for-the-badge" alt="数据许可 CC BY-SA 4.0"></a>
 </p>
 
-[核心能力](#能做什么) · [接入 Claude Code / Codex](#接入-claude-code--codex) · [网页浏览](#在线可视化网页) · [CLI 与评测](#代码调用评测与本地运行) · [Data Card](DATA_CARD.md) · [致谢](#致谢)
+[学科浏览器与学生模拟器](#在线交互体验) · [核心能力](#能做什么) · [接入 Claude Code / Codex](#接入-claude-code--codex) · [CLI 与评测](#代码调用评测与本地运行) · [数据规模](#数据规模与覆盖范围v0340) · [致谢](#致谢)
 
 </div>
 
 ---
 
+## 在线交互体验
+
+无需安装任何软件，打开浏览器即可直接体验：
+
+### 1. 学科知识图谱浏览器（全景星图 → 学科图谱 → 知识点详情）· [打开图谱浏览器 ↗](https://openraiser.github.io/EduGraph/)
+
+打开即见 **18 个学科 × 小初高大 4 学段跨学段知识星图**（悬停实时高亮单学科全学段成长脉络与真实跨学段先修弧线）；点击任意学科钻入 **主题域骨架与实拍封面教材书架**；再点任意枢纽知识点进入 **先修/后继依赖图、核心讲解、课标原文与离线渲染例题**。
+
+<p align="center">
+  <a href="https://openraiser.github.io/EduGraph/"><img src="docs/assets/explorer-overview-preview.png" alt="EduGraph 全学科知识星图：18 学科 × 小初高大 4 学段跨学段先修全景" width="1100" /></a>
+</p>
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="https://openraiser.github.io/EduGraph/#/subject/mathematics/junior"><img src="docs/assets/subject-map-preview.png" alt="学科宏观主题图谱与核心枢纽知识点" /></a>
+      <p align="center"><sub><b><a href="https://openraiser.github.io/EduGraph/#/subject/mathematics/junior">学科宏观主题图谱（示例：初中数学）↗</a></b><br>一屏浏览跨学段上下游先修桥接、主题域拓扑、核心枢纽知识点与该学段实拍封面教材书架。</sub></p>
+    </td>
+    <td width="50%" valign="top">
+      <a href="https://openraiser.github.io/EduGraph/#/concept/mathematics.junior.number-and-algebra.equations-and-inequalities.linear-equation-in-one-variable"><img src="docs/assets/explorer-preview.png" alt="单知识点先修后继依赖图与详情" /></a>
+      <p align="center"><sub><b><a href="https://openraiser.github.io/EduGraph/#/concept/mathematics.junior.number-and-algebra.equations-and-inequalities.linear-equation-in-one-variable">知识点微观依赖图（示例：一元一次方程）↗</a></b><br>左边看前置、右边看后继，搭配讲解、例题、课标及顶部「全景 › 学科」一键回溯。</sub></p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="https://openraiser.github.io/EduGraph/#/concept/physics.senior.electricity.electromagnetic-induction.faradays-law-of-electromagnetic-induction"><img src="docs/assets/textbook-shelf-preview.png" alt="多出版社实拍封面教材书架对比" /></a>
+      <p align="center"><sub><b><a href="https://openraiser.github.io/EduGraph/#/concept/physics.senior.electricity.electromagnetic-induction.faradays-law-of-electromagnetic-induction">多出版社教材对照（1,279 张实拍封面）↗</a></b><br>一键切换人教、粤教、鲁科、沪科、北师大等版本，查看原书封面、章节标题与页码。</sub></p>
+    </td>
+    <td width="50%" valign="top">
+      <a href="https://openraiser.github.io/EduGraph/#/concept/mathematics.senior.mathematical-analysis.limits-and-continuity-of-functions.fundamental-exponential-limit"><img src="docs/assets/math-rendering-preview.png" alt="离线公式与学习路径预览" /></a>
+      <p align="center"><sub><b><a href="https://openraiser.github.io/EduGraph/#/concept/mathematics.senior.mathematical-analysis.limits-and-continuity-of-functions.fundamental-exponential-limit">离线公式例题与学习路径（示例：第二重要极限）↗</a></b><br>零 CDN 纯离线渲染分数、根号、极限、矩阵、分段函数与化学反应条件箭头。</sub></p>
+    </td>
+  </tr>
+</table>
+
+### 2. 动态学生模拟器与 18 学科掌握全景 · [打开学生模拟器 ↗](https://openraiser.github.io/EduGraph/student-demo.html)
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="https://openraiser.github.io/EduGraph/student-demo.html"><img src="docs/assets/student-graph-preview.png" alt="学生单学科知识图谱与超纲命中高亮" /></a>
+      <p align="center"><sub><b>看单个学生的学科版图</b><br>绿＝已学过，黑＝当前进度，红＝尚未学到，蓝框＝本题命中；支持自定义年级、偏科、错因与 16 型 MBTI，点任意节点可直接提问、调整当前进度或当场“教会他”。</sub></p>
+    </td>
+    <td width="50%" valign="top">
+      <a href="https://openraiser.github.io/EduGraph/student-demo.html"><img src="docs/assets/student-panorama-preview.png" alt="学生 18 学科全科掌握总览" /></a>
+      <p align="center"><sub><b>看 18 学科全科总览</b><br>一屏看清学生在小学→初中→高中→大学 4 个学段、18 个学科的进度分布，点任意卡片直接钻入该学科图谱。</sub></p>
+    </td>
+  </tr>
+</table>
+
+---
+
 ## 能做什么
 
-通用大模型不区分学段进度，讲题时经常把五年级当高中生教。EduGraph 将中国 2022 义教课标、2017/2020 高中课标、高考考纲、大学大纲，以及 **9,242** 个知识点、**6,674** 条先修关系与 **1,161** 册教材打包为带 SHA-256 校验的本地数据集，并通过 9 工具 MCP、5 个 Agent Skills 和确定性评测器直接接入编程 Agent。
+通用大模型不区分学段进度，讲题时经常把五年级当高中生教。EduGraph 将中国 2022 义教课标、2017/2020 高中课标、高考考纲、大学大纲，以及 **9,242** 个知识点、**6,674** 条先修关系、**1,161** 册规范教材与 **2,067** 册 ChinaTextbook 全量教材目录打包为带 SHA-256 校验的本地数据集，并通过 9 工具 MCP、5 个 Agent Skills 和确定性评测器直接接入编程 Agent。
 
 | 能力 | 说明 | 入口 |
 |:---|:---|:---|
-| **中国课标与教材查询** | 检索 5,631 条官方课标/考纲，追踪跨学段前置与后继进阶链，定位人教/北师大/苏教等章节页码 | MCP `edugraph_search_standards` · `edugraph_standard_progression` · `edugraph_resources` |
+| **中国课标与教材查询** | 检索 5,631 条官方课标/考纲，追踪跨学段前置与后继进阶链，定位人教/北师大/苏教/沪科等章节页码 | MCP `edugraph_search_standards` · `edugraph_standard_progression` · `edugraph_resources` |
 | **防超纲门控与回复审计** | 按学生进度判定题目属于 `learned / partial / out_of_scope`，检查家教回复是否泄露未学概念/公式或编造 ID | MCP `edugraph_check_scope` · `edugraph_evaluate_tutor` · `npm run eval` |
 | **缺口诊断与最短补课路径** | 根据错题反推最可能缺失的上游前置知识点，按先修拓扑排出补课顺序 | MCP `edugraph_diagnose_gaps` · `edugraph_learning_path` |
 | **动态模拟学生压测** | 构造受图谱约束的模拟学生（偏科进度、常见错因、16 型 MBTI），离线红队测试 AI 家教 Prompt | MCP `edugraph_simulate_student` · [学生模拟器 ↗](https://openraiser.github.io/EduGraph/student-demo.html) |
@@ -69,50 +121,6 @@ npm --prefix EduGraph run setup:agent -- --all
 
 ---
 
-## 在线可视化网页
-
-无需安装，打开浏览器即可直接浏览：
-
-### 1. 知识依赖图与学习路径 · [打开图谱浏览器 ↗](https://openraiser.github.io/EduGraph/)
-
-任选 18 学科 9,242 个知识点中的任意一个：**左边看“学它之前必须先会什么”**，**右边看“学完它通向什么”**；右侧面板直接查看核心讲解、中国课标原文、离线渲染的公式例题与按先修排好的学习路径。
-
-<p align="center">
-  <a href="https://openraiser.github.io/EduGraph/"><img src="docs/assets/explorer-preview.png" alt="EduGraph 知识图谱浏览器：先修后继依赖图、详情与学习路径" width="1100" /></a>
-</p>
-
-### 2. 多出版社教材书架 & 离线公式例题
-
-<table>
-  <tr>
-    <td width="50%" valign="top">
-      <a href="https://openraiser.github.io/EduGraph/#/concept/mathematics.primary.number-and-algebra.number-and-operations.decimals-and-fractions.fractions"><img src="docs/assets/textbook-shelf-preview.png" alt="多出版社教材书架对比" /></a>
-      <p align="center"><sub><b><a href="https://openraiser.github.io/EduGraph/#/concept/mathematics.primary.number-and-algebra.number-and-operations.decimals-and-fractions.fractions">看教材对照（示例：小学数学 · 分数）↗</a></b><br>一键切换人教、北师大、苏教等出版社，查看原书册次、章节名与页码。</sub></p>
-    </td>
-    <td width="50%" valign="top">
-      <a href="https://openraiser.github.io/EduGraph/#/concept/mathematics.senior.mathematical-analysis.limits-and-continuity-of-functions.fundamental-exponential-limit"><img src="docs/assets/math-rendering-preview.png" alt="离线公式与学习路径预览" /></a>
-      <p align="center"><sub><b><a href="https://openraiser.github.io/EduGraph/#/concept/mathematics.senior.mathematical-analysis.limits-and-continuity-of-functions.fundamental-exponential-limit">看例题公式与路径（示例：高中 · 第二重要极限）↗</a></b><br>纯离线渲染分数、根号、极限、矩阵、分段函数与化学反应条件箭头。</sub></p>
-    </td>
-  </tr>
-</table>
-
-### 3. 单个学生的学科知识版图 & 4. 18 学科全科总览 · [打开学生模拟器 ↗](https://openraiser.github.io/EduGraph/student-demo.html)
-
-<table>
-  <tr>
-    <td width="50%" valign="top">
-      <a href="https://openraiser.github.io/EduGraph/student-demo.html"><img src="docs/assets/student-graph-preview.png" alt="学生单学科知识图谱与超纲命中高亮" /></a>
-      <p align="center"><sub><b>看单个学生的学科版图</b><br>绿＝已学过，黑＝当前进度，红＝尚未学到，蓝框＝本题命中；支持自定义年级、偏科、错因与 16 型 MBTI，点任意节点可直接提问、调整当前进度或当场“教会他”。</sub></p>
-    </td>
-    <td width="50%" valign="top">
-      <a href="https://openraiser.github.io/EduGraph/student-demo.html"><img src="docs/assets/student-panorama-preview.png" alt="学生 18 学科全科掌握总览" /></a>
-      <p align="center"><sub><b>看 18 学科全科总览</b><br>一屏看清学生在小学→初中→高中→大学 4 个学段、18 个学科的进度分布，点任意卡片直接钻入该学科图谱。</sub></p>
-    </td>
-  </tr>
-</table>
-
----
-
 ## 代码调用、评测与本地运行
 
 ```bash
@@ -139,7 +147,7 @@ npm run build && npm run dev
 
 ## 数据规模与覆盖范围（`v0.34.0`）
 
-覆盖 **18 个学科**、**小学 / 初中 / 高中 / 大学 4 个学段**、**5,631 条中国新课标与教学大纲条文**，并实现 `TapXWorld/ChinaTextbook@e2b3f622` 全部 **2,067 / 2,067（100%）** 教材卷册覆盖（完整溯源分布见 [DATA_CARD.md](DATA_CARD.md)，全量机检 Schema 见 [k12-graph-v0.1.schema.json](docs/schemas/k12-graph-v0.1.schema.json)）：
+覆盖 **18 个学科**、**小学 / 初中 / 高中 / 大学 4 个学段**、**5,631 条中国新课标与教学大纲条文**，并实现 `TapXWorld/ChinaTextbook@e2b3f622` 全部 **2,067 / 2,067（100%）** 教材卷册覆盖与 **1,279 张**实拍封面预览（完整溯源分布见 [DATA_CARD.md](DATA_CARD.md)，全量机检 Schema 见 [k12-graph-v0.1.schema.json](docs/schemas/k12-graph-v0.1.schema.json)）：
 
 | 知识与关系 | 数量 | 教学资源 | 数量 |
 |:---|---:|:---|---:|
@@ -163,7 +171,7 @@ EduGraph/
 ├── skills/              # 5 个中国教学场景 Agent Skills（兼容 Claude Code / Codex / npx skills add）
 ├── evaluators/          # 零依赖教学评测器（超纲泄露 / 脚手架 / 课标与概念对齐 / 学生真实感）
 ├── student-agent/       # 8 学生离线基准评测集与哈希核验脚本
-├── web/                 # 零依赖图谱浏览器、离线公式引擎与学生模拟器
+├── web/                 # 零依赖全景→局部图谱浏览器、1,279 张教材封面、离线公式引擎与学生模拟器
 ├── examples/            # Node ESM（query.mjs）与 Python 标准库（query.py）示例
 ├── docs/                # 来源归属（SOURCES.md）、JSON Schema、EVALUATORS.md 与截图
 └── tests/               # 单元测试套件（MCP、评测器、新课标、Schema、图谱、公式、学生模拟）
@@ -173,7 +181,7 @@ EduGraph/
 
 ## 致谢
 
-- **[TapXWorld/ChinaTextbook](https://github.com/TapXWorld/ChinaTextbook)** — 开源中国教材整理项目，为 EduGraph 覆盖全部 18 个学科与小初高大四学段的 **2,067 / 2,067（100%）** 独立教材目录视角（`data/source-views-v0.34.0`，锁定至提交 `e2b3f622`；其中 1,405 册已提取结构化目录，含 18,515 条章节与 5,750 条 `TEACHES` 映射）提供了开源教材来源基础。
+- **[TapXWorld/ChinaTextbook](https://github.com/TapXWorld/ChinaTextbook)** — 开源中国教材整理项目，为 EduGraph 覆盖全部 18 个学科与小初高大四学段的 **2,067 / 2,067（100%）** 独立教材目录视角（`data/source-views-v0.34.0`，锁定至提交 `e2b3f622`；其中 1,405 册已提取结构化目录，含 18,515 条章节、5,750 条 `TEACHES` 映射与 1,279 张实拍封面预览）提供了开源教材来源基础。
 - **[Learning Commons](https://github.com/learning-commons-org)** — 为开源教育 AI 基础设施提供了「知识图谱 + Agent Skills + MCP + Evaluators」模块化架构参考。
 - **官方课标与高校大纲来源** — 教育部 2022 义教 / 2017–2020 高中课程标准及公开高校教学大纲，完整出处见 [docs/SOURCES.md](docs/SOURCES.md)。
 

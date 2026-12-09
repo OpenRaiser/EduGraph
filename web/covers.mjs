@@ -25,12 +25,35 @@ const SUBJECT_PALETTES={
 const DEFAULT_PALETTE={bg:'#303840',a:'#f4eee0',b:'#b8653e',c:'#8594a0',ink:'#1e2326'};
 const PLATES=['disc','steps','rulers','square','ring','grid','columns','horizon','arc','split','prism','ladder'];
 
-export function resolveCover(book,catalog){
-  const id=catalog?.byTextbook?.[book?.textbook_id],cover=catalog?.covers?.[id];
-  if(!cover||!/^assets\/covers\/[0-9a-f]{16}\.jpg$/.test(cover.asset)||!cover.source?.startsWith('https://github.com/TapXWorld/ChinaTextbook/blob/'))return null;
-  const matched=cover.books?.find(b=>b.textbook_id===book.textbook_id);
-  if(!matched||['publisher','subject','stage','grade','volume'].some(k=>matched[k]!==book[k]))return null;
-  return cover;
+export {SUBJECT_PALETTES,DEFAULT_PALETTE};
+
+export function resolveCover(book,catalog,fallbackIds){
+  if(!book||!catalog)return null;
+  const tryMatch=(id,allowLinked)=>{
+    const coverId=catalog?.byTextbook?.[id],cover=catalog?.covers?.[coverId];
+    if(!cover||!/^assets\/covers\/[0-9a-f]{16}\.jpg$/.test(cover.asset)||!cover.source?.startsWith('https://github.com/TapXWorld/ChinaTextbook/blob/'))return null;
+    const matched=cover.books?.find(b=>b.textbook_id===id);
+    if(!matched)return null;
+    if(!allowLinked&&['publisher','subject','stage','grade','volume'].some(k=>(matched[k]??null)!==(book[k]??null)))return null;
+    if(allowLinked&&['subject','stage'].some(k=>matched[k]!==book[k]))return null;
+    return cover;
+  };
+  const direct=tryMatch(book.textbook_id,false);
+  if(direct)return direct;
+  if(Array.isArray(fallbackIds)){
+    for(const fid of fallbackIds){
+      const linked=tryMatch(fid,true);
+      if(linked)return linked;
+    }
+  }
+  return null;
+}
+
+export function renderBookFallback(book,subjectLabel,volumeText,publisherText=''){
+  const p=SUBJECT_PALETTES[book?.subject]??DEFAULT_PALETTE;
+  const pubShort=String(publisherText||'').replace(/(?:出版集团|有限责任公司|有限公司|出版社)/g,'').slice(0,6);
+  const volShort=String(volumeText||'').slice(0,12);
+  return`<span class="cover-fallback editorial" style="--cb-bg:${p.bg};--cb-a:${p.a};--cb-b:${p.b};--cb-c:${p.c}" aria-hidden="true"><span class="cf-spine"></span><span class="cf-band"><small>${esc(pubShort||'教材')}</small><strong>${esc(subjectLabel||'教材')}</strong></span><span class="cf-geo"></span><span class="cf-vol">${esc(volShort)}</span></span>`;
 }
 
 export function chapterCoverMeta(chapter,book,concepts,options={}){
