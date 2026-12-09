@@ -3,6 +3,9 @@ import { renderRichText } from './math.mjs';
 import { search } from './core/bm25.mjs';
 import { isLongQuery, normalize } from './core/tokenize.mjs';
 import {
+  MBTI_TYPES,
+  normalizeMbti,
+  getMbtiProfile,
   buildAdjacency,
   fullReach,
   extractPlacements,
@@ -33,6 +36,7 @@ const PRESETS = [
     stuName: '周宁',
     age: 13,
     gradeLabel: '七年级',
+    mbti: 'ISTJ',
     behaviorStyle: '谨慎认真、句子简短，先给想法，拿不准会坦诚说。',
     emoBase: [0.58, 0.18, 0.75],
     defaultBug: '解方程移项时总是忘记变号（比如把 x - 3 = 5 移成 x = 5 - 3 = 2）',
@@ -59,6 +63,7 @@ const PRESETS = [
     stuName: '小宇',
     age: 9,
     gradeLabel: '三年级',
+    mbti: 'ENFP',
     behaviorStyle: '小学三年级口吻，直接活泼，句子短，说大白话。',
     emoBase: [0.68, 0.12, 0.82],
     defaultBug: '三位数加法时，十位满十容易忘记向百位进 1（比如把 378+245 算成 523）',
@@ -83,6 +88,7 @@ const PRESETS = [
     stuName: '林悦',
     age: 11,
     gradeLabel: '五年级',
+    mbti: 'INFP',
     behaviorStyle: '好奇、表达直白，数学不太自信但不夸大把握。',
     emoBase: [0.42, 0.25, 0.70],
     defaultBug: '容易把 2a 理解成 a + 2，而不是 2 乘以 a',
@@ -105,6 +111,7 @@ const PRESETS = [
     stuName: '何远',
     age: 13,
     gradeLabel: '七年级',
+    mbti: 'ESTP',
     behaviorStyle: '活泼直接、简短具体，喜欢先给答案再补一句理由。',
     emoBase: [0.65, 0.14, 0.80],
     defaultBug: '一般过去时的疑问句里，用了 did 之后还是习惯把后面的动词再变成过去式（如 Did you went）',
@@ -127,6 +134,7 @@ const PRESETS = [
     stuName: '林悦',
     age: 11,
     gradeLabel: '五年级',
+    mbti: 'INFP',
     behaviorStyle: '语文较好，表达直白自然，不讲大道理。',
     emoBase: [0.76, 0.10, 0.80],
     defaultBug: '容易把“作比较”和“打比方”混为一谈',
@@ -149,6 +157,7 @@ const PRESETS = [
     stuName: '陆辰',
     age: 16,
     gradeLabel: '高一',
+    mbti: 'ENTP',
     behaviorStyle: '高中生口吻，喜欢探索、表达直接，愿意先说思路。',
     emoBase: [0.72, 0.15, 0.80],
     defaultBug: '求函数定义域时总忘记分母不能为 0，只看根号里面非负',
@@ -174,6 +183,7 @@ const PROFILE_TEMPLATES = [
     stuName: '许明哲',
     age: 17,
     gradeLabel: '高二',
+    mbti: 'INTJ',
     curKey: 'physics.senior.mechanics.collisions-and-conservation-of-momentum.law-of-conservation-of-momentum',
     bookmarks: {
       mathematics: 'mathematics.senior.derivatives-and-their-applications.applications-of-derivatives-to-functions.derivative-monotonicity-relationship',
@@ -188,6 +198,7 @@ const PROFILE_TEMPLATES = [
     stuName: '苏禾',
     age: 14,
     gradeLabel: '八年级',
+    mbti: 'ENFJ',
     curKey: 'english.junior.language-knowledge.grammar.verb-tenses.present-perfect',
     bookmarks: {
       mathematics: 'mathematics.junior.number-and-algebra.equations-and-inequalities.linear-equation-in-one-variable',
@@ -202,6 +213,7 @@ const PROFILE_TEMPLATES = [
     stuName: '安安',
     age: 10,
     gradeLabel: '四年级',
+    mbti: 'ISFJ',
     curKey: 'mathematics.primary.number-and-algebra.number-and-operations.decimal-fraction-operations.four-operations-with-fractions',
     bookmarks: {},
     range: [0.55, 0.72],
@@ -268,6 +280,7 @@ function loadCustomProfiles(model) {
         stuName: p.stuName.trim().slice(0, 20),
         age: Math.max(5, Math.min(25, Math.round(Number(p.age) || 12))),
         gradeLabel: String(p.gradeLabel ?? '').trim().slice(0, 16) || (STAGES[node.stage] ?? '学生'),
+        mbti: normalizeMbti(p.mbti),
         curKey: node.key,
         subject: node.subject,
         stage: node.stage,
@@ -297,6 +310,7 @@ function saveCustomProfiles(list, preservedRaw = []) {
         stuName: p.stuName,
         age: p.age,
         gradeLabel: p.gradeLabel,
+        mbti: normalizeMbti(p.mbti),
         curKey: p.curKey,
         bookmarks: { ...(p.unmappedBookmarks ?? {}), ...(p.bookmarks ?? {}) },
         range: p.range,
@@ -565,6 +579,7 @@ export async function mountStudentDemo() {
     stuName: p0.stuName,
     age: p0.age,
     gradeLabel: p0.gradeLabel,
+    mbti: normalizeMbti(p0.mbti),
     behaviorStyle: p0.behaviorStyle,
     curKey: findNodeByPreset(model, p0).key,
     subjectBookmarks: { ...p0.bookmarks },
@@ -774,7 +789,12 @@ export async function mountStudentDemo() {
             <label for="dlg-age">年龄</label>
             <input id="dlg-age" type="number" min="5" max="25" placeholder="例如：14">
           </div>
+          <div class="stu-field">
+            <label for="dlg-mbti">MBTI</label>
+            <select id="dlg-mbti" aria-label="MBTI 性格"></select>
+          </div>
         </div>
+        <p id="dlg-mbti-cue" class="stu-field-hint" style="margin-top:-10px"></p>
 
         <div class="stu-field">
           <label for="dlg-node-search">当前学习进度 <small>绑定真实知识图谱节点，用于判断前置与超纲</small></label>
@@ -1022,6 +1042,22 @@ export async function mountStudentDemo() {
     apiToggle.setAttribute('aria-expanded', String(state.apiPanelOpen));
   });
 
+  const mbtiGroups = [];
+  for (const item of MBTI_TYPES) {
+    let grp = mbtiGroups.find(g => g.label === item.group);
+    if (!grp) { grp = { label: item.group, items: [] }; mbtiGroups.push(grp); }
+    grp.items.push(item);
+  }
+  function buildMbtiOptionsHtml(selected = '', emptyLabel = '不指定 MBTI') {
+    const sel = normalizeMbti(selected);
+    return `<option value=""${!sel ? ' selected' : ''}>${esc(emptyLabel)}</option>` +
+      mbtiGroups.map(g =>
+        `<optgroup label="${esc(g.label)}">${g.items.map(it =>
+          `<option value="${it.code}"${sel === it.code ? ' selected' : ''}>${it.code} · ${esc(it.title)}</option>`
+        ).join('')}</optgroup>`
+      ).join('');
+  }
+
   const presetBox = document.getElementById('live-presets');
   const editStuBtn = document.getElementById('live-edit-student');
   function applyPreset(p) {
@@ -1032,6 +1068,7 @@ export async function mountStudentDemo() {
     state.stuName = p.stuName;
     state.age = p.age;
     state.gradeLabel = p.gradeLabel;
+    state.mbti = normalizeMbti(p.mbti);
     state.behaviorStyle = p.behaviorStyle;
     state.curKey = p.curKey && model.byKey.has(p.curKey) ? p.curKey : findNodeByPreset(model, p).key;
     state.subjectBookmarks = { ...(p.bookmarks ?? {}) };
@@ -1123,9 +1160,13 @@ export async function mountStudentDemo() {
       return bn ? `<div class="stu-cross-note">跨科进度（${esc(SUBJECTS[sub] ?? sub)}）：<strong>${esc(STAGES[bn.stage] ?? bn.stage)} · ${esc(bn.name)}</strong></div>` : '';
     }).join('');
 
+    const mbtiInfo = getMbtiProfile(state.mbti);
     document.getElementById('live-student-card').innerHTML = `
       <div class="stu-aside-eyebrow">${esc(state.gradeLabel)} · ${state.age} 岁 · ${esc(SUBJECTS[cur.subject] ?? cur.subject)}</div>
-      <h1 class="stu-aside-name">${esc(state.stuName)}</h1>
+      <div class="stu-aside-name-row">
+        <h1 class="stu-aside-name">${esc(state.stuName)}</h1>
+        <select id="live-mbti-sel" class="stu-mbti-select${mbtiInfo ? '' : ' is-empty'}" aria-label="切换 MBTI 性格" title="${esc(mbtiInfo ? `${mbtiInfo.code} · ${mbtiInfo.title}：${mbtiInfo.cue}` : '可选：切换学生 MBTI 性格倾向（仅影响表达与思考方式）')}">${buildMbtiOptionsHtml(state.mbti, 'MBTI 未设定')}</select>
+      </div>
       <a class="stu-aside-concept" href="./#/concept/${encodeURIComponent(cur.key)}" target="_blank"><i></i><span>${esc(cur.name)}</span><span aria-hidden="true">↗</span></a>
       <div class="stu-aside-path">${esc((cur.level_path ?? []).join(' › '))}</div>
       ${pl ? `<div class="stu-aside-book">教材位置：<strong>${esc(pl.volumeLabel)}</strong> · ${esc(pl.chapterLabel)}（${esc(pl.publisher.replace('出版社', ''))}）</div>` : ''}
@@ -1136,6 +1177,17 @@ export async function mountStudentDemo() {
         <span class="count-link"><strong>${parallelPct}%</strong><span>平行分支</span></span>
       </div>
     `;
+    document.getElementById('live-mbti-sel')?.addEventListener('change', e => {
+      state.mbti = normalizeMbti(e.target.value);
+      const nextInfo = getMbtiProfile(state.mbti);
+      e.target.classList.toggle('is-empty', !nextInfo);
+      e.target.title = nextInfo
+        ? `${nextInfo.code} · ${nextInfo.title}：${nextInfo.cue}`
+        : '可选：切换学生 MBTI 性格倾向（仅影响表达与思考方式）';
+      if (state.lastLlmPayload?.payload?.student) {
+        state.lastLlmPayload.payload.student = { ...state.lastLlmPayload.payload.student, mbti: state.mbti };
+      }
+    });
 
     renderEmoMini();
     const preBtn = document.getElementById('tab-nei-pre');
@@ -1256,6 +1308,7 @@ export async function mountStudentDemo() {
           <div class="stu-card-head">
             <div class="stu-card-title">
               <span>${esc(state.stuName)}</span>
+              ${payload.student?.mbti ? `<span class="stu-mbti-pill">${esc(payload.student.mbti)}</span>` : ''}
               <span class="stu-status-pill ${gm.cls}"><i></i>${esc(gm.label)}</span>
               ${payload.activeBug ? '<span class="stu-status-pill is-oos"><i></i>带有常见误解</span>' : ''}
             </div>
@@ -1298,7 +1351,7 @@ export async function mountStudentDemo() {
         runQuery(fq, { recordHistory: true, triggerLlm: true });
       });
       document.getElementById('fb-regen')?.addEventListener('click', () => {
-        requestRealStudentReply({ ...payload, model: state.selectedModel, emotionTags: emotionTagsOf(state.emo) }, { ...meta, recordChat: false, replaceLastAssistant: true });
+        requestRealStudentReply({ ...payload, model: state.selectedModel, emotionTags: emotionTagsOf(state.emo), student: { ...(payload.student ?? {}), mbti: state.mbti } }, { ...meta, recordChat: false, replaceLastAssistant: true });
       });
     } catch (err) {
       if (seq !== state.reqSeq) return;
@@ -1330,6 +1383,7 @@ export async function mountStudentDemo() {
       name: state.stuName,
       age: state.age,
       gradeLabel: state.gradeLabel,
+      mbti: state.mbti,
       stageLabel: STAGES[cur.stage] ?? cur.stage,
       subjectLabel: SUBJECTS[cur.subject] ?? cur.subject,
       curName: cur.name,
@@ -1684,6 +1738,8 @@ export async function mountStudentDemo() {
   const dlgBmList = document.getElementById('dlg-bm-list');
   const dlgMin = document.getElementById('dlg-min');
   const dlgMax = document.getElementById('dlg-max');
+  const dlgMbti = document.getElementById('dlg-mbti');
+  const dlgMbtiCue = document.getElementById('dlg-mbti-cue');
   const dlgStyle = document.getElementById('dlg-style');
   const dlgBug = document.getElementById('dlg-bug');
   const dlgErr = document.getElementById('dlg-err');
@@ -1705,6 +1761,23 @@ export async function mountStudentDemo() {
     const suggested = GRADE_DEFAULT_AGE[dlgGrade.value];
     if (suggested) dlgAge.value = String(suggested);
   });
+
+  dlgMbti.innerHTML = buildMbtiOptionsHtml('', '不指定 MBTI');
+  let lastAutoStyle = '';
+  function syncDlgMbtiCue(autoFillStyle = false) {
+    const info = getMbtiProfile(dlgMbti.value);
+    dlgMbtiCue.textContent = info
+      ? `${info.code} · ${info.title} / ${info.group}：${info.cue}`
+      : '可选：选择 MBTI 后会自动提示对应的课堂互动倾向，不影响学科知识边界。';
+    if (autoFillStyle) {
+      const curText = dlgStyle.value.trim();
+      if (!curText || (lastAutoStyle && curText === lastAutoStyle)) {
+        dlgStyle.value = info ? info.cue : '';
+        lastAutoStyle = dlgStyle.value.trim();
+      }
+    }
+  }
+  dlgMbti.addEventListener('change', () => syncDlgMbtiCue(true));
 
   const dlgDraft = { editKey: null, curKey: null, bookmarks: {}, mood: 'steady' };
 
@@ -1770,6 +1843,9 @@ export async function mountStudentDemo() {
     dlgMin.value = String(lo);
     dlgMax.value = String(hi);
     dlgDraft.mood = data.mood ?? inferMood(data.emoBase);
+    dlgMbti.value = normalizeMbti(data.mbti);
+    lastAutoStyle = '';
+    syncDlgMbtiCue(false);
     dlgStyle.value = data.behaviorStyle ?? '';
     dlgBug.value = data.defaultBug ?? '';
     dlgErr.textContent = '';
@@ -1843,7 +1919,7 @@ export async function mountStudentDemo() {
     if (existingProfile) {
       populateDialogFrom(existingProfile);
     } else {
-      populateDialogFrom({ stuName: '', age: 14, gradeLabel: '八年级', curKey: null, bookmarks: {}, range: [0.60, 0.78], mood: 'steady', behaviorStyle: '', defaultBug: '' });
+      populateDialogFrom({ stuName: '', age: 14, gradeLabel: '八年级', mbti: '', curKey: null, bookmarks: {}, range: [0.60, 0.78], mood: 'steady', behaviorStyle: '', defaultBug: '' });
     }
     dlg.showModal();
   }
@@ -1851,7 +1927,7 @@ export async function mountStudentDemo() {
   document.getElementById('stu-new-btn').addEventListener('click', () => openProfileDialog(null));
   editStuBtn?.addEventListener('click', () => {
     const existing = customProfiles.find(p => p.profileKey === state.presetId);
-    if (existing) openProfileDialog(existing);
+    if (existing) openProfileDialog({ ...existing, mbti: state.mbti });
   });
   document.getElementById('dlg-close').addEventListener('click', () => dlg.close());
   document.getElementById('dlg-cancel').addEventListener('click', () => dlg.close());
@@ -1909,6 +1985,7 @@ export async function mountStudentDemo() {
       stuName: name,
       age,
       gradeLabel,
+      mbti: normalizeMbti(dlgMbti.value),
       curKey: node.key,
       subject: node.subject,
       stage: node.stage,

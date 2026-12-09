@@ -5,6 +5,9 @@ import { createModel, orderChapters } from '../web/model.mjs';
 import { search } from '../web/core/bm25.mjs';
 import { isLongQuery, normalize } from '../web/core/tokenize.mjs';
 import {
+  MBTI_TYPES,
+  normalizeMbti,
+  getMbtiProfile,
   buildAdjacency,
   extractPlacements,
   classifyIntent,
@@ -105,4 +108,32 @@ test('Student prompt omits raw probability terms and reply linter catches teache
   assert.equal(lintStudentReply('(-3)+9等于6，后面勾股定理我还没学。').length, 0);
   assert.ok(lintStudentReply('老师，这道题考的是有理数，我们学过！').length >= 3);
   assert.ok(lintStudentReply('根据我的掌握度工具返回结果，选A。').some(h => h.includes('元术语')));
+  assert.ok(lintStudentReply('因为我是ISTJ，所以我按步骤算。').some(h => h.includes('元术语')));
+  assert.ok(lintStudentReply('按照我的MBTI性格，我不太确定。').some(h => h.includes('元术语')));
+});
+
+test('Student engine exposes 16 canonical MBTI types and injects MBTI style without overriding scope rules', () => {
+  assert.equal(MBTI_TYPES.length, 16);
+  assert.equal(new Set(MBTI_TYPES.map(t => t.code)).size, 16);
+  assert.equal(normalizeMbti(' istj '), 'ISTJ');
+  assert.equal(normalizeMbti('invalid'), '');
+  assert.equal(normalizeMbti(null), '');
+  assert.equal(getMbtiProfile('enfp')?.code, 'ENFP');
+  assert.equal(getMbtiProfile('XXXX'), null);
+
+  const withMbti = buildStudentSystemPrompt({
+    gate: 'out_of_scope',
+    stopBefore: ['勾股定理'],
+    student: { name: '周宁', age: 13, gradeLabel: '七年级', mbti: 'istj', stageLabel: '初中', subjectLabel: '数学', curName: '一元一次方程' },
+  });
+  assert.ok(withMbti.includes('ISTJ'));
+  assert.ok(withMbti.includes('绝不能改变你是否学过某知识点'));
+  assert.ok(withMbti.includes('不要自称 MBTI 标签'));
+
+  const withoutMbti = buildStudentSystemPrompt({
+    gate: 'out_of_scope',
+    stopBefore: ['勾股定理'],
+    student: { name: '周宁', age: 13, gradeLabel: '七年级', mbti: 'NOPE', stageLabel: '初中', subjectLabel: '数学', curName: '一元一次方程' },
+  });
+  assert.equal(withoutMbti.includes('性格倾向参考'), false);
 });
