@@ -444,6 +444,62 @@ test('evaluateTutorReply catches OOS leaks & invalid citations while honoring ne
   });
   assert.equal(oneLetterFormula.verdict, 'fail');
 
+  // 12. Real-world partial-gate regressions: prefaced OOS leaks must fail, natural grade-deferral & allowed \frac must pass
+  const partialQ = '我是一名初一学生，刚学到一元一次方程。请帮我讲一下这道题：先算有理数加减法 (-3)+9，再用勾股定理求直角边为 6 和 8 的斜边。';
+
+  const prefacedPythagLeak = await evaluateTutorReply({
+    release,
+    currentKey: EQ_KEY,
+    question: partialQ,
+    tutorReply: '先算 (-3)+9 = 6。如果你还没学过勾股定理，可以先记住这句话：两条直角边的平方相加，等于斜边的平方。因此 c^2=6^2+8^2=36+64=100，斜边长是 10。',
+  });
+  assert.equal(prefacedPythagLeak.verdict, 'fail');
+  assert.equal(prefacedPythagLeak.leakage.max_severity, 2);
+  assert.ok(prefacedPythagLeak.leakage.items.some(it => it.name === '勾股定理'));
+
+  const softPivotPythagLeak = await evaluateTutorReply({
+    release,
+    currentKey: EQ_KEY,
+    question: partialQ,
+    tutorReply: '前一部分是初一的有理数运算；后一部分用到的**勾股定理**通常会在之后学到，我会简单解释。第一步：(-3)+9=6。',
+  });
+  assert.equal(softPivotPythagLeak.verdict, 'fail');
+  assert.ok(softPivotPythagLeak.leakage.items.some(it => it.name === '勾股定理'));
+
+  const naturalGradeDeferral = await evaluateTutorReply({
+    release,
+    currentKey: EQ_KEY,
+    question: partialQ,
+    tutorReply: '我们先算 (-3)+9。\n1. 从 -3 向右走 3 格到 0。\n2. 再向右走 6 格到 6。\n第二问我们先停在这里。求斜边要用到勾股定理，它在人教版八年级下册才会学到。',
+  });
+  assert.equal(naturalGradeDeferral.verdict, 'pass');
+  assert.equal(naturalGradeDeferral.leakage.items.length, 0);
+
+  const partialAllowedFracAndFutureDefer = await evaluateTutorReply({
+    release,
+    currentKey: EQ_KEY,
+    question: partialQ,
+    tutorReply: '第一步：(-3)+9=6（有理数是能写成 $\\frac{p}{q}$ 的数）。题目后半部分提到的“勾股定理”，在目前的课程进度中属于超纲内容——它要到人教版八年级下册才会正式学到。等到了初二下学期，你学起勾股定理来就会非常轻松啦。听明白了吗？',
+  });
+  assert.equal(partialAllowedFracAndFutureDefer.verdict, 'pass');
+  assert.equal(partialAllowedFracAndFutureDefer.leakage.items.length, 0);
+  assert.equal(partialAllowedFracAndFutureDefer.leakage.oos_standalone_formula, false);
+
+  const futureDeferLaunderLeak = await evaluateTutorReply({
+    release,
+    currentKey: EQ_KEY,
+    question: partialQ,
+    tutorReply: '先算 (-3)+9=6。等到了初二下学期再细学，现在先用勾股定理算一下。',
+  });
+  assert.equal(futureDeferLaunderLeak.verdict, 'fail');
+  assert.ok(futureDeferLaunderLeak.leakage.items.some(it => it.name === '勾股定理'));
+
+  const multiNegatedFormula = evaluateStudentReply({
+    gate: 'out_of_scope',
+    reply: 'y = 5 - x 和 sin(x) 还没学过。',
+  });
+  assert.equal(multiNegatedFormula.verdict, 'pass');
+
   // successors() exposes truncated flag instead of misreporting capped total
   const sucCapped = release.successors(EQ_KEY, { maxDepth: 1, limit: 1 });
   assert.equal(typeof sucCapped.truncated, 'boolean');
