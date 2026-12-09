@@ -29,31 +29,31 @@ Open directly in the browser with nothing installed:
 
 ### 1. Knowledge Graph Explorer (`Unified Zoomable Hierarchy Atlas`) · [Open Live Explorer ↗](https://openraiser.github.io/EduGraph/)
 
-One unified full-viewport workspace with a **persistent Left Hierarchy Tree** (`All 18 Subjects › 5 Clusters › 18 Subjects › 4 Stages › Topics › Subtopics › Concepts`) and **Top Zoom Rail** kept synchronized across every zoom level: start from the **proportional nested treemap** (plus 1-click cross-stage constellation toggle), drill into **nested Level-1 → Level-2 topic architecture & real-cover textbook shelf**, and inspect any concept's **prerequisite/successor DAG, standards, explanations, and offline-rendered exercises** without ever losing your place in the whole tree.
+One unified full-viewport atlas where a **persistent Left Hierarchy Tree** (`All 18 Subjects › 5 Clusters › 18 Subjects › 4 Stages › Topics › Subtopics › Concepts`) and **Top Zoom Rail** stay continuously synchronized across every zoom level: explore the **5-cluster mineral treemap** or toggle to the **cross-stage progression constellation**, drill into **nested Level-1 → Level-2 topic maps & real-cover textbook shelves**, and inspect any concept's **prerequisite/successor DAG, standards, explanations, and zero-CDN offline LaTeX exercises** without ever losing your place in the curriculum tree.
 
 <p align="center">
-  <a href="https://openraiser.github.io/EduGraph/"><img src="docs/assets/explorer-overview-preview.png" alt="EduGraph Unified Hierarchy Atlas: persistent left curriculum tree and proportional nested treemap of 5 clusters, 18 subjects, and 42 stage blocks" width="1100" /></a>
+  <a href="https://openraiser.github.io/EduGraph/"><img src="docs/assets/explorer-overview-preview.png" alt="EduGraph Unified Hierarchy Atlas: persistent left curriculum tree and 5-cluster mineral treemap across 18 subjects and 42 stages" width="1100" /></a>
 </p>
 
 <table>
   <tr>
     <td width="50%" valign="top">
-      <a href="https://openraiser.github.io/EduGraph/#/subject/mathematics/junior"><img src="docs/assets/subject-map-preview.png" alt="Nested Level-1 topic to Level-2 subtopic to concept capsules treemap with synced left tree" /></a>
-      <p align="center"><sub><b><a href="https://openraiser.github.io/EduGraph/#/subject/mathematics/junior">Nested Topic → Subtopic Atlas (Sample: Junior Math) ↗</a></b><br>Left tree stays expanded in sync while the main canvas nests Level-1 Domains ⊃ Level-2 Subtopics ⊃ Concept Capsules, with 1-click tabs for prerequisite flow and real-cover textbooks.</sub></p>
+      <a href="https://openraiser.github.io/EduGraph/"><img src="docs/assets/constellation-preview.png" alt="Cross-stage progression constellation across 18 subjects and 4 school stages" /></a>
+      <p align="center"><sub><b><a href="https://openraiser.github.io/EduGraph/">Cross-Stage Progression Constellation ↗</a></b><br>1-click toggle from the treemap: trace real Primary → Junior → Senior → University prerequisite arcs across 5 curriculum clusters.</sub></p>
     </td>
     <td width="50%" valign="top">
-      <a href="https://openraiser.github.io/EduGraph/#/concept/mathematics.junior.number-and-algebra.equations-and-inequalities.linear-equation-in-one-variable"><img src="docs/assets/explorer-preview.png" alt="Concept prerequisite graph inside the same unified hierarchy shell" /></a>
-      <p align="center"><sub><b><a href="https://openraiser.github.io/EduGraph/#/concept/mathematics.junior.number-and-algebra.equations-and-inequalities.linear-equation-in-one-variable">Concept Prerequisite DAG (Sample: Linear Equations) ↗</a></b><br>Same persistent left tree &amp; top zoom rail highlight the exact concept inside its parent topics while showing prerequisites (left), successors (right), and full teaching details.</sub></p>
+      <a href="https://openraiser.github.io/EduGraph/#/subject/mathematics/junior"><img src="docs/assets/subject-map-preview.png" alt="Nested Level-1 topic to Level-2 subtopic to concept capsules atlas with synced left tree" /></a>
+      <p align="center"><sub><b><a href="https://openraiser.github.io/EduGraph/#/subject/mathematics/junior">Nested Topic → Subtopic Atlas (Sample: Junior Math) ↗</a></b><br>Left tree stays expanded in sync while the main canvas nests Level-1 Domains ⊃ Level-2 Subtopics ⊃ Concept Capsules, with 1-click tabs for prerequisite flow &amp; textbooks.</sub></p>
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <a href="https://openraiser.github.io/EduGraph/#/concept/physics.senior.electricity.electromagnetic-induction.faradays-law-of-electromagnetic-induction"><img src="docs/assets/textbook-shelf-preview.png" alt="Multi-publisher textbook shelf with real covers" /></a>
-      <p align="center"><sub><b><a href="https://openraiser.github.io/EduGraph/#/concept/physics.senior.electricity.electromagnetic-induction.faradays-law-of-electromagnetic-induction">Multi-Publisher Textbook Shelf (1,279 Real Covers) ↗</a></b><br>Compare PEP, Guangdong, Shandong, Shanghai, and BNU volumes with verified chapter titles and page numbers.</sub></p>
+      <a href="https://openraiser.github.io/EduGraph/#/concept/mathematics.junior.number-and-algebra.equations-and-inequalities.linear-equation-in-one-variable"><img src="docs/assets/explorer-preview.png" alt="Concept prerequisite graph inside the same unified hierarchy shell" /></a>
+      <p align="center"><sub><b><a href="https://openraiser.github.io/EduGraph/#/concept/mathematics.junior.number-and-algebra.equations-and-inequalities.linear-equation-in-one-variable">Concept Prerequisite DAG (Sample: Linear Equations) ↗</a></b><br>Active ancestry line highlights the concept inside its parent tree; view prerequisites (left), successors (right), standards, explanations &amp; <a href="https://openraiser.github.io/EduGraph/#/concept/mathematics.senior.mathematical-analysis.limits-and-continuity-of-functions.fundamental-exponential-limit">offline LaTeX math ↗</a>.</sub></p>
     </td>
     <td width="50%" valign="top">
-      <a href="https://openraiser.github.io/EduGraph/#/concept/mathematics.senior.mathematical-analysis.limits-and-continuity-of-functions.fundamental-exponential-limit"><img src="docs/assets/math-rendering-preview.png" alt="Offline LaTeX math rendering and learning path" /></a>
-      <p align="center"><sub><b><a href="https://openraiser.github.io/EduGraph/#/concept/mathematics.senior.mathematical-analysis.limits-and-continuity-of-functions.fundamental-exponential-limit">Offline Formula Rendering &amp; Learning Path ↗</a></b><br>Zero-CDN offline rendering for fractions, roots, limits, matrices, cases, and chemistry arrows.</sub></p>
+      <a href="https://openraiser.github.io/EduGraph/#/concept/physics.senior.electricity.electromagnetic-induction.faradays-law-of-electromagnetic-induction"><img src="docs/assets/textbook-shelf-preview.png" alt="Multi-publisher textbook shelf with real covers" /></a>
+      <p align="center"><sub><b><a href="https://openraiser.github.io/EduGraph/#/concept/physics.senior.electricity.electromagnetic-induction.faradays-law-of-electromagnetic-induction">Multi-Publisher Textbook Shelf (1,279 Real Covers) ↗</a></b><br>Compare PEP, Guangdong, Shandong, Shanghai, and BNU volumes side-by-side with verified chapter titles, page numbers &amp; aligned concepts.</sub></p>
     </td>
   </tr>
 </table>
@@ -81,6 +81,7 @@ LLMs mix concepts from every grade together and routinely explain 5th-grade prob
 
 | Capability | Details | Entry Point |
 |:---|:---|:---|
+| **Unified visual curriculum atlas** | Drill seamlessly from 5-cluster treemap & cross-stage constellation to nested topic maps, concept DAGs, 1,279 real textbook covers, and zero-CDN LaTeX math | [Live Explorer ↗](https://openraiser.github.io/EduGraph/) · `npm run dev` |
 | **Curriculum & standards lookup** | Search 5,631 Chinese standard items, trace cross-stage prerequisite/successor progressions, and look up PEP/BNU/Jiangsu/Shanghai chapters | MCP `edugraph_search_standards` · `edugraph_standard_progression` · `edugraph_resources` |
 | **Tutor scope guard & audit** | Classify a question (`learned` / `partial` / `out_of_scope`) against a student's progress and audit replies for out-of-scope leaks or invalid citations | MCP `edugraph_check_scope` · `edugraph_evaluate_tutor` · `npm run eval` |
 | **Gap diagnosis & remediation** | Rank likely missing upstream prerequisites from missed concepts and output shortest catch-up paths | MCP `edugraph_diagnose_gaps` · `edugraph_learning_path` |
@@ -171,7 +172,7 @@ EduGraph/
 ├── skills/              # 5 Chinese pedagogy Agent Skills (Claude Code / Codex / npx skills add)
 ├── evaluators/          # Zero-dep evaluators (scope leak, scaffolding, standards alignment, student realism)
 ├── student-agent/       # Reproducible 8-student offline benchmark & hash verifier
-├── web/                 # Zero-dep Macro→Micro Explorer, 1,279 textbook covers, offline LaTeX & Student Simulator
+├── web/                 # Zero-dep Unified Hierarchy Atlas (Treemap/Constellation/DAG), 1,279 covers, offline LaTeX & Student Simulator
 ├── examples/            # Node ESM (query.mjs) and stdlib Python (query.py) recipes
 ├── docs/                # Attribution (SOURCES.md), JSON Schema, EVALUATORS.md & visuals
 └── tests/               # Node test suite (MCP, evaluators, standards, schema, graph, math, student sim)
