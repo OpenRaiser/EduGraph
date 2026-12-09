@@ -2,7 +2,24 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { DependencyGraph } from '../web/core/graph.mjs';
-import { InvertedIndex, search, clampInt, MAX_SEARCH_LIMIT, MAX_SEARCH_OFFSET } from '../web/core/bm25.mjs';
+import {
+  InvertedIndex,
+  search,
+  clampInt,
+  MAX_SEARCH_LIMIT,
+  MAX_SEARCH_OFFSET,
+  extractFormulaTokens,
+  expandNumeralVariant,
+  extractSlugTerms,
+  boundedEditDistance,
+} from '../web/core/bm25.mjs';
+import {
+  normalizeSubjectFilter,
+  normalizeStageFilter,
+  normalizeSchoolSystem,
+  parseGradeFilter,
+  detectFiveFourTextbooks,
+} from '../scripts/curriculum-filters.mjs';
 import { normalize, chunk, tokenize, termFreq, AliasDict, isLongQuery } from '../web/core/tokenize.mjs';
 import { createModel, findNodes } from '../web/model.mjs';
 
@@ -255,4 +272,51 @@ test('Curriculum node breakdown and agent context assembly contract hold on buil
   assert.ok(context.neighbors.prerequisites.length > 0);
   assert.ok(context.learningPath.sequence.some(s => s.key === concept.key));
   assert.ok(context.resources.keypoints.length > 0);
+});
+
+test('Fuzzy search helpers handle formulas, English slugs, numerals, typos, and curriculum filters', () => {
+  assert.ok(extractFormulaTokens('a²＋b²＝c²').includes('a^2+b^2=c^2'));
+  assert.ok(extractFormulaTokens('a^2 + b^2 = c^2').includes('a^2+b^2=c^2'));
+  assert.ok(extractFormulaTokens('物体所受合外力满足 ΣF⃗=m a⃗').includes('f=ma'));
+  assert.ok(extractFormulaTokens('判别式Δ=b²−4ac').includes('b^2-4ac'));
+  assert.equal(expandNumeralVariant('2元1次方程'), '二元一次方程');
+  assert.equal(expandNumeralVariant('牛顿第2定律'), '牛顿第二定律');
+  assert.equal(expandNumeralVariant('10以内的加减法'), '');
+  assert.ok(extractSlugTerms('mathematics.junior.geometry.pythagorean-theorem').includes('pythagorean'));
+  assert.equal(boundedEditDistance('pythagoren', 'pythagorean', 2), 1);
+
+  const idx = new InvertedIndex();
+  idx.addDoc({
+    key: 'mathematics.junior.geometry.pythagorean-theorem',
+    name: '勾股定理',
+    aliases: ['毕达哥拉斯定理'],
+    levelPath: ['图形与几何', '三角形'],
+  });
+  idx.addBody(
+    'mathematics.junior.geometry.pythagorean-theorem',
+    '三边数量关系 设两条直角边为a、b，斜边为c，则a²＋b²＝c²。',
+    { title: '三边数量关系', body: '设两条直角边为a、b，斜边为c，则a²＋b²＝c²。' },
+  );
+  assert.equal(search(idx, 'a^2+b^2=c^2').items[0]?.key, 'mathematics.junior.geometry.pythagorean-theorem');
+  assert.equal(search(idx, 'pythagoren').items[0]?.key, 'mathematics.junior.geometry.pythagorean-theorem');
+  assert.equal(search(idx, '购股定理').items[0]?.key, 'mathematics.junior.geometry.pythagorean-theorem');
+  assert.equal(search(idx, 'zxqjv_blarg_999').items.length, 0);
+
+  assert.equal(normalizeSubjectFilter('数学'), 'mathematics');
+  assert.equal(normalizeStageFilter('初中'), 'junior');
+  assert.equal(normalizeSchoolSystem('五四制'), '5-4');
+  assert.deepEqual(parseGradeFilter('七上'), { op: 'eq', grade: 7, semester: 1 });
+  assert.deepEqual(parseGradeFilter('>7'), { op: 'gt', grade: 7, semester: null });
+  assert.deepEqual(parseGradeFilter('1-6'), { op: 'range', min: 1, max: 6, semester: null });
+
+  const fiveFour = detectFiveFourTextbooks([
+    { textbook_id: 'renjiao.g7', publisher: '人民教育出版社', edition: '2022', stage: 'junior', grade: '7', volume: 'g7-vol1', volume_label: '七年级上册' },
+    { textbook_id: 'renjiao.ff', publisher: '人民教育出版社', edition: '2022', stage: 'junior', grade: '6', volume: 'g6-vol1-ff', volume_label: '六年级上册（五·四学制）' },
+    { textbook_id: 'lujiao.g6', publisher: '山东教育出版社', edition: '2022', stage: 'junior', grade: '6', volume: 'g6-vol1', volume_label: '六年级上册' },
+    { textbook_id: 'lujiao.g7', publisher: '山东教育出版社', edition: '2022', stage: 'junior', grade: '7', volume: 'g7-vol1', volume_label: '七年级上册' },
+  ]);
+  assert.equal(fiveFour.has('renjiao.g7'), false);
+  assert.equal(fiveFour.has('renjiao.ff'), true);
+  assert.equal(fiveFour.has('lujiao.g6'), true);
+  assert.equal(fiveFour.has('lujiao.g7'), true);
 });

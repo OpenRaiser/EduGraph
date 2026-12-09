@@ -6,7 +6,7 @@ const USAGE = `EduGraph zero-dependency query CLI
 
 Usage:
   npm run query -- stats
-  npm run query -- search <query> [--subject <name>] [--stage <stage>] [--kind <kind>] [--limit <n>]
+  npm run query -- search [query] [--subject <name>] [--stage <stage>] [--kind <kind>] [--grade <expr>] [--publisher <name>] [--system <6-3|5-4>] [--limit <n>]
   npm run query -- lookup <concept_key>
   npm run query -- prereqs <concept_key> [--depth <n>] [--limit <n>]
   npm run query -- path <concept_key> [--known <k1,k2,...>] [--limit <n>]
@@ -35,6 +35,9 @@ async function main() {
       subject: { type: 'string' },
       stage: { type: 'string' },
       kind: { type: 'string' },
+      grade: { type: 'string' },
+      publisher: { type: 'string' },
+      system: { type: 'string' },
       depth: { type: 'string' },
       limit: { type: 'string' },
       known: { type: 'string' },
@@ -56,10 +59,13 @@ async function main() {
   if (cmd === 'stats') {
     output = eg.stats();
   } else if (cmd === 'search') {
-    output = eg.search(rest.join(' '), {
+    output = await eg.fuzzySearch(rest.join(' '), {
       subject: values.subject,
       stage: values.stage,
       kind: values.kind,
+      grade: values.grade,
+      publisher: values.publisher,
+      schoolSystem: values.system,
       limit: parsePositiveInt(values.limit, 'limit', 10)
     });
   } else if (cmd === 'lookup') {

@@ -8,6 +8,15 @@ import { createHash } from 'node:crypto';
 import { gunzipSync } from 'node:zlib';
 import { DependencyGraph } from '../web/core/graph.mjs';
 import { InvertedIndex, search as bm25Search } from '../web/core/bm25.mjs';
+import {
+  normalizeSubjectFilter,
+  normalizeStageFilter,
+  normalizeSchoolSystem,
+  parseGradeFilter,
+  detectFiveFourTextbooks,
+  summarizeConceptPlacements,
+  matchesCurriculumFilters,
+} from './curriculum-filters.mjs';
 import { isLongQuery, normalize } from '../web/core/tokenize.mjs';
 import { orderChapters } from '../web/model.mjs';
 import {
@@ -309,9 +318,86 @@ export async function openRelease(options = {}) {
   for (const n of nodes) index.addDoc({ key: n.key, name: n.name, aliases: n.aliases, levelPath: n.level_path });
 
   let standardsPromise = null;
+  let richSearchPromise = null;
   let sourceViewsCache = null;
   let catalogLabelsCache = null;
   const scopeCache = new Map();
+
+  async function ensureRichSearch() {
+    if (!richSearchPromise) {
+      richSearchPromise = (async () => {
+        const richIndex = new InvertedIndex();
+        const nodeIdByKey = new Map();
+        nodes.forEach((n, idx) => {
+          nodeIdByKey.set(n.key, idx);
+          richIndex.addDoc({ key: n.key, name: n.name, aliases: n.aliases, levelPath: n.level_path });
+        });
+
+        const kpFiles = verifiedRelPaths
+          .filter(rel => rel.startsWith('keypoints/') && rel.endsWith('/keypoints.jsonl'))
+          .map(rel => path.join(sourceDir, rel));
+        const tbScopes = [...new Set(
+          verifiedRelPaths
+            .filter(rel => rel.startsWith('textbook-alignment/') && rel.endsWith('/textbooks.jsonl'))
+            .map(rel => rel.slice('textbook-alignment/'.length, -'/textbooks.jsonl'.length))
+        )].sort();
+
+        const [kpBatches, tbBatches] = await Promise.all([
+          Promise.all(kpFiles.map(readJsonl)),
+          Promise.all(tbScopes.map(async scope => {
+            const readOpt = async name => {
+              try { return await readJsonl(path.join(sourceDir, 'textbook-alignment', scope, `${name}.jsonl`)); }
+              catch (err) { if (err.code === 'ENOENT') return []; throw err; }
+            };
+            const [textbooks, chapters, teaches] = await Promise.all([
+              readOpt('textbooks'),
+              readOpt('chapters'),
+              readOpt('teaches'),
+            ]);
+            return { textbooks, chapters, teaches };
+          })),
+        ]);
+
+        for (const batch of kpBatches) {
+          for (const kp of batch) {
+            const title = String(kp.title ?? '').trim();
+            const body = String(kp.body ?? kp.summary ?? '').trim();
+            // Weight keypoint titles slightly higher than body prose
+            const text = `${title} ${title} ${body}`.trim();
+            if (text) richIndex.addBody(kp.kp_key, text, { title, body });
+          }
+        }
+
+        const allTextbooks = [];
+        const placementsByKey = new Map();
+        for (const { textbooks, chapters, teaches } of tbBatches) {
+          if (!textbooks.length) continue;
+          allTextbooks.push(...textbooks);
+          const concepts = {};
+          for (const t of teaches) {
+            const id = nodeIdByKey.get(t.to);
+            if (id == null) continue;
+            if (!concepts[id]) concepts[id] = { teaches: [] };
+            concepts[id].teaches.push(t);
+          }
+          const byId = extractPlacements({ textbooks, chapters, concepts }, orderChapters);
+          for (const [id, list] of byId.entries()) {
+            const k = nodes[id]?.key;
+            if (!k) continue;
+            const prev = placementsByKey.get(k);
+            if (prev) prev.push(...list);
+            else placementsByKey.set(k, list);
+          }
+        }
+        const fiveFourIds = detectFiveFourTextbooks(allTextbooks);
+        return { richIndex, placementsByKey, fiveFourIds };
+      })().catch(err => {
+        richSearchPromise = null;
+        throw err;
+      });
+    }
+    return richSearchPromise;
+  }
 
   async function loadStandards() {
     if (!standardsPromise) {
@@ -478,6 +564,8 @@ export async function openRelease(options = {}) {
     const sOpts = searchOptions ?? {};
     const limit = Math.max(1, Math.min(200, Number(sOpts.limit) || 20));
     const q = String(query ?? '').trim();
+    const subject = normalizeSubjectFilter(sOpts.subject);
+    const stage = normalizeStageFilter(sOpts.stage);
     let matches;
     if (!q) {
       matches = nodes.map(n => ({ node: n, score: 0 }));
@@ -486,8 +574,8 @@ export async function openRelease(options = {}) {
       matches = hits.map(h => ({ node: byKey.get(h.key), score: Number(h.score.toFixed(4)) })).filter(x => x.node);
     }
     const filtered = matches.filter(({ node }) => {
-      if (sOpts.subject && node.subject !== sOpts.subject) return false;
-      if (sOpts.stage && node.stage !== sOpts.stage) return false;
+      if (subject && node.subject !== subject) return false;
+      if (stage && node.stage !== stage) return false;
       if (sOpts.kind && node.node_kind !== sOpts.kind) return false;
       return true;
     });
@@ -497,6 +585,98 @@ export async function openRelease(options = {}) {
       total: filtered.length,
       truncated: filtered.length > limit,
       results: filtered.slice(0, limit).map(({ node, score }) => ({ ...summarizeNode(node), score }))
+    };
+  }
+
+  async function fuzzySearch(query, searchOptions = {}) {
+    const sOpts = searchOptions ?? {};
+    const limit = Math.max(1, Math.min(200, Number(sOpts.limit) || 20));
+    const q = String(query ?? '').trim();
+    const subject = normalizeSubjectFilter(sOpts.subject);
+    const stage = normalizeStageFilter(sOpts.stage);
+    const kind = sOpts.kind;
+    const publisher = typeof sOpts.publisher === 'string' && sOpts.publisher.trim() ? sOpts.publisher.trim() : undefined;
+    const schoolSystem = normalizeSchoolSystem(sOpts.schoolSystem ?? sOpts.school_system);
+    const hasGradeInput = sOpts.grade !== undefined && String(sOpts.grade).trim() !== '';
+    const gradeFilter = hasGradeInput ? parseGradeFilter(sOpts.grade) : null;
+    const warnings = [];
+    if (hasGradeInput && !gradeFilter) {
+      warnings.push({
+        code: 'invalid_grade_filter',
+        detail: `Unrecognized grade filter "${sOpts.grade}". Examples: "初一", "七上", "7", "<=7", ">7", "1-6", "高一".`
+      });
+      return {
+        ...baseEnvelope(),
+        query: q,
+        filters: { subject: subject ?? null, stage: stage ?? null, kind: kind ?? null, grade: String(sOpts.grade), publisher: publisher ?? null, school_system: schoolSystem },
+        total: 0,
+        truncated: false,
+        warnings,
+        results: []
+      };
+    }
+
+    const { richIndex, placementsByKey, fiveFourIds } = await ensureRichSearch();
+    let matches;
+    if (!q) {
+      matches = nodes.map(n => ({ node: n, score: 0, match_kinds: [] }));
+    } else {
+      const hits = bm25Search(richIndex, q, { limit: nodes.length }).items;
+      matches = hits.map(h => ({
+        node: byKey.get(h.key),
+        score: Number(h.score.toFixed(4)),
+        match_kinds: h.match_kinds ?? []
+      })).filter(x => x.node);
+    }
+
+    const filtered = matches.filter(({ node }) => {
+      if (subject && node.subject !== subject) return false;
+      if (stage && node.stage !== stage) return false;
+      if (kind && node.node_kind !== kind) return false;
+      if (gradeFilter || publisher) {
+        if (node.node_kind !== 'knowledge_point') return false;
+        const ok = matchesCurriculumFilters({
+          node,
+          placements: placementsByKey.get(node.key),
+          fiveFourIds,
+          gradeFilter,
+          publisher,
+          schoolSystem,
+        });
+        if (!ok) return false;
+      }
+      return true;
+    });
+
+    const results = filtered.slice(0, limit).map(({ node, score, match_kinds }) => {
+      const snippet = q && (match_kinds.includes('body_bm25') || match_kinds.includes('formula_exact'))
+        ? richIndex.bestBodySnippet(node.key, q)
+        : null;
+      const gradeSummary = summarizeConceptPlacements(placementsByKey.get(node.key), fiveFourIds, schoolSystem);
+      return {
+        ...summarizeNode(node),
+        score,
+        ...(match_kinds.length ? { match_kinds } : {}),
+        ...(snippet ? { matched_snippet: snippet } : {}),
+        ...(gradeSummary ? { grade_summary: gradeSummary } : {}),
+      };
+    });
+
+    return {
+      ...baseEnvelope(),
+      query: q,
+      filters: {
+        subject: subject ?? null,
+        stage: stage ?? null,
+        kind: kind ?? null,
+        grade: hasGradeInput ? String(sOpts.grade).trim() : null,
+        publisher: publisher ?? null,
+        school_system: schoolSystem,
+      },
+      total: filtered.length,
+      truncated: filtered.length > limit,
+      ...(warnings.length ? { warnings } : {}),
+      results,
     };
   }
 
@@ -1492,6 +1672,7 @@ export async function openRelease(options = {}) {
     archiveSha256,
     resolveKey,
     search,
+    fuzzySearch,
     lookup,
     prerequisites,
     successors,

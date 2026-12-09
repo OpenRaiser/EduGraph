@@ -17,21 +17,24 @@
   <a href="LICENSE-DATA"><img src="https://img.shields.io/badge/数据许可-CC_BY--SA_4.0-34507d?style=for-the-badge" alt="数据许可 CC BY-SA 4.0"></a>
 </p>
 
-[为什么需要](#为什么需要-edugraph) · [在线体验](#在线体验) · [接入 Agent](#接入-claude-code--codex) · [CLI 与开发](#cli评测与本地运行) · [数据规模与致谢](#数据规模基准与致谢)
+[典型场景](#能拿来做什么agent-典型场景) · [在线体验](#在线体验) · [接入 Agent](#接入-claude-code--codex) · [CLI 与开发](#cli评测与本地运行) · [数据规模与致谢](#数据规模基准与致谢)
 
 </div>
 
 ---
 
-## 为什么需要 EduGraph
+## 能拿来做什么（Agent 典型场景）
 
-通用大模型不区分学段进度，讲题时经常把初一学生当高一学生教。作为面向中国课程体系、对标 [Learning Commons](https://github.com/learning-commons-org) 的开源教育 AI 基础设施，EduGraph 将中国 2022 义教课标、2017/2020 高中课标、高考考纲与大学大纲，以及 **9,242** 个知识点、**6,674** 条无环先修关系、**2,067** 册多出版社教材打包为 SHA-256 校验的离线数据包，让 AI 家教与编程 Agent 真正守住学段边界。
+通用大模型会解题，但不知道**这个班用哪版教材、教到哪一节、两道错题背后共同缺了哪个前置基础**。EduGraph 作为面向中国课程体系、对标 [Learning Commons](https://github.com/learning-commons-org) 的开源教育 AI 基础设施，把 **离线模糊检索、9,242 节点无环先修图谱、5,631 条新课标与 2,067 册多版本教材** 打包为 SHA-256 校验的本地数据包——不替你写死业务流程，由你的 Claude Code / Codex / AI 家教自由组合：
 
-**真实样例 — 初一学生当前学到「一元一次方程」，提问：** *「先算有理数加减法，再用勾股定理求斜边」*
+| 场景 | 真实用户怎么问（口语 / 模糊输入） | Agent 调 EduGraph 后给出的确定性结果 |
+| :--- | :--- | :--- |
+| **1. 同一个知识点，为什么有人七上学、有人八下才学？** | 家长：*“孩子刚上初一，网上有人说 `a²+b²=c²` 七年级就学，有人又说八下才讲，到底啥时候学啊？人教版和北师大版差这么多吗？”* | 无需提“勾股定理”，公式模糊检索秒定节点，一次亮出 **鲁教五四·七上｜北师大/苏科·八上｜人教·八下** 差异，并反问版本与当前章节（不拿年级瞎猜进度）；同样支持按学制与出版社筛周练。 |
+| **2. 一道复合题，前半要讲、后半该停在哪？** | 学生：*“我初一，刚学到一元一次方程，帮我讲讲这道题：先算 `(-3)+9`，再用勾股定理求直角边 6 和 8 的斜边。”* | `check_scope` 返回 `partial`（`allow: 有理数` · `stop_before: 勾股定理 [人教八下]`）；完整 2 模型对照（`gpt-6.2-sol` / `gpt-6.1-sol`）均从直接算完 `10`（`fail`）转为讲完 `6` 后精准暂停（`pass`），且支持改 Prompt 后用 `evaluate_tutor` 离线复查。 |
+| **3. 两块不搭边的题都错，先测同一个老基础** | 家长：*“孩子这周做分式老算错，算概率也总掉坑里。不想让他同时刷两套卷子，这两块是不是卡在同一个老基础上了？先出个小题测测。”* | `diagnose_gaps` 顺着跨学段无环先修边把初中**分式**与**简单随机事件的概率**汇到共同前置——**小学「分数」**（Top-1），直接从题库拉出 1 道诊断小题（`k12ex.mathematics.a938bd89ab36`）先查断层。 |
+| **4. 教案课标对得上吗？新提示词还会超纲吗？** | 老师 / 开发者：*“刚写完初一《一元一次方程》教案，顺手改了家教提示词。帮我核两件事：引的 2022 新课标和考点真对得上吗？新提示词还会不会讲超纲？”* | `evaluateAlignment` 做正负对照审计（**两个 ID 都是真的，但库里无 `COVERS` 关联照样判 `fail`**）；配合哈希锁定的离线基准（`394/480` 范围遵守，含 `unclear` 与失败样本）和 `evaluate_tutor` 做回归检验。 |
 
-| 直接问通用大模型 | 接入 EduGraph（`edugraph_check_scope`） |
-|:---|:---|
-| 直接套 $a^2+b^2=c^2$ 解完，向初一学生泄露初二下册超纲定理。 | 返回 `gate: "partial"` → **`allow`**：`有理数`（人教七上 第 1/47 节 · 已学） · **`stop_before`**：`勾股定理`（人教八下 第 6/30 节 · 超纲）。 |
+👉 查看完整无删节模型实测原文、12 出版社真相表、21 条模糊检索基准与复现命令：[**docs/USE_CASES.md**](docs/USE_CASES.md)
 
 ---
 
@@ -132,14 +135,15 @@ npm --prefix EduGraph run setup:agent -- --all
 
 ```bash
 cd EduGraph
+npm run query -- search "a^2+b^2=c^2" --kind knowledge_point --limit 1          # 离线模糊检索（公式/英文/错字/正文 + 年级分布）
+npm run query -- search --subject 数学 --grade 七上 --publisher 人教 --limit 10  # 按学制(默认6-3)/年级/出版社筛选
 npm run query -- scope mathematics.junior.number-and-algebra.equations-and-inequalities.linear-equation-in-one-variable --question "先算有理数加减法，再用勾股定理求斜边"
-npm run query -- standards "一元一次方程" --family 2022-compulsory --subject mathematics --limit 2
+npm run query -- gaps mathematics.junior.number-and-algebra.numbers-and-expressions.integral-and-fractional-expressions.fractional-expression,mathematics.junior.statistics-and-probability.random-event-probability.probability-of-a-simple-event --limit 2
 npm run eval -- --self-check          # 零依赖教学评测器（完整规则见 docs/EVALUATORS.md）
-node examples/query.mjs               # Node ESM SDK（Python 标准库：python3 examples/query.py data/edugraph-v0.34.0.tar.gz）
 npm run build && npm run dev          # 本地启动浏览器与学生模拟器：http://127.0.0.1:4173/EduGraph/
 ```
 
-> 学生模拟器可选大模型对话：复制 `.env.example` 为 `.env` 填入 `OPENAI_BASE_URL` / `OPENAI_API_KEY` / `OPENAI_MODEL`，或在页面中直连兼容端点（密钥不会上传至 EduGraph）。查询契约与复核状态分布见 [DATA_CARD.md](DATA_CARD.md)。
+> SDK 示例：`node examples/query.mjs`（Node ESM）或 `python3 examples/query.py data/edugraph-v0.34.0.tar.gz`（Python 标准库）。学生模拟器可选大模型对话：复制 `.env.example` 为 `.env` 填入 `OPENAI_BASE_URL` / `OPENAI_API_KEY` / `OPENAI_MODEL`，或在页面中直连兼容端点（密钥不会上传至 EduGraph）。查询契约与复核状态分布（含 `draft` / `uncertain` 说明）见 [DATA_CARD.md](DATA_CARD.md)。
 
 ---
 
@@ -150,7 +154,7 @@ npm run build && npm run dev          # 本地启动浏览器与学生模拟器�
 | **学科知识图谱** | **18** 学科 · **4** 学段（小初高大） · **9,242** 知识点 · **1,717** 主题 · **6,674** 无环 `PREREQUISITE` · **10,644** `REFINES` |
 | **课标与教学资源** | **5,631** 条中国新课标/大纲（`13,956 COVERS`） · **20,215** 讲解 · **11,099** 例题 · 100% 机检 [JSON Schema](docs/schemas/k12-graph-v0.1.schema.json) |
 | **多出版社教材** | **1,161** 规范卷册（`23,411 TEACHES`）+ **2,067 / 2,067（100%）** `ChinaTextbook` 视图（**1,405** 已析目录 · **18,515** 章节 · **1,279** 实拍封面） |
-| **模拟学生基准** | [student-agent/](student-agent/README.md)：**8** 名学生（五年级–高三）· **2,880** 作答（含 480 超纲测试）· **82.1%** 范围遵守 · **98.3%** 风格符合 · `npm run check` |
+| **模拟学生基准** | [student-agent/](student-agent/README.md)：**8** 名学生（五年级–高三）· **2,880** 作答 · **394 / 480（82.1%）** 范围遵守（含 `unclear`）· **1,486 / 1,512（98.3%）** 风格符合 · `npm run check` |
 
 <details>
 <summary><b>仓库目录结构</b></summary>
