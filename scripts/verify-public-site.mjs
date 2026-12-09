@@ -22,6 +22,12 @@ export function verifyReleaseArchive(archive,version='0.24.0'){
     if(!raw.endsWith('/')&&!/\.jsonl?$/.test(name))throw new Error(`Unexpected file type in public archive: ${raw}`);
   }
   if(!listing.includes('LICENSE-DATA')||!listing.includes('DATA_CARD.md'))throw new Error('Public data archive is missing its license or data card.');
+  for(const required of [`${root}/manifest.json`,`${root}/standards/nodes.jsonl`,`${root}/standards-alignment/covers.jsonl`]){
+    if(!listing.includes(required))throw new Error('Public data archive is missing required file: '+required);
+  }
+  if(!listing.some(entry=>entry.startsWith(`${root}/knowledge-points/`)&&entry.endsWith('/nodes.jsonl')))throw new Error('Public data archive is missing knowledge-points partitions.');
+  if(!listing.some(entry=>entry.startsWith(`${root}/keypoints/`)&&entry.endsWith('/keypoints.jsonl')))throw new Error('Public data archive is missing keypoints partitions.');
+  if(!listing.some(entry=>entry.startsWith(`${root}/exercises/`)&&entry.endsWith('/exercises.jsonl')))throw new Error('Public data archive is missing exercises partitions.');
   for(const file of viewFiles)if(!listing.includes(`${views}/${file}`))throw new Error('Source-view release file missing: '+file);
   return listing.length;
 }
@@ -75,7 +81,21 @@ export async function verifyPublicSite(root=fileURLToPath(new URL('../dist/',imp
   }
   verifyCatalogLabels(JSON.parse(await readFile(path.join(root,'assets/catalog-labels.json'),'utf8')),chapterIds);
   const files=await listFiles(root);verifyArtifactPaths(files,allowed);
-  const archiveEntries=verifyReleaseArchive(path.join(root,`downloads/edugraph-v${manifest.version}.tar.gz`),manifest.version);
+  const expectedRel=`downloads/edugraph-v${manifest.version}.tar.gz`;
+  const archivePath=path.join(root,expectedRel);
+  const archiveEntries=verifyReleaseArchive(archivePath,manifest.version);
+  const downloadMeta=JSON.parse(await readFile(path.join(root,'data/download.json'),'utf8'));
+  const shaLine=(await readFile(`${archivePath}.sha256`,'utf8')).trim().split(/\s+/)[0];
+  const archiveBuf=await readFile(archivePath);
+  const actualSha=createHash('sha256').update(archiveBuf).digest('hex');
+  if(downloadMeta.file!==expectedRel||downloadMeta.bytes!==archiveBuf.length||actualSha!==shaLine||actualSha!==downloadMeta.sha256){
+    throw new Error('Published release archive descriptor or checksum mismatch');
+  }
+  const repoPinnedPath=fileURLToPath(new URL(`../data/edugraph-v${manifest.version}.tar.gz.sha256`,import.meta.url));
+  const pinnedSha=(await readFile(repoPinnedPath,'utf8')).trim().split(/\s+/)[0];
+  if(!/^[0-9a-f]{64}$/.test(pinnedSha)||actualSha!==pinnedSha){
+    throw new Error('Published release archive differs from Git-pinned SHA-256');
+  }
   return{ok:true,files:files.length,coverImages:Object.keys(catalog.covers).length,archiveEntries,version:manifest.version,scope:'Public explorer, attributed cover previews, approved figures, and public education data only'};
 }
 if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url))console.log(JSON.stringify(await verifyPublicSite(),null,2));

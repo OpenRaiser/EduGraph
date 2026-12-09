@@ -155,6 +155,11 @@ test('All browser resource shards preserve complete public counts and valid join
   }
   assert.equal(unique.exercises.size,manifest.counts.exercises);assert.equal(unique.keypoints.size,manifest.counts.keypoints);assert.equal(unique.textbooks.size,manifest.counts.textbooks);assert.equal(unique.chapters.size,manifest.counts.textbook_chapters);assert.equal(teaches,manifest.counts.teaches_edges);assert.equal(covers,manifest.counts.covers_edges);
 });
-test('Complete downloadable release has a verified SHA-256 digest',async()=>{
-  const download=await read('data/download.json');const buffer=await readFile(new URL('../dist/'+download.file,import.meta.url));assert.equal(buffer.length,download.bytes);assert.equal(createHash('sha256').update(buffer).digest('hex'),download.sha256);
+test('Complete downloadable release has a verified SHA-256 digest matching the Git-pinned archive',async()=>{
+  const download=await read('data/download.json');
+  const pinnedSha=(await readFile(new URL(`../data/edugraph-v${manifest.version}.tar.gz.sha256`,import.meta.url),'utf8')).trim().split(/\s+/)[0];
+  const buffer=await readFile(new URL('../dist/'+download.file,import.meta.url));
+  assert.equal(buffer.length,download.bytes);
+  assert.equal(download.sha256,pinnedSha);
+  assert.equal(createHash('sha256').update(buffer).digest('hex'),pinnedSha);
 });
