@@ -63,6 +63,14 @@ Each `.jsonl` file contains one UTF-8 JSON record per nonempty line:
 - **Relations**: `REFINES` (child → parent Topic or parent Concept; 100 edges refine a Concept), `PREREQUISITE` (prerequisite → successor Concept, acyclic across stages), `COVERS` (StandardItem → Concept), `TEACHES` (TextbookChapter → Concept). Textbook teaching order and graph prerequisites are kept distinct.
 - **Gap diagnosis caveat**: Graph-based gap analysis (`diagnoseGaps`) ranks candidate prerequisite weaknesses from graph topology—it is a hypothesis ranking, not a psychometrically calibrated assessment.
 
+## Programmatic query contract
+
+The zero-dependency CLI (`npm run query`) and `openRelease()` SDK ([scripts/edugraph.mjs](https://github.com/OpenRaiser/EduGraph/blob/main/scripts/edugraph.mjs)) verify the pinned release archive SHA-256 before loading:
+
+- **Release identity**: Every CLI output and query result includes `version`, `schema_version`, and `archive_sha256` (the JS handle object exposes `version`, `schemaVersion`, and `archiveSha256`).
+- **Key & provenance fields**: Concept and edge queries return durable `ConceptKey` IDs, `review_status`, and multi-hop alias/split-tombstone resolution.
+- **Evidence & uncertainty placement**: `evidence_type` labels each prerequisite/path/resource item as well as the `gaps` ranking response. Inside `resources`, `review_meta` appears on `keypoints`, `exercises`, `textbooks`, and `source_catalogs`, while the orthogonal `uncertain` flag appears on `textbooks` and `source_catalogs`.
+
 ## License and attribution
 
 - Structured public data: **Creative Commons Attribution-ShareAlike 4.0 International** ([LICENSE-DATA](https://github.com/OpenRaiser/EduGraph/blob/main/LICENSE-DATA)).
