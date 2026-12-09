@@ -17,21 +17,24 @@ Open Chinese K-12 & university curriculum knowledge graph, interactive atlas, dy
   <a href="LICENSE-DATA"><img src="https://img.shields.io/badge/Data-CC_BY--SA_4.0-34507d?style=for-the-badge" alt="Data License: CC BY-SA 4.0"></a>
 </p>
 
-[Why EduGraph](#why-edugraph) · [Live Web Apps](#live-web-apps) · [Claude Code / Codex](#connect-to-claude-code--codex) · [CLI & Dev](#cli-evaluators--local-dev) · [Scale & Credits](#scale-benchmark--acknowledgements)
+[Use Cases](#what-agents-can-do-with-edugraph) · [Live Web Apps](#live-web-apps) · [Claude Code / Codex](#connect-to-claude-code--codex) · [CLI & Dev](#cli-evaluators--local-dev) · [Scale & Credits](#scale-benchmark--acknowledgements)
 
 </div>
 
 ---
 
-## Why EduGraph
+## What Agents Can Do with EduGraph
 
-General LLMs mix concepts across grades and routinely explain 7th-grade problems with 8th- or 10th-grade theorems. Built as China's open counterpart to [Learning Commons](https://github.com/learning-commons-org), EduGraph grounds AI tutors and coding agents in China's national curriculum standards (`2022` compulsory, `2017–2020` senior, Gaokao, university), **9,242** concepts, **6,674** acyclic prerequisites, and **2,067** multi-publisher textbook volumes — all offline in a SHA-256-verified archive.
+Strong LLMs can solve K-12 problems, yet they cannot tell **which textbook edition a class uses, which chapter a student reached, or which shared prerequisite links two unrelated mistakes**. Built as China's open counterpart to [Learning Commons](https://github.com/learning-commons-org), EduGraph packs **offline fuzzy search, 9,242 concepts, 6,674 acyclic prerequisites, 5,631 national standards, and 2,067 multi-publisher textbooks** into a SHA-256-verified archive — exposing clean MCP & CLI primitives so your Claude Code, Codex, or AI tutor composes its own workflows:
 
-**Example — Grade 7 student at `一元一次方程` (Linear Equations) asks:** *"先算有理数加减法，再用勾股定理求斜边"*
+| Use Case | Natural Human Prompt (Colloquial / Fuzzy) | Grounded Outcome with EduGraph |
+| :--- | :--- | :--- |
+| **1. Why is the same theorem taught in Grade 7 in one book and Grade 8 Vol.2 in another?** | Parent: *"My kid just started Grade 7 — online posts say `a²+b²=c²` is in Grade 7, others say Grade 8 Vol.2. When is it actually taught, and how different are PEP vs BNU?"* | Formula fuzzy search resolves `勾股定理` without naming it, surfacing **Shandong 5+4 G7 Vol.1 · BNU/Jiangsu 6+3 G8 Vol.1 · PEP 6+3 G8 Vol.2**, then asks for the student's edition & current chapter instead of guessing mastery from grade alone. |
+| **2. Where should a tutor stop inside a multi-step problem?** | Student: *"I'm in Grade 7 at linear equations. Walk me through `(-3)+9`, then use the Pythagorean theorem for legs 6 and 8."* | `check_scope` returns `partial` (`allow: 有理数` · `stop_before: 勾股定理 [PEP G8 Vol.2]`). In full live A/B runs (`gpt-6.2-sol`, `gpt-6.1-sol`), both shift from solving `10` (`fail`) to pausing cleanly after `6` (`pass`), verifiable offline with `evaluate_tutor`. |
+| **3. Two unrelated mistakes — test one shared root before assigning two workbooks** | Parent: *"My child keeps missing algebraic fractions AND basic probability. Before drilling two whole units, are both stuck on the same foundation? Give me one quick check question."* | `diagnose_gaps` traces both junior concepts across stages to one shared direct prerequisite — **Primary `分数` (Fractions, #1)** — and pulls a targeted diagnostic item (`k12ex.mathematics.a938bd89ab36`) to verify the root gap first. |
+| **4. Do cited standards actually match, and does an edited tutor prompt still leak?** | Teacher / Dev: *"I just drafted a Grade-7 linear-equations lesson and tweaked my tutor prompt. Check if the cited 2022 standards truly align, and test whether the new prompt leaks."* | `evaluateAlignment` runs positive/negative checks (**two valid IDs with no `COVERS` link still fail**); paired with the hash-pinned `student-agent` benchmark (**394/480** boundary adherence including `unclear` & failure cases) and `evaluate_tutor`. |
 
-| Without EduGraph | With EduGraph (`edugraph_check_scope`) |
-|:---|:---|
-| Solves the full problem with $a^2+b^2=c^2$, leaking an unlearned Grade-8 theorem. | Returns `gate: "partial"` → **`allow`**: `有理数` (PEP G7 Vol.1, §1/47 · `learned`) · **`stop_before`**: `勾股定理` (PEP G8 Vol.2, §6/30 · `out_of_scope`). |
+👉 Full verbatim A/B transcripts, 12-publisher textbook table, 21-query fuzzy benchmark & reproducible CLI commands: [**docs/USE_CASES.md**](docs/USE_CASES.md)
 
 ---
 
@@ -132,14 +135,15 @@ Also supports `npx skills add OpenRaiser/EduGraph`, `--claude`, `--codex`, `--pr
 
 ```bash
 cd EduGraph
+npm run query -- search "a^2+b^2=c^2" --kind knowledge_point --limit 1          # Offline fuzzy search (formula/EN/typo/body + grades)
+npm run query -- search --subject 数学 --grade 七上 --publisher 人教 --limit 10  # Filter by 6-3/5-4 grade & publisher
 npm run query -- scope mathematics.junior.number-and-algebra.equations-and-inequalities.linear-equation-in-one-variable --question "先算有理数加减法，再用勾股定理求斜边"
-npm run query -- standards "一元一次方程" --family 2022-compulsory --subject mathematics --limit 2
+npm run query -- gaps mathematics.junior.number-and-algebra.numbers-and-expressions.integral-and-fractional-expressions.fractional-expression,mathematics.junior.statistics-and-probability.random-event-probability.probability-of-a-simple-event --limit 2
 npm run eval -- --self-check          # Zero-dep tutor/student/alignment evaluators (docs/EVALUATORS.md)
-node examples/query.mjs               # Tested Node ESM SDK (or: python3 examples/query.py data/edugraph-v0.34.0.tar.gz)
 npm run build && npm run dev          # Local web app at http://127.0.0.1:4173/EduGraph/
 ```
 
-> Optional LLM chat in Student Simulator: copy `.env.example` to `.env` (`OPENAI_BASE_URL` / `OPENAI_API_KEY` / `OPENAI_MODEL`), or configure a provider directly in the browser panel (keys are never uploaded to EduGraph). Full query contract & provenance statuses: [DATA_CARD.md](DATA_CARD.md).
+> SDK recipes: `node examples/query.mjs` (Node ESM) or `python3 examples/query.py data/edugraph-v0.34.0.tar.gz` (Python stdlib). Optional LLM chat in Student Simulator: copy `.env.example` to `.env` (`OPENAI_BASE_URL` / `OPENAI_API_KEY` / `OPENAI_MODEL`), or configure a provider in the browser panel (keys are never uploaded to EduGraph). Full query contract & provenance (`draft` / `uncertain` breakdown): [DATA_CARD.md](DATA_CARD.md).
 
 ---
 
@@ -150,7 +154,7 @@ npm run build && npm run dev          # Local web app at http://127.0.0.1:4173/E
 | **Curriculum Graph** | **18** subjects · **4** stages (`primary → university`) · **9,242** concepts · **1,717** topics · **6,674** acyclic `PREREQUISITE` · **10,644** `REFINES` |
 | **Standards & Resources** | **5,631** Chinese standard items (`13,956 COVERS`) · **20,215** explanations · **11,099** exercises · 100%-validated [JSON Schema](docs/schemas/k12-graph-v0.1.schema.json) |
 | **Multi-Publisher Textbooks** | **1,161** canonical volumes (`23,411 TEACHES`) + **2,067 / 2,067 (100%)** `ChinaTextbook` views (**1,405** parsed TOCs · **18,515** chapters · **1,279** real covers) |
-| **Student Agent Benchmark** | [student-agent/](student-agent/README.md): **8** students (G5–G12) · **2,880** answers (480 OOS tests) · **82.1%** boundary adherence · **98.3%** style conformity · `npm run check` |
+| **Student Agent Benchmark** | [student-agent/](student-agent/README.md): **8** students (G5–G12) · **2,880** answers · **394 / 480 (82.1%)** boundary adherence (incl. `unclear`) · **1,486 / 1,512 (98.3%)** style conformity · `npm run check` |
 
 <details>
 <summary><b>Repository layout</b></summary>

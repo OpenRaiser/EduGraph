@@ -149,17 +149,19 @@ function isValidRequestId(msg) {
 const TOOLS = [
   {
     name: 'edugraph_search',
-    description: 'Search verified K-12 & university curriculum concepts and topics across 18 subjects and 4 stages. Use this first to resolve natural-language names to durable ConceptKey IDs.',
+    description: 'Fuzzy-search verified K-12 & university concepts across 18 subjects and 4 stages. Matches Chinese/English terms, formulas (e.g. a^2+b^2=c^2, F=ma), typos, numeral variants, and keypoint explanations, with optional grade/publisher/school-system filters and compact multi-publisher grade summaries.',
     inputSchema: {
       type: 'object',
       properties: {
-        query: { type: 'string', description: 'Search keywords in Chinese or English (e.g. "分数", "一元一次方程", "attributive clause").' },
-        subject: { type: 'string', description: 'Optional subject slug filter (e.g. "mathematics", "chinese", "english", "physics").' },
-        stage: { type: 'string', enum: ['primary', 'junior', 'senior', 'university'], description: 'Optional education stage filter.' },
+        query: { type: 'string', description: 'Optional natural-language query, formula, alias, English term, or typo (e.g. "勾股定理", "a^2+b^2=c^2", "直角三角形斜边", "pythagorean theorem"). May be empty when filtering by grade/publisher/subject.' },
+        subject: { type: 'string', description: 'Optional subject slug or Chinese name (e.g. "mathematics" or "数学", "physics" or "物理").' },
+        stage: { type: 'string', description: 'Optional stage slug or Chinese label ("primary"/"小学", "junior"/"初中", "senior"/"高中", "university"/"大学").' },
         kind: { type: 'string', enum: ['knowledge_point', 'topic'], description: 'Optional node kind filter.' },
+        grade: { type: 'string', description: 'Optional grade filter expression (e.g. "初一", "七上", "7", "<=7", ">7", "1-6", "高一").' },
+        publisher: { type: 'string', description: 'Optional publisher substring filter (e.g. "人教", "北师大", "苏科").' },
+        school_system: { type: 'string', enum: ['6-3', '5-4'], description: 'Optional Chinese school system for textbook grade placements (default "6-3"; use "5-4" for Shanghai/Shandong 5+4 editions).' },
         limit: { type: 'integer', minimum: 1, maximum: 50, description: 'Maximum results to return (default 10).' },
       },
-      required: ['query'],
     },
   },
   {
@@ -411,13 +413,22 @@ export function createMcpHandler(options = {}) {
     const eg = await getRelease();
 
     if (name === 'edugraph_search') {
-      if (typeof args.query !== 'string' || !args.query.trim()) {
-        return { isError: true, data: { error: 'Parameter "query" must be a non-empty string.' } };
+      const q = args.query === undefined ? '' : (typeof args.query === 'string' ? args.query.trim() : null);
+      if (q === null) {
+        return { isError: true, data: { error: 'Parameter "query" must be a string.' } };
       }
-      const data = eg.search(args.query.trim(), {
+      const hasFilter = [args.subject, args.stage, args.kind, args.grade, args.publisher]
+        .some(v => typeof v === 'string' && v.trim().length > 0);
+      if (!q && !hasFilter) {
+        return { isError: true, data: { error: 'Provide a non-empty "query" or at least one filter (subject, stage, kind, grade, publisher).' } };
+      }
+      const data = await eg.fuzzySearch(q, {
         subject: typeof args.subject === 'string' ? args.subject : undefined,
         stage: typeof args.stage === 'string' ? args.stage : undefined,
         kind: typeof args.kind === 'string' ? args.kind : undefined,
+        grade: typeof args.grade === 'string' ? args.grade : undefined,
+        publisher: typeof args.publisher === 'string' ? args.publisher : undefined,
+        schoolSystem: typeof args.school_system === 'string' ? args.school_system : undefined,
         limit: Math.min(50, Math.max(1, Number(args.limit) || 10)),
       });
       return { isError: false, data };

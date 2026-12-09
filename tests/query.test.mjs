@@ -181,3 +181,35 @@ test('Zero-dependency CLI, Node example, Python stdlib recipe, and CITATION.cff 
   assert.match(cff, /^date-released: "\d{4}-\d{2}-\d{2}"$/m);
   assert.ok(cff.includes(pinnedSha));
 });
+
+test('fuzzySearch supports formulas, English slugs, typos, keypoint body, and 6-3 vs 5-4 grade filters', async () => {
+  const root = path.resolve(fileURLToPath(new URL('../', import.meta.url)));
+  const eg = await openRelease({ root });
+
+  const pythFormula = await eg.fuzzySearch('a^2+b^2=c^2', { kind: 'knowledge_point', limit: 3 });
+  assert.equal(pythFormula.results[0]?.name, '勾股定理');
+  assert.equal(pythFormula.results[0]?.grade_summary?.system, '6-3');
+  assert.equal(pythFormula.results[0]?.grade_summary?.min_grade, 8);
+  assert.ok(pythFormula.results[0]?.matched_snippet?.includes('a²'));
+
+  const pyth54 = await eg.fuzzySearch('a^2+b^2=c^2', { kind: 'knowledge_point', schoolSystem: '5-4', limit: 1 });
+  assert.equal(pyth54.results[0]?.grade_summary?.system, '5-4');
+  assert.equal(pyth54.results[0]?.grade_summary?.min_grade, 7);
+
+  assert.equal((await eg.fuzzySearch('F=ma', { kind: 'knowledge_point', limit: 3 })).results[0]?.name, '牛顿运动定律');
+  assert.equal((await eg.fuzzySearch('pythagorean theorem', { kind: 'knowledge_point', limit: 3 })).results[0]?.name, '勾股定理');
+  assert.equal((await eg.fuzzySearch('2元1次方程', { kind: 'knowledge_point', limit: 3 })).results[0]?.name, '二元一次方程组');
+  assert.equal((await eg.fuzzySearch('购股定理', { kind: 'knowledge_point', limit: 3 })).results[0]?.name, '勾股定理');
+  assert.equal((await eg.fuzzySearch('求根公式', { kind: 'knowledge_point', limit: 3 })).results[0]?.name, '一元二次方程');
+  assert.equal((await eg.fuzzySearch('zxqjv_blarg_999', { kind: 'knowledge_point', limit: 3 })).results.length, 0);
+
+  // Empty query with grade/publisher filter lists matching curriculum nodes cleanly
+  const pepG7Vol1 = await eg.fuzzySearch('', { subject: '数学', grade: '七上', publisher: '人教', limit: 50 });
+  assert.ok(pepG7Vol1.total >= 20);
+  assert.ok(pepG7Vol1.results.some(r => r.name === '一元一次方程'));
+  assert.ok(!pepG7Vol1.results.some(r => r.name === '勾股定理'));
+
+  const badGrade = await eg.fuzzySearch('', { subject: '数学', grade: '不存在的年级' });
+  assert.equal(badGrade.total, 0);
+  assert.ok(badGrade.warnings?.some(w => w.code === 'invalid_grade_filter'));
+});

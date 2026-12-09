@@ -164,7 +164,7 @@ test('MCP stdio server completes handshake, lists 9 tools & 2 resources, and exe
       'edugraph_evaluate_tutor',
     ]);
 
-    // 1. edugraph_search
+    // 1. edugraph_search (exact + fuzzy formula + grade/publisher filter + empty guard)
     const searchRes = await client.request('tools/call', {
       name: 'edugraph_search',
       arguments: { query: '分数', subject: 'mathematics', stage: 'primary', limit: 3 },
@@ -173,6 +173,29 @@ test('MCP stdio server completes handshake, lists 9 tools & 2 resources, and exe
     const searchJson = JSON.parse(searchRes.result.content[0].text);
     assert.ok(searchJson.results.some(r => r.key === FRAC_KEY));
     assert.match(searchJson.archive_sha256, /^[0-9a-f]{64}$/);
+
+    const fuzzyRes = await client.request('tools/call', {
+      name: 'edugraph_search',
+      arguments: { query: 'a^2+b^2=c^2', kind: 'knowledge_point', limit: 3 },
+    });
+    assert.equal(fuzzyRes.result.isError, undefined);
+    const fuzzyJson = JSON.parse(fuzzyRes.result.content[0].text);
+    assert.equal(fuzzyJson.results[0]?.name, '勾股定理');
+    assert.equal(fuzzyJson.results[0]?.grade_summary?.min_grade, 8);
+
+    const gradeFilterRes = await client.request('tools/call', {
+      name: 'edugraph_search',
+      arguments: { subject: '数学', grade: '初一', publisher: '人教', school_system: '6-3', limit: 10 },
+    });
+    assert.equal(gradeFilterRes.result.isError, undefined);
+    const gradeFilterJson = JSON.parse(gradeFilterRes.result.content[0].text);
+    assert.ok(gradeFilterJson.total >= 20);
+
+    const emptySearchRes = await client.request('tools/call', {
+      name: 'edugraph_search',
+      arguments: {},
+    });
+    assert.equal(emptySearchRes.result.isError, true);
 
     // 2. edugraph_check_scope: learned, out_of_scope, partial compound, and invalid key suggestions
     const learnedRes = await client.request('tools/call', {
