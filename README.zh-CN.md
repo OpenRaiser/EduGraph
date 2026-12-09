@@ -30,7 +30,7 @@
 **环境要求**：Node.js `≥ 20.11` 与 `tar` —— **无需 `npm install`、零外部 npm 依赖、无需 API Key 即可完整体验。**
 
 ### 1. 一键在线体验
-- 打开 [**分数**](https://openraiser.github.io/EduGraph/#/concept/mathematics.primary.number-and-algebra.number-and-operations.decimals-and-fractions.fractions)：查看先修/后继知识图谱、讲解、例题、课标与 20 册多版本教材编排。
+- 打开 [**知识图谱浏览器**](https://openraiser.github.io/EduGraph/)：浏览全部 18 学科知识图谱（也可直接点开示范知识点 [**小学数学 · 分数**](https://openraiser.github.io/EduGraph/#/concept/mathematics.primary.number-and-algebra.number-and-operations.decimals-and-fractions.fractions)，一眼查看先修/后继图谱、讲解、例题、课标与 20 册多版本教材编排）。
 - 打开 [**动态学生模拟器**](https://openraiser.github.io/EduGraph/student-demo.html)：切换或自定义学生画像，查看 18 学科知识掌握图谱与全学科总览，任意提问实时检验超纲边界。
 
 ### 2. 一行命令直接查数据（无需构建网页）
@@ -119,7 +119,7 @@ npm run build && npm run dev
 
 | 入口 | 体验内容 |
 |:---|:---|
-| [**分数** →](https://openraiser.github.io/EduGraph/#/concept/mathematics.primary.number-and-algebra.number-and-operations.decimals-and-fractions.fractions) | 查看先修/后继知识图谱、讲解、例题、课标与 20 册多版本教材章节编排。 |
+| [**小学数学 · 分数** →](https://openraiser.github.io/EduGraph/#/concept/mathematics.primary.number-and-algebra.number-and-operations.decimals-and-fractions.fractions) | 查看先修/后继知识图谱、讲解、例题、课标与 20 册多版本教材章节编排。 |
 | [**小数与分数的互化** →](https://openraiser.github.io/EduGraph/#/concept/mathematics.primary.number-and-algebra.number-and-operations.decimals-and-fractions.decimal-fraction-conversion) | 探索双向先修关系并打开按先修依赖排序的学习路径。 |
 | [**第二重要极限** →](https://openraiser.github.io/EduGraph/#/concept/mathematics.senior.mathematical-analysis.limits-and-continuity-of-functions.fundamental-exponential-limit) | 查看高中微积分前置依赖以及例题与解析中的离线公式排版。 |
 | [**曲率（大学高数）** →](https://openraiser.github.io/EduGraph/#/concept/mathematics.university.advanced-mathematics.mean-value-theorems-and-derivative-applications.curvature) | 探索跨学段先修关系与大学高等数学教学大纲。 |
