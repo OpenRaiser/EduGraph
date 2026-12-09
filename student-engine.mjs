@@ -227,15 +227,31 @@ export function isWordBoundaryAsciiAlias(rawNorm, hit) {
   return !/[a-z0-9]/i.test(prev) && !/[a-z0-9]/i.test(next);
 }
 
-export function splitCompoundSteps(text) {
+export function splitCompoundStepsDetailed(text) {
   const raw = String(text ?? '').trim();
-  if (!raw) return [];
-  const stepParts = raw
+  if (!raw) return { steps: [], totalRaw: 0, dropped: 0 };
+  const rawParts = raw
     .split(/(?:[。？！?!；;\n]+|[，,]\s*(?=(?:再|并|然后|接着|以及|还要|最后|同时|顺便))|\s*(?:以及|并且)\s*)/)
-    .map(s => s.replace(/^(?:先用|先算|先求|先解|先|再用|再算|再求|再解|再|并用|并求|然后|接着|最后|同时|顺便|还要)+/, '').trim())
-    .filter(s => s.length >= 2);
-  if (stepParts.length <= 1) return [raw];
-  return stepParts.slice(0, 4);
+    .map(s => s.trim())
+    .filter(Boolean);
+  const cleanedParts = rawParts.map(s => {
+    const stripped = s.replace(/^(?:先用|先算|先求|先解|先做|先|再用|再算|再求|再解|再做|再|并用|并求|然后|接着|最后|同时|顺便|还要)+/, '').trim();
+    if (stripped.length >= 2) return stripped;
+    const soft = s.replace(/^(?:先|再|并|然后|接着|最后|同时|顺便|还要)+/, '').trim();
+    return soft.length >= 2 ? soft : s;
+  });
+  const stepParts = cleanedParts.filter(s => s.length >= 2);
+  const droppedShort = cleanedParts.length - stepParts.length;
+  if (stepParts.length <= 1 && droppedShort === 0) return { steps: [raw], totalRaw: 1, dropped: 0 };
+  return {
+    steps: stepParts.slice(0, 4),
+    totalRaw: rawParts.length,
+    dropped: droppedShort + Math.max(0, stepParts.length - 4)
+  };
+}
+
+export function splitCompoundSteps(text) {
+  return splitCompoundStepsDetailed(text).steps;
 }
 
 export function smartRetrieve(model, query, deps, options = {}) {
@@ -429,6 +445,8 @@ export function buildStudentSystemPrompt(ctx = {}) {
   } else if (gate === 'followup') {
     lines.push('- 状态：老师正在追问你上一道题是怎么想的，这不是新题，请接着上一轮自己的回答自然解释思路。');
     lines.push('- 保持与上一轮相同的结论与理解（除非老师刚刚给出了明确纠错提示），绝不要突然说“这样的说法我还没学过”。');
+    if (allow.length) lines.push(`- 你的解释可以围绕上一题涉及的已学内容【${allow.join('、')}】展开。`);
+    if (stopBefore.length) lines.push(`- 认知红线延续：上一题中未学过的【${stopBefore.join('、')}】仍然不能超纲解答或给出公式提示。`);
   } else {
     lines.push('- 状态：这道题指代不清或无法确认老师想考哪块内容。');
     lines.push('- 请礼貌地反问一句澄清（例如确认考的是哪一类题），不要武断说“没学过”，也不要瞎猜答案。');

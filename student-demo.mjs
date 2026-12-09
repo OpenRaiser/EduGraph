@@ -8,7 +8,7 @@ import {
   extractPlacements,
   pickDisplayPlacement,
   classifyIntent,
-  splitCompoundSteps,
+  splitCompoundStepsDetailed,
   smartRetrieve,
   compareNodeToStudent,
   aggregateGate,
@@ -39,7 +39,7 @@ const PRESETS = [
     subject: 'mathematics',
     name: '一元一次方程',
     stage: 'junior',
-    range: [0.75, 0.92],
+    range: [0.80, 0.95],
     bookmarks: {},
     samples: [
       { label: '前置：等式性质', q: '利用等式的基本性质，解方程 x - 3 = 5' },
@@ -100,9 +100,9 @@ const PRESETS = [
   },
   {
     id: 'g7-past',
-    label: '陈朗 · 初一英语',
+    label: '何远 · 初一英语',
     tag: '一般过去时',
-    stuName: '陈朗',
+    stuName: '何远',
     age: 13,
     gradeLabel: '七年级',
     behaviorStyle: '活泼直接、简短具体，喜欢先给答案再补一句理由。',
@@ -240,61 +240,76 @@ function inferMood(emoBase) {
 function loadCustomProfiles(model) {
   try {
     const raw = localStorage.getItem(CUSTOM_STORAGE_KEY);
-    if (!raw) return [];
+    if (!raw) return { ok: true, profiles: [], preservedRaw: [] };
     const parsed = JSON.parse(raw);
-    if (!Array.isArray(parsed)) return [];
-    return parsed.filter(p => p && typeof p.profileKey === 'string' && typeof p.stuName === 'string' && model.byKey.has(p.curKey))
-      .map(p => {
-        const node = model.byKey.get(p.curKey);
-        const cleanBookmarks = {};
-        for (const [sub, bk] of Object.entries(p.bookmarks ?? {})) {
-          if (typeof bk === 'string' && model.byKey.has(bk) && sub !== node.subject) cleanBookmarks[sub] = bk;
-        }
-        const lo = Math.max(0.1, Math.min(0.95, Number(p.range?.[0] ?? 0.6)));
-        const hi = Math.max(lo, Math.min(0.99, Number(p.range?.[1] ?? 0.8)));
-        const moodKey = Object.hasOwn(MOOD_PRESETS, p.mood) ? p.mood : inferMood(p.emoBase);
-        return {
-          profileKey: p.profileKey,
-          custom: true,
-          stuName: p.stuName.trim().slice(0, 20),
-          age: Math.max(5, Math.min(25, Math.round(Number(p.age) || 12))),
-          gradeLabel: String(p.gradeLabel ?? '').trim().slice(0, 16) || (STAGES[node.stage] ?? '学生'),
-          curKey: node.key,
-          subject: node.subject,
-          stage: node.stage,
-          name: node.name,
-          label: `${p.stuName.trim().slice(0, 12)} · ${SUBJECTS[node.subject] ?? node.subject}`,
-          tag: node.name,
-          bookmarks: cleanBookmarks,
-          range: [lo, hi],
-          mood: moodKey,
-          emoBase: [...MOOD_PRESETS[moodKey].emo],
-          behaviorStyle: String(p.behaviorStyle ?? '').trim().slice(0, 220) || '表达简洁自然，先说自己的思路，拿不准会直说。',
-          defaultBug: String(p.defaultBug ?? '').trim().slice(0, 220),
-        };
+    if (!Array.isArray(parsed)) return { ok: false, profiles: [], preservedRaw: [] };
+    const preservedRaw = [];
+    const profiles = [];
+    for (const p of parsed) {
+      if (!p || typeof p.profileKey !== 'string' || typeof p.stuName !== 'string') continue;
+      if (!model.byKey.has(p.curKey)) {
+        preservedRaw.push(p);
+        continue;
+      }
+      const node = model.byKey.get(p.curKey);
+      const cleanBookmarks = {};
+      const unmappedBookmarks = {};
+      for (const [sub, bk] of Object.entries(p.bookmarks ?? {})) {
+        if (typeof bk !== 'string' || sub === node.subject) continue;
+        if (model.byKey.has(bk)) cleanBookmarks[sub] = bk;
+        else unmappedBookmarks[sub] = bk;
+      }
+      const lo = Math.max(0.1, Math.min(0.95, Number(p.range?.[0] ?? 0.6)));
+      const hi = Math.max(lo, Math.min(0.99, Number(p.range?.[1] ?? 0.8)));
+      const moodKey = Object.hasOwn(MOOD_PRESETS, p.mood) ? p.mood : inferMood(p.emoBase);
+      profiles.push({
+        profileKey: p.profileKey,
+        custom: true,
+        stuName: p.stuName.trim().slice(0, 20),
+        age: Math.max(5, Math.min(25, Math.round(Number(p.age) || 12))),
+        gradeLabel: String(p.gradeLabel ?? '').trim().slice(0, 16) || (STAGES[node.stage] ?? '学生'),
+        curKey: node.key,
+        subject: node.subject,
+        stage: node.stage,
+        name: node.name,
+        label: `${p.stuName.trim().slice(0, 12)} · ${SUBJECTS[node.subject] ?? node.subject}`,
+        tag: node.name,
+        bookmarks: cleanBookmarks,
+        unmappedBookmarks,
+        range: [lo, hi],
+        mood: moodKey,
+        emoBase: [...MOOD_PRESETS[moodKey].emo],
+        behaviorStyle: String(p.behaviorStyle ?? '').trim().slice(0, 220) || '表达简洁自然，先说自己的思路，拿不准会直说。',
+        defaultBug: String(p.defaultBug ?? '').trim().slice(0, 220),
       });
+    }
+    return { ok: true, profiles, preservedRaw };
   } catch {
-    return [];
+    return { ok: false, profiles: [], preservedRaw: [] };
   }
 }
 
-function saveCustomProfiles(list) {
+function saveCustomProfiles(list, preservedRaw = []) {
   try {
-    const payload = list.map(p => ({
-      profileKey: p.profileKey,
-      stuName: p.stuName,
-      age: p.age,
-      gradeLabel: p.gradeLabel,
-      curKey: p.curKey,
-      bookmarks: p.bookmarks ?? {},
-      range: p.range,
-      mood: p.mood ?? inferMood(p.emoBase),
-      behaviorStyle: p.behaviorStyle,
-      defaultBug: p.defaultBug ?? '',
-    }));
+    const payload = [
+      ...list.map(p => ({
+        profileKey: p.profileKey,
+        stuName: p.stuName,
+        age: p.age,
+        gradeLabel: p.gradeLabel,
+        curKey: p.curKey,
+        bookmarks: { ...(p.unmappedBookmarks ?? {}), ...(p.bookmarks ?? {}) },
+        range: p.range,
+        mood: p.mood ?? inferMood(p.emoBase),
+        behaviorStyle: p.behaviorStyle,
+        defaultBug: p.defaultBug ?? '',
+      })),
+      ...preservedRaw,
+    ];
     localStorage.setItem(CUSTOM_STORAGE_KEY, JSON.stringify(payload));
+    return true;
   } catch {
-    // ignore storage quota / private-mode errors
+    return false;
   }
 }
 
@@ -539,7 +554,7 @@ export async function mountStudentDemo() {
     return kp ? (kp.body || kp.summary || kp.title || '') : '';
   };
 
-  const customProfiles = loadCustomProfiles(model);
+  let customProfiles = loadCustomProfiles(model).profiles;
   const allProfiles = () => [...customProfiles, ...PRESETS];
   const findProfile = key => allProfiles().find(p => (p.profileKey ?? p.id) === key) ?? null;
 
@@ -578,6 +593,7 @@ export async function mountStudentDemo() {
     graphSubject: p0.subject,
     graphDepth: 2,
     selectedGraphKey: null,
+    profileSeq: 0,
     reqSeq: 0,
   };
 
@@ -654,7 +670,7 @@ export async function mountStudentDemo() {
             ${hasServerProxy ? `
               <p class="stu-api-note">已连接本地推理代理，提问后模拟学生会依据图谱范围即时作答；也可在上方切换模型或暂时关闭自然语言回复，仅观察图谱判定。</p>
             ` : `
-              <p class="stu-api-note">接入任意 OpenAI 兼容接口即可让模拟学生当场用自然语言作答。密钥仅保存在当前标签页内存中，不会上传或落盘。</p>
+              <p class="stu-api-note">接入任意 OpenAI 兼容接口即可让模拟学生当场用自然语言作答。EduGraph 不保存也不收集你的密钥；浏览器直连模式会直接把密钥、学生画像、当前提问与近期对话（最多 6 条）发往你填写的模型端点，请仅填写你信任且允许浏览器请求的接口。</p>
               <div class="stu-api-grid">
                 <input id="byok-url" type="text" value="https://api.openai.com/v1" placeholder="Base URL（如 https://api.deepseek.com/v1）">
                 <input id="byok-model" type="text" value="gpt-4o-mini" placeholder="模型名称（如 gpt-4o-mini）">
@@ -1009,6 +1025,8 @@ export async function mountStudentDemo() {
   const presetBox = document.getElementById('live-presets');
   const editStuBtn = document.getElementById('live-edit-student');
   function applyPreset(p) {
+    state.profileSeq += 1;
+    state.reqSeq += 1;
     state.presetId = p.profileKey ?? p.id;
     state.isCustom = Boolean(p.custom);
     state.stuName = p.stuName;
@@ -1027,6 +1045,8 @@ export async function mountStudentDemo() {
     state.lastResult = null;
     state.lastLlmPayload = null;
     state.chatTurns = [];
+    const llmBox = document.getElementById('live-llm-box');
+    if (llmBox) llmBox.innerHTML = '';
     state.restrictSubject = Object.keys(state.subjectBookmarks).length === 0;
     document.getElementById('live-opt-subj').checked = state.restrictSubject;
     document.getElementById('live-bug-on').checked = false;
@@ -1050,15 +1070,18 @@ export async function mountStudentDemo() {
       const p = findProfile(b.dataset.pid);
       if (!p) return;
       applyPreset(p);
+      const pSeq = state.profileSeq;
+      const qSeq = state.reqSeq;
       renderPresets();
-      await renderStudentPanel();
       renderSamples();
       renderChatLog();
+      await renderStudentPanel();
+      if (pSeq !== state.profileSeq || qSeq !== state.reqSeq) return;
       const samples = p.samples ?? buildAutoSamples(model, adj, state.curKey, state.subjectBookmarks);
       const first = samples[0];
       if (first) {
         document.getElementById('live-q-input').value = first.q;
-        await runQuery(first.q, { recordHistory: true, forceKey: first.forceKey ?? null, triggerLlm: true });
+        await runQuery(first.q, { recordHistory: false, forceKey: first.forceKey ?? null, triggerLlm: false });
       }
     }));
     presetBox.querySelector('.pub-pill.active')?.scrollIntoView({ inline: 'nearest', block: 'nearest' });
@@ -1076,6 +1099,7 @@ export async function mountStudentDemo() {
   }
 
   async function renderStudentPanel() {
+    const panelSeq = state.profileSeq;
     const cur = model.byKey.get(state.curKey);
     if (!cur) return;
     subjSel.value = cur.subject;
@@ -1084,6 +1108,7 @@ export async function mountStudentDemo() {
       const bn = model.byKey.get(bk);
       if (bn) await ensureShard(bn.subject, bn.stage);
     }
+    if (panelSeq !== state.profileSeq) return;
     const anc = fullReach(adj.pre, cur.key);
     const des = fullReach(adj.suc, cur.key);
     const sameSubjTotal = model.nodes.filter(n => n.node_kind === 'knowledge_point' && n.subject === cur.subject && n.key !== cur.key).length;
@@ -1174,9 +1199,9 @@ export async function mountStudentDemo() {
     renderEmoMini();
   }
 
-  async function requestRealStudentReply(payload, meta) {
+  async function requestRealStudentReply(payload, meta, expectedSeq = null) {
     const box = document.getElementById('live-llm-box');
-    const seq = ++state.reqSeq;
+    const seq = expectedSeq ?? (++state.reqSeq);
     state.lastLlmPayload = { payload, meta };
     const useByok = !hasServerProxy && Boolean(state.byok.apiKey);
 
@@ -1209,7 +1234,16 @@ export async function mountStudentDemo() {
           });
       if (seq !== state.reqSeq) return;
 
-      if (meta.recordChat) {
+      const canReplaceLast = Boolean(meta.replaceLastAssistant)
+        && state.chatTurns.length >= 2
+        && state.chatTurns[state.chatTurns.length - 1].role === 'assistant'
+        && state.chatTurns[state.chatTurns.length - 2].role === 'user'
+        && state.chatTurns[state.chatTurns.length - 2].content === payload.question;
+      if (canReplaceLast) {
+        state.chatTurns[state.chatTurns.length - 1].content = data.reply;
+        state.chatTurns[state.chatTurns.length - 1].gate = payload.gate;
+        renderChatLog();
+      } else if (meta.recordChat) {
         state.chatTurns.push({ role: 'user', content: payload.question, gate: payload.gate });
         state.chatTurns.push({ role: 'assistant', content: data.reply, gate: payload.gate });
         if (state.chatTurns.length > 16) state.chatTurns = state.chatTurns.slice(-16);
@@ -1264,7 +1298,7 @@ export async function mountStudentDemo() {
         runQuery(fq, { recordHistory: true, triggerLlm: true });
       });
       document.getElementById('fb-regen')?.addEventListener('click', () => {
-        requestRealStudentReply({ ...payload, model: state.selectedModel, emotionTags: emotionTagsOf(state.emo) }, { ...meta, recordChat: false });
+        requestRealStudentReply({ ...payload, model: state.selectedModel, emotionTags: emotionTagsOf(state.emo) }, { ...meta, recordChat: false, replaceLastAssistant: true });
       });
     } catch (err) {
       if (seq !== state.reqSeq) return;
@@ -1275,6 +1309,7 @@ export async function mountStudentDemo() {
   async function runQuery(rawQ, opts = {}) {
     const q = String(rawQ ?? '').trim();
     if (!q) return;
+    const qSeq = ++state.reqSeq;
     state.lastQuery = q;
     const { recordHistory = false, forceKey = null, triggerLlm = false } = opts ?? {};
     const cur = model.byKey.get(state.curKey);
@@ -1327,25 +1362,33 @@ export async function mountStudentDemo() {
           emotionTags: emotionTagsOf(state.emo),
           student: baseStudent,
           history: state.chatTurns.slice(-6).map(t => ({ role: t.role, content: t.content })),
-        }, { recordChat: true, oosKeys: [] });
+        }, { recordChat: true, oosKeys: [] }, qSeq);
       }
       return;
     }
 
     const subjHint = state.restrictSubject ? cur.subject : '';
     const mainRet = smartRetrieve(model, intentInfo.cleaned, deps, { subject: subjHint, limit: 8 });
-    const stepTexts = (!forceKey && state.splitCompound) ? splitCompoundSteps(intentInfo.cleaned) : [intentInfo.cleaned];
+    const splitInfo = (!forceKey && state.splitCompound)
+      ? splitCompoundStepsDetailed(intentInfo.cleaned)
+      : { steps: [intentInfo.cleaned], totalRaw: 1, dropped: 0 };
+    const stepTexts = splitInfo.steps;
     const pickedSteps = [];
     const seenKeys = new Set();
+    let unmatchedClauses = splitInfo.dropped;
     if (forceKey && model.byKey.has(forceKey)) {
       pickedSteps.push({ clause: intentInfo.cleaned, key: forceKey, node: model.byKey.get(forceKey), score: 999 });
       seenKeys.add(forceKey);
     } else if (stepTexts.length > 1) {
       for (const st of stepTexts) {
         const top = smartRetrieve(model, st, deps, { subject: subjHint, limit: 3 }).items[0];
-        if (top && top.score >= 12 && !seenKeys.has(top.key)) {
-          seenKeys.add(top.key);
-          pickedSteps.push({ clause: st, key: top.key, node: top.node, score: top.score });
+        if (top && top.score >= 12) {
+          if (!seenKeys.has(top.key)) {
+            seenKeys.add(top.key);
+            pickedSteps.push({ clause: st, key: top.key, node: top.node, score: top.score });
+          }
+        } else {
+          unmatchedClauses += 1;
         }
       }
     }
@@ -1357,6 +1400,7 @@ export async function mountStudentDemo() {
     for (const ps of pickedSteps) toLoad.add(`${ps.node.subject}/${ps.node.stage}`);
     for (const it of mainRet.items) toLoad.add(`${it.node.subject}/${it.node.stage}`);
     await Promise.all([...toLoad].map(pair => { const [s, st] = pair.split('/'); return ensureShard(s, st); }));
+    if (qSeq !== state.reqSeq) return;
 
     const evaluated = pickedSteps.map(ps => {
       const cmp = compareNodeToStudent({ model, adj, curKey: state.curKey, targetKey: ps.key, extraLearned: state.extraLearned, getPlacements: getPlacementsSync, subjectBookmarks: state.subjectBookmarks });
@@ -1365,7 +1409,8 @@ export async function mountStudentDemo() {
     });
 
     const weakTop = !forceKey && (!evaluated.length || (evaluated.length === 1 && evaluated[0].score < 8));
-    const gate = weakTop ? 'ambiguous' : aggregateGate(evaluated.map(e => e.cmp));
+    let gate = weakTop ? 'ambiguous' : aggregateGate(evaluated.map(e => e.cmp));
+    if (!forceKey && unmatchedClauses > 0 && gate === 'learned') gate = 'ambiguous';
     const gm = GATE_META[gate];
     if (gate === 'out_of_scope' && recordHistory) updateEmotion('oos');
 
@@ -1482,7 +1527,7 @@ export async function mountStudentDemo() {
         emotionTags: emotionTagsOf(state.emo),
         student: baseStudent,
         history: state.chatTurns.slice(-6).map(t => ({ role: t.role, content: t.content })),
-      }, { recordChat: recordHistory, oosKeys });
+      }, { recordChat: recordHistory, oosKeys }, qSeq);
     }
   }
 
@@ -1509,7 +1554,15 @@ export async function mountStudentDemo() {
         </div>
       </section>
     `;
-    document.getElementById('live-clear-chat')?.addEventListener('click', () => { state.chatTurns = []; renderChatLog(); });
+    document.getElementById('live-clear-chat')?.addEventListener('click', () => {
+      state.reqSeq += 1;
+      state.chatTurns = [];
+      state.lastLlmPayload = null;
+      state.lastResult = null;
+      const box = document.getElementById('live-llm-box');
+      if (box) box.innerHTML = '';
+      renderChatLog();
+    });
   }
 
   document.getElementById('live-q-go').addEventListener('click', () => runQuery(document.getElementById('live-q-input').value, { recordHistory: true, triggerLlm: true }));
@@ -1532,25 +1585,69 @@ export async function mountStudentDemo() {
     syncApiChip();
     if (state.llmEnabled && state.lastLlmPayload) requestRealStudentReply({ ...state.lastLlmPayload.payload, model: state.selectedModel }, { ...state.lastLlmPayload.meta, recordChat: false });
   });
-  document.getElementById('byok-p-openai')?.addEventListener('click', () => {
-    document.getElementById('byok-url').value = 'https://api.openai.com/v1';
-    document.getElementById('byok-model').value = 'gpt-4o-mini';
+  const byokKeysByEndpoint = new Map();
+  const endpointKeyOf = rawUrl => {
+    try {
+      const u = new URL(String(rawUrl ?? '').trim());
+      if (u.protocol !== 'https:' && u.protocol !== 'http:') return '';
+      return `${u.origin}${u.pathname.replace(/\/+$/, '')}`;
+    } catch { return ''; }
+  };
+  let lastByokEndpoint = endpointKeyOf(document.getElementById('byok-url')?.value);
+  function switchByokProvider(newUrl, newModel) {
+    const urlInput = document.getElementById('byok-url');
+    const modelInput = document.getElementById('byok-model');
+    const keyInput = document.getElementById('byok-key');
+    const msg = document.getElementById('byok-msg');
+    if (lastByokEndpoint && keyInput?.value.trim()) byokKeysByEndpoint.set(lastByokEndpoint, keyInput.value.trim());
+    if (urlInput) urlInput.value = newUrl;
+    if (modelInput) modelInput.value = newModel;
+    const nextEndpoint = endpointKeyOf(newUrl);
+    if (keyInput) keyInput.value = byokKeysByEndpoint.get(nextEndpoint) ?? '';
+    lastByokEndpoint = nextEndpoint;
+    state.reqSeq += 1;
+    state.lastLlmPayload = null;
+    const llmBox = document.getElementById('live-llm-box');
+    if (llmBox) llmBox.innerHTML = '';
+    if (msg) msg.textContent = '已切换服务商，请确认该服务商对应的 API Key 后点击启用。';
+  }
+  document.getElementById('byok-url')?.addEventListener('change', e => {
+    const nextEndpoint = endpointKeyOf(e.target.value);
+    const keyInput = document.getElementById('byok-key');
+    if (nextEndpoint !== lastByokEndpoint) {
+      if (lastByokEndpoint && keyInput?.value.trim()) byokKeysByEndpoint.set(lastByokEndpoint, keyInput.value.trim());
+      if (keyInput) keyInput.value = byokKeysByEndpoint.get(nextEndpoint) ?? '';
+      lastByokEndpoint = nextEndpoint;
+      state.reqSeq += 1;
+      state.lastLlmPayload = null;
+      const llmBox = document.getElementById('live-llm-box');
+      if (llmBox) llmBox.innerHTML = '';
+    }
   });
-  document.getElementById('byok-p-ds')?.addEventListener('click', () => {
-    document.getElementById('byok-url').value = 'https://api.deepseek.com/v1';
-    document.getElementById('byok-model').value = 'deepseek-chat';
-  });
+  document.getElementById('byok-p-openai')?.addEventListener('click', () => switchByokProvider('https://api.openai.com/v1', 'gpt-4o-mini'));
+  document.getElementById('byok-p-ds')?.addEventListener('click', () => switchByokProvider('https://api.deepseek.com/v1', 'deepseek-chat'));
   document.getElementById('byok-apply')?.addEventListener('click', () => {
     const url = document.getElementById('byok-url').value.trim();
     const modelId = document.getElementById('byok-model').value.trim();
     const key = document.getElementById('byok-key').value.trim();
     const msg = document.getElementById('byok-msg');
-    if (!url || !modelId || !key) { msg.textContent = '请填写完整的接口地址、模型名称与 API Key。'; return; }
+    const nextEndpoint = endpointKeyOf(url);
+    if (!nextEndpoint || !modelId || !key) { msg.textContent = '请填写合法的接口地址（含 https://）、模型名称与 API Key。'; return; }
+    const changedEndpoint = state.byok.baseUrl && endpointKeyOf(state.byok.baseUrl) !== nextEndpoint;
+    byokKeysByEndpoint.set(nextEndpoint, key);
+    lastByokEndpoint = nextEndpoint;
     state.byok = { baseUrl: url, model: modelId, apiKey: key };
     state.llmEnabled = true;
+    if (changedEndpoint) {
+      state.reqSeq += 1;
+      state.chatTurns = [];
+      state.lastLlmPayload = null;
+      const llmBox = document.getElementById('live-llm-box');
+      if (llmBox) llmBox.innerHTML = '';
+      renderChatLog();
+    }
     syncApiChip();
-    msg.textContent = `已启用 ${modelId}（仅存当前标签页内存）`;
-    if (state.lastLlmPayload) requestRealStudentReply(state.lastLlmPayload.payload, { ...state.lastLlmPayload.meta, recordChat: false });
+    msg.textContent = `已启用 ${modelId}（仅存当前标签页内存，点击「提问学生」生效）`;
   });
   document.getElementById('live-bug-on').addEventListener('change', e => { state.bugEnabled = e.target.checked; renderEmoMini(); });
   document.getElementById('tab-nei-pre').addEventListener('click', () => { state.neighborTab = 'pre'; renderStudentPanel(); });
@@ -1562,9 +1659,12 @@ export async function mountStudentDemo() {
   document.getElementById('live-reset-student').addEventListener('click', async () => {
     const p = findProfile(state.presetId) ?? PRESETS[0];
     applyPreset(p);
-    await renderStudentPanel();
+    const pSeq = state.profileSeq;
+    const rSeq = state.reqSeq;
     renderSamples();
     renderChatLog();
+    await renderStudentPanel();
+    if (pSeq !== state.profileSeq || rSeq !== state.reqSeq) return;
     if (state.lastQuery) await runQuery(state.lastQuery, { recordHistory: false, triggerLlm: false });
   });
 
@@ -1763,20 +1863,29 @@ export async function mountStudentDemo() {
   });
 
   dlgDelete.addEventListener('click', async () => {
-    const idx = customProfiles.findIndex(p => p.profileKey === dlgDraft.editKey);
-    if (idx >= 0) {
-      customProfiles.splice(idx, 1);
-      saveCustomProfiles(customProfiles);
+    const loaded = loadCustomProfiles(model);
+    if (!loaded.ok) {
+      dlgErr.textContent = '无法安全读取本地已存画像（数据异常或受限），已中止删除以免覆盖其他标签页。';
+      return;
     }
+    const next = loaded.profiles.filter(p => p.profileKey !== dlgDraft.editKey);
+    if (!saveCustomProfiles(next, loaded.preservedRaw)) {
+      dlgErr.textContent = '无法写入浏览器本地存储，删除未保存。';
+      return;
+    }
+    customProfiles = next;
     dlg.close();
     applyPreset(PRESETS[0]);
+    const dpSeq = state.profileSeq;
+    const dSeq = state.reqSeq;
     renderPresets();
-    await renderStudentPanel();
     renderSamples();
     renderChatLog();
+    await renderStudentPanel();
+    if (dpSeq !== state.profileSeq || dSeq !== state.reqSeq) return;
     const firstQ = PRESETS[0].samples[1]?.q ?? '';
     document.getElementById('live-q-input').value = firstQ;
-    if (firstQ) await runQuery(firstQ, { recordHistory: true, triggerLlm: false });
+    if (firstQ) await runQuery(firstQ, { recordHistory: false, triggerLlm: false });
   });
 
   dlgSave.addEventListener('click', async () => {
@@ -1813,21 +1922,40 @@ export async function mountStudentDemo() {
       behaviorStyle: dlgStyle.value.trim() || '表达简洁自然，先说自己的思路，拿不准会直说。',
       defaultBug: dlgBug.value.trim(),
     };
-    const idx = customProfiles.findIndex(p => p.profileKey === profileKey);
-    if (idx >= 0) customProfiles[idx] = profile;
-    else customProfiles.push(profile);
-    saveCustomProfiles(customProfiles);
+    const loaded = loadCustomProfiles(model);
+    if (!loaded.ok) {
+      dlgErr.textContent = '无法安全读取本地已存画像（数据异常或受限），已中止写入以免覆盖其他标签页。';
+      return;
+    }
+    const latest = loaded.profiles;
+    const idx = latest.findIndex(p => p.profileKey === profileKey);
+    if (idx >= 0) {
+      const keptUnmapped = {};
+      for (const [sub, bk] of Object.entries(latest[idx].unmappedBookmarks ?? {})) {
+        if (sub !== node.subject && !(sub in cleanBookmarks)) keptUnmapped[sub] = bk;
+      }
+      profile.unmappedBookmarks = keptUnmapped;
+      latest[idx] = profile;
+    } else latest.push(profile);
+    if (!saveCustomProfiles(latest, loaded.preservedRaw)) {
+      dlgErr.textContent = '浏览器存储空间不足或处于隐私限制模式，无法保存学生画像。';
+      return;
+    }
+    customProfiles = latest;
     dlg.close();
     applyPreset(profile);
+    const spSeq = state.profileSeq;
+    const sSeq = state.reqSeq;
     renderPresets();
-    await renderStudentPanel();
     renderSamples();
     renderChatLog();
+    await renderStudentPanel();
+    if (spSeq !== state.profileSeq || sSeq !== state.reqSeq) return;
     const samples = buildAutoSamples(model, adj, state.curKey, state.subjectBookmarks);
     const first = samples.find(s => s.label.startsWith('超纲')) ?? samples[0];
     if (first) {
       document.getElementById('live-q-input').value = first.q;
-      await runQuery(first.q, { recordHistory: true, forceKey: first.forceKey ?? null, triggerLlm: true });
+      await runQuery(first.q, { recordHistory: false, forceKey: first.forceKey ?? null, triggerLlm: false });
     }
   });
 
@@ -1844,6 +1972,8 @@ export async function mountStudentDemo() {
       : '<div class="stu-picker-row"><small>未找到匹配知识点</small></div>';
     curDd.querySelectorAll('[data-set-cur]').forEach(row => row.addEventListener('mousedown', async e => {
       e.preventDefault();
+      state.profileSeq += 1;
+      state.reqSeq += 1;
       state.curKey = row.dataset.setCur;
       state.presetId = null;
       state.isCustom = false;
@@ -1867,10 +1997,13 @@ export async function mountStudentDemo() {
   subjSel.addEventListener('change', () => { curInput.focus(); showNodePicker(''); });
 
   syncApiChip();
+  const initProfileSeq = state.profileSeq;
+  const initReqSeq = state.reqSeq;
   renderPresets();
-  await renderStudentPanel();
   renderSamples();
+  await renderStudentPanel();
+  if (state.profileSeq !== initProfileSeq || state.reqSeq !== initReqSeq) return;
   const initQ = PRESETS[0].samples[1].q;
   document.getElementById('live-q-input').value = initQ;
-  await runQuery(initQ, { recordHistory: true, triggerLlm: hasServerProxy });
+  await runQuery(initQ, { recordHistory: false, triggerLlm: false });
 }
