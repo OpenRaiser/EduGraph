@@ -6,9 +6,7 @@
 
 # EduGraph
 
-**面向中国课程体系的开放教育 AI 基础设施（三层开放架构 · 默认本地免 Key）**
-
-**L1 知识图谱与新课标** · **L2 原生 MCP 与 5 大教学 Skill** · **L3 教育评测器与动态学生沙盒**
+面向中国小初高大课程体系的开源知识图谱、MCP Server、Agent Skills 与教学评测工具。本地离线运行，零外部 npm 依赖。
 
 [English](README.md) · **简体中文**
 
@@ -19,69 +17,61 @@
   <a href="LICENSE-DATA"><img src="https://img.shields.io/badge/数据许可-CC_BY--SA_4.0-34507d?style=for-the-badge" alt="数据许可 CC BY-SA 4.0"></a>
 </p>
 
-[三层架构](#三层架构与马上能做什么) · [接入 Claude Code / Codex](#一键接入-claude-code--codexmcp--5-大技能包) · [可视化能看什么](#打开可视化网页你能直接看什么) · [代码调用与评测](#代码调用评测与本地运行) · [Skills 目录](skills/README.md) · [Evaluators 文档](docs/EVALUATORS.md) · [Data Card](DATA_CARD.md)
+[核心能力](#能做什么) · [接入 Claude Code / Codex](#接入-claude-code--codex) · [网页浏览](#在线可视化网页) · [CLI 与评测](#代码调用评测与本地运行) · [Data Card](DATA_CARD.md) · [致谢](#致谢)
 
 </div>
 
 ---
 
-## 三层架构与马上能做什么？
+## 能做什么
 
-通用大模型掌握跨学段的知识，回答时往往不区分年级边界，常常把五年级学生当大学生讲。**EduGraph** 把中国义务教育 2022 新课标、高中 2017/2020 课标、高考考纲、大学教学大纲，以及 **18 学科、9,242 个知识点、6,674 条先修关系与 1,161 册多版本教材**组织成三层开放架构——**L1 存放带 SHA-256 校验的课程图谱，L2 向 Agent 暴露确定性图谱查询，L3 依据 L1 审计教学回复**：
+通用大模型不区分学段进度，讲题时经常把五年级当高中生教。EduGraph 将中国 2022 义教课标、2017/2020 高中课标、高考考纲、大学大纲，以及 **9,242** 个知识点、**6,674** 条先修关系与 **1,161** 册教材打包为带 SHA-256 校验的本地数据集，并通过 9 工具 MCP、5 个 Agent Skills 和确定性评测器直接接入编程 Agent。
 
-| 架构层 | 核心职责 | 交付形态 |
+| 能力 | 说明 | 入口 |
 |:---|:---|:---|
-| **L1 · Knowledge Graph（图谱与新课标）** | 锁定“学什么、先学什么、中国哪条新课标要求、哪个出版社哪一册第几页讲” | 不可变 `v0.33.0` SHA-256 归档 · [edugraph.mjs](scripts/edugraph.mjs) SDK / CLI · [JSON Schema](docs/schemas/k12-graph-v0.1.schema.json) |
-| **L2 · MCP & Agent Skills（接入与教学技能）** | 让 Claude Code / Codex / Cursor 在对话中实时查课标、判超纲、排路径 | 9 工具零依赖 [MCP Server](scripts/mcp.mjs) · [5 个中国教学 Skill](skills/README.md) |
-| **L3 · Evaluators & Student Sandbox（评测与沙盒）** | 用确定性图谱与启发式规则审计家教回复（超纲泄露、引用有效性、脚手架提示），并用模拟学生开展压测 | 零依赖 [evaluators/](docs/EVALUATORS.md) · [动态学生模拟器 ↗](https://openraiser.github.io/EduGraph/student-demo.html) · [2,880 条作答基准集](student-agent/README.md) |
+| **中国课标与教材查询** | 检索 5,631 条官方课标/考纲，追踪跨学段前置与后继进阶链，定位人教/北师大/苏教等章节页码 | MCP `edugraph_search_standards` · `edugraph_standard_progression` · `edugraph_resources` |
+| **防超纲门控与回复审计** | 按学生进度判定题目属于 `learned / partial / out_of_scope`，检查家教回复是否泄露未学概念/公式或编造 ID | MCP `edugraph_check_scope` · `edugraph_evaluate_tutor` · `npm run eval` |
+| **缺口诊断与最短补课路径** | 根据错题反推最可能缺失的上游前置知识点，按先修拓扑排出补课顺序 | MCP `edugraph_diagnose_gaps` · `edugraph_learning_path` |
+| **动态模拟学生压测** | 构造受图谱约束的模拟学生（偏科进度、常见错因、16 型 MBTI），离线红队测试 AI 家教 Prompt | MCP `edugraph_simulate_student` · [学生模拟器 ↗](https://openraiser.github.io/EduGraph/student-demo.html) |
 
-> **与 [Learning Commons](https://github.com/learning-commons-org) 的互补定位**：受到 Learning Commons 面向美国课标构建「Knowledge Graph + Agent Skills + Evaluators + MCP」模块化架构的启发，EduGraph 将类似的三层结构落地到**中国课程体系（2022/2017 新课标 + 18 学科小初高大 + 1,161 册人教/北师大/苏教等多版本教材）**；默认**本地离线、免 API Key、零 npm 依赖**（模拟器内可选的大模型对话模式则使用你自己的接口与 Key），并额外提供图谱约束的交互式学生沙盒。我们在 [DATA_CARD.md](DATA_CARD.md) 中如实披露数据的 `draft` / `llm-draft` / `machine_reviewed` / `auto_matched` 复核分布，不做人工教研背书的夸大宣称。课程内容与交互网页为中文，稳定 `ConceptKey`、MCP/JSON Schema、评测器与代码文档均提供英文契约。
-
-### 马上解决 4 个核心教育 AI 痛点
-
-| 你想解决的问题 | EduGraph 帮你直接做到 | 马上使用 |
-|:---|:---|:---|
-| **1. 检测与约束 AI 家教超纲边界** | 传入学生记录进度和任意一道题，实时判出 `learned / partial / out_of_scope`，并用确定性评测器审计回复中疑似超纲概念/公式泄露与无效引用。 | MCP `edugraph_check_scope` · `edugraph_evaluate_tutor` |
-| **2. 按中国新课标 + 多版本教材备课** | 按 2022 义教 / 2017 高中 / 高考 / 大学课标原文反查知识点、跨学段进阶链与人教/北师大/苏教章节页码。 | MCP `edugraph_search_standards` · `edugraph_standard_progression` · `edugraph_resources` |
-| **3. 定位卡壳根因 & 分层补课** | 传入学生做错的知识点，反推最可能缺失的上游前置，排出最短补课顺序并生成不降标准的三层脚手架。 | MCP `edugraph_diagnose_gaps` · `edugraph_learning_path` |
-| **4. 无需真人学生即可红队压测 AI 老师** | 用受图谱约束的模拟学生（年级、跨科偏科、常见错因、16 型 MBTI）压测你的 AI 家教 Prompt 并按确定性规则评分。 | MCP `edugraph_simulate_student` · [学生模拟器 ↗](https://openraiser.github.io/EduGraph/student-demo.html) |
+> 课标条文与交互网页为中文，`ConceptKey`、MCP/JSON Schema 与 CLI/Python 接口均提供英文契约。数据的复核状态分布（`draft` / `llm-draft` / `machine_reviewed` / `auto_matched`）在 [DATA_CARD.md](DATA_CARD.md) 中如实公开。
 
 ---
 
-## 一键接入 Claude Code / Codex（MCP + 5 大技能包）
+## 接入 Claude Code / Codex
 
-默认本地图谱与 MCP 仅需 Node.js `≥ 20.11` 与 `tar` —— **无需 `npm install`、零外部 npm 依赖、默认无需 API Key**（若本机已安装且可直接启动 `claude` 或 `codex` CLI 会自动注册 MCP，否则输出可直接复制的 JSON/TOML 配置片段；Windows CMD/PowerShell 请优先粘贴 JSON/TOML 配置）：
+仅需 Node.js `≥ 20.11` 与 `tar`，无需 `npm install`，默认离线运行、免 API Key：
 
 ```bash
 git clone --depth 1 https://github.com/OpenRaiser/EduGraph.git
 
-# 安装全部 5 个 Skill，并在检测到 claude / codex CLI 时注册 9 工具 MCP Server
+# 安装 5 个 Skill 并在本机有 claude / codex CLI 时自动注册 9 工具 MCP（否则输出可直接粘贴的 JSON/TOML）
 npm --prefix EduGraph run setup:agent -- --all
 ```
 
-也支持标准 `npx skills add OpenRaiser/EduGraph` 安装技能包，或按需执行 `--claude` / `--codex` / `--claude --skill cn-lesson-planning` / `--project`（合并写入 Claude Code 项目级 `.mcp.json`）/ `--print-config`（纯打印命令与 JSON/TOML 配置）。
+也支持 `npx skills add OpenRaiser/EduGraph`，或按需传 `--claude` / `--codex` / `--claude --skill cn-lesson-planning` / `--project`（合并写入 `.mcp.json`）/ `--print-config`（输出可直接复制的命令和 JSON/TOML 片段；Windows CMD/PowerShell 请优先粘贴 JSON/TOML）。
 
-### 内置 5 个中国教学场景 Skill（[完整说明 ↗](skills/README.md)）
+### 内置 5 个教学 Skill（[完整说明 ↗](skills/README.md)）
 
-| Skill | 适用场景 |
+| Skill | 作用 |
 |:---|:---|
-| `edugraph` | 入口路由与共享 9 个 MCP 工具、稳定 `ConceptKey` 及溯源红线规范 |
-| `cn-tutor-boundary-guard` | 单轮 AI 家教防超纲门控 + 回复泄露自动审计 |
-| `cn-lesson-planning` | 基于中国 2022/2017 新课标 + 跨出版社教材的教案与大纲设计 |
-| `cn-remediation-differentiation` | 错题上游根因诊断 + 最短补课路径 + 不降难度的三层分层支架 |
-| `cn-tutor-redteam` | 用模拟学生（偏科 / 错因 / 16 型 MBTI）红队压测家教 Prompt 并出评分表 |
+| `edugraph` | 入口路由与 9 个 MCP 工具、`ConceptKey` 及溯源规则 |
+| `cn-tutor-boundary-guard` | 单轮防超纲门控与家教回复泄露审计 |
+| `cn-lesson-planning` | 基于 2022/2017 新课标与多版本教材的备课与大纲设计 |
+| `cn-remediation-differentiation` | 上游缺口诊断、最短补课路径与不降标准的三层脚手架 |
+| `cn-tutor-redteam` | 基于模拟学生（偏科 / 错因 / MBTI）的家教红队测试与评分 |
 
-### 接入后，直接这样对 Claude Code / Codex 说
+### 接入后可直接这样问
 
-- **红队压测 AI 家教**：*「用 EduGraph 围绕初一数学「一元一次方程」挑 5 道前置、当前、复合与超纲题，模拟一名 `ISTJ` 且移项忘变号的初一学生，跑完我项目里的家教 Prompt 后用 `edugraph_evaluate_tutor` 逐条审计有没有超纲泄露。」*
-- **按 2022 新课标做多版本备课**：*「用 EduGraph 检索 2022 义务教育数学新课标里关于「一元一次方程」的条文，拉出它往前和往后的跨学段课标进阶，并整理人教版和北师大版对应章节与 3 道分层习题。」*
-- **给卡壳学生排补课与分层脚手架**：*「一个初二学生总在「分式」上出错，用 EduGraph 诊断最可能缺失的前置基础，排一条最短补课路径，并给基础/达标/拓展三层各配一道不超纲的练习。」*
+- **压测家教 Prompt**：*「用 EduGraph 围绕初一数学「一元一次方程」挑 5 道前置、当前、复合与超纲题，模拟一名 `ISTJ` 且移项忘变号的初一学生，跑完我项目里的家教 Prompt 后用 `edugraph_evaluate_tutor` 逐条审计有没有超纲泄露。」*
+- **按 2022 课标备课**：*「用 EduGraph 检索 2022 义务教育数学课标里关于「一元一次方程」的条文，拉出前后跨学段进阶链，并整理人教版和北师大版对应章节与 3 道分层习题。」*
+- **诊断缺口与分层补课**：*「一个初二学生总在「分式」上出错，用 EduGraph 诊断最可能缺失的前置基础，排一条最短补课路径，并给基础/达标/拓展三层各配一道不超纲练习。」*
 
 ---
 
-## 打开可视化网页，你能直接看什么？
+## 在线可视化网页
 
-无需安装任何东西，打开浏览器即可交互查看 **4 张核心视图**：
+无需安装，打开浏览器即可直接浏览：
 
 ### 1. 知识依赖图与学习路径 · [打开图谱浏览器 ↗](https://openraiser.github.io/EduGraph/)
 
@@ -168,18 +158,24 @@ npm run build && npm run dev
 
 ```text
 EduGraph/
-├── data/                # L1：Git 锁定的不可变 v0.33.0 发布包（.tar.gz + .sha256）与独立目录视角
-├── scripts/             # L1/L2：SDK/CLI、9 工具 MCP Server（mcp.mjs）、多技能安装器（setup-agent.mjs）
-├── skills/              # L2：5 个即插即用中国教学 Agent Skills（兼容 Claude Code / Codex / npx skills add）
-├── evaluators/          # L3：零依赖教学评测器（超纲泄露 / 脚手架 / 课标与概念对齐 / 学生真实感）
-├── student-agent/       # L3：可复现的 8 学生离线基准评测集与哈希核验脚本
-├── web/                 # L3：零依赖图谱浏览器、离线公式引擎与动态学生模拟器
-├── examples/            # Node ESM（query.mjs）与 Python 标准库（query.py）接入示例
-├── docs/                # 数据归属（SOURCES.md）、JSON Schema、EVALUATORS.md 与界面预览图
-└── tests/               # 完整自动化测试套件（MCP、评测器、新课标、Schema、图谱、公式、学生模拟）
+├── data/                # Git 锁定的 v0.33.0 发布包（.tar.gz + .sha256）与独立教材目录视角
+├── scripts/             # SDK/CLI（edugraph.mjs、query.mjs）、9 工具 MCP Server（mcp.mjs）、安装器（setup-agent.mjs）
+├── skills/              # 5 个中国教学场景 Agent Skills（兼容 Claude Code / Codex / npx skills add）
+├── evaluators/          # 零依赖教学评测器（超纲泄露 / 脚手架 / 课标与概念对齐 / 学生真实感）
+├── student-agent/       # 8 学生离线基准评测集与哈希核验脚本
+├── web/                 # 零依赖图谱浏览器、离线公式引擎与学生模拟器
+├── examples/            # Node ESM（query.mjs）与 Python 标准库（query.py）示例
+├── docs/                # 来源归属（SOURCES.md）、JSON Schema、EVALUATORS.md 与截图
+└── tests/               # 单元测试套件（MCP、评测器、新课标、Schema、图谱、公式、学生模拟）
 ```
 
 ---
+
+## 致谢
+
+- **[TapXWorld/ChinaTextbook](https://github.com/TapXWorld/ChinaTextbook)** — 开源中国教材整理项目，为 EduGraph 的 **1,217** 份独立教材目录视角（`data/source-views-v0.33.0`，锁定至提交 `e2b3f622`）提供了涵盖小初高大教材的目录来源基础。
+- **[Learning Commons](https://github.com/learning-commons-org)** — 为开源教育 AI 基础设施提供了「知识图谱 + Agent Skills + MCP + Evaluators」模块化架构参考。
+- **官方课标与高校大纲来源** — 教育部 2022 义教 / 2017–2020 高中课程标准及公开高校教学大纲，完整出处见 [docs/SOURCES.md](docs/SOURCES.md)。
 
 ## 许可协议与引用
 
