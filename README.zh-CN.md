@@ -29,7 +29,7 @@
 
 ### 1. 学科知识图谱浏览器（统一全层级图谱工作台）· [打开图谱浏览器 ↗](https://openraiser.github.io/EduGraph/)
 
-全视口统一工作台：**常驻左侧真实层级大纲树**（`全部 18 学科 › 5 大学科群 › 18 学科 › 4 学段 › 一级主题 › 二级子主题 › 知识点`，活跃祖先纵线随学科主色高亮）+ **顶部全局缩放与检索栏**全程双向联动——默认以 **5 大矿物色系嵌套树图** 一屏呈现课程包含结构，支持一键切换 **跨学段先修星图**，逐层下钻到 **一级主题 ⊃ 二级子主题 ⊃ 核心知识点**、**1,279 张实拍封面多版本教材**，以及 **单知识点先修 DAG、课标原文与零 CDN 离线公式例题**。
+全视口统一工作台：**常驻左侧真实层级大纲树**（`全部 18 学科 › 5 大学科群 › 18 学科 › 4 学段 › 一级主题 › 二级子主题 › 知识点`）+ **顶部全局缩放与检索栏**全程双向联动——默认以 **5 大矿物色系嵌套树图** 一屏呈现课程包含结构（可一键切换 **跨学段先修脉络**），逐层下钻到 **一级主题 ⊃ 二级子主题 ⊃ 核心知识点**、**多版本实拍封面教材书架（2,067 册 / 1,279 张实拍封面）**，以及 **单知识点先修 DAG、多出版社章节对照、课标原文与零 CDN 离线公式例题**。
 
 <p align="center">
   <a href="https://openraiser.github.io/EduGraph/"><img src="docs/assets/explorer-overview-preview.png" alt="EduGraph 统一全层级知识全景：左侧常驻层级树与右侧 5 大学科群矿物色系嵌套树图" width="1100" /></a>
@@ -38,12 +38,12 @@
 <table>
   <tr>
     <td width="50%" valign="top">
-      <a href="https://openraiser.github.io/EduGraph/"><img src="docs/assets/constellation-preview.png" alt="18 学科 × 小初高大 4 学段跨学段先修星图" /></a>
-      <p align="center"><sub><b><a href="https://openraiser.github.io/EduGraph/">跨学段先修星图（一键切换）↗</a></b><br>按 5 大学科群分带展示小学 → 初中 → 高中 → 大学 4 学段规模与真实跨学段/跨学科先修脉络，悬停高亮单学科成长轨迹。</sub></p>
+      <a href="https://openraiser.github.io/EduGraph/#/subject/mathematics/junior"><img src="docs/assets/subject-map-preview.png" alt="学段一级主题嵌套二级子主题与核心知识点胶囊" /></a>
+      <p align="center"><sub><b><a href="https://openraiser.github.io/EduGraph/#/subject/mathematics/junior">学段层级嵌套图（示例：初中数学）↗</a></b><br>左侧树同步展开各级主题，主画布以「一级主题 ⊃ 二级子主题 ⊃ 核心知识点」嵌套呈现，右上角一键切换至多版本教材书架。</sub></p>
     </td>
     <td width="50%" valign="top">
-      <a href="https://openraiser.github.io/EduGraph/#/subject/mathematics/junior"><img src="docs/assets/subject-map-preview.png" alt="学段一级主题嵌套二级子主题与核心知识点胶囊" /></a>
-      <p align="center"><sub><b><a href="https://openraiser.github.io/EduGraph/#/subject/mathematics/junior">学段层级嵌套图（示例：初中数学）↗</a></b><br>左侧树同步展开各级主题，主画布以「一级主题 ⊃ 二级子主题 ⊃ 核心知识点」嵌套呈现，右上角一键切到先修拓扑与多版本教材。</sub></p>
+      <a href="https://openraiser.github.io/EduGraph/#/subject/mathematics/junior"><img src="docs/assets/textbooks-gallery-preview.png" alt="多出版社实拍封面教材书架：人教、北师大、京版、冀教、湘教、沪科等多版本" /></a>
+      <p align="center"><sub><b><a href="https://openraiser.github.io/EduGraph/#/subject/mathematics/junior">多版本实拍封面教材书架（2,067 册 · 1,279 张实拍封面）↗</a></b><br>同屏浏览人教、北师大、京版、冀教、湘教、苏科、沪科等版本并展开真实 PDF 目录，亦可在单知识点下<a href="https://openraiser.github.io/EduGraph/#/concept/physics.senior.electricity.electromagnetic-induction.faradays-law-of-electromagnetic-induction">对比各版章节编排 ↗</a>。</sub></p>
     </td>
   </tr>
   <tr>
@@ -52,8 +52,8 @@
       <p align="center"><sub><b><a href="https://openraiser.github.io/EduGraph/#/concept/mathematics.junior.number-and-algebra.equations-and-inequalities.linear-equation-in-one-variable">知识点先修依赖图（示例：一元一次方程）↗</a></b><br>左侧活跃路径线精准定位当前节点，极简画布联动展示前置、后继、讲解、课标与<a href="https://openraiser.github.io/EduGraph/#/concept/mathematics.senior.mathematical-analysis.limits-and-continuity-of-functions.fundamental-exponential-limit">离线公式例题 ↗</a>。</sub></p>
     </td>
     <td width="50%" valign="top">
-      <a href="https://openraiser.github.io/EduGraph/#/concept/physics.senior.electricity.electromagnetic-induction.faradays-law-of-electromagnetic-induction"><img src="docs/assets/textbook-shelf-preview.png" alt="多出版社实拍封面教材书架对比" /></a>
-      <p align="center"><sub><b><a href="https://openraiser.github.io/EduGraph/#/concept/physics.senior.electricity.electromagnetic-induction.faradays-law-of-electromagnetic-induction">多出版社教材对照（1,279 张实拍封面）↗</a></b><br>一键切换人教、粤教、鲁科、沪科、北师大等版本，对照原书封面、章节标题、页码与关联概念。</sub></p>
+      <a href="https://openraiser.github.io/EduGraph/"><img src="docs/assets/constellation-preview.png" alt="18 学科 × 小初高大 4 学段跨学段先修脉络矩阵" /></a>
+      <p align="center"><sub><b><a href="https://openraiser.github.io/EduGraph/">跨学段先修脉络（一键切换）↗</a></b><br>按 5 大学科群展示小学 → 初中 → 高中 → 大学 4 学段知识点规模与真实跨学段/跨学科先修连线，悬停高亮单学科成长轨迹。</sub></p>
     </td>
   </tr>
 </table>

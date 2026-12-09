@@ -29,7 +29,7 @@ Open directly in the browser with nothing installed:
 
 ### 1. Knowledge Graph Explorer (`Unified Zoomable Hierarchy Atlas`) · [Open Live Explorer ↗](https://openraiser.github.io/EduGraph/)
 
-One unified full-viewport atlas where a **persistent Left Hierarchy Tree** (`All 18 Subjects › 5 Clusters › 18 Subjects › 4 Stages › Topics › Subtopics › Concepts`) and **Top Zoom Rail** stay continuously synchronized across every zoom level: explore the **5-cluster mineral treemap** or toggle to the **cross-stage progression constellation**, drill into **nested Level-1 → Level-2 topic maps & real-cover textbook shelves**, and inspect any concept's **prerequisite/successor DAG, standards, explanations, and zero-CDN offline LaTeX exercises** without ever losing your place in the curriculum tree.
+One unified full-viewport atlas with a **persistent Left Hierarchy Tree** (`All 18 Subjects › 5 Clusters › 18 Subjects › 4 Stages › Topics › Subtopics › Concepts`) and **Top Zoom & Search Rail** continuously synchronized across every zoom level: start from the **5-cluster mineral treemap** (or 1-click **cross-stage progression matrix**), drill into **nested Level-1 → Level-2 topic maps** and **multi-publisher real-cover textbook galleries (2,067 volumes / 1,279 real covers)**, and inspect any concept's **prerequisite/successor DAG, per-publisher chapter order, standards, and zero-CDN offline LaTeX exercises**.
 
 <p align="center">
   <a href="https://openraiser.github.io/EduGraph/"><img src="docs/assets/explorer-overview-preview.png" alt="EduGraph Unified Hierarchy Atlas: persistent left curriculum tree and 5-cluster mineral treemap across 18 subjects and 42 stages" width="1100" /></a>
@@ -38,22 +38,22 @@ One unified full-viewport atlas where a **persistent Left Hierarchy Tree** (`All
 <table>
   <tr>
     <td width="50%" valign="top">
-      <a href="https://openraiser.github.io/EduGraph/"><img src="docs/assets/constellation-preview.png" alt="Cross-stage progression constellation across 18 subjects and 4 school stages" /></a>
-      <p align="center"><sub><b><a href="https://openraiser.github.io/EduGraph/">Cross-Stage Progression Constellation ↗</a></b><br>1-click toggle from the treemap: trace real Primary → Junior → Senior → University prerequisite arcs across 5 curriculum clusters.</sub></p>
+      <a href="https://openraiser.github.io/EduGraph/#/subject/mathematics/junior"><img src="docs/assets/subject-map-preview.png" alt="Nested Level-1 topic to Level-2 subtopic to concept capsules atlas with synced left tree" /></a>
+      <p align="center"><sub><b><a href="https://openraiser.github.io/EduGraph/#/subject/mathematics/junior">Nested Topic → Subtopic Atlas (Sample: Junior Math) ↗</a></b><br>Left tree expands in sync while the canvas nests Level-1 Domains ⊃ Level-2 Subtopics ⊃ Concept Capsules, with a 1-click switch to multi-publisher textbooks.</sub></p>
     </td>
     <td width="50%" valign="top">
-      <a href="https://openraiser.github.io/EduGraph/#/subject/mathematics/junior"><img src="docs/assets/subject-map-preview.png" alt="Nested Level-1 topic to Level-2 subtopic to concept capsules atlas with synced left tree" /></a>
-      <p align="center"><sub><b><a href="https://openraiser.github.io/EduGraph/#/subject/mathematics/junior">Nested Topic → Subtopic Atlas (Sample: Junior Math) ↗</a></b><br>Left tree stays expanded in sync while the main canvas nests Level-1 Domains ⊃ Level-2 Subtopics ⊃ Concept Capsules, with 1-click tabs for prerequisite flow &amp; textbooks.</sub></p>
+      <a href="https://openraiser.github.io/EduGraph/#/subject/mathematics/junior"><img src="docs/assets/textbooks-gallery-preview.png" alt="Multi-publisher real-cover Chinese textbook gallery across Beijing, BNU, Hebei, Hunan, and PEP editions" /></a>
+      <p align="center"><sub><b><a href="https://openraiser.github.io/EduGraph/#/subject/mathematics/junior">Multi-Publisher Textbook Gallery (2,067 Volumes · 1,279 Real Covers) ↗</a></b><br>Browse PEP, BNU, Beijing, Hebei, Hunan, Jiangsu, and Shanghai editions with parsed TOCs, or compare <a href="https://openraiser.github.io/EduGraph/#/concept/physics.senior.electricity.electromagnetic-induction.faradays-law-of-electromagnetic-induction">chapter order per concept ↗</a>.</sub></p>
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top">
       <a href="https://openraiser.github.io/EduGraph/#/concept/mathematics.junior.number-and-algebra.equations-and-inequalities.linear-equation-in-one-variable"><img src="docs/assets/explorer-preview.png" alt="Concept prerequisite graph inside the same unified hierarchy shell" /></a>
-      <p align="center"><sub><b><a href="https://openraiser.github.io/EduGraph/#/concept/mathematics.junior.number-and-algebra.equations-and-inequalities.linear-equation-in-one-variable">Concept Prerequisite DAG (Sample: Linear Equations) ↗</a></b><br>Active ancestry line highlights the concept inside its parent tree; view prerequisites (left), successors (right), standards, explanations &amp; <a href="https://openraiser.github.io/EduGraph/#/concept/mathematics.senior.mathematical-analysis.limits-and-continuity-of-functions.fundamental-exponential-limit">offline LaTeX math ↗</a>.</sub></p>
+      <p align="center"><sub><b><a href="https://openraiser.github.io/EduGraph/#/concept/mathematics.junior.number-and-algebra.equations-and-inequalities.linear-equation-in-one-variable">Concept Prerequisite DAG (Sample: Linear Equations) ↗</a></b><br>Active ancestry rail pinpoints the concept in the curriculum tree; view prerequisites (left), successors (right), standards, explanations &amp; <a href="https://openraiser.github.io/EduGraph/#/concept/mathematics.senior.mathematical-analysis.limits-and-continuity-of-functions.fundamental-exponential-limit">offline LaTeX math ↗</a>.</sub></p>
     </td>
     <td width="50%" valign="top">
-      <a href="https://openraiser.github.io/EduGraph/#/concept/physics.senior.electricity.electromagnetic-induction.faradays-law-of-electromagnetic-induction"><img src="docs/assets/textbook-shelf-preview.png" alt="Multi-publisher textbook shelf with real covers" /></a>
-      <p align="center"><sub><b><a href="https://openraiser.github.io/EduGraph/#/concept/physics.senior.electricity.electromagnetic-induction.faradays-law-of-electromagnetic-induction">Multi-Publisher Textbook Shelf (1,279 Real Covers) ↗</a></b><br>Compare PEP, Guangdong, Shandong, Shanghai, and BNU volumes side-by-side with verified chapter titles, page numbers &amp; aligned concepts.</sub></p>
+      <a href="https://openraiser.github.io/EduGraph/"><img src="docs/assets/constellation-preview.png" alt="Cross-stage progression matrix across 18 subjects and 4 school stages" /></a>
+      <p align="center"><sub><b><a href="https://openraiser.github.io/EduGraph/">Cross-Stage Progression Matrix ↗</a></b><br>1-click toggle from the treemap: trace real Primary → Junior → Senior → University prerequisite progressions across all 18 subjects.</sub></p>
     </td>
   </tr>
 </table>
