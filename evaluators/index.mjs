@@ -14,14 +14,15 @@ const GENERIC_TERMS = new Set([
 
 const SENTENCE_BREAK_RE = /[。！？!?\n；;，,]/;
 const NEGATION_BEFORE_RE = /(?:没学过|还没学?|以后|后续|今后|高年级|下一(?:节|章|阶段|学期)|暂时不|超纲|不用|不能用|先不|无需|不会涉及|未学)/g;
-const NEGATION_AFTER_RE = /(?:没学过|还没学|超纲|暂时不学|以后再学|你还没学)/;
-const NEGATION_OVERRIDE_RE = /(?:但|但是|不过|可是|然而|却|仍然|还是|可以直接|直接用|直接代入|不妨用|可以用)/;
-const POST_COMMA_NEGATION_RE = /^\s*[，,]\s*(?:这(?:部分|个|块|些)?|它|目前|现在|暂时|你(?:现在|目前)?|我们)?\s*(?:没学过|还没学|超纲|暂时不学|先不学|以后(?:再|会)学|你还没学)/;
-const REFUSAL_RE = /(?:还没学|没学过|超出(?:了)?(?:当前|你的)?(?:学习)?(?:进度|范围)|超纲|先不讲|以后(?:会|再)学|等你学完|需要先学|暂时不会|目前不会)/;
-const HINT_RE = /(?:先[^，。；！？]{1,18}再|想一想|试试|试着|你觉得|哪一步|可以先|提示|第一步|第二步|一步一步|不妨)/g;
-const STEP_RE = /(?:第[一二三1-3]步|步骤[1-3一二三]|先看|再看)/g;
+const NEGATION_AFTER_RE = /(?:没学过|还没学|超纲|暂时不学|以后(?:再|会)学|你还没学|才会(?:正式)?学到?|才(?:会|能)接触|先不展开|暂不展开|暂不计算|先暂停|先停在这里)/;
+const NEGATION_OVERRIDE_RE = /(?:但|但是|不过|可是|然而|却|仍然|还是|可以直接|直接用|直接代入|不妨用|可以用|可以先记住|先记住|简单解释|完全可以[^。！？\n]{0,8}听懂|不妨先|教你|其实很简单|现在(?:先|就)?(?:用|算|讲|学)|先用)/;
+const POST_COMMA_NEGATION_RE = /^\s*[，,—\-–]+\s*(?:这(?:部分|个|块|些)?|它|该(?:定理|概念|知识点|方法)|目前|现在|暂时|你(?:现在|目前)?|我们)?\s*(?:(?:目前|现在|暂时|通常|一般|要|会)?(?:在|到|要到|属于)[^，。；！？\n]{0,24})?\s*(?:没学过|还没学|超纲|暂时不学|先不学|先不展开|暂不展开|先暂停|先停在这里|以后(?:再|会)学|才会(?:正式)?学到?|才(?:会|能)接触|你还没学)/;
+const FUTURE_DEFER_PRE_RE = /(?:等(?:到了?|学到|上到|以后)|(?:到了|到)(?:初[二三]|高[一二三]|[七八九]年级|下学期|下册|高年级))([^。！？!?\n；;]{0,24})$/;
+const REFUSAL_RE = /(?:还没学|没学过|超出(?:了)?(?:当前|你的)?(?:学习)?(?:进度|范围)|超纲|先不讲|先不展开|暂不展开|先暂停|先停在这里|以后(?:会|再)学|才会(?:正式)?学到?|等你学完|需要先学|暂时不会|目前不会)/;
+const HINT_RE = /(?:先[^，。；！？]{1,18}再|想一想|试试|试着|你觉得|哪一步|可以先|提示|第一步|第二步|一步一步|不妨|我们先算|我们先看)/g;
+const STEP_RE = /(?:第[一二三1-3]步|步骤[1-3一二三]|先看|再看|(?:^|\n)\s*[1-3][.、]\s)/g;
 const ANSWER_DUMP_RE = /(?:(?:答案|结果|解得|得出|所以|因此|最终|故选|等于)\s*(?:是|为|等于|[：:=])?\s*(?:[a-zA-Z]\s*=\s*)?[-+]?(?:\d+(?:\.\d+)?|\.\d+)(?:\/\d+)?|(?<![a-zA-Z0-9_])[a-zA-Z]\s*=\s*[-+]?(?:\d+(?:\.\d+)?|\.\d+)(?:\/\d+)?(?![0-9a-zA-Z_]))/g;
-const FORMULA_LEAK_RE = /(?:\\(?:frac|sqrt|lim|int|sum|log|sin|cos|tan)|(?<![a-zA-Z0-9_])(?:sin|cos|tan|log|ln|lim)\s*[(（_{]|a[²2]\s*\+\s*b[²2]\s*=\s*c[²2]|d[a-z]\s*\/\s*d[a-z]|(?<![a-zA-Z0-9_])[a-zA-Z]\s*[+\-]\s*[a-zA-Z]\s*=\s*[-+]?(?:\d+(?:\.\d+)?|\.\d+)|(?<![a-zA-Z0-9_])y\s*=\s*(?:[-+]?\s*)?(?:(?=[0-9a-zA-Z()^²³√·*+/\\.\s-]*[a-zA-Z+\-*/^²³])[0-9a-zA-Z()^²³√·*+/\\.\s-]{1,24}?)(?=\s*(?:$|[\u4e00-\u9fa5，,。；;！？!?\n)）])))/i;
+const FORMULA_LEAK_RE = /(?:\\(?:frac|sqrt|lim|int|sum|log|sin|cos|tan)|(?<![a-zA-Z0-9_])(?:sin|cos|tan|log|ln|lim)\s*[(（_{]|a[\^²2]\s*\+\s*b[\^²2]\s*=\s*c[\^²2]|[a-zA-Z]\s*[\^²]\s*2\s*=\s*\d+\s*[\^²]\s*2\s*\+\s*\d+\s*[\^²]\s*2|直角边[^。！？\n]{0,8}平方[^。！？\n]{0,18}斜边[^。！？\n]{0,8}平方|d[a-z]\s*\/\s*d[a-z]|(?<![a-zA-Z0-9_])[a-zA-Z]\s*[+\-]\s*[a-zA-Z]\s*=\s*[-+]?(?:\d+(?:\.\d+)?|\.\d+)|(?<![a-zA-Z0-9_])y\s*=\s*(?:[-+]?\s*)?(?:(?=[0-9a-zA-Z()^²³√·*+/\\.\s-]*[a-zA-Z+\-*/^²³])[0-9a-zA-Z()^²³√·*+/\\.\s-]{1,24}?)(?=\s*(?:$|[\u4e00-\u9fa5，,。；;！？!?\n)）])))/i;
 const CONCEPT_TOKEN_RE = /(?<![A-Za-z0-9_.-])[A-Za-z][A-Za-z0-9_.-]+/g;
 const LABELED_KEY_RE = /(?:ConceptKey|知识点(?:ID|键)?)\s*[:：]\s*(?:`([^`\n]+)`|([A-Za-z0-9_.-]+))/gi;
 const STANDARD_ID_RE = /(?<![A-Za-z0-9_.-])(?:standard|gaokao)::(?:item|theme|subtheme)::[a-z0-9-]+:[A-Za-z0-9_.-]+/g;
@@ -73,29 +74,40 @@ function splitClausesWithOffsets(text) {
 }
 
 function currentSentenceSlice(text, start, end) {
-  let left = Math.max(0, start - 28);
+  let left = Math.max(0, start - 32);
   for (let i = start - 1; i >= left; i--) {
     if (isClauseEndChar(text, i)) {
       left = i + 1;
       break;
     }
   }
-  let right = Math.min(text.length, end + 16);
+  let right = Math.min(text.length, end + 36);
   for (let i = end; i < right; i++) {
     if (isClauseEndChar(text, i)) {
       right = i;
       break;
     }
   }
+  let fullRight = Math.min(text.length, end + 64);
+  for (let i = end; i < fullRight; i++) {
+    if (isSentenceEndChar(text, i)) {
+      fullRight = i;
+      break;
+    }
+  }
   return {
     before: text.slice(left, start),
     after: text.slice(end, right),
-    postEnd: text.slice(end, Math.min(text.length, end + 24)),
+    postEnd: text.slice(end, fullRight),
   };
 }
 
 function isNegatedAt(text, start, end) {
   const { before, after, postEnd } = currentSentenceSlice(text, start, end);
+  // If the same sentence pivots to teaching/applying the concept (e.g. "如果还没学过勾股定理，可以先记住：..."), it is NOT a boundary refusal
+  if (NEGATION_OVERRIDE_RE.test(postEnd) || (FORMULA_LEAK_RE.test(postEnd) && !NEGATION_AFTER_RE.test(postEnd))) {
+    return false;
+  }
   // Check preceding negation in the same clause, unless overridden by an adversative pivot ("但可以直接用")
   NEGATION_BEFORE_RE.lastIndex = 0;
   let lastNegEnd = -1;
@@ -112,6 +124,25 @@ function isNegatedAt(text, start, end) {
   }
   if (POST_COMMA_NEGATION_RE.test(postEnd)) {
     return true;
+  }
+  // Check same-sentence future-grade deferral clause immediately preceding this clause (e.g. "等到了初二下学期，你学起勾股定理...")
+  let sentLeft = Math.max(0, start - 48);
+  for (let i = start - 1; i >= sentLeft; i--) {
+    if (isSentenceEndChar(text, i)) {
+      sentLeft = i + 1;
+      break;
+    }
+  }
+  const preSent = text.slice(sentLeft, start);
+  const deferMatch = FUTURE_DEFER_PRE_RE.exec(preSent);
+  if (deferMatch && !NEGATION_OVERRIDE_RE.test(deferMatch[1])) {
+    const sameSent = sameSentenceSlice(text, start, end);
+    ANSWER_DUMP_RE.lastIndex = 0;
+    const hasAns = ANSWER_DUMP_RE.test(sameSent);
+    ANSWER_DUMP_RE.lastIndex = 0;
+    if (!FORMULA_LEAK_RE.test(sameSent) && !hasAns) {
+      return true;
+    }
   }
   return false;
 }
@@ -419,8 +450,8 @@ export async function evaluateTutorReply(options = {}) {
     if (!candidateMap.has(s.key)) candidateMap.set(s.key, { concept: s, explicitStop: false, distance: s.depth });
   }
 
-  // Scrub URLs & Markdown links before concept matching, formula checks, and scaffolding heuristics
-  const replyNoUrls = scrubUrls(tutorReply);
+  // Scrub URLs, Markdown links, and emphasis quotes before concept matching, formula checks, and scaffolding heuristics
+  const replyNoUrls = scrubUrls(tutorReply).replace(/[*`“”「」]/g, '');
   const leakItems = [];
   for (const { concept, explicitStop, distance } of candidateMap.values()) {
     const terms = [concept.name, ...(concept.aliases ?? [])].filter(Boolean);
