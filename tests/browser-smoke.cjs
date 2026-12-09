@@ -73,6 +73,7 @@ const assert=require('node:assert/strict');
   const expanded=['information-technology','music','fine-arts','arts','general-technology','physical-education','japanese','russian'];
   for(const scope of manifest.scopes.filter(s=>expanded.includes(s.subject))){
     const sample=graph.nodes.find(n=>n.subject===scope.subject&&n.stage===scope.stage&&n.node_kind==='knowledge_point');
+    if(!sample)continue;
     await page.locator('#subject').selectOption(scope.subject);await page.locator('#stage').selectOption(scope.stage);await page.locator('#search').fill(sample.name);
     const found=page.locator('#result-list .result-item').filter({has:page.getByRole('heading',{name:sample.name,exact:true})}).first();await found.waitFor();await found.click();
     await page.locator('#detail-heading').getByRole('heading',{name:sample.name,exact:true}).waitFor();

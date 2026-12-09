@@ -3,7 +3,7 @@ import {NetworkView} from './network.mjs';
 import {resolveCover,chapterCoverMeta,renderChapterCover} from './covers.mjs';
 import {renderHero} from './hero.mjs';
 import {renderRichText} from './math.mjs';
-import {groupTextbooks,catalogForGroup,publisherLabel,volumeLabel,sourceUrl} from './textbook-views.mjs';
+import {groupTextbooks,catalogForGroup,catalogOutline,publisherLabel,volumeLabel,sourceUrl} from './textbook-views.mjs';
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num=n=>Number(n??0).toLocaleString('en-US');
@@ -56,6 +56,12 @@ function loadCatalogLabels(){
   }).catch(()=>{catalogLabels={schema:1,chapters:{}};return catalogLabels;});
   return catalogLabelsPromise;
 }
+function decorateCatalog(selected){
+  return {...selected,chapters:selected.chapters.map(c=>{
+    const label=catalogLabels?.chapters[c.chapter_id];
+    return label?{...c,display_title:label.title,display_number:label.number}:c;
+  })};
+}
 function selectedCatalog(group){
   const chosen=selectedCatalogs.get(group.book.textbook_id);
   let selected=catalogForGroup(currentResources,group,chosen);
@@ -64,10 +70,21 @@ function selectedCatalog(group){
     const named=group.sourceMappings.find(m=>hasTitle(m.chapter));
     if(named)selected=catalogForGroup(currentResources,group,named.source.source_id);
   }
-  return {...selected,chapters:selected.chapters.map(c=>{
-    const label=catalogLabels?.chapters[c.chapter_id];
-    return label?{...c,display_title:label.title,display_number:label.number}:c;
-  })};
+  return decorateCatalog(selected);
+}
+function catalogForDetail(group,conceptId){
+  const primary=selectedCatalog(group);
+  const hasConcept=sel=>sel.chapters.some(c=>c.textbook_id===sel.book.textbook_id&&(sel.chapterConcepts[c.chapter_id]??[]).some(x=>x.id===conceptId));
+  if(hasConcept(primary))return primary;
+  if(group.mappings?.length){
+    const canon=decorateCatalog(catalogForGroup(currentResources,group,'canonical'));
+    if(hasConcept(canon))return canon;
+  }
+  for(const m of group.sourceMappings??[]){
+    const alt=decorateCatalog(catalogForGroup(currentResources,group,m.source.source_id));
+    if(hasConcept(alt))return alt;
+  }
+  return primary;
 }
 function chapterTitleText(ch,meta){
   if(ch?.display_title){
@@ -236,7 +253,7 @@ async function renderDetail(){
       for(const [pub,items]of byPub){
         html+=`<div class="locator-group"><div class="locator-pub">${esc(pub)}</div>`;
         html+=items.map(item=>{
-          const selected=selectedCatalog(item),{book}=selected;
+          const selected=catalogForDetail(item,n.id),{book}=selected;
           const ordered=orderedChapterMap(selected.chapters,book.textbook_id);
           const hit=[...ordered.values()].find(c=>(selected.chapterConcepts[c.chapter_id]??[]).some(x=>x.id===n.id));
           const ch=hit??null;
@@ -249,7 +266,7 @@ async function renderDetail(){
       }
     }else{
       html+=books.map(item=>{
-        const selected=selectedCatalog(item),{book}=selected;
+        const selected=catalogForDetail(item,n.id),{book}=selected;
         const ordered=orderedChapterMap(selected.chapters,book.textbook_id);
         const hits=[...ordered.values()].filter(c=>(selected.chapterConcepts[c.chapter_id]??[]).some(x=>x.id===n.id));
         const srcId=selected.source?.source_id??'canonical';
@@ -262,7 +279,7 @@ async function renderDetail(){
           return`<button class="book-position chapter-mini-row" data-book="${esc(item.book.textbook_id)}" data-chapter="${esc(ch.chapter_id)}" data-source-id="${esc(srcId)}">${renderChapterCover(meta,{compact:true})}<span class="book-position-copy"><strong>${esc(chapterTitleText(ch,meta))}</strong>${details?`<small>${esc(details)}</small>`:''}</span><span class="book-position-arrow" aria-hidden="true">→</span></button>`;
         }).join('');
         const subMeta=[yearLabel(book),SUBJECTS[book.subject]].filter(Boolean).join(' · ');
-        return`<article class="resource-card textbook-mini"><div class="book-overview">${bookCover(book,'detail')}<div class="book-meta"><h3 class="publisher-name">${esc(publisherLabel(book))}</h3><p>${esc(volumeLabel(book))}</p>${subMeta?`<p class="book-edition">${esc(subMeta)}</p>`:''}</div></div>${chapterRows}<button class="button quiet compact" data-book="${esc(item.book.textbook_id)}">查看教材编排 →</button></article>`;
+        return`<article class="resource-card textbook-mini"><div class="book-overview">${bookCover(book,'detail')}<div class="book-meta"><h3 class="publisher-name">${esc(publisherLabel(book))}</h3><p>${esc(volumeLabel(book))}</p>${subMeta?`<p class="book-edition">${esc(subMeta)}</p>`:''}</div></div>${chapterRows}<button class="button quiet compact" data-book="${esc(item.book.textbook_id)}" data-source-id="${esc(srcId)}">查看教材编排 →</button></article>`;
       }).join('');
     }
     if(!books.length)html+='<div class="empty-state">暂无对应教材，可从其他知识点查看教材编排。</div>';
@@ -290,15 +307,18 @@ function catalogSelector(group,selected){
 function catalogTrack(selected){
   const chapters=orderChapters(selected.chapters,selected.book.textbook_id);
   if(!chapters.length)return{html:'<div class="catalog-empty">此册暂未收录章节目录，可切换其他目录查看。</div>',total:0,currentIdx:-1};
+  const focusId=model.byKey.get(state.key)?.id;
+  const outline=catalogOutline(selected,focusId);
+  const outlineById=new Map(outline.nodes.map(x=>[x.chapter_id,x]));
   let currentIdx=-1;
   const cards=chapters.map((c,idx)=>{
-    const raw=selected.chapterConcepts[c.chapter_id]??[];
+    const outlined=outlineById.get(c.chapter_id);
+    const raw=outlined?.concepts?.length?outlined.concepts:(selected.chapterConcepts[c.chapter_id]??[]);
     const concepts=raw.map(x=>{const n=model.nodes[x.id];return n?{...x,key:n.key,name:n.name}:null;}).filter(Boolean);
-    const meta=chapterCoverMeta(c,selected.book,concepts,{currentKey:state.key,subjectLabel:SUBJECTS[selected.book.subject]??''});
+    const meta=chapterCoverMeta(c,selected.book,concepts,{currentKey:state.key,isCurrent:Boolean(outlined?.directCurrent||outlined?.containsCurrent),subjectLabel:SUBJECTS[selected.book.subject]??''});
     if(meta.isCurrent&&currentIdx===-1)currentIdx=idx;
     const ordered=concepts.slice().sort((a,b)=>(a.key===state.key?-1:b.key===state.key?1:0));
-    const filtered=ordered.length>1?ordered.filter(x=>x.name!==meta.headline):ordered;
-    const head=filtered.slice(0,2),rest=filtered.slice(2);
+    const head=ordered.slice(0,2),rest=ordered.slice(2);
     const renderBtn=x=>`<button data-key="${esc(x.key)}" class="${x.key===state.key?'current':''}" title="${esc(x.name)}${roleName(x.role)?' · '+esc(roleName(x.role)):''}">${x.key===state.key?'<i class="concept-dot" aria-hidden="true"></i>':''}<span>${esc(x.name)}${x.role==='review'?' · 复习':''}</span></button>`;
     const restHtml=rest.length?`<details class="chapter-more"><summary>其余 ${rest.length} 个概念</summary>${rest.map(renderBtn).join('')}</details>`:'';
     return`<div class="chapter-stop ${meta.isCurrent?'current':''}" data-chapter="${esc(c.chapter_id)}" data-idx="${idx}">${renderChapterCover(meta)}<div class="chapter-stop-body">${head.length?head.map(renderBtn).join('')+restHtml:'<span class="no-mapping">暂无关联知识点</span>'}</div></div>`;
@@ -502,6 +522,8 @@ function bind(){
     }
   });
   $('#zoom-in').onclick=()=>network.scale(1.2);$('#zoom-out').onclick=()=>network.scale(1/1.2);$('#zoom-fit').onclick=()=>network.fit();
+  const mobileJump=$('#mobile-jump-detail');
+  if(mobileJump)mobileJump.onclick=()=>$('#detail-heading')?.scrollIntoView({behavior:reducedMotion()?'auto':'smooth',block:'start'});
   $('#open-path').onclick=()=>{renderPath();$('#path-dialog').showModal();};$('#close-path').onclick=()=>$('#path-dialog').close();
   $('#path-dialog').addEventListener('click',e=>{if(e.target===$('#path-dialog')){const r=e.target.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)e.target.close();}});
   $('#copy-link').onclick=async()=>{const url=new URL(location.href);url.hash=`/concept/${encodeURIComponent(state.key)}`;try{await navigator.clipboard.writeText(url.href);toast('链接已复制');}catch{toast('请复制地址栏中的链接');location.hash=url.hash;}};

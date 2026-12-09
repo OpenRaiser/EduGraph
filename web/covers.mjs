@@ -73,6 +73,7 @@ export function chapterCoverMeta(chapter,book,concepts,options={}){
     unitKind:level===1?'UNIT':'SEC',
     unitLabel:level===1?'单元':'章节',
     headline,
+    hasPrintedTitle:Boolean(printedLabel),
     hasConcepts:list.length>0,
     conceptCount:list.length,
     pageLabel,
@@ -122,5 +123,6 @@ export function renderChapterCover(meta,options={}){
     return`<span class="chapter-cover compact ${meta.isCurrent?'current':''}" data-plate="${esc(meta.plate)}" aria-hidden="true"><strong class="j-folio${meta.miniCode.length>3?' dense':''}">${esc(meta.miniCode)}</strong><span class="j-plate">${svg}${meta.isCurrent?'<span class="j-mark" aria-hidden="true"></span>':''}</span></span>`;
   }
   const curBadge=meta.isCurrent?'<span class="j-cur">当前</span>':'';
-  return`<span class="chapter-cover ${meta.isCurrent?'current':''}" data-plate="${esc(meta.plate)}"><span class="j-top"><span>${esc(meta.unitLabel)}</span><span class="j-top-right">${meta.pageLabel?`<span class="j-page">${esc(meta.pageLabel)}</span>`:''}${curBadge}</span></span><strong class="j-folio${meta.code.length>3?' dense':''}">${esc(meta.code)}</strong><span class="j-plate">${svg}</span><span class="j-caption"><small>${meta.hasConcepts?`${meta.conceptCount} 个概念`:'章节索引'}</small><b title="${esc(meta.headline)}">${esc(meta.headline)}</b></span></span>`;
+  const subCaption=meta.hasPrintedTitle?(meta.hasConcepts?`${meta.conceptCount} 个概念`:'原书目录'):(meta.hasConcepts?`关联 · ${meta.conceptCount} 个概念`:'单元顺位');
+  return`<span class="chapter-cover ${meta.isCurrent?'current':''}" data-plate="${esc(meta.plate)}"><span class="j-top"><span>${esc(meta.unitLabel)}</span><span class="j-top-right">${meta.pageLabel?`<span class="j-page">${esc(meta.pageLabel)}</span>`:''}${curBadge}</span></span><strong class="j-folio${meta.code.length>3?' dense':''}">${esc(meta.code)}</strong><span class="j-plate">${svg}</span><span class="j-caption"><small>${subCaption}</small><b title="${esc(meta.headline)}">${esc(meta.headline)}</b></span></span>`;
 }

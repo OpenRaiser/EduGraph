@@ -550,8 +550,10 @@ export class NetworkView{
           p.setAttribute('d',`M${a.x} ${a.y-a.h/2-3}C${a.x} ${archY} ${b.x} ${archY} ${b.x} ${b.y-b.h/2-6}`);
           return;
         }
-        const my=(a.y+b.y)/2;
-        p.setAttribute('d',`M${a.x} ${a.y-a.h/2-3}C${a.x} ${my} ${b.x} ${my} ${b.x} ${b.y+b.h/2+6}`);
+        const vdir=b.y>=a.y?1:-1;
+        const sy=a.y+vdir*(a.h/2+3),ty=b.y-vdir*(b.h/2+6);
+        const my=(sy+ty)/2;
+        p.setAttribute('d',`M${a.x} ${sy}C${a.x} ${my} ${b.x} ${my} ${b.x} ${ty}`);
         return;
       }
       if(b.role==='topic'||a.role==='topic'){

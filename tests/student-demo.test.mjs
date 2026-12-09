@@ -9,6 +9,7 @@ import {
   extractPlacements,
   classifyIntent,
   splitCompoundSteps,
+  splitCompoundStepsDetailed,
   smartRetrieve,
   compareNodeToStudent,
   aggregateGate,
@@ -60,6 +61,12 @@ test('Student engine resolves prerequisites, successors, textbook parallel fallb
     return compareNodeToStudent({ model, adj, curKey: eqNode.key, targetKey: k, getPlacements: getPl });
   });
   assert.equal(aggregateGate(stepChecks), 'partial');
+
+  // Ensure short verb-led clause like "再求导" is never stripped down to 1 char and silently dropped
+  const calcSplit = splitCompoundStepsDetailed('先做加法；再算乘法；再求导');
+  assert.equal(calcSplit.steps.length, 3);
+  assert.equal(calcSplit.dropped, 0);
+  assert.equal(calcSplit.steps[2], '求导');
 
   const taught = compareNodeToStudent({ model, adj, curKey: eqNode.key, targetKey: pyKey, extraLearned: new Set([pyKey]), getPlacements: getPl });
   assert.equal(taught.status, 'learned');

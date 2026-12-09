@@ -238,7 +238,13 @@ class TeXParser{
       if(tk.t==='}')break;
       if(tk.t==='cmd'&&tk.v==='end')break;
       if(tk.t==='cmd'&&tk.v==='right')break;
+      const before=this.pos;
       const item=this.parseScripted({style,prevKind});
+      if(this.pos===before){
+        const fallback=this.next();
+        if(fallback)parts.push(`<span class="m-rm">${esc(fallback.t==='cmd'?'\\'+fallback.v:fallback.v)}</span>`);
+        continue;
+      }
       if(item.html){
         parts.push(item.html);
         prevKind=item.kind;
@@ -470,8 +476,16 @@ class TeXParser{
         rows.push([]);
         continue;
       }
+      const before=this.pos;
       const cell=this.parseSeq({stop:t=>t.t==='&'||(t.t==='cmd'&&(t.v==='\\'||t.v==='end'))});
       const row=rows[rows.length-1];
+      if(this.pos===before){
+        const stuck=this.next();
+        const plain=stuck?`<span class="m-rm">${esc(stuck.t==='cmd'?'\\'+stuck.v:stuck.v)}</span>`:'';
+        if(row.length===0)row.push(plain);
+        else row[row.length-1]+=plain;
+        continue;
+      }
       if(row.length===0)row.push(cell);
       else row[row.length-1]+=cell;
     }
