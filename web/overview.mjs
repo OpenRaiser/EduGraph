@@ -326,96 +326,54 @@ function buildMacroTreemapHtml(idx){
   return`<div class="tm-canvas macro">${html}</div>`;
 }
 
-function buildConstellationSvg(idx){
-  const W=1180;
-  const colX={primary:372,junior:622,senior:872,university:1092};
-  const headerH=64,rowStep=29.5,bandPad=6,bandGap=7,footerH=28;
-  const rowY=new Map();
-  const groupBands=[];
-  let curY=headerH;
-  for(const g of idx.groups){
-    if(!g.subjects.length)continue;
-    const top=curY;
-    curY+=bandPad;
-    for(const s of g.subjects){
-      rowY.set(s.subject,curY+rowStep/2);
-      curY+=rowStep;
-    }
-    curY+=bandPad;
-    groupBands.push({group:g,top,bottom:curY,mid:(top+curY)/2});
-    curY+=bandGap;
-  }
-  const gridBottom=curY-bandGap;
-  const H=Math.round(gridBottom+footerH);
-  const nodePos=new Map();
+function buildConstellationHtml(idx){
   const maxC=Math.max(1,...idx.subjects.flatMap(s=>s.stages.map(x=>x.concepts)));
-  for(const s of idx.subjects){
-    const y=rowY.get(s.subject);
-    const col=groupOf(s.subject).color;
-    for(const st of s.stages){
-      const r=Number((9.2+Math.sqrt(st.concepts/maxC)*4.8).toFixed(1));
-      nodePos.set(st.scope,{...st,x:colX[st.stage],y,r,color:col});
-    }
-  }
+  const stageHead=STAGE_ORDER.map(st=>`<div class="cm-col-head"><strong>${STAGES[st]}</strong><span>${num(idx.stageTotals[st])}</span></div>`).join('');
 
-  const bands=groupBands.map(b=>{
-    const h=b.bottom-b.top;
-    return`<g class="const-band">
-      <rect x="14" y="${b.top.toFixed(1)}" width="${W-28}" height="${h.toFixed(1)}" rx="10" fill="${b.group.tint}" fill-opacity="0.68" stroke="${b.group.line}" stroke-width="0.9"/>
-      <rect x="14" y="${(b.top+9).toFixed(1)}" width="3.5" height="${Math.max(12,h-18).toFixed(1)}" rx="1.75" fill="${b.group.color}"/>
-      <text x="27" y="${(b.mid+4).toFixed(1)}" class="const-group-lbl" fill="${b.group.color}">${esc(b.group.label)}</text>
-    </g>`;
+  const groupsHtml=idx.groups.map(g=>{
+    if(!g.subjects.length)return'';
+    const rowsHtml=g.subjects.map(s=>{
+      const byStage=new Map(s.stages.map(st=>[st.stage,st]));
+      const cells=STAGE_ORDER.map(st=>{
+        const item=byStage.get(st);
+        if(!item)return`<div class="cm-cell is-empty"><span class="cm-empty-dot"></span></div>`;
+        const fillPct=Math.max(18,Math.round(Math.sqrt(item.concepts/maxC)*100));
+        return`<div class="cm-cell">
+          <button type="button" class="cm-pill" data-subj="${esc(s.subject)}" data-scope="${esc(item.scope)}" data-open-subject="${esc(s.subject)}" data-open-stage="${esc(st)}" title="${esc(s.label)} · ${esc(STAGES[st])}（${num(item.concepts)} 知识点）">
+            <span class="cm-pill-fill" style="width:${fillPct}%"></span>
+            <i class="cm-pill-dot"></i>
+            <b>${num(item.concepts)}</b>
+          </button>
+        </div>`;
+      }).join('');
+      return`<div class="cm-row" data-subj="${esc(s.subject)}" style="--cm-color:${g.color};--cm-tint:${g.tint}">
+        <button type="button" class="cm-subj-btn" data-subj="${esc(s.subject)}" data-open-subject="${esc(s.subject)}" title="进入「${esc(s.label)}」全学段架构">
+          <i class="cm-subj-dot" style="background:${g.color}"></i>
+          <span class="cm-subj-name">${esc(s.label)}</span>
+          <em>${num(s.concepts)}</em>
+        </button>
+        ${cells}
+      </div>`;
+    }).join('');
+
+    return`<div class="cm-group" style="--grp-color:${g.color};--grp-tint:${g.tint}">
+      <div class="cm-group-rail"><span>${esc(g.label)}</span></div>
+      <div class="cm-rows">${rowsHtml}</div>
+    </div>`;
   }).join('');
 
-  const guides=STAGE_ORDER.map(st=>{
-    const x=colX[st];
-    return`<g>
-      <line x1="${x}" y1="${headerH-6}" x2="${x}" y2="${gridBottom}" stroke="#dcd8cb" stroke-width="1" stroke-dasharray="3 4"/>
-      <text x="${x}" y="26" text-anchor="middle" class="const-stage-zh">${STAGES[st]}</text>
-      <text x="${x}" y="44" text-anchor="middle" class="const-stage-meta">${STAGE_EN[st]} · ${num(idx.stageTotals[st])}</text>
-    </g>`;
-  }).join('');
-
-  const rails=idx.subjects.map(s=>{
-    const y=rowY.get(s.subject),xs=s.stages.map(st=>colX[st.stage]);
-    const minX=Math.min(...xs),maxX=Math.max(...xs);
-    const col=groupOf(s.subject).color;
-    return`<g class="const-row" data-subj="${esc(s.subject)}">
-      <line x1="274" y1="${y.toFixed(1)}" x2="${W-34}" y2="${y.toFixed(1)}" stroke="rgba(29,31,27,0.06)"/>
-      ${xs.length>1?`<line x1="${minX}" y1="${y.toFixed(1)}" x2="${maxX}" y2="${y.toFixed(1)}" stroke="${col}" stroke-width="2" stroke-opacity="0.24"/>`:''}
-      <g class="const-row-label" data-open-subject="${esc(s.subject)}" role="button" tabindex="0">
-        <rect x="104" y="${(y-12).toFixed(1)}" width="166" height="24" rx="6" fill="transparent"/>
-        <circle cx="115" cy="${y.toFixed(1)}" r="3.4" fill="${col}"/>
-        <text x="126" y="${(y+4.2).toFixed(1)}" class="const-subj-name">${esc(s.label)}</text>
-        <text x="262" y="${(y+4).toFixed(1)}" text-anchor="end" class="const-subj-total">${num(s.concepts)}</text>
-      </g>
-    </g>`;
-  }).join('');
-
-  const arcs=[];
-  for(const [edgeKey,cnt]of idx.crossScopeEdges.entries()){
-    const [fk,tk]=edgeKey.split('->');
-    const a=nodePos.get(fk),b=nodePos.get(tk);
-    if(!a||!b)continue;
-    const same=a.subject===b.subject;
-    const sw=Math.min(4.2,1.1+Math.log2(cnt+1)*0.72);
-    const d=same
-      ?`M${(a.x+a.r).toFixed(1)} ${a.y.toFixed(1)} Q${((a.x+b.x)/2).toFixed(1)} ${(a.y-Math.min(20,10+Math.abs(b.x-a.x)*0.032)).toFixed(1)} ${(b.x-b.r-1.5).toFixed(1)} ${b.y.toFixed(1)}`
-      :`M${(a.x+a.r).toFixed(1)} ${a.y.toFixed(1)} C${(a.x+(b.x-a.x)*0.44).toFixed(1)} ${a.y.toFixed(1)} ${(b.x-(b.x-a.x)*0.44).toFixed(1)} ${b.y.toFixed(1)} ${(b.x-b.r-1.5).toFixed(1)} ${b.y.toFixed(1)}`;
-    arcs.push(`<path class="const-arc" data-from-subj="${esc(a.subject)}" data-to-subj="${esc(b.subject)}" d="${d}" fill="none" stroke="${a.color}" stroke-width="${sw.toFixed(1)}" stroke-opacity="${same?'0.48':'0.15'}"/>`);
-  }
-
-  const bubbles=[...nodePos.values()].map(n=>{
-    const haloR=Math.min(n.r+4.2,n.r+1.8+Math.log2((n.prerequisites||1)+1)*0.36);
-    return`<g class="const-node" data-subj="${esc(n.subject)}" data-scope="${esc(n.scope)}" data-open-subject="${esc(n.subject)}" data-open-stage="${esc(n.stage)}" role="button" tabindex="0">
-      <circle cx="${n.x}" cy="${n.y.toFixed(1)}" r="${haloR.toFixed(1)}" fill="${n.color}" fill-opacity="0.14" class="const-halo"/>
-      <circle cx="${n.x}" cy="${n.y.toFixed(1)}" r="${n.r}" fill="${n.color}" stroke="#fffefa" stroke-width="1.8" class="const-core"/>
-      <text x="${n.x}" y="${(n.y+3.6).toFixed(1)}" text-anchor="middle" class="const-count" font-size="${n.r>=13?10.8:n.r>=11.5?10:9.4}">${n.concepts}</text>
-    </g>`;
-  }).join('');
-
-  const legend=`<text x="${W/2}" y="${(H-8).toFixed(1)}" text-anchor="middle" class="const-legend">圆圈面积 = 学段知识点规模 · 外圈光晕 = 先修关联密度 · 连线 = 真实跨学段/跨学科先修链 · 悬停高亮单学科成长脉络，点击下钻</text>`;
-  return`<div class="ov-const-wrap"><svg class="constellation-svg" viewBox="0 0 ${W} ${H}">${bands}${guides}${rails}${arcs.join('')}${bubbles}${legend}</svg><div id="ov-const-tip" class="ov-const-tip" hidden></div></div>`;
+  return`<div class="ov-const-wrap">
+    <div class="cm-board">
+      <svg class="cm-arcs" aria-hidden="true"></svg>
+      <div class="cm-head">
+        <div class="cm-head-spacer">学科 / 知识点</div>
+        ${stageHead}
+      </div>
+      <div class="cm-body">${groupsHtml}</div>
+      <div class="cm-foot">胶囊内色条 = 知识点规模 · 发丝连线 = 真实跨学段/跨学科先修链 · 悬停高亮单学科成长脉络，点击直接下钻</div>
+    </div>
+    <div id="ov-const-tip" class="ov-const-tip" hidden></div>
+  </div>`;
 }
 
 /**
@@ -584,75 +542,6 @@ function buildNestedScopeTreemapHtml(idx,model,subject,stage,focusTopicKey=null)
   return`<div class="tm-canvas meso">${html}</div>`;
 }
 
-function buildTopicFlowHtml(idx,model,subject,stage){
-  const p={bg:groupOf(subject).color};
-  const roots=idx.getDisplayRoots(subject,stage).filter(r=>r.node_kind==='topic');
-  const scopeKeys=new Set((idx.nodesByScope.get(`${subject}/${stage}`)??[]).map(n=>n.key));
-  const kpToRoot=new Map();
-  for(const r of roots){
-    for(const kp of idx.collectLeafKps(r.key))kpToRoot.set(kp.key,r.key);
-  }
-  const domainEdges=new Map(),inSt=new Map(),outSt=new Map();
-  for(const e of model.edges){
-    if(e.type!=='PREREQUISITE')continue;
-    const a=model.nodes[e.from],b=model.nodes[e.to];
-    if(!a||!b)continue;
-    const aIn=scopeKeys.has(a.key),bIn=scopeKeys.has(b.key);
-    if(aIn&&bIn){
-      const da=kpToRoot.get(a.key),db=kpToRoot.get(b.key);
-      if(da&&db&&da!==db)domainEdges.set(`${da}->${db}`,(domainEdges.get(`${da}->${db}`)??0)+1);
-    }else if(!aIn&&bIn){
-      const k=`${a.subject}/${a.stage}`;inSt.set(k,(inSt.get(k)??0)+1);
-    }else if(aIn&&!bIn){
-      const k=`${b.subject}/${b.stage}`;outSt.set(k,(outSt.get(k)??0)+1);
-    }
-  }
-  const bridgesHtml=`<div class="meso-bridges">
-    ${[...inSt.entries()].sort((a,b)=>b[1]-a[1]).slice(0,4).map(([sk,c])=>{const[su,st]=sk.split('/');return`<button type="button" class="stage-bridge in" data-open-subject="${esc(su)}" data-open-stage="${esc(st)}">← 上游：${esc(SUBJECTS[su]??su)}·${esc(STAGES[st]??st)}（${c} 先修）</button>`;}).join('')}
-    ${[...outSt.entries()].sort((a,b)=>b[1]-a[1]).slice(0,4).map(([sk,c])=>{const[su,st]=sk.split('/');return`<button type="button" class="stage-bridge out" data-open-subject="${esc(su)}" data-open-stage="${esc(st)}">下游：${esc(SUBJECTS[su]??su)}·${esc(STAGES[st]??st)}（${c} 后继）→</button>`;}).join('')}
-  </div>`;
-
-  const domains=roots.slice(0,14);
-  if(domains.length<=1)return`<div class="flow-panel">${bridgesHtml}<div class="empty-state">本学段暂无跨主题拓扑流，请切回「层级嵌套图」浏览全部知识点。</div></div>`;
-  const W=1120,perRow=domains.length<=5?domains.length:Math.ceil(domains.length/2),rows=Math.ceil(domains.length/perRow);
-  const H=rows===1?200:310,cardW=Math.min(184,Math.max(126,Math.floor((W-120)/perRow)-18)),cardH=58;
-  const pos=new Map();
-  domains.forEach((d,i)=>{
-    const r=Math.floor(i/perRow),col=i%perRow,rowCnt=r===rows-1?domains.length-r*perRow:perRow;
-    const x=(W-(rowCnt*cardW+(rowCnt-1)*18))/2+col*(cardW+18)+cardW/2;
-    const y=rows===1?105:(r===0?82:222);
-    pos.set(d.key,{node:d,x,y,w:cardW,h:cardH,r,cnt:idx.kpCountByKey.get(d.key)??0});
-  });
-  const arcs=[];
-  for(const [k,cnt]of domainEdges){
-    const [ak,bk]=k.split('->');
-    const a=pos.get(ak),b=pos.get(bk);
-    if(!a||!b)continue;
-    const sw=Math.min(4.2,1.3+Math.log2(cnt+1)*0.8);
-    const d=a.r===b.r
-      ?`M${a.x} ${a.y+(a.r===0?-a.h/2:a.h/2)} Q${(a.x+b.x)/2} ${a.y+(a.r===0?-a.h/2-38:a.h/2+38)} ${b.x} ${b.y+(b.r===0?-b.h/2:b.h/2)}`
-      :`M${a.x} ${a.r<b.r?a.y+a.h/2:a.y-a.h/2} C${a.x} ${(a.y+b.y)/2} ${b.x} ${(a.y+b.y)/2} ${b.x} ${a.r<b.r?b.y-b.h/2:b.y+b.h/2}`;
-    arcs.push(`<path d="${d}" fill="none" stroke="${p.bg}" stroke-width="${sw.toFixed(1)}" stroke-opacity="0.38" marker-end="url(#tf-arr)"/>`);
-  }
-  const cards=[...pos.values()].map(n=>{
-    const name=n.node.name.length>11?n.node.name.slice(0,10)+'…':n.node.name;
-    return`<g class="tf-node" data-open-topic="${esc(n.node.key)}" role="button" tabindex="0">
-      <rect x="${(n.x-n.w/2).toFixed(1)}" y="${(n.y-n.h/2).toFixed(1)}" width="${n.w}" height="${n.h}" rx="11" fill="#fffefa" stroke="${p.bg}" stroke-opacity="0.38" stroke-width="1.4"/>
-      <rect x="${(n.x-n.w/2).toFixed(1)}" y="${(n.y-n.h/2).toFixed(1)}" width="5" height="${n.h}" rx="2.5" fill="${p.bg}"/>
-      <text x="${(n.x-n.w/2+15).toFixed(1)}" y="${(n.y-4).toFixed(1)}" class="tf-title">${esc(name)}</text>
-      <text x="${(n.x-n.w/2+15).toFixed(1)}" y="${(n.y+15).toFixed(1)}" class="tf-meta">${num(n.cnt)} 知识点 · 聚焦 ↗</text>
-    </g>`;
-  }).join('');
-
-  return`<div class="flow-panel">
-    ${bridgesHtml}
-    <svg class="topic-flow-svg" viewBox="0 0 ${W} ${H}">
-      <defs><marker id="tf-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M1 1.5L8.5 5L1 8.5Q3 5 1 1.5Z" fill="${p.bg}" opacity="0.7"/></marker></defs>
-      ${arcs.join('')}${cards}
-    </svg>
-  </div>`;
-}
-
 export function createOverviewController({
   spineEl,zoomBarEl,stageEl,
   model,manifest,
@@ -790,25 +679,16 @@ export function createOverviewController({
     if(state.mode==='macro'){
       modeSwitch=`<div class="zb-switch" role="tablist">
         <button type="button" class="${state.macroView==='treemap'?'active':''}" data-macro-view="treemap">嵌套全景</button>
-        <button type="button" class="${state.macroView==='constellation'?'active':''}" data-macro-view="constellation">跨学段星图</button>
+        <button type="button" class="${state.macroView==='constellation'?'active':''}" data-macro-view="constellation">跨学段脉络</button>
       </div>`;
     }else if(state.mode==='stage'||state.mode==='topic'){
       modeSwitch=`<div class="zb-switch" role="tablist">
-        <button type="button" class="${state.mesoView==='treemap'?'active':''}" data-meso-view="treemap">层级嵌套</button>
-        <button type="button" class="${state.mesoView==='flow'?'active':''}" data-meso-view="flow">先修拓扑</button>
+        <button type="button" class="${state.mesoView==='treemap'?'active':''}" data-meso-view="treemap">知识结构</button>
         <button type="button" class="${state.mesoView==='books'?'active':''}" data-meso-view="books">多版本教材</button>
       </div>`;
     }else if(state.mode==='subject'){
       const sObj=idx.subjectById.get(state.subject);
       modeSwitch=`<div class="zb-stage-pills">${(sObj?.stages??[]).map(st=>`<button type="button" class="zb-st-pill" data-open-subject="${esc(state.subject)}" data-open-stage="${esc(st.stage)}">${esc(STAGES[st.stage])} ${st.concepts}</button>`).join('')}</div>`;
-    }else if(state.mode==='concept'&&state.conceptKey){
-      const parentKey=model.graph.parent.get(state.conceptKey);
-      const parentNode=parentKey?model.byKey.get(parentKey):null;
-      if(parentNode&&parentNode.node_kind==='topic'){
-        modeSwitch=`<button type="button" class="zb-up-btn" data-open-topic="${esc(parentNode.key)}">↑ 返回「${esc(parentNode.name)}」主题图</button>`;
-      }else if(state.subject&&state.stage){
-        modeSwitch=`<button type="button" class="zb-up-btn" data-open-subject="${esc(state.subject)}" data-open-stage="${esc(state.stage)}">↑ 返回 ${esc(SUBJECTS[state.subject]??'')}${esc(STAGES[state.stage]??'')}嵌套图</button>`;
-      }
     }
 
     zoomBarEl.innerHTML=`
@@ -853,34 +733,86 @@ export function createOverviewController({
     inp.addEventListener('focus',()=>{if(inp.value.trim())update();});
   }
 
+  let constResizeObserver=null;
   function bindConstellationHover(){
-    const svg=stageEl.querySelector('.constellation-svg');
+    const board=stageEl.querySelector('.cm-board');
+    const svg=stageEl.querySelector('.cm-arcs');
     const tip=stageEl.querySelector('#ov-const-tip');
-    if(!svg||!tip)return;
-    const clear=()=>{svg.classList.remove('has-hover');for(const el of svg.querySelectorAll('.lit'))el.classList.remove('lit');tip.hidden=true;};
+    if(!board||!svg||!tip)return;
+
+    const drawArcs=()=>{
+      const br=board.getBoundingClientRect();
+      if(br.width<40||br.height<40)return;
+      const pos=new Map();
+      for(const el of board.querySelectorAll('.cm-pill')){
+        const r=el.getBoundingClientRect();
+        pos.set(el.dataset.scope,{
+          subj:el.dataset.subj,
+          left:r.left-br.left,
+          right:r.right-br.left,
+          cx:(r.left+r.right)/2-br.left,
+          cy:(r.top+r.bottom)/2-br.top,
+          color:groupOf(el.dataset.subj).color
+        });
+      }
+      const tracks=[];
+      for(const s of idx.subjects){
+        const pts=s.stages.map(st=>pos.get(st.scope)).filter(Boolean);
+        if(pts.length>1){
+          const first=pts[0],last=pts[pts.length-1];
+          tracks.push(`<line class="cm-track" data-subj="${esc(s.subject)}" x1="${first.cx.toFixed(1)}" y1="${first.cy.toFixed(1)}" x2="${last.cx.toFixed(1)}" y2="${last.cy.toFixed(1)}" stroke="${first.color}" stroke-width="1.2" stroke-opacity="0.22"/>`);
+        }
+      }
+      const paths=[];
+      for(const [edgeKey,cnt]of idx.crossScopeEdges.entries()){
+        const [fk,tk]=edgeKey.split('->');
+        const a=pos.get(fk),b=pos.get(tk);
+        if(!a||!b)continue;
+        const same=a.subj===b.subj;
+        const sw=same?Math.min(2.4,1.1+Math.log2(cnt+1)*0.28):1.05;
+        const dx=b.left-a.right;
+        const d=same
+          ?`M${a.right.toFixed(1)} ${a.cy.toFixed(1)} Q${((a.right+b.left)/2).toFixed(1)} ${(a.cy-Math.min(14,7+Math.abs(dx)*0.03)).toFixed(1)} ${b.left.toFixed(1)} ${b.cy.toFixed(1)}`
+          :`M${a.right.toFixed(1)} ${a.cy.toFixed(1)} C${(a.right+dx*0.45).toFixed(1)} ${a.cy.toFixed(1)} ${(b.left-dx*0.45).toFixed(1)} ${b.cy.toFixed(1)} ${b.left.toFixed(1)} ${b.cy.toFixed(1)}`;
+        paths.push(`<path class="cm-arc${same?' is-same':' is-cross'}" data-from-subj="${esc(a.subj)}" data-to-subj="${esc(b.subj)}" d="${d}" fill="none" stroke="${a.color}" stroke-width="${sw.toFixed(1)}" stroke-opacity="${same?'0.38':'0.13'}"/>`);
+      }
+      svg.setAttribute('viewBox',`0 0 ${br.width.toFixed(1)} ${br.height.toFixed(1)}`);
+      svg.innerHTML=tracks.join('')+paths.join('');
+    };
+
+    requestAnimationFrame(drawArcs);
+    constResizeObserver?.disconnect();
+    constResizeObserver=new ResizeObserver(()=>drawArcs());
+    constResizeObserver.observe(board);
+
+    const clear=()=>{
+      board.classList.remove('has-hover');
+      for(const el of board.querySelectorAll('.lit'))el.classList.remove('lit');
+      tip.hidden=true;
+    };
     const show=(subj,scope,ev)=>{
-      svg.classList.add('has-hover');
-      for(const el of svg.querySelectorAll('.lit'))el.classList.remove('lit');
-      for(const el of svg.querySelectorAll(`[data-subj="${subj}"],[data-from-subj="${subj}"],[data-to-subj="${subj}"]`))el.classList.add('lit');
+      board.classList.add('has-hover');
+      for(const el of board.querySelectorAll('.lit'))el.classList.remove('lit');
+      for(const el of board.querySelectorAll(`[data-subj="${subj}"],[data-from-subj="${subj}"],[data-to-subj="${subj}"]`))el.classList.add('lit');
       const sObj=idx.subjectById.get(subj);
       const stObj=scope?sObj?.stages.find(x=>x.scope===scope):null;
       if(stObj){
-        tip.innerHTML=`<strong>${esc(sObj.label)} · ${esc(STAGES[stObj.stage])}</strong><div class="ov-tip-grid"><span>${num(stObj.concepts)} 知识点</span><span>${num(stObj.topics)} 主题</span><span>${num(stObj.prerequisites)} 先修边</span><span>${num(stObj.textbooks)} 规范教材</span></div><div class="ov-tip-cta">点击进入层级嵌套图谱 →</div>`;
+        tip.innerHTML=`<strong>${esc(sObj.label)} · ${esc(STAGES[stObj.stage])}</strong><div class="ov-tip-grid"><span>${num(stObj.concepts)} 知识点</span><span>${num(stObj.topics)} 主题</span><span>${num(stObj.prerequisites)} 先修边</span><span>${num(stObj.textbooks)} 规范教材</span></div><div class="ov-tip-cta">点击进入知识结构 →</div>`;
       }else if(sObj){
         tip.innerHTML=`<strong>${esc(sObj.label)}（全学段）</strong><div class="ov-tip-grid"><span>${num(sObj.concepts)} 知识点</span><span>${sObj.stages.map(x=>STAGES[x.stage]).join(' → ')}</span></div><div class="ov-tip-cta">点击进入该学科 →</div>`;
       }
       tip.hidden=false;
-      const rect=svg.closest('.ov-const-wrap').getBoundingClientRect();
+      const rect=board.closest('.ov-const-wrap').getBoundingClientRect();
       tip.style.left=`${Math.min(rect.width-255,Math.max(12,(ev.clientX-rect.left)+18))}px`;
-      tip.style.top=`${Math.min(rect.height-110,Math.max(12,(ev.clientY-rect.top)+20))}px`;
+      tip.style.top=`${Math.min(rect.height-110,Math.max(12,(ev.clientY-rect.top)+16))}px`;
     };
-    for(const n of svg.querySelectorAll('.const-node')){
+    for(const n of board.querySelectorAll('.cm-pill')){
       n.addEventListener('mouseenter',ev=>show(n.dataset.subj,n.dataset.scope,ev));
       n.addEventListener('mousemove',ev=>show(n.dataset.subj,n.dataset.scope,ev));
       n.addEventListener('mouseleave',clear);
     }
-    for(const l of svg.querySelectorAll('.const-row-label')){
-      l.addEventListener('mouseenter',ev=>show(l.dataset.openSubject,null,ev));
+    for(const l of board.querySelectorAll('.cm-subj-btn')){
+      l.addEventListener('mouseenter',ev=>show(l.dataset.subj,null,ev));
       l.addEventListener('mouseleave',clear);
     }
   }
@@ -953,19 +885,19 @@ export function createOverviewController({
   }
 
   function renderStage(){
+    constResizeObserver?.disconnect();
     const c=manifest.counts??{};
     const svTotal=manifest.sourceViews?.counts?.source_views??c.textbooks;
     if(state.mode==='macro'){
-      const visual=state.macroView==='constellation'?buildConstellationSvg(idx):buildMacroTreemapHtml(idx);
+      const visual=state.macroView==='constellation'?buildConstellationHtml(idx):buildMacroTreemapHtml(idx);
       stageEl.innerHTML=`
         <div class="atlas-stage-head">
           <div class="ash-copy">
             <h1>中国课程体系知识全景</h1>
-            <p>${state.macroView==='treemap'?'按知识点规模嵌套呈现 <strong>5 大学科群 ⊃ 18 学科 ⊃ 42 学段分区</strong>，点击任意区块或左侧大纲逐层下钻':'18 学科 × 小初高大 4 学段跨学段先修流向，悬停高亮单学科成长脉络，点击进入层级嵌套'}</p>
           </div>
           <div class="ash-stats">
             <span><strong>${num(c.knowledge_points)}</strong> 知识点</span>
-            <span><strong>${num(c.prerequisite_edges)}</strong> 先修关系</span>
+            <span><strong>${num(c.prerequisite_edges)}</strong> 先修</span>
             <span><strong>${num(c.standard_items)}</strong> 课标与主题</span>
             <span><strong>${num(svTotal)}</strong> 教材卷册</span>
           </div>
@@ -984,12 +916,11 @@ export function createOverviewController({
         <div class="atlas-stage-head">
           <div class="ash-copy">
             <h1><i class="ash-dot" style="background:${grp.color}"></i>${esc(sObj.label)} · 全学段知识架构</h1>
-            <p>按学段嵌套呈现一级主题骨架 · 点击学段标题进入该学段完整主题嵌套图，或直接点击任意主题/子主题下钻</p>
           </div>
           <div class="ash-stats">
             <span><strong>${num(sObj.concepts)}</strong> 知识点</span>
-            <span><strong>${sObj.stages.length}</strong> 个学段</span>
-            <span><strong>${num(sObj.prerequisites)}</strong> 关联先修</span>
+            <span><strong>${sObj.stages.length}</strong> 学段</span>
+            <span><strong>${num(sObj.prerequisites)}</strong> 先修</span>
           </div>
         </div>
         <div class="atlas-stage-body">${buildSubjectTreemapHtml(idx,model,state.subject)}</div>
@@ -1006,9 +937,7 @@ export function createOverviewController({
         renderBooksIntoStage(state.subject,state.stage);
         return;
       }
-      const visual=state.mesoView==='flow'
-        ?buildTopicFlowHtml(idx,model,state.subject,state.stage)
-        :buildNestedScopeTreemapHtml(idx,model,state.subject,state.stage,state.topicKey);
+      const visual=buildNestedScopeTreemapHtml(idx,model,state.subject,state.stage,state.topicKey);
       const title=focusNode?`${sObj?.label??''} · ${STAGES[state.stage]??''} · ${focusNode.name}`:`${sObj?.label??''} · ${STAGES[state.stage]??''}`;
       const kpCount=focusNode?(idx.kpCountByKey.get(focusNode.key)??0):(stObj?.concepts??0);
       const prereqCount=focusNode
@@ -1018,11 +947,10 @@ export function createOverviewController({
         <div class="atlas-stage-head">
           <div class="ash-copy">
             <h1><i class="ash-dot" style="background:${p.bg}"></i>${esc(title)}</h1>
-            <p>${state.mesoView==='flow'?'跨学段上下游先修桥接与主题域拓扑流向 · 点击任意主题卡片聚焦其子主题':'一级主题 ⊃ 二级子主题 ⊃ 核心知识点 · 点击标题继续下钻，点击任意知识点胶囊进入先修关系图与讲解例题'}</p>
           </div>
           <div class="ash-stats">
             <span><strong>${num(kpCount)}</strong> 知识点</span>
-            <span><strong>${num(prereqCount)}</strong> 关联先修</span>
+            <span><strong>${num(prereqCount)}</strong> 先修</span>
             ${focusNode?`<button type="button" class="button quiet compact" data-ov-concept="${esc(focusNode.key)}">在关系图谱查看 ↗</button>`:''}
           </div>
         </div>

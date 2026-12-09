@@ -127,8 +127,7 @@ function setActivePage(mode){
   $('#atlas-stage').hidden=mode!=='stage';
   $('#explorer').hidden=mode!=='explorer';
   $('#about').hidden=mode!=='about';
-  $('#nav-overview')?.classList.toggle('active',mode==='stage');
-  $('#nav-explore')?.classList.toggle('active',mode==='explorer');
+  $('#nav-explore')?.classList.toggle('active',inAtlas);
   $('#nav-about')?.classList.toggle('active',mode==='about');
 }
 async function route(){
