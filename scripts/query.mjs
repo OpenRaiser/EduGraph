@@ -13,10 +13,19 @@ Usage:
   npm run query -- resources <concept_key>
   npm run query -- gaps <k1,k2,...> [--known <k1,k2,...>] [--depth <n>] [--limit <n>]
   npm run query -- scope <current_concept_key> --question <text> [--target <concept_key>]
+  npm run query -- standards <query> [--family <name>] [--subject <name>] [--stage <stage>] [--alignable <true|false|all>] [--limit <n>]
+  npm run query -- std-progression <standard_id> [--direction <both|upstream|downstream>] [--depth <n>] [--limit <n>]
 `;
 
 function splitCsv(value) {
   return typeof value === 'string' && value.trim() ? value.split(',').map(s => s.trim()).filter(Boolean) : [];
+}
+
+function parsePositiveInt(raw, flagName, fallback) {
+  if (raw === undefined) return fallback;
+  const n = Number(raw);
+  if (!Number.isInteger(n) || n < 1) throw new Error(`Flag --${flagName} must be a positive integer (got "${raw}").`);
+  return n;
 }
 
 async function main() {
@@ -31,6 +40,9 @@ async function main() {
       known: { type: 'string' },
       question: { type: 'string' },
       target: { type: 'string' },
+      family: { type: 'string' },
+      alignable: { type: 'string' },
+      direction: { type: 'string' },
       help: { type: 'boolean', short: 'h' }
     }
   });
@@ -48,7 +60,7 @@ async function main() {
       subject: values.subject,
       stage: values.stage,
       kind: values.kind,
-      limit: values.limit ? Number(values.limit) : 10
+      limit: parsePositiveInt(values.limit, 'limit', 10)
     });
   } else if (cmd === 'lookup') {
     if (!rest[0]) throw new Error('lookup requires a <concept_key>');
@@ -56,14 +68,14 @@ async function main() {
   } else if (cmd === 'prereqs') {
     if (!rest[0]) throw new Error('prereqs requires a <concept_key>');
     output = eg.prerequisites(rest[0], {
-      maxDepth: values.depth ? Number(values.depth) : 4,
-      limit: values.limit ? Number(values.limit) : 100
+      maxDepth: parsePositiveInt(values.depth, 'depth', 4),
+      limit: parsePositiveInt(values.limit, 'limit', 100)
     });
   } else if (cmd === 'path') {
     if (!rest[0]) throw new Error('path requires a <concept_key>');
     output = eg.learningPath(rest[0], {
       known: splitCsv(values.known),
-      limit: values.limit ? Number(values.limit) : 200
+      limit: parsePositiveInt(values.limit, 'limit', 200)
     });
   } else if (cmd === 'resources') {
     if (!rest[0]) throw new Error('resources requires a <concept_key>');
@@ -73,22 +85,52 @@ async function main() {
     if (!missed.length) throw new Error('gaps requires one or more comma-separated concept keys');
     output = eg.diagnoseGaps(missed, {
       known: splitCsv(values.known),
-      maxDepth: values.depth ? Number(values.depth) : 3,
-      limit: values.limit ? Number(values.limit) : 10
+      maxDepth: parsePositiveInt(values.depth, 'depth', 3),
+      limit: parsePositiveInt(values.limit, 'limit', 10)
     });
   } else if (cmd === 'scope') {
     if (!rest[0]) throw new Error('scope requires a <current_concept_key>');
-    if (!values.question && !values.target) throw new Error('scope requires --question <text> or --target <concept_key>');
+    const cleanQ = typeof values.question === 'string' ? values.question.trim() : '';
+    const cleanT = typeof values.target === 'string' ? values.target.trim() : '';
+    if (!cleanQ && !cleanT) throw new Error('scope requires a non-empty --question <text> or --target <concept_key>');
     output = await eg.checkScope({
       currentKey: rest[0],
-      question: values.question,
-      targetKey: values.target
+      question: cleanQ || undefined,
+      targetKey: cleanT || undefined
+    });
+  } else if (cmd === 'standards') {
+    let alignOpt = true;
+    if (values.alignable !== undefined) {
+      if (values.alignable === 'true') alignOpt = true;
+      else if (values.alignable === 'false') alignOpt = false;
+      else if (values.alignable === 'all') alignOpt = 'all';
+      else throw new Error(`Flag --alignable must be true, false, or all (got "${values.alignable}").`);
+    }
+    output = await eg.searchStandards(rest.join(' '), {
+      family: values.family,
+      subject: values.subject,
+      stage: values.stage,
+      alignable: alignOpt,
+      limit: parsePositiveInt(values.limit, 'limit', 10)
+    });
+  } else if (cmd === 'std-progression') {
+    if (!rest[0]) throw new Error('std-progression requires a <standard_id>');
+    if (values.direction !== undefined && !['both', 'upstream', 'downstream'].includes(values.direction)) {
+      throw new Error(`Flag --direction must be both, upstream, or downstream (got "${values.direction}").`);
+    }
+    output = await eg.standardProgression(rest[0], {
+      direction: values.direction,
+      maxDepth: parsePositiveInt(values.depth, 'depth', 2),
+      limit: parsePositiveInt(values.limit, 'limit', 20)
     });
   } else {
     throw new Error(`Unknown command "${cmd}". Run with --help for usage.`);
   }
   process.stdout.write(`${JSON.stringify(output, null, 2)}\n`);
 }
+
+process.once('SIGTERM', () => process.exit(143));
+process.once('SIGINT', () => process.exit(130));
 
 main().catch(err => {
   process.stderr.write(`Error: ${err.message}\n`);

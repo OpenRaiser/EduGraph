@@ -1,4 +1,5 @@
-import { readdir, readFile, lstat, mkdir, rm } from 'node:fs/promises';
+import { access, readdir, readFile, rename, lstat, mkdir, rm } from 'node:fs/promises';
+import { constants as fsConstants, mkdirSync, mkdtempSync, rmSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -21,6 +22,34 @@ import {
 import { verifyReleaseArchive } from './verify-public-site.mjs';
 
 const DEFAULT_ROOT = path.resolve(fileURLToPath(new URL('../', import.meta.url)));
+const ACTIVE_TEMP_DIRS = new Set();
+let tempExitHookInstalled = false;
+
+function registerTempCleanup(dir) {
+  const absDir = path.resolve(dir);
+  ACTIVE_TEMP_DIRS.add(absDir);
+  if (!tempExitHookInstalled) {
+    tempExitHookInstalled = true;
+    process.once('exit', () => {
+      for (const d of ACTIVE_TEMP_DIRS) {
+        try { rmSync(d, { recursive: true, force: true }); } catch {}
+      }
+      ACTIVE_TEMP_DIRS.clear();
+    });
+  }
+  return absDir;
+}
+
+async function cleanupTempDir(dir) {
+  const absDir = path.resolve(dir);
+  try {
+    await rm(absDir, { recursive: true, force: true });
+  } catch {
+    // keep registered so exit hook retries
+    return;
+  }
+  ACTIVE_TEMP_DIRS.delete(absDir);
+}
 
 async function readJson(file) {
   return JSON.parse(await readFile(file, 'utf8'));
@@ -87,7 +116,8 @@ function tarMemberHashes(tarGzBytes) {
   return hashes;
 }
 
-export async function ensureVerifiedRelease(root = DEFAULT_ROOT) {
+export async function ensureVerifiedRelease(rawRoot = DEFAULT_ROOT) {
+  const root = path.resolve(rawRoot);
   const release = await readJson(path.join(root, 'data/release.json'));
   if (!/^\d+\.\d+\.\d+$/.test(release.version) || release.sourceViews !== `source-views-v${release.version}`) {
     throw new Error('Invalid release configuration in data/release.json');
@@ -126,33 +156,95 @@ export async function ensureVerifiedRelease(root = DEFAULT_ROOT) {
   }
   const expectedKeys = Object.keys(expectedFiles).sort();
 
-  const verifyOrExtract = async targetDir => {
-    let needsExtract = false;
+  const isValidTree = async dir => {
     try {
-      const actual = await collectTreeHashes(targetDir);
+      const actual = await collectTreeHashes(dir);
       const actualKeys = Object.keys(actual).sort();
-      if (expectedKeys.length !== actualKeys.length || expectedKeys.some((k, i) => k !== actualKeys[i] || expectedFiles[k] !== actual[k])) {
-        needsExtract = true;
-      }
+      return expectedKeys.length === actualKeys.length
+        && expectedKeys.every((k, i) => k === actualKeys[i] && expectedFiles[k] === actual[k]);
     } catch (err) {
-      if (err.code !== 'ENOENT') throw err;
-      needsExtract = true;
+      if (err.code === 'ENOENT') return false;
+      throw err;
     }
-    if (needsExtract) {
-      await rm(targetDir, { recursive: true, force: true });
-      await mkdir(path.dirname(targetDir), { recursive: true });
-      execFileSync('tar', ['-xzf', archive, '-C', path.dirname(targetDir), `v${release.version}`], { stdio: 'pipe' });
+  };
+
+  const verifyOrExtract = async targetDir => {
+    if (await isValidTree(targetDir)) return targetDir;
+    const parentDir = path.dirname(targetDir);
+    await mkdir(parentDir, { recursive: true });
+    await access(parentDir, fsConstants.W_OK);
+    // Extract into a private sibling staging directory; publish into targetDir only under an exclusive
+    // lock when targetDir does not already exist (never replacing an existing empty or mismatched dir).
+    const lockDir = path.resolve(parentDir, `.edugraph-lock-v${release.version}`);
+    let ownsLock = false;
+    try {
+      mkdirSync(lockDir);
+      ownsLock = true;
+      registerTempCleanup(lockDir);
+    } catch (lockErr) {
+      if (lockErr.code !== 'EEXIST') throw lockErr;
+      if (await isValidTree(targetDir)) return targetDir;
     }
-    return targetDir;
+
+    let stageDir = null;
+    let keepStage = false;
+    try {
+      if (ownsLock && await isValidTree(targetDir)) return targetDir;
+      stageDir = registerTempCleanup(mkdtempSync(path.join(parentDir, '.edugraph-stage-')));
+      const stagedTarget = path.join(stageDir, `v${release.version}`);
+      execFileSync('tar', ['-xzf', archive, '-C', stageDir, `v${release.version}`], { stdio: 'pipe' });
+      if (!ownsLock) {
+        if (await isValidTree(targetDir)) return targetDir;
+        keepStage = true;
+        return stagedTarget;
+      }
+      let targetExists = true;
+      try {
+        await lstat(targetDir);
+      } catch (stErr) {
+        if (stErr.code === 'ENOENT') targetExists = false;
+        else throw stErr;
+      }
+      if (targetExists) {
+        if (await isValidTree(targetDir)) return targetDir;
+        keepStage = true;
+        return stagedTarget;
+      }
+      try {
+        await rename(stagedTarget, targetDir);
+        return targetDir;
+      } catch (renErr) {
+        if (renErr.code !== 'EEXIST' && renErr.code !== 'ENOTEMPTY' && renErr.code !== 'EPERM') throw renErr;
+        if (await isValidTree(targetDir)) return targetDir;
+        keepStage = true;
+        return stagedTarget;
+      }
+    } finally {
+      if (stageDir && !keepStage) await cleanupTempDir(stageDir);
+      if (ownsLock) await cleanupTempDir(lockDir);
+    }
   };
 
   let sourceDir = path.join(root, `data/open/v${release.version}`);
   try {
     sourceDir = await verifyOrExtract(sourceDir);
   } catch (err) {
-    if (err.code !== 'EACCES' && err.code !== 'EPERM' && err.code !== 'EROFS') throw err;
-    const fallbackDir = path.join(os.tmpdir(), 'edugraph-release-cache', expectedSha.slice(0, 16), `v${release.version}`);
-    sourceDir = await verifyOrExtract(fallbackDir);
+    const isPermErr = e => e.code === 'EACCES'
+      || e.code === 'EPERM'
+      || e.code === 'EROFS'
+      || (e.status != null && /permission denied|read-only file system|cannot mkdir|cannot open/i.test(String(e.stderr ?? '')));
+    if (!isPermErr(err)) throw err;
+    const uidTag = typeof process.getuid === 'function'
+      ? `uid-${process.getuid()}`
+      : (process.env.USERNAME || process.env.USER || 'user').replace(/[^a-zA-Z0-9_-]/g, '_');
+    const userCacheDir = path.join(os.tmpdir(), `edugraph-release-cache-${uidTag}`, expectedSha.slice(0, 16), `v${release.version}`);
+    try {
+      sourceDir = await verifyOrExtract(userCacheDir);
+    } catch (err2) {
+      if (!isPermErr(err2)) throw err2;
+      const privateRoot = registerTempCleanup(mkdtempSync(path.join(os.tmpdir(), 'edugraph-release-')));
+      sourceDir = await verifyOrExtract(path.join(privateRoot, `v${release.version}`));
+    }
   }
   return { release, archive, archiveBytes, archiveSha256: expectedSha, sourceDir, sourceViewsDir, verifiedRelPaths: expectedKeys };
 }
@@ -216,26 +308,60 @@ export async function openRelease(options = {}) {
   const index = new InvertedIndex();
   for (const n of nodes) index.addDoc({ key: n.key, name: n.name, aliases: n.aliases, levelPath: n.level_path });
 
-  let standardsCache = null;
+  let standardsPromise = null;
   let sourceViewsCache = null;
   let catalogLabelsCache = null;
   const scopeCache = new Map();
 
   async function loadStandards() {
-    if (!standardsCache) {
-      const [stdRows, coverRows] = await Promise.all([
-        readJsonl(path.join(sourceDir, 'standards/nodes.jsonl')),
-        readJsonl(path.join(sourceDir, 'standards-alignment/covers.jsonl'))
-      ]);
-      const byId = new Map(stdRows.map(s => [s.id, s]));
-      const byConcept = new Map();
-      for (const c of coverRows) {
-        if (!byConcept.has(c.to)) byConcept.set(c.to, []);
-        byConcept.get(c.to).push(c);
-      }
-      standardsCache = { byId, byConcept };
+    if (!standardsPromise) {
+      standardsPromise = (async () => {
+        const [stdRows, coverRows] = await Promise.all([
+          readJsonl(path.join(sourceDir, 'standards/nodes.jsonl')),
+          readJsonl(path.join(sourceDir, 'standards-alignment/covers.jsonl'))
+        ]);
+        const byId = new Map(stdRows.map(s => [s.id, s]));
+        const byConcept = new Map();
+        const byStandard = new Map();
+        const itemsByTheme = new Map();
+        const itemsBySubtheme = new Map();
+        const familiesSet = new Set();
+        const subjectsSet = new Set();
+        const stagesSet = new Set();
+        for (const c of coverRows) {
+          if (!byConcept.has(c.to)) byConcept.set(c.to, []);
+          byConcept.get(c.to).push(c);
+          if (!byStandard.has(c.from)) byStandard.set(c.from, []);
+          byStandard.get(c.from).push(c);
+        }
+        const stdIndex = new InvertedIndex();
+        for (const s of stdRows) {
+          if (s.type === 'StandardItem') {
+            if (s.standard_family) familiesSet.add(s.standard_family);
+            if (s.subject) subjectsSet.add(s.subject);
+            if (s.applicable_stage) stagesSet.add(s.applicable_stage);
+            if (s.theme_id) {
+              if (!itemsByTheme.has(s.theme_id)) itemsByTheme.set(s.theme_id, []);
+              itemsByTheme.get(s.theme_id).push(s.id);
+            }
+            if (s.subtheme_id) {
+              if (!itemsBySubtheme.has(s.subtheme_id)) itemsBySubtheme.set(s.subtheme_id, []);
+              itemsBySubtheme.get(s.subtheme_id).push(s.id);
+            }
+            const themeName = s.theme_id ? (byId.get(s.theme_id)?.name ?? '') : '';
+            const subName = s.subtheme_id ? (byId.get(s.subtheme_id)?.name ?? '') : '';
+            const aliases = [s.statement_code, s.local_number, s.cognitive_level, s.exam_scope].filter(Boolean);
+            const levelPath = [themeName, subName].filter(Boolean);
+            stdIndex.addDoc({ key: s.id, name: s.text ?? '', aliases, levelPath });
+          }
+        }
+        return { rows: stdRows, byId, byConcept, byStandard, itemsByTheme, itemsBySubtheme, familiesSet, subjectsSet, stagesSet, stdIndex };
+      })().catch(err => {
+        standardsPromise = null;
+        throw err;
+      });
     }
-    return standardsCache;
+    return standardsPromise;
   }
 
   async function loadSourceViews() {
@@ -679,6 +805,7 @@ export async function openRelease(options = {}) {
 
   let studentCtxCache = null;
   const placementCache = new Map();
+  const placementPending = new Map();
 
   function getStudentContext() {
     if (!studentCtxCache) {
@@ -701,30 +828,37 @@ export async function openRelease(options = {}) {
   async function ensurePlacements(subject, stage) {
     const scopeKey = `${subject}/${stage}`;
     if (placementCache.has(scopeKey)) return placementCache.get(scopeKey);
-    const { model: studentModel } = getStudentContext();
-    const scopeData = await loadScope(subject, stage);
-    const concepts = {};
-    for (const t of scopeData.teaches) {
-      const node = studentModel.byKey.get(t.to);
-      if (!node) continue;
-      if (!concepts[node.id]) concepts[node.id] = { teaches: [] };
-      concepts[node.id].teaches.push(t);
-    }
-    const placements = extractPlacements({
-      textbooks: [...scopeData.bookById.values()],
-      chapters: [...scopeData.chapterById.values()],
-      concepts,
-    }, orderChapters);
-    const kpSnippetByKey = new Map();
-    for (const kp of scopeData.keypoints) {
-      if (!kpSnippetByKey.has(kp.kp_key)) {
-        const txt = String(kp.body || kp.summary || kp.title || '').trim();
-        if (txt) kpSnippetByKey.set(kp.kp_key, txt.slice(0, 180));
+    if (placementPending.has(scopeKey)) return placementPending.get(scopeKey);
+    const p = (async () => {
+      const { model: studentModel } = getStudentContext();
+      const scopeData = await loadScope(subject, stage);
+      const concepts = {};
+      for (const t of scopeData.teaches) {
+        const node = studentModel.byKey.get(t.to);
+        if (!node) continue;
+        if (!concepts[node.id]) concepts[node.id] = { teaches: [] };
+        concepts[node.id].teaches.push(t);
       }
-    }
-    const entry = { placements, kpSnippetByKey };
-    placementCache.set(scopeKey, entry);
-    return entry;
+      const placements = extractPlacements({
+        textbooks: [...scopeData.bookById.values()],
+        chapters: [...scopeData.chapterById.values()],
+        concepts,
+      }, orderChapters);
+      const kpSnippetByKey = new Map();
+      for (const kp of scopeData.keypoints) {
+        if (!kpSnippetByKey.has(kp.kp_key)) {
+          const txt = String(kp.body || kp.summary || kp.title || '').trim();
+          if (txt) kpSnippetByKey.set(kp.kp_key, txt.slice(0, 180));
+        }
+      }
+      const entry = { placements, kpSnippetByKey };
+      placementCache.set(scopeKey, entry);
+      return entry;
+    })().finally(() => {
+      placementPending.delete(scopeKey);
+    });
+    placementPending.set(scopeKey, p);
+    return p;
   }
 
   async function checkScope(scopeOptions = {}) {
@@ -742,16 +876,24 @@ export async function openRelease(options = {}) {
 
     const { model: studentModel, adj } = getStudentContext();
     const curNode = studentModel.byKey.get(curRes.key);
+    const rawBookmarks = sOpts.subjectBookmarks && typeof sOpts.subjectBookmarks === 'object' && !Array.isArray(sOpts.subjectBookmarks)
+      ? sOpts.subjectBookmarks
+      : {};
     const subjectBookmarks = {};
-    for (const [sub, rawBk] of Object.entries(sOpts.subjectBookmarks ?? {})) {
+    for (const [sub, rawBk] of Object.entries(rawBookmarks)) {
       if (sub === curNode.subject) continue;
       const r = resolveKey(rawBk);
-      if ((r.status === 'active' || r.status === 'alias') && r.node?.node_kind === 'knowledge_point') {
+      if (
+        (r.status === 'active' || r.status === 'alias')
+        && r.node?.node_kind === 'knowledge_point'
+        && r.node.subject !== curNode.subject
+        && r.node.subject === sub
+      ) {
         subjectBookmarks[r.node.subject] = r.key;
       }
     }
     const extraLearned = new Set();
-    for (const rawEx of sOpts.extraLearned ?? []) {
+    for (const rawEx of Array.isArray(sOpts.extraLearned) ? sOpts.extraLearned : []) {
       const r = resolveKey(rawEx);
       if (r.status === 'active' || r.status === 'alias') extraLearned.add(r.key);
     }
@@ -891,6 +1033,454 @@ export async function openRelease(options = {}) {
     };
   }
 
+  function formatStandardItem(s, stdData, opts = {}) {
+    const warnings = [];
+    const resolveFolder = folderId => {
+      if (!folderId) return null;
+      const folder = stdData.byId.get(folderId);
+      if (!folder) {
+        warnings.push({ code: 'theme_unresolved', standard_id: s.id, detail: `Referenced folder "${folderId}" not found.` });
+        return { id: folderId, name: null, resolved: false };
+      }
+      return { id: folder.id, name: folder.name ?? null, resolved: true };
+    };
+    const theme = resolveFolder(s.theme_id);
+    const subtheme = resolveFolder(s.subtheme_id);
+    const covers = s.alignable === false ? [] : (stdData.byStandard.get(s.id) ?? []);
+    const allConcepts = [];
+    for (const c of covers) {
+      const n = byKey.get(c.to);
+      if (!n) {
+        warnings.push({ code: 'dangling_covers_edge', standard_id: s.id, detail: `COVERS target "${c.to}" not found in graph nodes.` });
+        continue;
+      }
+      allConcepts.push({
+        key: n.key,
+        name: n.name,
+        subject: n.subject,
+        stage: n.stage,
+        score: c.score ?? null,
+        method: c.method ?? null,
+        review_status: c.review_status ?? null,
+      });
+    }
+    const conceptMode = opts.includeConcepts ?? 'summary';
+    const maxConcepts = conceptMode === 'full' ? allConcepts.length : conceptMode === 'none' ? 0 : 8;
+    const item = {
+      id: s.id,
+      type: s.type,
+      text: s.text ?? s.name ?? '',
+      subject: s.subject ?? null,
+      standard_family: s.standard_family ?? null,
+      education_phase: s.education_phase ?? null,
+      school_stage: s.school_stage ?? null,
+      grade_band: s.grade_band ?? null,
+      applicable_stage: s.applicable_stage ?? null,
+      local_number: s.local_number ?? null,
+      statement_code: s.statement_code ?? null,
+      section: s.section ?? null,
+      theme,
+      subtheme,
+      cognitive_level: s.cognitive_level ?? null,
+      cognitive_level_scheme: s.cognitive_level_scheme ?? null,
+      exam_scope: s.exam_scope ?? null,
+      track: s.track ?? null,
+      alignable: s.alignable ?? null,
+      alignment_status: s.alignable === false ? 'non_alignable' : (allConcepts.length ? 'aligned' : 'unaligned'),
+      is_compound: Boolean(s.is_compound),
+      structural: s.type !== 'StandardItem' || (s.local_number == null && s.alignable === false),
+      concept_total: allConcepts.length,
+      concepts: allConcepts.slice(0, maxConcepts),
+      evidence_type: 'curriculum_standard',
+    };
+    return { item, warnings, allConcepts };
+  }
+
+  async function getStandard(standardId, opts = {}) {
+    const stdData = await loadStandards();
+    const id = String(standardId ?? '').trim();
+    const raw = stdData.byId.get(id);
+    if (!raw) {
+      return { ...baseEnvelope(), status: 'unknown', requested_id: id, standard: null };
+    }
+    const { item, warnings } = formatStandardItem(raw, stdData, { includeConcepts: opts?.includeConcepts ?? 'full' });
+    if (raw.subject === 'english' && raw.applicable_stage === 'senior') {
+      warnings.push({
+        code: 'manifest_erratum_english_senior',
+        standard_id: raw.id,
+        detail: 'standards/nodes.jsonl and covers.jsonl are authoritative (209/223 senior English items covered); ignore stale gap text in v0.33.0 manifest.json.',
+      });
+    }
+    const childItems = raw.type === 'ContentTheme'
+      ? (stdData.itemsByTheme.get(raw.id) ?? []).slice(0, 50).map(cid => {
+          const cs = stdData.byId.get(cid);
+          return cs ? { id: cs.id, text: cs.text, local_number: cs.local_number ?? null, alignable: cs.alignable } : null;
+        }).filter(Boolean)
+      : undefined;
+    return {
+      ...baseEnvelope(),
+      status: 'active',
+      requested_id: id,
+      standard: item,
+      ...(childItems ? { theme_items: childItems, theme_item_total: (stdData.itemsByTheme.get(raw.id) ?? []).length } : {}),
+      warnings,
+    };
+  }
+
+  async function searchStandards(query, searchOptions = {}) {
+    const sOpts = searchOptions ?? {};
+    const stdData = await loadStandards();
+    const q = String(query ?? '').trim();
+    const families = Array.isArray(sOpts.family)
+      ? new Set(sOpts.family.filter(Boolean))
+      : (typeof sOpts.family === 'string' && sOpts.family.trim() ? new Set([sOpts.family.trim()]) : null);
+    const subjectFilter = typeof sOpts.subject === 'string' && sOpts.subject.trim() ? sOpts.subject.trim() : null;
+    const stageFilter = typeof sOpts.stage === 'string' && sOpts.stage.trim() ? sOpts.stage.trim() : null;
+    const themeFilter = typeof sOpts.themeId === 'string' && sOpts.themeId.trim() ? sOpts.themeId.trim() : null;
+    const subthemeFilter = typeof sOpts.subthemeId === 'string' && sOpts.subthemeId.trim() ? sOpts.subthemeId.trim() : null;
+    const alignableOpt = sOpts.alignable === undefined ? true : sOpts.alignable; // true | false | 'all'
+    const hasConceptsOpt = typeof sOpts.hasConcepts === 'boolean' ? sOpts.hasConcepts : null;
+    const limit = Math.max(1, Math.min(50, Number(sOpts.limit) || 10));
+    const offset = Math.max(0, Number(sOpts.offset) || 0);
+
+    const matchesFilter = s => {
+      if (s.type !== 'StandardItem') return false;
+      if (families && !families.has(s.standard_family)) return false;
+      if (subjectFilter && s.subject !== subjectFilter) return false;
+      if (stageFilter && s.applicable_stage !== stageFilter) return false;
+      if (themeFilter && s.theme_id !== themeFilter) return false;
+      if (subthemeFilter && s.subtheme_id !== subthemeFilter) return false;
+      if (alignableOpt === true && s.alignable === false) return false;
+      if (alignableOpt === false && s.alignable !== false) return false;
+      if (hasConceptsOpt !== null) {
+        const validCount = s.alignable === false
+          ? 0
+          : (stdData.byStandard.get(s.id) ?? []).filter(c => byKey.has(c.to)).length;
+        if (hasConceptsOpt && validCount === 0) return false;
+        if (!hasConceptsOpt && validCount > 0) return false;
+      }
+      return true;
+    };
+
+    const warnings = [];
+    if (families) {
+      for (const f of families) {
+        if (!stdData.familiesSet.has(f)) {
+          warnings.push({ code: 'unknown_filter_value', detail: `Unknown standard_family "${f}". Known families: ${[...stdData.familiesSet].sort().join(', ')}` });
+        }
+      }
+    }
+    if (subjectFilter && !stdData.subjectsSet.has(subjectFilter)) {
+      warnings.push({ code: 'unknown_filter_value', detail: `Unknown standards subject "${subjectFilter}".` });
+    }
+    if (stageFilter && !stdData.stagesSet.has(stageFilter)) {
+      warnings.push({ code: 'unknown_filter_value', detail: `Unknown applicable_stage "${stageFilter}". Known stages: ${[...stdData.stagesSet].sort().join(', ')}` });
+    }
+
+    let scored = [];
+    if (!q) {
+      scored = stdData.rows.filter(matchesFilter).map(s => ({ s, score: 1 }));
+    } else if (stdData.byId.has(q)) {
+      const exact = stdData.byId.get(q);
+      if (exact.type === 'StandardItem') {
+        scored = matchesFilter(exact) ? [{ s: exact, score: 1000 }] : [];
+      } else if (exact.type === 'ContentTheme') {
+        scored = (stdData.itemsByTheme.get(exact.id) ?? [])
+          .map(cid => stdData.byId.get(cid))
+          .filter(s => s && matchesFilter(s))
+          .map(s => ({ s, score: 500 }));
+      } else if (exact.type === 'ContentSubTheme') {
+        scored = (stdData.itemsBySubtheme.get(exact.id) ?? [])
+          .map(cid => stdData.byId.get(cid))
+          .filter(s => s && matchesFilter(s))
+          .map(s => ({ s, score: 500 }));
+      }
+    } else {
+      const rawHits = bm25Search(stdData.stdIndex, q, { limit: stdData.rows.length }).items;
+      const seen = new Set();
+      for (const hit of rawHits) {
+        const s = stdData.byId.get(hit.key);
+        if (!s || !matchesFilter(s)) continue;
+        seen.add(s.id);
+        scored.push({ s, score: hit.score });
+      }
+      // Always merge substring matches before pagination so total & facets never depend on limit/offset
+      const qLower = q.toLowerCase();
+      for (const s of stdData.rows) {
+        if (seen.has(s.id) || !matchesFilter(s)) continue;
+        const hay = `${s.text ?? ''} ${s.statement_code ?? ''} ${s.local_number ?? ''}`.toLowerCase();
+        if (hay.includes(qLower)) {
+          seen.add(s.id);
+          scored.push({ s, score: 0.5 });
+        }
+      }
+    }
+
+    const facets = { family: {}, subject: {}, stage: {}, alignable: { true: 0, false: 0 } };
+    for (const { s } of scored) {
+      if (s.standard_family) facets.family[s.standard_family] = (facets.family[s.standard_family] ?? 0) + 1;
+      if (s.subject) facets.subject[s.subject] = (facets.subject[s.subject] ?? 0) + 1;
+      const st = s.applicable_stage ?? 'unspecified';
+      facets.stage[st] = (facets.stage[st] ?? 0) + 1;
+      facets.alignable[s.alignable === false ? 'false' : 'true'] += 1;
+    }
+
+    const slice = scored.slice(offset, offset + limit);
+    const items = slice.map(({ s, score }) => {
+      const { item, warnings: w } = formatStandardItem(s, stdData, { includeConcepts: sOpts.includeConcepts ?? 'summary' });
+      warnings.push(...w);
+      return { ...item, score: Number(score.toFixed(4)) };
+    });
+
+    if (items.some(it => it.subject === 'english' && it.applicable_stage === 'senior') || (subjectFilter === 'english' && stageFilter === 'senior')) {
+      warnings.push({
+        code: 'manifest_erratum_english_senior',
+        detail: 'standards/nodes.jsonl and covers.jsonl are authoritative (209/223 senior English items covered); ignore stale gap entry in v0.33.0 manifest.json.',
+      });
+    }
+
+    return {
+      ...baseEnvelope(),
+      query: q,
+      total: scored.length,
+      returned: items.length,
+      offset,
+      facets,
+      items,
+      warnings,
+    };
+  }
+
+  async function standardProgression(standardId, progOptions = {}) {
+    const pOpts = progOptions ?? {};
+    const stdData = await loadStandards();
+    const id = String(standardId ?? '').trim();
+    const raw = stdData.byId.get(id);
+    const emptyMeta = {
+      previous: [],
+      previous_total: 0,
+      previous_truncated: false,
+      next: [],
+      next_total: 0,
+      next_truncated: false,
+      siblings: [],
+      siblings_total: 0,
+      siblings_truncated: false,
+      gaps: [],
+      gaps_total: 0,
+      gaps_truncated: false,
+    };
+    if (!raw) {
+      return { ...baseEnvelope(), status: 'unknown', requested_id: id, standard: null, concepts: [], ...emptyMeta, warnings: [] };
+    }
+    const { item: formatted, warnings, allConcepts } = formatStandardItem(raw, stdData, { includeConcepts: 'full' });
+    if (raw.type !== 'StandardItem' || raw.alignable === false) {
+      warnings.push({
+        code: raw.type !== 'StandardItem' ? 'structural_folder' : 'non_alignable_standard',
+        standard_id: raw.id,
+        detail: 'Progression requires an alignable StandardItem with COVERS concept edges.',
+      });
+      return {
+        ...baseEnvelope(),
+        status: 'active',
+        requested_id: id,
+        standard: formatted,
+        concepts: allConcepts,
+        ...emptyMeta,
+        warnings,
+      };
+    }
+
+    const direction = ['both', 'upstream', 'downstream'].includes(pOpts.direction) ? pOpts.direction : 'both';
+    const maxDepth = Math.max(1, Math.min(4, Number(pOpts.maxDepth) || 2));
+    const limit = Math.max(1, Math.min(50, Number(pOpts.limit) || 20));
+    const crossSubject = Boolean(pOpts.crossSubject);
+    const familyFilter = Array.isArray(pOpts.families) && pOpts.families.length ? new Set(pOpts.families) : null;
+
+    const seedKeys = allConcepts.map(c => c.key);
+    const gaps = [];
+    if (!seedKeys.length) {
+      gaps.push({ concept: null, reason: 'no_covered_concepts' });
+    }
+
+    const seedSet = new Set(seedKeys);
+    const collectDirection = dir => {
+      if (!seedKeys.length) return { items: [], total: 0, truncated: false };
+      const layers = graph.traverseFrom(seedKeys, dir, { k: maxDepth, limit: 200 });
+      const byStdBest = new Map();
+      const relation = dir === 'prerequisites' ? 'prerequisite' : 'successor';
+      let graphTruncated = false;
+      for (const layer of layers) {
+        if (layer.truncated) graphTruncated = true;
+        if (layer.depth <= 0) continue;
+        for (const entry of layer.nodes ?? []) {
+          if (seedSet.has(entry.key)) continue;
+          const cNode = byKey.get(entry.key);
+          if (!cNode) continue;
+          if (!crossSubject && raw.subject && cNode.subject !== raw.subject) continue;
+          const covering = stdData.byConcept.get(entry.key) ?? [];
+          let hasAnyValidStd = false;
+          for (const cov of covering) {
+            if (cov.from === raw.id) {
+              hasAnyValidStd = true;
+              continue;
+            }
+            const targetStd = stdData.byId.get(cov.from);
+            if (!targetStd || targetStd.type !== 'StandardItem' || targetStd.alignable === false) continue;
+            hasAnyValidStd = true;
+            if (familyFilter && !familyFilter.has(targetStd.standard_family)) continue;
+            const prevBest = byStdBest.get(targetStd.id);
+            if (!prevBest || layer.depth < prevBest.distance) {
+              byStdBest.set(targetStd.id, {
+                standard_id: targetStd.id,
+                text: targetStd.text,
+                standard_family: targetStd.standard_family ?? null,
+                subject: targetStd.subject ?? null,
+                applicable_stage: targetStd.applicable_stage ?? null,
+                grade_band: targetStd.grade_band ?? null,
+                via_concept: { key: cNode.key, name: cNode.name, stage: cNode.stage },
+                relation,
+                distance: layer.depth,
+                evidence_type: 'standard_progression',
+              });
+            }
+          }
+          if (!hasAnyValidStd) {
+            gaps.push({
+              concept: { key: cNode.key, name: cNode.name, subject: cNode.subject, stage: cNode.stage },
+              relation,
+              distance: layer.depth,
+              reason: 'no_standard',
+            });
+          }
+        }
+      }
+      const sorted = [...byStdBest.values()]
+        .sort((a, b) => a.distance - b.distance || a.standard_id.localeCompare(b.standard_id));
+      return {
+        items: sorted.slice(0, limit),
+        total: sorted.length,
+        truncated: graphTruncated || sorted.length > limit,
+      };
+    };
+
+    const prevRes = (direction === 'both' || direction === 'upstream') ? collectDirection('prerequisites') : { items: [], total: 0, truncated: false };
+    const nextRes = (direction === 'both' || direction === 'downstream') ? collectDirection('successors') : { items: [], total: 0, truncated: false };
+    const previous = prevRes.items;
+    const next = nextRes.items;
+
+    // Siblings: share a covered concept or same theme
+    const siblingMap = new Map();
+    for (const c of allConcepts) {
+      for (const cov of stdData.byConcept.get(c.key) ?? []) {
+        if (cov.from === raw.id || siblingMap.has(cov.from)) continue;
+        const ts = stdData.byId.get(cov.from);
+        if (ts && ts.type === 'StandardItem' && ts.alignable !== false) {
+          siblingMap.set(ts.id, {
+            standard_id: ts.id,
+            text: ts.text,
+            standard_family: ts.standard_family ?? null,
+            applicable_stage: ts.applicable_stage ?? null,
+            relation: 'same-concept',
+            via_concept: { key: c.key, name: c.name },
+          });
+        }
+      }
+    }
+    let siblingsTruncated = false;
+    let totalThemeSiblings = 0;
+    if (raw.theme_id) {
+      for (const tid of stdData.itemsByTheme.get(raw.theme_id) ?? []) {
+        if (tid === raw.id || siblingMap.has(tid)) continue;
+        const ts = stdData.byId.get(tid);
+        if (ts && ts.type === 'StandardItem') {
+          totalThemeSiblings += 1;
+          if (siblingMap.size >= limit) {
+            siblingsTruncated = true;
+            continue;
+          }
+          siblingMap.set(ts.id, {
+            standard_id: ts.id,
+            text: ts.text,
+            standard_family: ts.standard_family ?? null,
+            applicable_stage: ts.applicable_stage ?? null,
+            relation: 'same-theme',
+            via_concept: null,
+          });
+        }
+      }
+    }
+    const siblingsTotal = siblingMap.size + Math.max(0, totalThemeSiblings - [...siblingMap.values()].filter(s => s.relation === 'same-theme').length);
+    if (siblingsTotal > limit) siblingsTruncated = true;
+
+    if (raw.subject === 'english' && raw.applicable_stage === 'senior') {
+      warnings.push({
+        code: 'manifest_erratum_english_senior',
+        standard_id: raw.id,
+        detail: 'standards/nodes.jsonl and covers.jsonl are authoritative (209/223 senior English items covered); ignore stale gap entry in v0.33.0 manifest.json.',
+      });
+    }
+
+    return {
+      ...baseEnvelope(),
+      status: 'active',
+      requested_id: id,
+      standard: formatted,
+      concepts: allConcepts,
+      previous,
+      previous_total: prevRes.total,
+      previous_truncated: prevRes.truncated,
+      next,
+      next_total: nextRes.total,
+      next_truncated: nextRes.truncated,
+      siblings: [...siblingMap.values()].slice(0, limit),
+      siblings_total: siblingsTotal,
+      siblings_truncated: siblingsTruncated,
+      gaps: gaps.slice(0, 20),
+      gaps_total: gaps.length,
+      gaps_truncated: gaps.length > 20,
+      warnings,
+    };
+  }
+
+  function successors(rawKey, sucOptions = {}) {
+    const pOpts = sucOptions ?? {};
+    const res = resolveKey(rawKey);
+    if (res.status !== 'active' && res.status !== 'alias') {
+      return { ...baseEnvelope(), ...lookup(rawKey), items: [] };
+    }
+    const maxDepth = Math.max(1, Math.min(10, Number(pOpts.maxDepth) || 3));
+    const limit = Math.max(1, Math.min(200, Number(pOpts.limit) || 100));
+    const layers = graph.traverse(res.key, 'successors', { k: maxDepth, limit });
+    const flat = [];
+    for (const layer of layers) {
+      for (const item of layer.nodes) {
+        const node = byKey.get(item.key);
+        if (!node) continue;
+        flat.push({
+          ...summarizeNode(node),
+          depth: layer.depth,
+          path_confidence: Number((item.confidence ?? 1).toFixed(4)),
+          via: item.via ?? [],
+          evidence_type: 'graph_successor'
+        });
+      }
+    }
+    const items = flat.slice(0, limit);
+    const truncated = layers.some(l => l.truncated) || flat.length > limit;
+    return {
+      ...baseEnvelope(),
+      status: res.status,
+      requested_key: res.requested_key,
+      key: res.key,
+      target: summarizeNode(res.node),
+      max_depth: maxDepth,
+      returned: items.length,
+      truncated,
+      items
+    };
+  }
+
   return {
     version: release.version,
     schemaVersion: manifest.schema_version,
@@ -899,10 +1489,14 @@ export async function openRelease(options = {}) {
     search,
     lookup,
     prerequisites,
+    successors,
     learningPath,
     resources,
     diagnoseGaps,
     checkScope,
+    getStandard,
+    searchStandards,
+    standardProgression,
     stats
   };
 }
