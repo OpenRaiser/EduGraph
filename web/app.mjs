@@ -120,7 +120,7 @@ function navigate(key,options={}){
 }
 function pathFromHash(){const match=location.hash.match(/^#\/concept\/(.+)$/);if(!match)return null;try{return decodeURIComponent(match[1]);}catch{return null;}}
 function topicFromHash(){const match=location.hash.match(/^#\/topic\/(.+)$/);if(!match)return null;try{return decodeURIComponent(match[1]);}catch{return null;}}
-function subjectFromHash(){const match=location.hash.match(/^#\/subject\/([a-z-]+)(?:\/([a-z]+))?$/);return match?{subject:match[1],stage:match[2]||''}:null;}
+function subjectFromHash(){const match=location.hash.match(/^#\/subject\/([a-z-]+)(?:\/([a-z]+))?(?:\/(books))?$/);return match?{subject:match[1],stage:match[2]||'',view:match[3]||''}:null;}
 function setActivePage(mode){
   const inAtlas=mode==='stage'||mode==='explorer';
   $('#atlas-shell').hidden=!inAtlas;
@@ -155,8 +155,8 @@ async function route(){
   if(subjMatch){
     setActivePage('stage');
     if(subjMatch.stage){
-      document.title=`${SUBJECTS[subjMatch.subject]??subjMatch.subject} · ${STAGES[subjMatch.stage]??''} · EduGraph`;
-      overview.renderStageView(subjMatch.subject,subjMatch.stage);
+      document.title=`${SUBJECTS[subjMatch.subject]??subjMatch.subject} · ${STAGES[subjMatch.stage]??''}${subjMatch.view==='books'?' · 多版本教材':''} · EduGraph`;
+      overview.renderStageView(subjMatch.subject,subjMatch.stage,subjMatch.view||'treemap');
     }else{
       document.title=`${SUBJECTS[subjMatch.subject]??subjMatch.subject} · EduGraph 学科全景`;
       overview.renderSubject(subjMatch.subject);

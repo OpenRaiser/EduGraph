@@ -971,11 +971,11 @@ export function createOverviewController({
     state={...state,mode:'subject',subject:sObj.subject,stage:null,topicKey:null,conceptKey:null};
     renderSpine();renderZoomBar();renderStage();
   }
-  function renderStageView(subject,stage){
+  function renderStageView(subject,stage,view='treemap'){
     const sObj=idx.subjectById.get(subject);
     if(!sObj){renderMacro();return;}
     const validStage=sObj.stages.some(x=>x.stage===stage)?stage:sObj.stages[0].stage;
-    state={...state,mode:'stage',subject:sObj.subject,stage:validStage,topicKey:null,conceptKey:null};
+    state={...state,mode:'stage',mesoView:view==='books'?'books':'treemap',subject:sObj.subject,stage:validStage,topicKey:null,conceptKey:null};
     renderSpine();renderZoomBar();renderStage();
   }
   function renderTopicView(topicKey){
