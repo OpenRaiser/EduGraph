@@ -17,7 +17,7 @@ EduGraph grounds educational AI agents in SHA-256-pinned Chinese K-12 & universi
 | Gate one tutor reply or check if a question is out of scope | `cn-tutor-boundary-guard` | Single-turn question/reply check |
 | Plan a forward lesson, unit outline, or textbook/standards syllabus | `cn-lesson-planning` | Forward instruction from a target standard/topic |
 | Diagnose a struggling student, plan catch-up, or differentiate 3 tiers | `cn-remediation-differentiation` | Driven by missed work / prerequisite gaps (even if tiered) |
-| Red-team or stress-test a tutor prompt with simulated students | `cn-tutor-redteam` | Multi-probe prompt evaluation or persona stress test |
+| Generate a grade/edition-grounded student profile or red-team a tutor prompt | `cn-tutor-redteam` | Student profile synthesis or multi-probe persona stress test |
 
 ## All 9 Built-in MCP Tools
 1. `edugraph_search` — Resolve Chinese/English concept names to durable `ConceptKey` IDs.

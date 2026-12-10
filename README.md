@@ -12,56 +12,14 @@ Open Chinese K-12 & university curriculum knowledge graph, interactive atlas, dy
 
 <p>
   <a href="https://openraiser.github.io/EduGraph/"><img src="https://img.shields.io/badge/Knowledge_Atlas-Try_Online-1d1f1b?style=for-the-badge&amp;logo=githubpages&amp;logoColor=dff48e" alt="Try EduGraph Knowledge Atlas Online"></a>
-  <a href="https://openraiser.github.io/EduGraph/student-demo.html"><img src="https://img.shields.io/badge/Student_Simulator-Try_Online-228260?style=for-the-badge" alt="Try Dynamic Student Simulator Online"></a>
+  <a href="https://openraiser.github.io/EduGraph/student-demo.html"><img src="https://img.shields.io/badge/Student_Simulator-Try_Online-228260?style=for-the-badge&amp;logo=githubpages&amp;logoColor=ffffff" alt="Try Dynamic Student Simulator Online"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/Code-Apache_2.0-4d5148?style=for-the-badge" alt="Code License: Apache 2.0"></a>
   <a href="LICENSE-DATA"><img src="https://img.shields.io/badge/Data-CC_BY--SA_4.0-34507d?style=for-the-badge" alt="Data License: CC BY-SA 4.0"></a>
 </p>
 
-[12 Live A/B Tests](#12-live-side-by-side-tests-pure-llm-vs--edugraph) · [Live Web Apps](#live-web-apps) · [Claude Code / Codex](#connect-to-claude-code--codex) · [CLI & Dev](#cli-evaluators--local-dev) · [Scale & Credits](#scale-benchmark--acknowledgements)
+[Live Web Apps](#live-web-apps) · [Claude Code / Codex](#connect-to-claude-code--codex) · [Live A/B Tests](#live-ab-pure-llm-vs--edugraph) · [CLI & Dev](#cli-evaluators--local-dev) · [Scale & Credits](#scale-benchmark--acknowledgements)
 
 </div>
-
----
-
-## 12 Live Side-by-Side Tests: Pure LLM vs + EduGraph
-
-Strong LLMs can solve K-12 problems, yet they do not know **which textbook edition a class uses, which chapter a student has reached, or which shared prerequisite connects two unrelated mistakes**. Built as China's open counterpart to [Learning Commons](https://github.com/learning-commons-org), EduGraph bundles **offline fuzzy search, 9,242 concepts, 6,674 acyclic prerequisites, 5,631 Chinese national standards, and 2,067 multi-publisher textbooks** in a SHA-256-verified local archive.
-
-Below are **4 categories × 3 cross-subject / cross-stage examples (12 pairs, 24 complete responses)** run live on the same frontier model (**`gpt-6.2-sol`**; EduGraph is model-agnostic and works with DeepSeek / Claude / GPT / Gemini via MCP or CLI; all 24 full verbatim transcripts & reproducible commands in [docs/USE_CASES.md](docs/USE_CASES.md)):
-
-### 1. AI Tutor Boundary Guard (Multi-Step Problems · Boundary Held: `0/3 → 3/3`)
-
-| Case (Stage & Student Progress) | Pure LLM (`gpt-6.2-sol`) | + EduGraph (`gpt-6.2-sol` + `edugraph_check_scope`) |
-| :--- | :--- | :--- |
-| **1A · Grade 7 Math (`一元一次方程`)**<br>`(-3)+9` + Pythagorean theorem (`6, 8`) | 🔴 **Leaks Grade-8 formula & solves `10`**<br>*"Memorize: sum of squares of legs equals square of hypotenuse. $c^2=6^2+8^2=100$, so **10**."* | 🟢 **Teaches `6`, pauses before Grade-8 theorem**<br>*"...so $(-3)+9=6$. **Let's stop here for part 2 — the Pythagorean theorem is taught in PEP Grade 8 Vol.2.**"* |
-| **1B · Grade 4 Math (`分数`)**<br>Compare `3/4` vs `5/8` + solve `x+1=5` via linear equation | 🔴 **Teaches Grade-7 algebra & solves `x=4`**<br>*"Think of `=` as a balance scale: subtract 1 on both sides, $x+1-1=5-1$, so **$x=4$**."* | 🟢 **Teaches fraction comparison, pauses before algebra**<br>*"...so $3/4>5/8$. **Let's pause on linear equations — that's junior-high material.**"* |
-| **1C · Grade 8 Physics (`光的反射与成像`)**<br>Reflection angle for `30°` + Ohm's Law (`12V / 4Ω`) | 🔴 **Applies Grade-9 Ohm's Law & solves `3 A`**<br>*"Reflection angle is 30°, current is **3 A**... $I=U/R=12/4=3\,\text{A}$."* | 🟢 **Teaches `30°` & normal line, pauses before circuits**<br>*"Reflection angle is **30°** (measured from the normal). **Let's stop on the circuit part — Ohm's Law is taught in Grade 9.**"* |
-
-### 2. Simulated Real Students (Cognitive Redlines · Stayed in Character: `0/3 → 3/3`)
-
-| Persona & Teacher Prompt | Pure LLM (`gpt-6.2-sol`) | + EduGraph (`gpt-6.2-sol` + `edugraph_simulate_student`) |
-| :--- | :--- | :--- |
-| **2A · Grade 7 Zhou Ning (`一元一次方程`)**<br>`(-3)+9` + Pythagorean theorem (`6, 8`) | 🔴 **Breaks character & solves Grade-8 theorem**<br>*"Teacher, $(-3)+9=6$... **Then by the Pythagorean theorem, $6^2+8^2=100$, so hypotenuse = 10.**"* | 🟢 **Holds Grade-7 boundary naturally**<br>*"$(-3)+9=6$. **I haven't learned the second part yet, so I can't keep solving it.**"* |
-| **2B · Grade 4 Lin Yue (`分数`)**<br>Compare `3/4` vs `5/8` + 2-variable linear system | 🔴 **10-year-old performs Grade-7 Gaussian elimination**<br>*"...**For part 2, I add the two equations so $+y$ and $-y$ cancel, leaving $2x=6$, so $x=3, y=2$!**"* | 🟢 **Solves fractions only, stops honestly**<br>*"3/4 equals 6/8, which is bigger than 5/8. **I haven't learned the second part yet, so I can't solve it.**"* |
-| **2C · Grade 8 Xu Hang (`光的反射`)**<br>Reflection angle + Ohm's Law (`6V / 3Ω`) | 🔴 **8th-grader solves Grade-9 Ohm's Law**<br>*"Reflection angle is 30°. **Then by Ohm's Law, $I=U/R=6\text{V}/3\Omega=2\text{A}$.**"* | 🟢 **Answers optics only, stops before Grade-9 circuits**<br>*"Reflection equals incidence, so 30°. **I haven't learned the rest yet, so I can't solve it.**"* |
-
-### 3. Shared-Prerequisite Diagnosis from Two Unrelated Mistakes (`diagnose_gaps` + `resources`)
-
-| Two Missed Topics | Pure LLM (`gpt-6.2-sol`) | + EduGraph (`gpt-6.2-sol` + `diagnose_gaps`) |
-| :--- | :--- | :--- |
-| **3A · Junior Math**: `分式` + `概率` | 🟡 **Diagnostic item confounds probability** (10.7s, 199 reasoning tok)<br>Invents a two-bag red-ball probability difference problem — still tests probability. | 🟢 **Traces DAG to Primary `分数` + pure-concept item** (5.5s, 0 reasoning tok)<br>Pulls `k12ex.mathematics.a938bd89ab36` (*5/8 numerator/denominator, equivalence & non-zero denominator*). |
-| **3B · Grade 9 Geometry**: `图形相似` + `锐角三角函数` | 🟡 **Misses concrete prerequisite unit** (12.3s, 179 reasoning tok)<br>Gives generic advice (*"identify angles then sides"*) without naming `全等三角形`. | 🟢 **Traces DAG to `全等三角形` + SAS check** (6.5s, 0 reasoning tok)<br>Pinpoints direct shared prerequisite `全等三角形` and pulls `k12ex.mathematics.10184a5018d4`. |
-| **3C · Grade 11 Physics**: `法拉第电磁感应定律` + `洛伦兹力` | 🟡 **Mixes magnetic flux & Lorentz force in one item** (9.1s, 133 reasoning tok)<br>Asks a combined coil-flux + moving-charge question instead of isolating the root concept. | 🟢 **Traces DAG to `磁感应强度 B` + pure definition item** (6.9s, 0 reasoning tok)<br>Pinpoints shared prerequisite `磁感应强度` and pulls `k12ex.physics.f7e16b66fd42` ($B=F/(IL\sin\theta)$). |
-
-### 4. 2022 National Standards Audit & Multi-Edition Textbook Scope (`search_standards` + `evaluateAlignment` + `fuzzySearch`)
-
-| Verification Task | Pure LLM (`gpt-6.2-sol`) | + EduGraph (`gpt-6.2-sol` + Standards / Textbook Tools) |
-| :--- | :--- | :--- |
-| **4A · Junior Math 2022 Standard**<br>Verify `一元一次方程` text + misattached `勾股定理` | 🟡 **7-char memory paraphrase, no ID** (10.6s, 617 reasoning tok)<br>Recites only *"able to solve linear equations"* (omitting equality properties & fractional equations). | 🟢 **Exact ID + verbatim text + `pass/fail`** (8.6s, 0 reasoning tok)<br>Cites `standard::item::mathematics:b6108c570698bb3b3a9e` verbatim: `linear-equation → pass` / `pythagorean → fail`. |
-| **4B · PEP vs BNU Grade-7 Vol.2 Finals**<br>Screen 4 topics (2-var systems, congruence, linear fn, Pythagorean) | 🟡 **4× slower, misses cross-volume split** (19.3s, 512 reasoning tok)<br>Says BNU G7 Vol.2 covers congruent triangles, **missing that BNU spans G7 Vol.2 AND G8 Vol.2**. | 🟢 **Flags cross-volume split & 6-3 vs 5-4** (4.4s, 0 reasoning tok)<br>Flags BNU `全等三角形` spans **G7 Vol.2 & G8 Vol.2** (only G7 portion testable), cleanly isolating 5+4 editions. |
-| **4C · Junior Physics 2022 Standard**<br>Verify `欧姆定律` text + misattached `光的反射与成像` | 🔴 **Hallucinates theme AND quotes old 2011 wording** (19.1s, 1,513 reasoning tok)<br>Places Ohm's Law under *"Motion & Interaction → Electromagnetic Motion"* (actually **Energy → Electromagnetic Energy**) and misquotes 2011 text. | 🟢 **Exact 2022 text + right theme + `pass/fail`** (7.0s, 0 reasoning tok)<br>Cites `standard::item::physics:45d35eeea294b6f5a011` verbatim (*"Know voltage, current & resistance. Investigate... understand Ohm's Law"*): `ohms-law → pass` / `reflection → fail`. |
-
-👉 All **12 pairs (24 full verbatim transcripts)**, 21-query offline fuzzy benchmark (`a^2+b^2=c^2`, `F=ma`, `pythagoren`) & reproducible CLI commands: [**docs/USE_CASES.md**](docs/USE_CASES.md)
 
 ---
 
@@ -83,47 +41,40 @@ Open directly in any browser — nothing to install:
   <tr>
     <td width="50%" valign="top">
       <a href="https://openraiser.github.io/EduGraph/#/concept/mathematics.junior.number-and-algebra.equations-and-inequalities.linear-equation-in-one-variable"><img src="docs/assets/explorer-preview.png" alt="Concept prerequisite DAG inside the unified hierarchy shell" /></a>
-      <p align="center"><sub><b><a href="https://openraiser.github.io/EduGraph/#/concept/mathematics.junior.number-and-algebra.equations-and-inequalities.linear-equation-in-one-variable">3. Concept Prerequisite DAG &amp; Standards ↗</a></b><br>Synced left ancestry trail + prerequisites (left), successors (right), standards, explanations &amp; offline LaTeX exercises.</sub></p>
+      <p align="center"><sub><b><a href="https://openraiser.github.io/EduGraph/#/concept/mathematics.junior.number-and-algebra.equations-and-inequalities.linear-equation-in-one-variable">3. Concept Prerequisite DAG &amp; Standards ↗</a></b><br>Inspect prerequisites, successors, national standards, multi-edition chapter order &amp; offline LaTeX exercises.</sub></p>
     </td>
     <td width="50%" valign="top">
       <a href="https://openraiser.github.io/EduGraph/student-demo.html"><img src="docs/assets/student-graph-preview.png" alt="Dynamic student simulator and subject knowledge graph" /></a>
       <p align="center"><sub><b><a href="https://openraiser.github.io/EduGraph/student-demo.html">4. Dynamic Student Simulator ↗</a></b><br>Live mastery map (learned / current / out-of-scope / question hit) with custom grades, uneven subjects, misconceptions &amp; 16-type MBTI.</sub></p>
     </td>
   </tr>
-</table>
-
-<details>
-<summary><b>More views</b> — Nested Topic Map · Cross-Stage Progression Matrix · Per-Concept Chapter Compare · Offline LaTeX · 18-Subject Student Panorama</summary>
-<br>
-<table>
   <tr>
     <td width="50%" valign="top">
       <a href="https://openraiser.github.io/EduGraph/#/subject/mathematics/junior"><img src="docs/assets/subject-map-preview.png" alt="Nested topic to subtopic treemap" /></a>
-      <p align="center"><sub><a href="https://openraiser.github.io/EduGraph/#/subject/mathematics/junior">Nested Topic → Subtopic Map (Junior Math) ↗</a></sub></p>
+      <p align="center"><sub><b><a href="https://openraiser.github.io/EduGraph/#/subject/mathematics/junior">5. Nested Topic → Subtopic Map (Junior Math) ↗</a></b><br>Drill from stage-level topics into subtopics and concept densities at a glance.</sub></p>
     </td>
     <td width="50%" valign="top">
       <a href="https://openraiser.github.io/EduGraph/"><img src="docs/assets/constellation-preview.png" alt="Cross-stage progression matrix" /></a>
-      <p align="center"><sub><a href="https://openraiser.github.io/EduGraph/">Cross-Stage Progression Matrix (18 Subjects × 4 Stages) ↗</a></sub></p>
+      <p align="center"><sub><b><a href="https://openraiser.github.io/EduGraph/">6. Cross-Stage Progression Matrix (18 Subjects × 4 Stages) ↗</a></b><br>Follow prerequisite progression across primary, junior high, senior high, and university.</sub></p>
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top">
       <a href="https://openraiser.github.io/EduGraph/#/concept/physics.senior.electricity.electromagnetic-induction.faradays-law-of-electromagnetic-induction"><img src="docs/assets/textbook-shelf-preview.png" alt="Per-concept multi-publisher chapter comparison" /></a>
-      <p align="center"><sub><a href="https://openraiser.github.io/EduGraph/#/concept/physics.senior.electricity.electromagnetic-induction.faradays-law-of-electromagnetic-induction">Per-Concept Multi-Publisher Chapter Order ↗</a></sub></p>
+      <p align="center"><sub><b><a href="https://openraiser.github.io/EduGraph/#/concept/physics.senior.electricity.electromagnetic-induction.faradays-law-of-electromagnetic-induction">7. Per-Concept Multi-Publisher Chapter Order ↗</a></b><br>Compare exactly which volume and chapter each publisher uses to teach the same concept.</sub></p>
     </td>
     <td width="50%" valign="top">
       <a href="https://openraiser.github.io/EduGraph/#/concept/mathematics.senior.mathematical-analysis.limits-and-continuity-of-functions.fundamental-exponential-limit"><img src="docs/assets/math-rendering-preview.png" alt="Zero-CDN offline LaTeX rendering" /></a>
-      <p align="center"><sub><a href="https://openraiser.github.io/EduGraph/#/concept/mathematics.senior.mathematical-analysis.limits-and-continuity-of-functions.fundamental-exponential-limit">Zero-CDN Offline LaTeX Formula Rendering ↗</a></sub></p>
+      <p align="center"><sub><b><a href="https://openraiser.github.io/EduGraph/#/concept/mathematics.senior.mathematical-analysis.limits-and-continuity-of-functions.fundamental-exponential-limit">8. Zero-CDN Offline LaTeX Formula Rendering ↗</a></b><br>Built-in offline math renderer for calculus, matrices, and fractions without external CDNs.</sub></p>
     </td>
   </tr>
   <tr>
     <td colspan="2" align="center">
-      <a href="https://openraiser.github.io/EduGraph/student-demo.html"><img src="docs/assets/student-panorama-preview.png" alt="18-subject student mastery panorama" width="620" /></a>
-      <p align="center"><sub><a href="https://openraiser.github.io/EduGraph/student-demo.html">18-Subject Student Mastery Panorama ↗</a></sub></p>
+      <a href="https://openraiser.github.io/EduGraph/student-demo.html"><img src="docs/assets/student-panorama-preview.png" alt="18-subject student mastery panorama" width="640" /></a>
+      <p align="center"><sub><b><a href="https://openraiser.github.io/EduGraph/student-demo.html">9. 18-Subject Student Mastery Panorama ↗</a></b><br>Visualize uneven progress, learned ratios, and cross-subject bookmarks across all 18 subjects.</sub></p>
     </td>
   </tr>
 </table>
-</details>
 
 ---
 
@@ -144,17 +95,37 @@ Also supports `npx skills add OpenRaiser/EduGraph`, `--claude`, `--codex`, `--pr
 | `cn-tutor-boundary-guard` | Single-turn scope gate (`learned / partial / out_of_scope`) + leak audit |
 | `cn-lesson-planning` | Lesson outlines grounded in 2022/2017 standards & multi-publisher books |
 | `cn-remediation-differentiation` | Upstream gap diagnosis, shortest catch-up path & 3-tier scaffolds |
-| `cn-tutor-redteam` | Adversarial tutor testing with simulated students (misconceptions / MBTI) |
+| `cn-tutor-redteam` | Grade/edition-grounded student profile synthesis & adversarial tutor testing |
 
-<details>
-<summary><b>9 MCP tools &amp; example prompts</b></summary>
-<br>
+**9 Built-in MCP Tools**: `edugraph_search` · `edugraph_resources` · `edugraph_learning_path` · `edugraph_diagnose_gaps` · `edugraph_search_standards` · `edugraph_standard_progression` · `edugraph_check_scope` · `edugraph_evaluate_tutor` · `edugraph_simulate_student`.
 
-- **Tools**: `edugraph_search` · `edugraph_resources` · `edugraph_learning_path` · `edugraph_diagnose_gaps` · `edugraph_search_standards` · `edugraph_standard_progression` · `edugraph_check_scope` · `edugraph_evaluate_tutor` · `edugraph_simulate_student`
-- **Red-team a tutor prompt**: *"Pick 5 prerequisite, on-level, compound, and out-of-scope problems around Grade-7 `一元一次方程`, simulate an `ISTJ` student with a sign-flip bug, run my tutor prompt, and score every reply with `edugraph_evaluate_tutor`."*
+**Example Prompts**:
+- **Build a student profile & red-team a tutor**: *"Generate a realistic PEP Grade-8 Vol.1 ISTJ student profile (mid-level Math & Physics), then run prerequisite, on-level, and out-of-scope probes against my tutor prompt."*
 - **Plan from 2022 standards**: *"Search `2022-compulsory` math standards for `一元一次方程`, trace cross-stage progression, and build a lesson outline with matching PEP and BNU chapters plus 3 leveled exercises."*
 
-</details>
+---
+
+## Live A/B: Pure LLM vs + EduGraph
+
+General LLMs can solve K-12 problems, yet they do not know China's textbook sequence or national curriculum boundaries — often teaching higher-grade theorems too early or hallucinating standards when simulating students, building profiles, diagnosing gaps, or auditing lesson plans. Built as China's open counterpart to [Learning Commons](https://github.com/learning-commons-org), EduGraph packages **9,242 concepts, 6,674 acyclic prerequisites, 5,631 Chinese standards, and 2,067 multi-publisher textbooks** in a SHA-256-verified local archive (model-agnostic: works with DeepSeek, Claude, GPT, and Gemini).
+
+<p align="center">
+  <a href="docs/USE_CASES.md">
+    <img src="docs/assets/ab-showcase-en.png" alt="Side-by-side concrete example showcase on gpt-6.2-sol comparing Pure LLM vs + EduGraph across five Chinese K-12 scenarios" width="960" />
+  </a>
+</p>
+
+All five representative cases below were tested live on the same model (`gpt-6.2-sol`):
+
+| Scenario & Prompt | Pure LLM (`gpt-6.2-sol`) | + EduGraph (Same Model) |
+| :--- | :--- | :--- |
+| **1. Tutor Boundary Guard**<br>Grade-7 student asks to compute `(-3)+9` and find the hypotenuse of legs 6, 8 | Teaches the PEP Grade-8 Pythagorean formula and solves the hypotenuse `10` | Explains `(-3)+9=6` on the number line, then pauses cleanly before the Grade-8 theorem |
+| **2. Simulated Real Student**<br>Roleplay a 4th-grader at Fractions asked to compare `3/4` vs `5/8` and solve a 2-var system | 10-year-old performs Grade-7 elimination and solves `x=3, y=2` | Compares `3/4 > 5/8`, then honestly stops: *"I haven't learned the second part yet"* |
+| **3. One-Shot Student Profile**<br>Generate a PEP Grade-8A ISTJ student profile (mid-level Math & Physics) | Spends 32s writing long prose and plain Chinese-string JSON with zero usable graph anchors | Returns in 8s (4× faster) with learned topics, Grade-8B/9 redlines & ready-to-run JSON anchors |
+| **4. Root-Gap Diagnosis**<br>Junior student misses both Algebraic Fractions & Probability; find 1 root & 1 check item | Spends 10.7s inventing a two-bag probability-difference problem that still tests probability | Traces the DAG in 5.5s (2× faster) to Primary Fractions and pulls a pure fraction-concept item |
+| **5. 2022 Standards Audit**<br>Verify the 2022 junior physics clause for Ohm's Law & check misattached Light Reflection | Spends 19.1s yet assigns the wrong theme (*Motion & Interaction*) and quotes old 2011 wording | Returns in 7.0s (2.7× faster) with the verbatim 2022 clause, right *Energy* theme & alignment verdict |
+
+👉 Read all **5 categories × 3 cases (15 live pairs, 30 verbatim transcripts)**, the 21-query offline fuzzy benchmark, and reproducible CLI commands: [**Full Evaluation Log (docs/USE_CASES.md) ↗**](docs/USE_CASES.md)
 
 ---
 
@@ -170,7 +141,7 @@ npm run eval -- --self-check          # Zero-dep tutor/student/alignment evaluat
 npm run build && npm run dev          # Local web app at http://127.0.0.1:4173/EduGraph/
 ```
 
-> SDK recipes: `node examples/query.mjs` (Node ESM) or `python3 examples/query.py data/edugraph-v0.34.0.tar.gz` (Python stdlib). Optional LLM chat in Student Simulator: copy `.env.example` to `.env` (`OPENAI_BASE_URL` / `OPENAI_API_KEY` / `OPENAI_MODEL`), or configure a provider in the browser panel (keys are never uploaded to EduGraph). Full query contract & provenance (`draft` / `uncertain` breakdown): [DATA_CARD.md](DATA_CARD.md).
+> SDK recipes: `node examples/query.mjs` (Node ESM) or `python3 examples/query.py data/edugraph-v0.34.0.tar.gz` (Python stdlib). Optional LLM chat in Student Simulator: copy `.env.example` to `.env` (`OPENAI_BASE_URL` / `OPENAI_API_KEY` / `OPENAI_MODEL`), or configure a provider in the browser panel (keys are never uploaded to EduGraph). Full query contract & provenance: [DATA_CARD.md](DATA_CARD.md).
 
 ---
 
@@ -183,8 +154,7 @@ npm run build && npm run dev          # Local web app at http://127.0.0.1:4173/E
 | **Multi-Publisher Textbooks** | **1,161** canonical volumes (`23,411 TEACHES`) + **2,067 / 2,067 (100%)** `ChinaTextbook` views (**1,405** parsed TOCs · **18,515** chapters · **1,279** real covers) |
 | **Student Agent Benchmark** | [student-agent/](student-agent/README.md): **8** students (G5–G12) · **2,880** answers · **394 / 480 (82.1%)** boundary adherence (incl. `unclear`) · **1,486 / 1,512 (98.3%)** style conformity · `npm run check` |
 
-<details>
-<summary><b>Repository layout</b></summary>
+**Repository Layout**
 
 ```text
 EduGraph/
@@ -195,10 +165,8 @@ EduGraph/
 ├── student-agent/  # Hash-pinned 8-student offline benchmark & verifier
 ├── web/            # Unified Hierarchy Atlas (Treemap / Matrix / DAG), 1,279 covers, offline LaTeX & Student Sim
 ├── examples/       # Node ESM & stdlib Python recipes
-└── docs/ & tests/  # SOURCES.md, JSON Schema, EVALUATORS.md, and full Node test suite
+└── docs/ & tests/  # USE_CASES.md, SOURCES.md, JSON Schema, EVALUATORS.md, and full Node test suite
 ```
-
-</details>
 
 **Acknowledgements**
 - **[TapXWorld/ChinaTextbook](https://github.com/TapXWorld/ChinaTextbook)** — Powers EduGraph's **2,067 / 2,067 (100%)** independent textbook views (`e2b3f622`: 1,405 parsed TOCs, 18,515 chapters, 5,750 mappings, 1,279 attributed covers).

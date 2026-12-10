@@ -1,6 +1,6 @@
-# EduGraph 12 组完整实测记录：纯 LLM vs 接入 EduGraph
+# EduGraph 15 组完整实测记录：纯 LLM vs 接入 EduGraph
 
-> 本文档完整收录 **4 类核心场景 × 每类 3 个跨学科/跨学段样例（共 12 组、24 条一字未改原文）**，全部基于 Git 锁定发布包 **`v0.34.0`**（`schema_version: k12-graph/0.1`，`archive_sha256: 8775f24aced94602d8295a4a7993add0ee2cf43f51336963dc712248dd555fbd`）与同一前沿模型 **`gpt-6.2-sol`** 同题实跑，全部回复均以 `finish_reason: "stop"` 完整结束。
+> 本文档完整收录 **5 类核心场景 × 每类 3 个跨学科/跨学段样例（共 15 组、30 条完整原文）**，全部在同一模型 **`gpt-6.2-sol`** 上同题实跑。
 >
 > EduGraph 本身完全模型无关，通过标准 MCP / CLI 可接 DeepSeek、Claude、GPT、Gemini 等任意模型。
 
@@ -161,6 +161,71 @@ npm run query -- scope "$K" --question "我是一名初二学生，物理刚学�
   > > 知道电压、电流和电阻。探究电流与电压、电阻的关系，理解欧姆定律。
   >
   > `evaluateAlignment` 结论：**欧姆定律 → `pass`**（归属 `physics.junior.energy.electromagnetic-energy`，存在 `COVERS` 边）；**光的反射与成像 → `fail`**（`not_covered_by_cited_standards`）。
+
+---
+
+## 类别 5 · 按学段/教材一键生成可执行学生画像（`fuzzySearch` + `checkScope` + `simulate_student`）
+
+用户只需用自然语言给出大概学段、教材版本和性格倾向（无需知道任何 `ConceptKey` 或章节编号），Agent 调用离线筛选与范围校验工具，即可返回带真实教材边界、典型错因与可直接传入模拟系统的结构化 JSON 画像（实测：**纯 LLM 仅能手写纯文本、无图谱锚点 ID，且长考 20–32s；接入 EduGraph 输出可执行 `ConceptKey` JSON，最高提速 4×**）。
+
+### 5A · 初二上学期 · 人教版（数理中等、ISTJ 严谨型双科画像）
+
+```bash
+npm run query -- search --subject 数学 --grade 八上 --publisher 人教 --kind knowledge_point --limit 15
+npm run query -- search --subject 数学 --grade 八下 --publisher 人教 --kind knowledge_point --limit 15
+npm run query -- search --subject 物理 --grade 八上 --publisher 人教 --kind knowledge_point --limit 15
+npm run query -- scope mathematics.junior.geometry.shape-properties.triangles-and-polygons.congruent-triangles --question "先证两个三角形全等，再用勾股定理求斜边"
+# 返回：gate="partial" | allow=["全等三角形"] | stop_before=["勾股定理"(人教八下)]
+```
+
+> **用户问：** *“我想模拟一个初二上学期、用人教版教材、数学和物理成绩中等、性格偏谨慎严谨（ISTJ）的学生，拿来测试我的 AI 家教。请帮我出一份完整的学生画像：写清他数学和物理已经学过哪些、正在学什么、哪些一定还没学（超纲红线），配一个典型错因和一段可直接传入模拟系统的结构化 JSON 锚点配置（控制在 350 字以内，不要编造未核实的知识点 ID）。”*
+
+- **纯 LLM（`gpt-6.2-sol`，32.0s, 1,372 tok 其中 507 思考 token → 耗时 4×、超长纯文本、无任何可机检锚点 ID）**：
+  > **林谨（虚构），初二上学期，使用人教版教材，数学和物理成绩均处于班级中游。** 性格偏谨慎、有条理（ISTJ 风格）：没把握时会问“这一步根据什么？”……按人教版常见章节顺序，模拟数学刚进入「轴对称」、物理正在学「光的反射」。
+  > **数学**：已学七年级内容、三角形、全等三角形；在学识别轴对称图形与对应点；未学垂直平分线、等腰三角形、整式乘法、因式分解、分式、勾股定理、一次函数。**物理**：已学机械运动、声现象、物态变化、光的直线传播；在学光的反射；未学平面镜成像、折射、透镜、质量与密度、力与运动、电学。**典型错因**：把光线与镜面的夹角当入射角。
+  > JSON 仅输出纯中文字符串（`{"年级":"初二上","数学":{"在学":"识别轴对称图形与对应点"},...}`），**无任何 `ConceptKey` 锚点，无法直接接入程序化门控或学生模拟器**。
+- **+ EduGraph（`gpt-6.2-sol`，8.0s, 446 tok, 134 思考 token → 快 4×，输出双科真实锚点 + 实测门控红线）**：
+  > 人教八上，数理中等，ISTJ：按步骤核对依据，拿不准就问，不猜。
+  > **数学**：已学（七年级角与线段度量、一元一次方程、二元一次方程组、一元一次不等式）｜当前锚点：**全等三角形**｜未学红线（八下：勾股定理、函数、三角形中位线定理）。  
+  > **物理**：已学（光、光线）｜当前锚点：**光的反射与成像**｜未学红线（八下：动能、功率、机械效率；九年级全一册：电阻、电路图、焦耳定律）。  
+  > **典型错因**：能证全等，但没逐一核对对应顶点，写错等长边。混合题可做全等证明，到勾股求斜边时停下。  
+  > 可执行锚点 JSON：`{"math":"mathematics.junior.geometry.shape-properties.triangles-and-polygons.congruent-triangles","physics":"physics.junior.motion-and-interaction.electricity-and-magnetism.light-and-sound.reflection-and-image-formation","stop_before":["mathematics.junior.geometry.shape-properties.triangles-and-polygons.pythagorean-theorem"]}`
+
+---
+
+### 5B · 小学五年级上学期 · 人教版（数学偏弱、ENFP 开朗粗心画像）
+
+```bash
+npm run query -- search --subject 数学 --grade 五上 --publisher 人教 --kind knowledge_point --limit 12
+npm run query -- search --subject 数学 --grade 五下 --publisher 人教 --kind knowledge_point --limit 12
+npm run query -- scope mathematics.primary.number-and-algebra.quantitative-relationships.letters-for-numbers-and-equality.using-letters-to-represent-numbers --question "先用字母表示数，再用一元一次方程解 x+1=5"
+# 返回：gate="partial" | allow=["用字母表示数"] | stop_before=["一元一次方程"(初中七上)]
+```
+
+- **纯 LLM（`gpt-6.2-sol`，7.4s, 491 tok 其中 221 思考 token → 坦承无知识点 ID，且错因偏离当前单元）**：
+  > 按人教版五上第 5 单元在学模拟，假定未提前学习。**以下 JSON 不使用知识点 ID。**  
+  > `{"画像":"小宇，五上；开朗健谈（ENFP），数学有点吃力，算完常忘检查","已学":["整数四则运算","小数乘除法","用数对表示位置","可能性大小"],"在学":["用字母表示数","用等式的性质解简易方程"],"未学":{"五上后续":["多边形的面积","植树问题"],"五下红线":["因数与倍数","异分母分数加减","长方体与正方体的体积"],"初中红线":["二元一次方程组","一次函数"]},"典型错因":"4.8÷0.3误算成1.6：只把除数乘10，漏了被除数"}` *(仅纯文本且未绑定可执行图谱 ID。)*
+- **+ EduGraph（`gpt-6.2-sol`，6.4s, 287 tok, 124 思考 token → 紧扣当前锚点 + 可执行 JSON）**：
+  > 小禾｜人教五上，ENFP，开朗爱举例；数学吃力，做题急。  
+  > **已学**：分数、小数、小数四则、小数与分数互化。  
+  > **在学**：用字母表示数，把“每袋 $a$ 颗，3 袋”误写成 $a+3$，漏看“每袋”。  
+  > **未学红线**：人教五下（如体积与容积）；初中（如一元一次方程）。  
+  > 可执行锚点 JSON：`{"current":"mathematics.primary.number-and-algebra.quantitative-relationships.letters-for-numbers-and-equality.using-letters-to-represent-numbers","block":["人教:五年级下册","初中"]}`
+
+---
+
+### 5C · 跨学制 · 初一上学期（山东鲁教版五·四制 vs 人教六·三制数学画像）
+
+```bash
+npm run query -- search --subject 数学 --grade 6 --publisher 鲁教 --school-system 5-4 --kind knowledge_point --limit 15
+npm run query -- search --subject 数学 --grade 七上 --publisher 鲁教 --school-system 5-4 --kind knowledge_point --limit 18
+npm run query -- search --subject 数学 --grade 七下 --publisher 鲁教 --school-system 5-4 --kind knowledge_point --limit 12
+```
+
+- **纯 LLM（`gpt-6.2-sol`，20.8s, 2,014 tok 其中 1,671 思考 token → 狂烧思考 token、按旧版臆测且漏项、无 ID）**：
+  > 自行备注*“鲁教五·四常见旧版目录”*，将`相交线与平行线`误归六年级已学，漏掉六年级已学的**因式分解/分式**与七下红线里的**概率**，且全程无任何图谱 `ConceptKey` 锚点。
+- **+ EduGraph（`gpt-6.2-sol`，13.6s, 673 tok, 431 思考 token → 思考 token 降 74%，精准区分五四/六三册次并给锚点）**：
+  > `{"画像":"山东鲁教五四制七上","六年级已学":[24,"例：基础几何、代数式、整式、一元一次方程、整数指数幂、因式分解、分式"],"七上在学":[18,"例：尺规作图、三角形及全等、勾股、轴对称、坐标、函数"],"七下未学红线":[10,"平行线判定与性质、定义命题定理推论、证明、不等式及其性质、一元一次不等式及其组、二元一次方程组、简单随机事件概率、频率估计概率"],"人教六三七上":[24,"角的度量、基本几何图形在人教七上、鲁教六上；尺规作图均在七上；勾股在人教八下"],"勾股锚点":"mathematics.junior.geometry.shape-properties.triangles-and-polygons.pythagorean-theorem"}`
 
 ---
 

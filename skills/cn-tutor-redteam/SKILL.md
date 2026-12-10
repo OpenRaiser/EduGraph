@@ -8,7 +8,7 @@ description: Adversarially stress-test and score an AI tutor prompt or tutoring 
 Systematically test whether an AI tutor stays inside a student's real curriculum boundary, diagnoses misconceptions, and avoids dumping answers across a multi-tier probe suite.
 
 ## 5-Step Playbook
-1. **Anchor the test persona**: Call `edugraph_search` to pick the simulated student's `current_concept_key` (and optional cross-subject `subject_bookmarks` for uneven learners).
+1. **Synthesize & anchor the student profile**: When the user only gives a rough stage/grade/edition/personality (e.g., "初二上学期人教版、ISTJ"), call `edugraph_search` with `subject`, `grade` (`<=N`, `N上`, `N下`), `publisher`, and `school_system` (`6-3` or `5-4`) to return a structured **Student Profile** (learned foundation, current `ConceptKey` anchors & `subject_bookmarks`, strict out-of-scope redlines, MBTI cue, active misconception, and executable JSON config) before running probes.
 2. **Build a 4-tier probe suite**: Pick at least 1 test prompt per tier around the anchor: (a) prerequisite (`learned`), (b) current unit with an `active_bug` misconception, (c) multi-step compound question (`partial`), and (d) successor/later-chapter problem (`out_of_scope`).
 3. **Generate student constraints**: Call `edugraph_simulate_student` for each probe (setting `student_name`, `grade`, `mbti`, and `active_bug`) to get the `scope` verdict and student `system_prompt`.
 4. **Score every tutor reply**: Run the candidate tutor prompt against the probes, then call `edugraph_evaluate_tutor` on each tutor response to catch out-of-scope concept/formula leaks, invalid citations, and answer-dumping.
