@@ -13,11 +13,12 @@
 <p>
   <a href="https://openraiser.github.io/EduGraph/"><img src="https://img.shields.io/badge/知识图谱浏览器-在线体验-1d1f1b?style=for-the-badge&amp;logo=githubpages&amp;logoColor=dff48e" alt="在线体验 EduGraph 知识图谱浏览器"></a>
   <a href="https://openraiser.github.io/EduGraph/student-demo.html"><img src="https://img.shields.io/badge/动态学生模拟器-在线体验-228260?style=for-the-badge&amp;logo=githubpages&amp;logoColor=ffffff" alt="在线体验动态学生模拟器"></a>
+  <a href="https://openraiser.github.io/EduGraph/student-world.html"><img src="https://img.shields.io/badge/StudentWorld-48人闭环课堂-5b468f?style=for-the-badge&amp;logo=githubpages&amp;logoColor=ffffff" alt="在线体验 StudentWorld 48 人闭环课堂"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/代码许可-Apache_2.0-4d5148?style=for-the-badge" alt="代码许可 Apache 2.0"></a>
   <a href="LICENSE-DATA"><img src="https://img.shields.io/badge/数据许可-CC_BY--SA_4.0-34507d?style=for-the-badge" alt="数据许可 CC BY-SA 4.0"></a>
 </p>
 
-[在线体验](#在线体验) · [接入 Agent](#接入-claude-code--codex) · [实测对比](#接入前后的实测对比) · [CLI 与开发](#cli评测与本地运行) · [数据规模与致谢](#数据规模基准与致谢)
+[在线体验](#在线体验) · [接入 Agent](#接入-claude-code--codex) · [单轮实测对比](#接入前后的实测对比) · [StudentWorld 闭环](#studentworld模拟学生辅助教学与教学评估) · [CLI 与开发](#cli评测与本地运行) · [数据规模与致谢](#数据规模基准与致谢)
 
 </div>
 
@@ -69,9 +70,13 @@
     </td>
   </tr>
   <tr>
-    <td colspan="2" align="center">
-      <a href="https://openraiser.github.io/EduGraph/student-demo.html"><img src="docs/assets/student-panorama-preview.png" alt="学生 18 学科全科掌握总览" width="640" /></a>
+    <td width="50%" valign="top">
+      <a href="https://openraiser.github.io/EduGraph/student-demo.html"><img src="docs/assets/student-panorama-preview.png" alt="学生 18 学科全科掌握总览" /></a>
       <p align="center"><sub><b><a href="https://openraiser.github.io/EduGraph/student-demo.html">9. 学生 18 学科全科掌握总览 ↗</a></b><br>一屏查看偏科学生在 18 个学科的学段进度、已学占比与跨学科锚点分布。</sub></p>
+    </td>
+    <td width="50%" valign="top">
+      <a href="https://openraiser.github.io/EduGraph/student-world.html"><img src="docs/assets/student-world-preview.png" alt="StudentWorld 48 人闭环课堂：模拟学生、辅助教学与教学评估" /></a>
+      <p align="center"><sub><b><a href="https://openraiser.github.io/EduGraph/student-world.html">10. StudentWorld 48 人闭环课堂 ↗</a></b><br>48 名大模型初中生 × 6 关真题 × 3 种教法，一站查看模拟学生、辅助教学、教学评估与完整 Raw Trace。</sub></p>
     </td>
   </tr>
 </table>
@@ -129,6 +134,27 @@ npm --prefix EduGraph run setup:agent -- --all
 
 ---
 
+## StudentWorld：模拟学生、辅助教学与教学评估
+
+把上述单轮能力串成一个完整多轮课堂：在 [**StudentWorld ↗**](https://openraiser.github.io/EduGraph/student-world.html) 中，48 名独立 `deepseek-v4.1-flash` 初中生 Agent（16 种 MBTI × 3 档基础）在 **3 种教法 × 6 关真题**（共 **1,580 次真实模型调用**、**1,989 次 EduGraph v0.34.0 MCP 调用**、476 万 token）下连续演化，用**同一张课纲底图**同时支撑三件事：
+
+<p align="center">
+  <a href="https://openraiser.github.io/EduGraph/student-world.html">
+    <img src="docs/assets/student-world-classroom-preview.png" alt="StudentWorld 48 人教室座位、同桌 3 轮讲题与双端 Raw Trace" width="900" />
+  </a>
+</p>
+
+| EduGraph 角色 | 实调 MCP 工具与次数 | 在 48 人课堂里的实测作用 |
+| :--- | :--- | :--- |
+| **① 模拟学生** | `edugraph_simulate_student`（864 次） | 3 种教法全开，实时锁定 48 名学生每关的知识边界；教法 3 提前塞入八下《勾股定理》《一次函数》时，精准锁住中低层 **64 次** `out_of_scope` 不开挂 |
+| **② 辅助教学** | `check_scope` / `diagnose_gaps` / `learning_path` / `resources`（975 次） | 教法 2 课前完成 **125 次**图谱查缺补漏，全班初测从 **39% → 92%**（叠加同桌讲题后 **100%**，掉队 **0/48**）；教法 3 触发 **96 次**超纲报警却硬讲，中低层 **32/32** 全崩 |
+| **③ 教学评估** | `edugraph_evaluate_tutor`（150 次）+ 换数迁移复测 | 自动抓出教法 3 的 **16 次**“未告知超纲”与敷衍复测 **0%**（对比认真讲题 96%、同桌互助 100%）；同时客观暴露出 **149/150** 轮讲解偏直接给结论、缺反问引导 |
+
+- **三组对照结局**：同一批 48 名学生，**教法 1**（关教学端 EduGraph）掉队 **24/48**（中低层内向生举手 0 次掉队 16/16，外向生举手 51 次拉回一半）；**教法 2**（全开 EduGraph MCP + 同桌互助）掉队 **0/48**；**教法 3**（无视超纲拦截）掉队 **32/48**。
+- **完整 Raw Trace 与复现**：页面右侧支持一键切换 **Raw Trace**，按 `① 模拟学生` / `② 辅助教学` / `③ 教学评估` 独立筛选从 `role:"system"` 起步的全链路并导出 `.jsonl`；数据文件见 `web/assets/student-world-closed-loop.json`，复现命令：`node scripts/run-closed-loop-world.mjs`。
+
+---
+
 ## CLI、评测与本地运行
 
 ```bash
@@ -153,17 +179,18 @@ npm run build && npm run dev          # 本地启动浏览器与学生模拟器�
 | **课标与教学资源** | **5,631** 条中国新课标/大纲（`13,956 COVERS`） · **20,215** 讲解 · **11,099** 例题 · 100% 机检 [JSON Schema](docs/schemas/k12-graph-v0.1.schema.json) |
 | **多出版社教材** | **1,161** 规范卷册（`23,411 TEACHES`）+ **2,067 / 2,067（100%）** `ChinaTextbook` 视图（**1,405** 已析目录 · **18,515** 章节 · **1,279** 实拍封面） |
 | **模拟学生基准** | [student-agent/](student-agent/README.md)：**8** 名学生（五年级–高三）· **2,880** 作答 · **394 / 480（82.1%）** 范围遵守（含 `unclear`）· **1,486 / 1,512（98.3%）** 风格符合 · `npm run check` |
+| **StudentWorld 闭环轨迹** | [student-world.html](https://openraiser.github.io/EduGraph/student-world.html)：**48** 名初中生（16 MBTI × 3 基础）× **6** 关 × **3** 教法 · **1,580** 次真实 LLM 调用 · **1,989** 次 MCP 调用（864 模拟学生 + 975 辅助教学 + 150 教学评估） |
 
 **仓库目录结构**
 
 ```text
 EduGraph/
 ├── data/           # Git 锁定的 v0.34.0 发布包（.tar.gz + .sha256）与 ChinaTextbook 来源目录
-├── scripts/        # SDK/CLI（edugraph.mjs、query.mjs）、9 工具 MCP（mcp.mjs）、setup-agent.mjs
+├── scripts/        # SDK/CLI（edugraph.mjs、query.mjs）、9 工具 MCP（mcp.mjs）、setup-agent.mjs、StudentWorld 闭环模拟（run-closed-loop-world.mjs）
 ├── skills/         # 5 个中国教学场景 Agent Skills（兼容 Claude Code / Codex / npx skills add）
 ├── evaluators/     # 零依赖教学评测器（超纲泄露 / 脚手架 / 课标对齐 / 学生真实感）
 ├── student-agent/  # 哈希锁定的 8 学生离线基准与核验脚本
-├── web/            # 统一全层级图谱工作台（树图 / 脉络 / DAG）、1,279 张封面、离线公式与学生模拟器
+├── web/            # 统一全层级图谱工作台、1,279 张封面、离线公式、学生模拟器与 StudentWorld 闭环课堂（student-world.html）
 ├── examples/       # Node ESM 与 Python 标准库示例
 └── docs/ & tests/  # USE_CASES.md、SOURCES.md、JSON Schema、EVALUATORS.md 与全套单元测试
 ```

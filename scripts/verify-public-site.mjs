@@ -62,7 +62,7 @@ export async function verifyPublicSite(root=fileURLToPath(new URL('../dist/',imp
   const catalog=JSON.parse(await readFile(path.join(root,'assets/covers/catalog.json'),'utf8'));
   for(const file of ['learning.css','hero.mjs','edge-routes.mjs','math.mjs','overview.mjs'])allowed.add(file);
   allowed.add('textbook-views.mjs');
-  for(const file of ['student-demo.html','student-demo.mjs','student-engine.mjs','student-graph.mjs'])allowed.add(file);
+  for(const file of ['student-demo.html','student-demo.mjs','student-engine.mjs','student-graph.mjs','student-world.html','student-world.mjs','student-world-engine.mjs','assets/student-world-closed-loop.json'])allowed.add(file);
   allowed.add('assets/catalog-labels.json');
   if(catalog.schema!==1||!(/^[0-9a-f]{40}$/).test(catalog.sourceRevision))throw new Error('Invalid cover catalog');
   for(const [id,cover]of Object.entries(catalog.covers)){
