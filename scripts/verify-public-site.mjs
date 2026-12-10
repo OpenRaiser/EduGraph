@@ -5,7 +5,7 @@ import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {STAGES} from '../web/model.mjs';
 
-export function verifyReleaseArchive(archive,version='0.24.0'){
+export function verifyReleaseArchive(archive,version='0.34.0'){
   const listing=execFileSync('tar',['-tzf',archive],{encoding:'utf8'}).split(/\r?\n/).filter(Boolean);
   const types=execFileSync('tar',['-tvzf',archive],{encoding:'utf8'}).split(/\r?\n/).filter(Boolean);
   if(types.some(line=>!['-','d'].includes(line[0])))throw new Error('Release archive must contain only ordinary files and directories.');
@@ -58,7 +58,7 @@ export function verifyCatalogLabels(labels,chapterIds){
 export async function verifyPublicSite(root=fileURLToPath(new URL('../dist/',import.meta.url))){
   const manifest=JSON.parse(await readFile(path.join(root,'data/manifest.json'),'utf8'));
   if(!/^\d+\.\d+\.\d+$/.test(manifest.version))throw new Error('Invalid release version');
-  const allowed=new Set(['index.html','404.html','styles.css','app.mjs','model.mjs','network.mjs','covers.mjs','.nojekyll','LICENSE','LICENSE-DATA','assets/favicon.svg','assets/figure-2.png','assets/figure-3.png','assets/covers/catalog.json','assets/covers/NOTICE.txt','core/graph.mjs','core/bm25.mjs','core/tokenize.mjs','data/graph.json','data/search.json','data/standards.json','data/manifest.json','data/download.json',`downloads/edugraph-v${manifest.version}.tar.gz`,`downloads/edugraph-v${manifest.version}.tar.gz.sha256`]);
+  const allowed=new Set(['index.html','404.html','styles.css','app.mjs','model.mjs','network.mjs','covers.mjs','.nojekyll','LICENSE','LICENSE-DATA','assets/favicon.svg','assets/covers/catalog.json','assets/covers/NOTICE.txt','core/graph.mjs','core/bm25.mjs','core/tokenize.mjs','data/graph.json','data/search.json','data/standards.json','data/manifest.json','data/download.json',`downloads/edugraph-v${manifest.version}.tar.gz`,`downloads/edugraph-v${manifest.version}.tar.gz.sha256`]);
   const catalog=JSON.parse(await readFile(path.join(root,'assets/covers/catalog.json'),'utf8'));
   for(const file of ['learning.css','hero.mjs','edge-routes.mjs','math.mjs','overview.mjs'])allowed.add(file);
   allowed.add('textbook-views.mjs');
@@ -96,6 +96,6 @@ export async function verifyPublicSite(root=fileURLToPath(new URL('../dist/',imp
   if(!/^[0-9a-f]{64}$/.test(pinnedSha)||actualSha!==pinnedSha){
     throw new Error('Published release archive differs from Git-pinned SHA-256');
   }
-  return{ok:true,files:files.length,coverImages:Object.keys(catalog.covers).length,archiveEntries,version:manifest.version,scope:'Public explorer, attributed cover previews, approved figures, and public education data only'};
+  return{ok:true,files:files.length,coverImages:Object.keys(catalog.covers).length,archiveEntries,version:manifest.version,scope:'Public explorer, attributed cover previews, and public education data only'};
 }
 if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url))console.log(JSON.stringify(await verifyPublicSite(),null,2));

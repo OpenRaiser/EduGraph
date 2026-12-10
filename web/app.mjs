@@ -180,7 +180,7 @@ async function select(key){
   state.key=key;currentResources=null;const token=++state.request;
   const node=model.byKey.get(key);document.title=`${node.name} · EduGraph Explorer`;
   overview?.syncConcept(key);
-  $('#graph-title').textContent=node.name;renderBackChip();renderHeading();renderResults();renderCenter();
+  $('#graph-title').textContent=node.name;renderBackChip();renderHeading();if(state.trayOpen&&$('.search-panel')?.offsetParent!==null)renderResults();renderCenter();
   $('#detail-content').innerHTML='<div class="loading-inline">正在加载内容…</div>';
   try{const loaded=await resources(node);if(token!==state.request)return;currentResources=loaded;renderHeading();renderTabCounts();await renderDetail();if(state.view==='textbooks')renderTextbookView();}
   catch(e){if(token!==state.request)return;$('#detail-content').innerHTML=`<div class="empty-state"><strong>内容暂时无法加载</strong>${esc(e.message)}<br><button id="retry-resource" class="retry-button">重新加载</button></div>`;$('#retry-resource').onclick=()=>select(key);}
@@ -472,7 +472,6 @@ function populateAbout(){
   const c=manifest.counts,subjectCount=new Set(manifest.scopes.map(s=>s.subject)).size,stageCount=new Set(manifest.scopes.map(s=>s.stage)).size;
   $('#sidebar-stat').textContent=`${num(c.knowledge_points)} 个知识点 · ${subjectCount} 学科`;
   $('#header-stat').textContent=`${num(c.knowledge_points)} 知识点 · ${subjectCount} 学科`;
-  $('#landscape-description').textContent=`覆盖 ${subjectCount} 个学科、小学至大学 ${stageCount} 个学段的知识关系与教学资源。`;
   $('#hero-stats').innerHTML=`<p class="hero-ledger">收录 <strong>${num(c.knowledge_points)}</strong> 个知识点 · <strong>${subjectCount}</strong> 个学科 · <strong>${stageCount}</strong> 个学段</p>`;
   renderHero($('#hero-network'),model);
   $('#about-stats').innerHTML=[[c.knowledge_points,'知识点'],[c.topic_nodes,'主题'],[c.prerequisite_edges,'先修关系'],[c.keypoints,'知识讲解'],[c.exercises,'精选例题'],[c.textbooks,'关联教材']].map(([value,label])=>`<div><strong>${num(value)}</strong><span>${label}</span></div>`).join('');

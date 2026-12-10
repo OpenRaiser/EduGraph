@@ -368,7 +368,7 @@ export function lintWebAllowlist(webFiles, verifySiteSource) {
   return errors;
 }
 
-export function lintDocDataSync({ release, sourceViewsIndex, coverCatalog, sourceManifest, graphKeys, studentSummary = null, docsMap, existingPaths = null }) {
+export function lintDocDataSync({ release, sourceViewsIndex, coverCatalog, sourceManifest, standardItemCount = null, graphKeys, studentSummary = null, docsMap, existingPaths = null }) {
   const errors = [];
   if (!/^\d+\.\d+\.\d+$/.test(release.version) || release.sourceViews !== `source-views-v${release.version}`) {
     errors.push('data/release.json: version and sourceViews must stay aligned.');
@@ -432,6 +432,17 @@ export function lintDocDataSync({ release, sourceViewsIndex, coverCatalog, sourc
       [/(?:\|\s*Independent catalog views\s*\|\s*\*{0,2})([\d,]+)\*{0,2}/g, sourceViewsIndex.counts.source_views, 'source_views'],
       [/(?:\|\s*Catalog chapter nodes\s*\|\s*\*{0,2})([\d,]+)\*{0,2}/g, sourceViewsIndex.counts.chapters, 'source_view_chapters'],
       [/(?:\|\s*Chapter-to-Concept mappings\s*\|\s*\*{0,2})([\d,]+)\*{0,2}/g, sourceViewsIndex.counts.teaches, 'source_view_teaches'],
+      [/\*\*([\d,]+)\*\*\s+(?:concepts|知识点)\b/g, sourceManifest.counts.knowledge_points, 'knowledge_points'],
+      [/\*\*([\d,]+)\*\*\s+(?:topics|主题)\b/g, sourceManifest.counts.topic_nodes, 'topic_nodes'],
+      [/\*\*([\d,]+)\*\*\s+(?:acyclic\s+|无环\s*)`PREREQUISITE`/g, sourceManifest.counts.prerequisite_edges, 'prerequisite_edges'],
+      [/\*\*([\d,]+)\*\*\s+`REFINES`/g, sourceManifest.counts.refines_edges, 'refines_edges'],
+      ...(standardItemCount !== null ? [[/\*\*([\d,]+)\*\*\s+(?:Chinese standard items|条中国新课标)/g, standardItemCount, 'standard_items_only']] : []),
+      [/[`(]([\d,]+)\s+COVERS`/g, sourceManifest.counts.covers_edges, 'covers_edges'],
+      [/\*\*([\d,]+)\*\*\s+(?:explanations|讲解)/g, sourceManifest.counts.keypoints, 'keypoints'],
+      [/\*\*([\d,]+)\*\*\s+(?:exercises|例题)/g, sourceManifest.counts.exercises, 'exercises'],
+      [/\*\*([\d,]+)\*\*\s+(?:canonical volumes|规范卷册)/g, sourceManifest.counts.textbooks, 'textbooks'],
+      [/[`(]([\d,]+)\s+TEACHES`/g, sourceManifest.counts.teaches_edges, 'teaches_edges'],
+      [/\*\*([\d,]+)\*\*\s+(?:chapters|章节)/g, sourceViewsIndex.counts.chapters, 'source_view_chapters'],
     ];
     for (const docName of ['README.md', 'README.zh-CN.md', 'DATA_CARD.md']) {
       const content = docsMap[docName] ?? '';
@@ -690,6 +701,7 @@ export async function runLint(rootDir = DEFAULT_ROOT) {
     'DATA_CARD.md',
     'docs/SOURCES.md',
     'docs/EVALUATORS.md',
+    'docs/USE_CASES.md',
     'skills/README.md',
     ...skillFiles,
     'AGENTS.md',
@@ -714,9 +726,9 @@ export async function runLint(rootDir = DEFAULT_ROOT) {
   errors.push(...lintPublishSafety(filesMap['scripts/publish-branch.mjs'] ?? ''));
   if (filesMap['web/app.mjs'] && filesMap['tests/browser-smoke.cjs']) {
     errors.push(...lintSmokeTestCopy(
-      [filesMap['web/app.mjs'], filesMap['web/model.mjs'] ?? ''],
+      [filesMap['web/app.mjs'], filesMap['web/model.mjs'] ?? '', filesMap['web/overview.mjs'] ?? '', filesMap['web/textbook-views.mjs'] ?? ''],
       filesMap['tests/browser-smoke.cjs'],
-      [filesMap['web/index.html'] ?? '', filesMap['web/app.mjs'], filesMap['web/network.mjs'] ?? '', filesMap['web/hero.mjs'] ?? '']
+      [filesMap['web/index.html'] ?? '', filesMap['web/app.mjs'], filesMap['web/network.mjs'] ?? '', filesMap['web/hero.mjs'] ?? '', filesMap['web/overview.mjs'] ?? '', filesMap['web/textbook-views.mjs'] ?? '', filesMap['web/student-demo.html'] ?? '', filesMap['web/student-demo.mjs'] ?? '']
     ));
   }
 
@@ -728,10 +740,15 @@ export async function runLint(rootDir = DEFAULT_ROOT) {
   const coverCatalog = JSON.parse(await readFile(path.join(rootDir, 'web/assets/covers/catalog.json'), 'utf8'));
 
   let sourceManifest = null;
+  let standardItemCount = null;
   const openManifestPath = path.join(rootDir, `data/open/v${release.version}/manifest.json`);
   try {
     await stat(openManifestPath);
     sourceManifest = JSON.parse(await readFile(openManifestPath, 'utf8'));
+    const stdRaw = await readOptional(path.join(rootDir, `data/open/v${release.version}/standards/nodes.jsonl`));
+    if (stdRaw) {
+      standardItemCount = stdRaw.split(/\r?\n/).filter(Boolean).filter(line => JSON.parse(line).type === 'StandardItem').length;
+    }
   } catch {
     const distManifest = await readOptional(path.join(rootDir, 'dist/data/manifest.json'));
     if (distManifest) sourceManifest = JSON.parse(distManifest);
@@ -751,7 +768,7 @@ export async function runLint(rootDir = DEFAULT_ROOT) {
   if (!sourceManifest) skipped.push('manifest-counts');
   if (!graphKeys) skipped.push('dist-concept-links');
   const existingPaths = await collectAllPaths(rootDir);
-  errors.push(...lintDocDataSync({ release, sourceViewsIndex, coverCatalog, sourceManifest, graphKeys, studentSummary, docsMap, existingPaths }));
+  errors.push(...lintDocDataSync({ release, sourceViewsIndex, coverCatalog, sourceManifest, standardItemCount, graphKeys, studentSummary, docsMap, existingPaths }));
   return { ok: errors.length === 0, checkedFiles: Object.keys(filesMap).length, skipped, errors };
 }
 

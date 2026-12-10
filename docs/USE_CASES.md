@@ -164,7 +164,7 @@ npm run query -- scope "$K" --question "我是一名初二学生，物理刚学�
 
 ---
 
-## 类别 5 · 按学段/教材一键生成可执行学生画像（`fuzzySearch` + `checkScope` + `simulate_student`）
+## 类别 5 · 按学段/教材一键生成可执行学生画像（`fuzzySearch` + `checkScope` + `edugraph_simulate_student`）
 
 用户只需用自然语言给出大概学段、教材版本和性格倾向（无需知道任何 `ConceptKey` 或章节编号），Agent 调用离线筛选与范围校验工具，即可返回带真实教材边界、典型错因与可直接传入模拟系统的结构化 JSON 画像（实测：**纯 LLM 仅能手写纯文本、无图谱锚点 ID，且长考 20–32s；接入 EduGraph 输出可执行 `ConceptKey` JSON，最高提速 4×**）。
 
@@ -217,9 +217,9 @@ npm run query -- scope mathematics.primary.number-and-algebra.quantitative-relat
 ### 5C · 跨学制 · 初一上学期（山东鲁教版五·四制 vs 人教六·三制数学画像）
 
 ```bash
-npm run query -- search --subject 数学 --grade 6 --publisher 鲁教 --school-system 5-4 --kind knowledge_point --limit 15
-npm run query -- search --subject 数学 --grade 七上 --publisher 鲁教 --school-system 5-4 --kind knowledge_point --limit 18
-npm run query -- search --subject 数学 --grade 七下 --publisher 鲁教 --school-system 5-4 --kind knowledge_point --limit 12
+npm run query -- search --subject 数学 --grade 6 --publisher 鲁教 --system 5-4 --kind knowledge_point --limit 15
+npm run query -- search --subject 数学 --grade 七上 --publisher 鲁教 --system 5-4 --kind knowledge_point --limit 18
+npm run query -- search --subject 数学 --grade 七下 --publisher 鲁教 --system 5-4 --kind knowledge_point --limit 12
 ```
 
 - **纯 LLM（`gpt-6.2-sol`，20.8s, 2,014 tok 其中 1,671 思考 token → 狂烧思考 token、按旧版臆测且漏项、无 ID）**：

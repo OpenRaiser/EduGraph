@@ -7,7 +7,6 @@ const num=n=>Number(n??0).toLocaleString('en-US');
 
 const STAGE_ORDER=['primary','junior','senior','university'];
 const STAGE_SHORT={primary:'小',junior:'初',senior:'高',university:'大'};
-const STAGE_EN={primary:'Primary',junior:'Junior',senior:'Senior',university:'University'};
 
 const GROUPS=[
   {id:'stem',label:'数理科学',color:'#23518c',tint:'#eef4fb',line:'#cddced',subjects:['mathematics','physics','chemistry','biology','science']},
@@ -293,8 +292,8 @@ function buildMacroTreemapHtml(idx){
         }
         const isNarrow=stPhysW<10.5;
         return`<div class="tm-stage-wrap" style="left:${str.x.toFixed(2)}%;top:${str.y.toFixed(2)}%;width:${str.w.toFixed(2)}%;height:${str.h.toFixed(2)}%">
-          <div class="tm-stage${isNarrow?' is-narrow':''}${isLarge?' is-large':''}" role="button" tabindex="0" data-open-subject="${esc(sb.subject)}" data-open-stage="${esc(stb.stage)}" title="${esc(sb.label)} · ${esc(STAGES[stb.stage])}（${num(stb.concepts)} 知识点）">
-            <span class="tm-st-head"><b>${esc(STAGES[stb.stage])}</b><em>${num(stb.concepts)}</em></span>
+          <div class="tm-stage${isNarrow?' is-narrow':''}${isLarge?' is-large':''}" data-open-subject="${esc(sb.subject)}" data-open-stage="${esc(stb.stage)}" title="${esc(sb.label)} · ${esc(STAGES[stb.stage])}（${num(stb.concepts)} 知识点）">
+            <button type="button" class="tm-st-head" data-open-subject="${esc(sb.subject)}" data-open-stage="${esc(stb.stage)}"><b>${esc(STAGES[stb.stage])}</b><em>${num(stb.concepts)}</em></button>
             ${extraHtml}
           </div>
         </div>`;
@@ -423,7 +422,7 @@ function buildSubjectTreemapHtml(idx,model,subject){
     }).join('');
     return`<section class="tm-group tm-stage-box" style="left:${sr.x.toFixed(2)}%;top:${sr.y.toFixed(2)}%;width:${sr.w.toFixed(2)}%;height:${sr.h.toFixed(2)}%;--grp-color:${grp.color};--grp-tint:${grp.tint};--grp-line:${grp.line}">
       <div class="tm-group-card">
-        <header class="tm-group-head clickable" data-open-subject="${esc(subject)}" data-open-stage="${esc(stb.stage)}">
+        <header class="tm-group-head clickable" role="button" tabindex="0" data-open-subject="${esc(subject)}" data-open-stage="${esc(stb.stage)}">
           <strong><i class="tm-grp-dot" style="background:${grp.color}"></i>${esc(STAGES[stb.stage])}</strong>
           <span>${num(stb.concepts)} 知识点 · 进入学段 ↗</span>
         </header>
@@ -530,7 +529,7 @@ function buildNestedScopeTreemapHtml(idx,model,subject,stage,focusTopicKey=null)
 
     return`<section class="tm-group tm-domain-box" style="left:${r.x.toFixed(2)}%;top:${r.y.toFixed(2)}%;width:${r.w.toFixed(2)}%;height:${r.h.toFixed(2)}%;--grp-color:${grp.color};--grp-tint:${grp.tint};--grp-line:${grp.line}">
       <div class="tm-group-card">
-        <header class="tm-group-head${isVirtual?'':' clickable'}" ${isVirtual?'':`data-open-topic="${esc(node.key)}"`}>
+        <header class="tm-group-head${isVirtual?'':' clickable'}"${isVirtual?'':' role="button" tabindex="0"'} ${isVirtual?'':`data-open-topic="${esc(node.key)}"`}>
           <strong><i class="tm-grp-dot" style="background:${grp.color}"></i>${esc(node.name)}</strong>
           <span>${num(kpCnt)} 知识点${subTopics.length?` · ${subTopics.length} 子主题`:''}${isVirtual?'':' ↗'}</span>
         </header>
@@ -542,17 +541,18 @@ function buildNestedScopeTreemapHtml(idx,model,subject,stage,focusTopicKey=null)
   return`<div class="tm-canvas meso">${html}</div>`;
 }
 
-export function createOverviewController({
-  spineEl,zoomBarEl,stageEl,
-  model,manifest,
-  getResources,getCoverCatalog,getCatalogLabels,
-  onOpenConcept,onOpenSubject,onOpenTopic,onOpenOverview,onToggleSpine
-}){
+export function createOverviewController(options={}){
+  const {
+    spineEl,zoomBarEl,stageEl,
+    model,manifest,
+    getResources,getCoverCatalog,getCatalogLabels,
+    onOpenConcept,onOpenSubject,onOpenTopic,onOpenOverview,onToggleSpine
+  }=options??{};
   const idx=buildHierarchyIndex(model,manifest);
   let state={
     mode:'macro',        // 'macro' | 'subject' | 'stage' | 'topic' | 'concept'
     macroView:'treemap', // 'treemap' | 'constellation'
-    mesoView:'treemap',  // 'treemap' | 'flow' | 'books'
+    mesoView:'treemap',  // 'treemap' | 'books'
     subject:null,
     stage:null,
     topicKey:null,
@@ -1025,9 +1025,17 @@ export function createOverviewController({
       onOpenSubject(subjBtn.dataset.openSubject,subjBtn.dataset.openStage||'');
     }
   };
+  const handleKeydown=e=>{
+    if(e.key!=='Enter'&&e.key!==' ')return;
+    const roleBtn=e.target.closest?.('[role="button"]');
+    if(!roleBtn||e.target!==roleBtn)return;
+    e.preventDefault();
+    handleInteraction(e);
+  };
   spineEl?.addEventListener('click',handleInteraction);
   zoomBarEl?.addEventListener('click',handleInteraction);
   stageEl?.addEventListener('click',handleInteraction);
+  stageEl?.addEventListener('keydown',handleKeydown);
   document.addEventListener('click',e=>{
     if(!e.target.closest?.('.zb-search-wrap')){
       const drop=zoomBarEl?.querySelector('#zb-search-drop');

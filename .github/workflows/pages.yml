@@ -27,6 +27,8 @@ jobs:
         run: npm run lint
       - name: Verify graph, resources, CLI and paths
         run: npm test
+      - name: Run evaluator self-checks
+        run: npm run eval -- --self-check
       - name: Verify Student Agent published benchmark
         run: node student-agent/scripts/verify.mjs
   publish:

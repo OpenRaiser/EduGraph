@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Open educational knowledge graph, MCP server, Claude Code / Codex skill, and interactive explorer for AI education agents",
+  "description": "Open educational knowledge graph, MCP server, Claude Code / Codex skills, and interactive explorer for AI education agents",
   "engines": { "node": ">=20.11" },
   "bin": {
     "edugraph": "./scripts/query.mjs",

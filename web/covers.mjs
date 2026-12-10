@@ -12,7 +12,6 @@ const SUBJECT_PALETTES={
   japanese:{bg:'#6a3d56',a:'#f5eee2',b:'#c69148',c:'#a6708a',ink:'#251b20'},
   russian:{bg:'#364569',a:'#f4eee1',b:'#b95642',c:'#7c90b3',ink:'#1d2330'},
   history:{bg:'#754f2f',a:'#f5eddd',b:'#2c2723',c:'#ba894d',ink:'#261f19'},
-  'morality-and-law':{bg:'#694a34',a:'#f5eddd',b:'#2f3f54',c:'#b88a54',ink:'#241e19'},
   politics:{bg:'#743834',a:'#f5eddd',b:'#27282b',c:'#bf8a4c',ink:'#251a1a'},
   geography:{bg:'#275652',a:'#f3eee0',b:'#bf8244',c:'#62948c',ink:'#192625'},
   'information-technology':{bg:'#294868',a:'#f3eee2',b:'#be743b',c:'#6893b8',ink:'#1a232d'},

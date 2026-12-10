@@ -1129,7 +1129,9 @@ export async function openRelease(options = {}) {
         };
       }
       const subjHint = restrictSubject ? curNode.subject : '';
-      const mainRet = smartRetrieve(studentModel, cleanedQuestion, deps, { subject: subjHint, limit: 8 });
+      const { richIndex } = await ensureRichSearch();
+      const retrieveModel = { ...studentModel, index: richIndex };
+      const mainRet = smartRetrieve(retrieveModel, cleanedQuestion, deps, { subject: subjHint, limit: 8 });
       const splitInfo = splitCompound
         ? splitCompoundStepsDetailed(cleanedQuestion)
         : { steps: [cleanedQuestion], totalRaw: 1, dropped: 0 };
@@ -1137,7 +1139,7 @@ export async function openRelease(options = {}) {
       unmatchedClauses = splitInfo.dropped;
       if (splitInfo.steps.length > 1) {
         for (const st of splitInfo.steps) {
-          const top = smartRetrieve(studentModel, st, deps, { subject: subjHint, limit: 3 }).items[0];
+          const top = smartRetrieve(retrieveModel, st, deps, { subject: subjHint, limit: 3 }).items[0];
           if (top && top.score >= 12) {
             if (!seenKeys.has(top.key)) {
               seenKeys.add(top.key);
@@ -1319,8 +1321,8 @@ export async function openRelease(options = {}) {
     const families = Array.isArray(sOpts.family)
       ? new Set(sOpts.family.filter(Boolean))
       : (typeof sOpts.family === 'string' && sOpts.family.trim() ? new Set([sOpts.family.trim()]) : null);
-    const subjectFilter = typeof sOpts.subject === 'string' && sOpts.subject.trim() ? sOpts.subject.trim() : null;
-    const stageFilter = typeof sOpts.stage === 'string' && sOpts.stage.trim() ? sOpts.stage.trim() : null;
+    const subjectFilter = normalizeSubjectFilter(sOpts.subject) ?? null;
+    const stageFilter = normalizeStageFilter(sOpts.stage) ?? null;
     const themeFilter = typeof sOpts.themeId === 'string' && sOpts.themeId.trim() ? sOpts.themeId.trim() : null;
     const subthemeFilter = typeof sOpts.subthemeId === 'string' && sOpts.subthemeId.trim() ? sOpts.subthemeId.trim() : null;
     const alignableOpt = sOpts.alignable === undefined ? true : sOpts.alignable; // true | false | 'all'
@@ -1578,7 +1580,7 @@ export async function openRelease(options = {}) {
       for (const tid of stdData.itemsByTheme.get(raw.theme_id) ?? []) {
         if (tid === raw.id || siblingMap.has(tid)) continue;
         const ts = stdData.byId.get(tid);
-        if (ts && ts.type === 'StandardItem') {
+        if (ts && ts.type === 'StandardItem' && ts.alignable !== false) {
           totalThemeSiblings += 1;
           if (siblingMap.size >= limit) {
             siblingsTruncated = true;

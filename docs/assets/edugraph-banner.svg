@@ -108,7 +108,7 @@
     <g transform="translate(642 299)" font-size="11" font-weight="600" fill="#4d5148">
       <rect x="0" y="0" width="114" height="24" rx="8" fill="#f3f1ea"/><text x="57" y="15.5" text-anchor="middle">9 MCP Tools</text>
       <rect x="124" y="0" width="138" height="24" rx="8" fill="#f3f1ea"/><text x="193" y="15.5" text-anchor="middle">5 Pedagogy Skills</text>
-      <rect x="272" y="0" width="138" height="24" rx="8" fill="#f3f1ea"/><text x="341" y="15.5" text-anchor="middle">4 Scope Evaluators</text>
+      <rect x="272" y="0" width="138" height="24" rx="8" fill="#f3f1ea"/><text x="341" y="15.5" text-anchor="middle">3 Evaluators</text>
       <rect x="420" y="0" width="168" height="24" rx="8" fill="#ebf6f0"/><text x="504" y="15.5" text-anchor="middle" fill="#228260">Student Sim · 16 MBTI</text>
     </g>
   </g>

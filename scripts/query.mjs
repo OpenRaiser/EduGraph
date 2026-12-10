@@ -38,6 +38,7 @@ async function main() {
       grade: { type: 'string' },
       publisher: { type: 'string' },
       system: { type: 'string' },
+      'school-system': { type: 'string' },
       depth: { type: 'string' },
       limit: { type: 'string' },
       known: { type: 'string' },
@@ -65,7 +66,7 @@ async function main() {
       kind: values.kind,
       grade: values.grade,
       publisher: values.publisher,
-      schoolSystem: values.system,
+      schoolSystem: values.system ?? values['school-system'],
       limit: parsePositiveInt(values.limit, 'limit', 10)
     });
   } else if (cmd === 'lookup') {

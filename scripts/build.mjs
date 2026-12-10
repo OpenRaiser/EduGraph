@@ -1,8 +1,6 @@
 import { readdir, readFile, writeFile, mkdir, cp, stat, rm } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { execFileSync } from 'node:child_process';
-import { createHash } from 'node:crypto';
 import { InvertedIndex } from '../web/core/bm25.mjs';
 import {verifyPublicSite} from './verify-public-site.mjs';
 import {indexSourceViews} from './source-view-shards.mjs';
@@ -47,12 +45,9 @@ for (const c of covers) {
   if (!standardMap.has(c.to)) standardMap.set(c.to, []);
   standardMap.get(c.to).push(pick(c,['from','score','method','review_status']));
 }
-await mkdir(out, { recursive: true });
-
+await rm(out, { recursive: true, force: true });
 await mkdir(path.join(out,'downloads'),{recursive:true});
-for(const name of await readdir(path.join(out,'downloads')))if(/^edugraph-v\d+\.\d+\.\d+\.tar\.gz(?:\.sha256)?$/.test(name)&&!name.startsWith(`edugraph-v${release.version}.tar.gz`))await rm(path.join(out,'downloads',name));
 
-for(const legacy of ['cosmos.css','assets/cosmic-stars.svg','assets/cosmic-nebula.svg'])await rm(path.join(out,legacy),{force:true});
 const coverCatalog=await readJson(path.join(root,'web/assets/covers/catalog.json'));
 const publishedCovers=new Set(Object.values(coverCatalog.covers).map(c=>c.asset));
 await cp(path.join(root,'web'), out, {recursive:true,filter:sourcePath=>{
@@ -115,7 +110,6 @@ const index = new InvertedIndex();
 for(const n of nodes) index.addDoc({key:n.key,name:n.name,aliases:n.aliases,levelPath:n.level_path});
 await json('data/search.json', index.serialize());
 await json('data/manifest.json',{version:manifest.graph_version,publication_status:release.publicationStatus??manifest.publication_status,expansion_status:release.expansionStatus??manifest.expansion_status,counts:manifest.counts,coverage:manifest.coverage,review_status:manifest.review_status,sourceViews:sourceIndex,scopes:summary,defaultKey:nodes.find(n=>n.name==='分数'&&n.stage==='primary')?.key,generatedAt:new Date().toISOString()});
-await mkdir(path.join(out,'downloads'),{recursive:true});
 const archive = path.join(out,'downloads',`edugraph-v${manifest.graph_version}.tar.gz`);
 await cp(pinnedArchive, archive);
 await writeFile(`${archive}.sha256`,`${pinnedDigest}  ${path.basename(archive)}\n`);
