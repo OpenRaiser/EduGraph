@@ -73,7 +73,7 @@ for(const scope of manifest.scopes){
 const coverSignatures=rows=>rows.map(({from,to,score,method,review_status})=>JSON.stringify({from,to,score,method,review_status})).sort();
 assert.equal(deployedCovers.length,manifest.counts.covers_edges);
 assert.deepEqual(coverSignatures(deployedCovers),coverSignatures(sourceCovers),'Curriculum links differ from the source release');
-for(const file of ['app.mjs','model.mjs','network.mjs','edge-routes.mjs','covers.mjs','hero.mjs','math.mjs','overview.mjs','textbook-views.mjs','student-demo.html','student-demo.mjs','student-engine.mjs','student-graph.mjs','styles.css','learning.css','core/graph.mjs','core/bm25.mjs','core/tokenize.mjs','assets/favicon.svg','assets/catalog-labels.json','assets/covers/catalog.json','assets/covers/NOTICE.txt']){
+for(const file of ['app.mjs','model.mjs','network.mjs','edge-routes.mjs','covers.mjs','hero.mjs','math.mjs','overview.mjs','textbook-views.mjs','student-demo.html','student-demo.mjs','student-engine.mjs','student-graph.mjs','student-world.html','student-world.mjs','student-world-engine.mjs','styles.css','learning.css','core/graph.mjs','core/bm25.mjs','core/tokenize.mjs','assets/favicon.svg','assets/catalog-labels.json','assets/student-world-closed-loop.json','assets/covers/catalog.json','assets/covers/NOTICE.txt']){
   const deployed=await get(file),source=await readFile(new URL('../web/'+file,import.meta.url));
   assert.equal(createHash('sha256').update(deployed).digest('hex'),createHash('sha256').update(source).digest('hex'),`${file}: deployed content differs from source`);
 }

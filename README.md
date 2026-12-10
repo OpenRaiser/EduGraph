@@ -13,11 +13,12 @@ Open Chinese K-12 & university curriculum knowledge graph, interactive atlas, dy
 <p>
   <a href="https://openraiser.github.io/EduGraph/"><img src="https://img.shields.io/badge/Knowledge_Atlas-Try_Online-1d1f1b?style=for-the-badge&amp;logo=githubpages&amp;logoColor=dff48e" alt="Try EduGraph Knowledge Atlas Online"></a>
   <a href="https://openraiser.github.io/EduGraph/student-demo.html"><img src="https://img.shields.io/badge/Student_Simulator-Try_Online-228260?style=for-the-badge&amp;logo=githubpages&amp;logoColor=ffffff" alt="Try Dynamic Student Simulator Online"></a>
+  <a href="https://openraiser.github.io/EduGraph/student-world.html"><img src="https://img.shields.io/badge/StudentWorld-48--Agent_Classroom-5b468f?style=for-the-badge&amp;logo=githubpages&amp;logoColor=ffffff" alt="Try StudentWorld 48-Agent Closed-Loop Classroom Online"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/Code-Apache_2.0-4d5148?style=for-the-badge" alt="Code License: Apache 2.0"></a>
   <a href="LICENSE-DATA"><img src="https://img.shields.io/badge/Data-CC_BY--SA_4.0-34507d?style=for-the-badge" alt="Data License: CC BY-SA 4.0"></a>
 </p>
 
-[Live Web Apps](#live-web-apps) · [Claude Code / Codex](#connect-to-claude-code--codex) · [Live A/B Tests](#live-ab-pure-llm-vs--edugraph) · [CLI & Dev](#cli-evaluators--local-dev) · [Scale & Credits](#scale-benchmark--acknowledgements)
+[Live Web Apps](#live-web-apps) · [Claude Code / Codex](#connect-to-claude-code--codex) · [Live A/B Tests](#live-ab-pure-llm-vs--edugraph) · [StudentWorld Loop](#studentworld-simulate-teach-evaluate) · [CLI & Dev](#cli-evaluators--local-dev) · [Scale & Credits](#scale-benchmark--acknowledgements)
 
 </div>
 
@@ -69,9 +70,13 @@ Open directly in any browser — nothing to install:
     </td>
   </tr>
   <tr>
-    <td colspan="2" align="center">
-      <a href="https://openraiser.github.io/EduGraph/student-demo.html"><img src="docs/assets/student-panorama-preview.png" alt="18-subject student mastery panorama" width="640" /></a>
+    <td width="50%" valign="top">
+      <a href="https://openraiser.github.io/EduGraph/student-demo.html"><img src="docs/assets/student-panorama-preview.png" alt="18-subject student mastery panorama" /></a>
       <p align="center"><sub><b><a href="https://openraiser.github.io/EduGraph/student-demo.html">9. 18-Subject Student Mastery Panorama ↗</a></b><br>Visualize uneven progress, learned ratios, and cross-subject bookmarks across all 18 subjects.</sub></p>
+    </td>
+    <td width="50%" valign="top">
+      <a href="https://openraiser.github.io/EduGraph/student-world.html"><img src="docs/assets/student-world-preview.png" alt="StudentWorld 48-agent closed-loop classroom: simulate, teach, evaluate" /></a>
+      <p align="center"><sub><b><a href="https://openraiser.github.io/EduGraph/student-world.html">10. StudentWorld 48-Agent Closed-Loop Classroom ↗</a></b><br>48 LLM middle-schoolers × 6 graded stages × 3 teaching policies — live simulation, tutoring, evaluation &amp; Raw Traces.</sub></p>
     </td>
   </tr>
 </table>
@@ -129,6 +134,27 @@ All five representative cases below were tested live on the same model (`gpt-6.2
 
 ---
 
+## StudentWorld: Simulate, Teach, Evaluate
+
+To test EduGraph end-to-end across multi-turn classrooms, [**StudentWorld ↗**](https://openraiser.github.io/EduGraph/student-world.html) runs **48 stateful `deepseek-v4.1-flash` middle-school agents** (16 MBTI types × 3 foundation tiers) through **6 graded math stages × 3 teaching policies** (**1,580 live LLM calls**, **1,989 live EduGraph v0.34.0 MCP calls**, 4.76M tokens) — showing how one curriculum graph powers all three roles in a single closed loop:
+
+<p align="center">
+  <a href="https://openraiser.github.io/EduGraph/student-world.html">
+    <img src="docs/assets/student-world-classroom-preview.png" alt="StudentWorld 48-seat classroom, 3-turn peer tutoring, and Raw Trace inspector" width="900" />
+  </a>
+</p>
+
+| EduGraph Role | Live MCP Calls | Observed Impact in the 48-Student Classroom |
+| :--- | :--- | :--- |
+| **1. Simulate Students** | `edugraph_simulate_student` (864 calls) | Active across all 3 policies to enforce grade-level knowledge walls; cleanly locks **64** `out_of_scope` boundaries when Policy 3 pushes premature Grade-8 *Pythagorean Theorem* & *Linear Functions* |
+| **2. Assist Teaching** | `check_scope` / `diagnose_gaps` / `learning_path` / `resources` (975 calls) | Policy 2 runs **125** pre-lesson graph repairs, lifting first-try accuracy from **39% → 92%** (and **100%** after peer tutoring, **0/48** dropouts); Policy 3 ignores **96** scope alerts and loses **32/32** mid/low students |
+| **3. Evaluate Tutoring** | `edugraph_evaluate_tutor` (150 calls) + isomorphic retests | Catches **16** unacknowledged over-scope replies & **0%** retest transfer under Policy 3 (vs 96% teacher Q&A / 100% peer tutoring), while exposing **149/150** turns as direct `answer_dump` lacking guiding questions |
+
+- **Controlled Comparison**: On the exact same 48 students, **Policy 1** (teaching EduGraph OFF) loses **24/48** (introverted mid/low students raise hands 0 times and drop **16/16**, extroverts raise hands 51 times and halve dropouts to 8/16); **Policy 2** (full EduGraph MCP + peer pairing) drops **0/48**; **Policy 3** (scope alerts ignored) drops **32/48**.
+- **Full Raw Trace & Reproducibility**: Switch to **Raw Trace** in the web app to filter every trajectory from `role:"system"` by **Simulate / Teach / Evaluate** and export `.jsonl`; bundle at `web/assets/student-world-closed-loop.json`, reproduce with `node scripts/run-closed-loop-world.mjs`.
+
+---
+
 ## CLI, Evaluators & Local Dev
 
 ```bash
@@ -153,17 +179,18 @@ npm run build && npm run dev          # Local web app at http://127.0.0.1:4173/E
 | **Standards & Resources** | **5,631** Chinese standard items (`13,956 COVERS`) · **20,215** explanations · **11,099** exercises · 100%-validated [JSON Schema](docs/schemas/k12-graph-v0.1.schema.json) |
 | **Multi-Publisher Textbooks** | **1,161** canonical volumes (`23,411 TEACHES`) + **2,067 / 2,067 (100%)** `ChinaTextbook` views (**1,405** parsed TOCs · **18,515** chapters · **1,279** real covers) |
 | **Student Agent Benchmark** | [student-agent/](student-agent/README.md): **8** students (G5–G12) · **2,880** answers · **394 / 480 (82.1%)** boundary adherence (incl. `unclear`) · **1,486 / 1,512 (98.3%)** style conformity · `npm run check` |
+| **StudentWorld Closed Loop** | [student-world.html](https://openraiser.github.io/EduGraph/student-world.html): **48** students (16 MBTI × 3 tiers) × **6** stages × **3** policies · **1,580** LLM calls · **1,989** MCP calls (864 simulate + 975 teach + 150 evaluate) |
 
 **Repository Layout**
 
 ```text
 EduGraph/
 ├── data/           # Pinned v0.34.0 archive (.tar.gz + .sha256) & ChinaTextbook source views
-├── scripts/        # SDK/CLI (edugraph.mjs, query.mjs), 9-tool MCP (mcp.mjs), setup-agent.mjs
+├── scripts/        # SDK/CLI (edugraph.mjs, query.mjs), 9-tool MCP (mcp.mjs), setup-agent.mjs, StudentWorld runner (run-closed-loop-world.mjs)
 ├── skills/         # 5 Chinese pedagogy Agent Skills (Claude Code / Codex / npx skills add)
 ├── evaluators/     # Zero-dep evaluators (scope leak, scaffolding, alignment, student realism)
 ├── student-agent/  # Hash-pinned 8-student offline benchmark & verifier
-├── web/            # Unified Hierarchy Atlas (Treemap / Matrix / DAG), 1,279 covers, offline LaTeX & Student Sim
+├── web/            # Unified Hierarchy Atlas, 1,279 covers, offline LaTeX, Student Sim & StudentWorld (student-world.html)
 ├── examples/       # Node ESM & stdlib Python recipes
 └── docs/ & tests/  # USE_CASES.md, SOURCES.md, JSON Schema, EVALUATORS.md, and full Node test suite
 ```

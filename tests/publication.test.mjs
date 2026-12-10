@@ -4,7 +4,7 @@ import {readFile} from 'node:fs/promises';
 import {verifyPublicSite,verifyArtifactPaths,verifyCatalogLabels} from '../scripts/verify-public-site.mjs';
 test('The complete Pages artifact contains only the approved public site and data',async()=>{
   const manifest=JSON.parse(await readFile(new URL('../dist/data/manifest.json',import.meta.url),'utf8'));
-  const result=await verifyPublicSite();assert.equal(result.ok,true);assert.equal(result.files,34+manifest.scopes.length+result.coverImages);
+  const result=await verifyPublicSite();assert.equal(result.ok,true);assert.equal(result.files,38+manifest.scopes.length+result.coverImages);
 });
 test('Catalog labels only attach to published chapter identities and contain display metadata',()=>{
   const ids=new Set(['source-book.c001']);
