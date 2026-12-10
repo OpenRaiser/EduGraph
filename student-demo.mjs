@@ -905,10 +905,16 @@ export async function mountStudentDemo() {
       runQuery(q, { recordHistory: true, forceKey: node.key, triggerLlm: true });
     });
     document.getElementById('sg-act-pin')?.addEventListener('click', async () => {
+      state.profileSeq += 1;
+      state.reqSeq += 1;
       if (isSameSubj) {
         state.curKey = node.key;
         state.presetId = null;
         state.isCustom = false;
+        state.chatTurns = [];
+        state.lastResult = null;
+        const box = document.getElementById('live-llm-box');
+        if (box) box.innerHTML = '';
         if (editStuBtn) editStuBtn.hidden = true;
       } else {
         state.subjectBookmarks[node.subject] = node.key;
@@ -919,6 +925,7 @@ export async function mountStudentDemo() {
       renderPresets();
       await renderStudentPanel();
       renderSamples();
+      if (isSameSubj) renderChatLog();
       if (state.lastQuery) await runQuery(state.lastQuery, { recordHistory: false, triggerLlm: false });
       else renderStudentGraph();
     });
@@ -1628,7 +1635,14 @@ export async function mountStudentDemo() {
   document.getElementById('sg-zoom-in').addEventListener('click', () => stuGraphView.scale(1.2));
   document.getElementById('sg-zoom-out').addEventListener('click', () => stuGraphView.scale(1 / 1.2));
   document.getElementById('sg-zoom-fit').addEventListener('click', () => stuGraphView.fit());
-  window.addEventListener('resize', () => { if (state.graphMode === 'subject') renderStudentGraph(); });
+  let resizeRaf = 0;
+  window.addEventListener('resize', () => {
+    if (state.graphMode !== 'subject' || resizeRaf) return;
+    resizeRaf = requestAnimationFrame(() => {
+      resizeRaf = 0;
+      if (state.graphMode === 'subject') renderStudentGraph();
+    });
+  });
   document.getElementById('live-llm-on')?.addEventListener('change', e => {
     state.llmEnabled = e.target.checked;
     syncApiChip();

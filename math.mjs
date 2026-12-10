@@ -82,7 +82,7 @@ function normalizeDelim(tok){
   if(tok.t==='cmd'){
     if(tok.v==='{'||tok.v==='lbrace')return'{';
     if(tok.v==='}'||tok.v==='rbrace')return'}';
-    if(tok.v==='|'||tok.v==='Vert'||tok.v==='|')return'‖';
+    if(tok.v==='|'||tok.v==='Vert')return'‖';
     if(tok.v==='lvert'||tok.v==='rvert'||tok.v==='vert')return'|';
     if(tok.v==='langle')return'⟨';
     if(tok.v==='rangle')return'⟩';
@@ -314,7 +314,7 @@ class TeXParser{
           return{html:`<span class="m-fn">${esc(word)}</span>`,kind:'op'};
         }
       }
-      if(opts.style==='rm'||opts.style==='bf'||opts.style==='sf'){
+      if(opts.style==='rm'||opts.style==='bf'||opts.style==='sf'||opts.style==='cal'||opts.style==='it'||opts.style==='tt'){
         let word='';
         while(this.peek()?.t==='id')word+=this.next().v;
         return{html:`<span class="m-${opts.style}">${esc(word)}</span>`,kind:'ord'};
@@ -332,7 +332,7 @@ class TeXParser{
       const ch=tk.v;
       if(ch==='-'){
         const unary=opts.prevKind==='start'||opts.prevKind==='open'||opts.prevKind==='rel'||opts.prevKind==='bin'||opts.prevKind==='punct';
-        return{html:`<span class="${unary?'m-unary':'m-bin'}">−</span>`,kind:unary?'bin':'bin'};
+        return{html:`<span class="${unary?'m-unary':'m-bin'}">−</span>`,kind:'bin'};
       }
       if(ch==='+'||BINARY_OPS.has(ch)){
         const unary=ch==='+'&&(opts.prevKind==='start'||opts.prevKind==='open'||opts.prevKind==='rel'||opts.prevKind==='punct');
@@ -415,6 +415,9 @@ class TeXParser{
     if(cmd==='mathbb')return{html:this.parseArg({style:'bb'}),kind:'ord'};
     if(cmd==='mathrm'||cmd==='textrm'||cmd==='operatorname')return{html:`<span class="m-rm">${this.parseArg({style:'rm'})}</span>`,kind:'ord'};
     if(cmd==='mathsf')return{html:`<span class="m-sf">${this.parseArg({style:'sf'})}</span>`,kind:'ord'};
+    if(cmd==='mathcal')return{html:`<span class="m-cal">${this.parseArg({style:'cal'})}</span>`,kind:'ord'};
+    if(cmd==='mathit')return{html:`<span class="m-it">${this.parseArg({style:'it'})}</span>`,kind:'ord'};
+    if(cmd==='mathtt')return{html:`<span class="m-tt">${this.parseArg({style:'tt'})}</span>`,kind:'ord'};
     if(cmd==='text'||cmd==='textbf'||cmd==='textit')return{html:`<span class="m-text">${this.parseTextArg()}</span>`,kind:'ord'};
     if(cmd==='tag')return{html:`<span class="m-tag">(${this.parseTextArg()})</span>`,kind:'ord'};
 
@@ -618,7 +621,7 @@ function consumeBareLatex(str,start){
     i=consumeBareArg(str,i);
     return consumeBareScripts(str,i);
   }
-  if(cmd==='bar'||cmd==='overline'||cmd==='underline'||cmd==='overrightarrow'||cmd==='vec'||cmd==='hat'||cmd==='tilde'||cmd==='mathbf'||cmd==='mathbb'||cmd==='mathrm'||cmd==='mathsf'||cmd==='text'||cmd==='operatorname'){
+  if(cmd==='bar'||cmd==='overline'||cmd==='underline'||cmd==='overrightarrow'||cmd==='vec'||cmd==='hat'||cmd==='widehat'||cmd==='tilde'||cmd==='widetilde'||cmd==='mathbf'||cmd==='boldsymbol'||cmd==='bm'||cmd==='mathbb'||cmd==='mathrm'||cmd==='textrm'||cmd==='mathsf'||cmd==='mathcal'||cmd==='mathit'||cmd==='mathtt'||cmd==='text'||cmd==='textbf'||cmd==='textit'||cmd==='operatorname'){
     i=consumeBareArg(str,i);
     return consumeBareScripts(str,i);
   }
