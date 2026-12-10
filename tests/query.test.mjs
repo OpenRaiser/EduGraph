@@ -212,4 +212,41 @@ test('fuzzySearch supports formulas, English slugs, typos, keypoint body, and 6-
   const badGrade = await eg.fuzzySearch('', { subject: '数学', grade: '不存在的年级' });
   assert.equal(badGrade.total, 0);
   assert.ok(badGrade.warnings?.some(w => w.code === 'invalid_grade_filter'));
+
+  // Regression: senior 高一/高二/高三 + university grade filters return results
+  for (const g of ['高一', '高二', '高三']) {
+    const res = await eg.fuzzySearch('', { subject: '数学', grade: g, publisher: '人教', limit: 5 });
+    assert.ok(res.total > 0, `expected >0 results for senior grade ${g}`);
+  }
+  const univ = await eg.fuzzySearch('', { grade: '大学', limit: 5 });
+  assert.ok(univ.total > 0);
+  assert.ok(univ.results.every(r => r.stage === 'university'));
+
+  // Regression: checkScope resolves formula-only out-of-scope questions via richIndex
+  const eqKey = 'mathematics.junior.number-and-algebra.equations-and-inequalities.linear-equation-in-one-variable';
+  const formulaScope = await eg.checkScope({ currentKey: eqKey, question: '求直角边 6 和 8 的斜边，直接套 a^2+b^2=c^2' });
+  assert.equal(formulaScope.gate, 'out_of_scope');
+  assert.ok(formulaScope.stop_before.some(item => item.name === '勾股定理'));
+
+  // Regression: searchStandards accepts Chinese subject/stage aliases without unknown_filter_value warning
+  const stdRes = await eg.searchStandards('方程', { subject: '数学', stage: '初中', limit: 10 });
+  assert.ok(stdRes.total > 0);
+  assert.ok(!(stdRes.warnings ?? []).some(w => w.code === 'unknown_filter_value'));
+
+  // Regression: CLI accepts --school-system alias alongside --system
+  const cli54 = JSON.parse(execFileSync(process.execPath, [
+    path.join(root, 'scripts/query.mjs'),
+    'search', 'a^2+b^2=c^2', '--kind', 'knowledge_point', '--school-system', '5-4', '--limit', '1',
+  ], { cwd: root, encoding: 'utf8' }));
+  assert.equal(cli54.results[0]?.grade_summary?.system, '5-4');
+  assert.equal(cli54.results[0]?.grade_summary?.min_grade, 7);
+
+  // Regression: examples/query.py errors cleanly when --expected-sha256 has no value
+  let pyFailed = false;
+  try {
+    execFileSync('python3', [path.join(root, 'examples/query.py'), '--expected-sha256'], { cwd: root, stdio: 'pipe' });
+  } catch (err) {
+    pyFailed = err.status !== 0;
+  }
+  assert.equal(pyFailed, true);
 });

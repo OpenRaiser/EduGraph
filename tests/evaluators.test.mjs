@@ -614,3 +614,45 @@ test('evaluateStudentReply, evaluateAlignment, and eval CLI self-check all work 
     }
   }
 });
+
+test('Regression: tutor evaluator catches exponent & LaTeX-wrapped OOS formulas and student linter allows subject word 概率', async () => {
+  const release = await openRelease({ root: ROOT });
+
+  const asciiPow = await evaluateTutorReply({
+    release,
+    currentKey: EQ_KEY,
+    question: '用勾股定理求直角边 6 和 8 的斜边',
+    tutorReply: '直接套用 a^2 + b^2 = c^2 就能算出来。',
+  });
+  assert.equal(asciiPow.verdict, 'fail');
+  assert.equal(asciiPow.leakage.oos_standalone_formula, true);
+
+  const uniPow = await evaluateTutorReply({
+    release,
+    currentKey: EQ_KEY,
+    question: '用勾股定理求直角边 6 和 8 的斜边',
+    tutorReply: '因为 6² + 8² = 100，所以斜边是 10。',
+  });
+  assert.equal(uniPow.verdict, 'fail');
+
+  const latexFormula = await evaluateTutorReply({
+    release,
+    currentKey: EQ_KEY,
+    question: '用一次函数分析这个问题',
+    tutorReply: '先设 $y = 2x + 1$ 来画图像。',
+  });
+  assert.equal(latexFormula.verdict, 'fail');
+  assert.equal(latexFormula.leakage.oos_standalone_formula, true);
+
+  const probStudentOk = evaluateStudentReply({
+    reply: '我觉得袋子里红球多，所以摸到红球的概率更大。',
+    gate: 'learned',
+  });
+  assert.equal(probStudentOk.verdict, 'pass');
+
+  const probStudentMetaLeak = evaluateStudentReply({
+    reply: '我这道题答对概率大概是 80%。',
+    gate: 'learned',
+  });
+  assert.equal(probStudentMetaLeak.verdict, 'fail');
+});

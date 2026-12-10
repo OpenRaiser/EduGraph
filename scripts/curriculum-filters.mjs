@@ -138,12 +138,6 @@ export function parseGradeFilter(raw) {
 }
 
 /**
- * Identify 5-4 school-system textbooks (explicit -ff/五·四 books plus pure 5-4 junior series
- * such as 沪教/鲁教 whose non-ff junior editions start at Grade 6, without flagging 6-3 PEP).
- * @param {Array<object>} textbooks
- * @returns {Set<string>}
- */
-/**
  * Identify 5-4 school-system textbooks (explicit -ff/五·四 IDs/labels plus any untagged
  * junior series starting at Grade 6).
  * @param {Array<object>} textbooks
@@ -176,9 +170,26 @@ export function detectFiveFourTextbooks(textbooks) {
 export function placementGradeInfo(placement) {
   const st = Math.floor((placement?.bookScore ?? 0) / 10000);
   let grade = null;
-  if (st === 1 || st === 2) grade = Math.floor((placement.bookScore % 10000) / 10);
-  else if (st === 3) grade = 10;
-  else if (st === 4) grade = 13;
+  if (st === 1 || st === 2) {
+    grade = Math.floor((placement.bookScore % 10000) / 10);
+  } else if (st === 3) {
+    const gm = String(placement?.grade ?? "").match(/(\d+)/);
+    const parsedGrade = gm ? Number(gm[1]) : null;
+    const vol = String(placement?.volume ?? "").toLowerCase();
+    const lbl = String(placement?.volumeLabel ?? "");
+    const track = Math.floor((placement.bookScore % 10000) / 100);
+    const volNum = placement.bookScore % 100;
+    const isSelective = track === 2 || vol.startsWith("sm") || lbl.includes("选择性必修") || lbl.includes("选修");
+    if (parsedGrade === 11 || parsedGrade === 12) {
+      grade = parsedGrade;
+    } else if (isSelective) {
+      grade = volNum >= 3 ? 12 : 11;
+    } else {
+      grade = 10;
+    }
+  } else if (st === 4) {
+    grade = 13;
+  }
 
   const lbl = String(placement?.volumeLabel ?? "");
   let semester = null;
@@ -295,7 +306,6 @@ export function matchesCurriculumFilters({ node, placements, fiveFourIds, gradeF
   }
 
   // Stage-level fallback when concept has no textbook mappings (e.g. primary/senior/university)
-  if (publisher) return false;
   const sr = stageGradeRange(node?.stage);
   if (!sr) return false;
   const [lo, hi] = sr;
@@ -305,8 +315,9 @@ export function matchesCurriculumFilters({ node, placements, fiveFourIds, gradeF
   if (gradeFilter.op === "lte") return hi <= gradeFilter.grade;
   if (gradeFilter.op === "range") return lo >= gradeFilter.min && hi <= gradeFilter.max;
   if (gradeFilter.op === "eq") {
-    // For senior high (10-12) without per-grade textbook split, match senior concepts only if exact grade in 10..12
-    return node.stage === "senior" && gradeFilter.grade >= 10 && gradeFilter.grade <= 12 && gradeFilter.semester == null;
+    if (node.stage === "senior" && gradeFilter.grade >= 10 && gradeFilter.grade <= 12 && gradeFilter.semester == null) return true;
+    if (node.stage === "university" && gradeFilter.grade === 13 && gradeFilter.semester == null) return true;
+    return false;
   }
   return false;
 }

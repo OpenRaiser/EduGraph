@@ -85,7 +85,9 @@ def main() -> None:
         if args[i] == "--skip-verify":
             skip_verify = True
             i += 1
-        elif args[i] == "--expected-sha256" and i + 1 < len(args):
+        elif args[i] == "--expected-sha256":
+            if i + 1 >= len(args):
+                raise SystemExit("--expected-sha256 requires a SHA-256 hex value.")
             expected_sha = args[i + 1]
             i += 2
         else:

@@ -13,7 +13,7 @@ export const SUBJECTS={mathematics:'数学',chinese:'语文',english:'英语',ph
 export const STAGES={primary:'小学',junior:'初中',senior:'高中',university:'大学'};
 export function standardLabel(record,fallbackStage=''){
   const stage=record?.applicable_stage??record?.stage??fallbackStage;
-  if(stage==='university'||record?.school_stage==='大学'||record?.standard_family==='university-syllabus')return '教学大纲';
+  if(stage==='university'||record?.school_stage==='大学'||record?.standard_family==='university-syllabus'||record?.standard_family==='university-course-syllabus')return '教学大纲';
   return record?.standard_family==='gaokao-outline'?'考试大纲':'课程标准';
 }
 export function createModel(data,indexData){
@@ -96,4 +96,4 @@ export function orderChapters(chapters,textbookId){
   for(const c of scope)if(!seen.has(c.chapter_id))out.push({...c,orderPath:[c.order]});
   return out;
 }
-export function statusLabel(status){return({reviewed:'已审核',human_reviewed:'人工审核',machine_reviewed:'机器审核',draft:'待审核',candidate:'先修候选',auto_matched:'自动匹配',verified:'已核验',accepted:'已接受'})[status]??status??'未标注';}
+export function statusLabel(status){return({reviewed:'已审核',human_reviewed:'人工审核',machine_reviewed:'机器审核',spot_checked:'抽检复核',draft:'待审核',candidate:'先修候选',auto_matched:'自动匹配',verified:'已核验',accepted:'已接受'})[status]??status??'未标注';}

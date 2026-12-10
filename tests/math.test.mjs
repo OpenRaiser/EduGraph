@@ -138,3 +138,15 @@ test('Full dataset sweep leaves zero unrendered LaTeX commands or ANSI escapes a
   }
   assert.deepEqual(leaked,[]);
 });
+
+test('mathcal, mathit, mathtt, and bare bm render cleanly without leaking LaTeX backslashes',()=>{
+  const cal=renderRichText('$\\mathcal{F}(x) + \\mathit{diff} + \\mathtt{code}$');
+  assert.doesNotMatch(cal,/\\(?:mathcal|mathit|mathtt)/);
+  assert.match(cal,/class="m-cal"/);
+  assert.match(cal,/class="m-it"/);
+  assert.match(cal,/class="m-tt"/);
+  const bareBm=renderRichText('设向量 \\bm{x} 满足 \\mathcal{L}(x)=0');
+  assert.doesNotMatch(bareBm,/\\(?:bm|mathcal)/);
+  assert.match(bareBm,/class="m-bf"/);
+  assert.match(bareBm,/class="m-cal"/);
+});

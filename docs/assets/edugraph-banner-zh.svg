@@ -107,7 +107,7 @@
     <g transform="translate(642 299)" font-size="11.5" font-weight="600" fill="#4d5148">
       <rect x="0" y="0" width="114" height="24" rx="8" fill="#f3f1ea"/><text x="57" y="16" text-anchor="middle">9 工具 MCP</text>
       <rect x="124" y="0" width="138" height="24" rx="8" fill="#f3f1ea"/><text x="193" y="16" text-anchor="middle">5 教学 Skills</text>
-      <rect x="272" y="0" width="138" height="24" rx="8" fill="#f3f1ea"/><text x="341" y="16" text-anchor="middle">4 防超纲评测器</text>
+      <rect x="272" y="0" width="138" height="24" rx="8" fill="#f3f1ea"/><text x="341" y="16" text-anchor="middle">3 教学评测器</text>
       <rect x="420" y="0" width="168" height="24" rx="8" fill="#ebf6f0"/><text x="504" y="16" text-anchor="middle" fill="#228260">动态学生 · 16 型 MBTI</text>
     </g>
   </g>

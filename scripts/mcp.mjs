@@ -683,9 +683,6 @@ export function createMcpHandler(options = {}) {
       }
 
       if (method === 'initialize') {
-        if (negotiatedProtocol !== null) {
-          return { jsonrpc: '2.0', id, error: { code: -32600, message: 'Invalid Request: server already initialized' } };
-        }
         if (
           !isPlainObject(params)
           || typeof params.protocolVersion !== 'string' || !params.protocolVersion.trim()
