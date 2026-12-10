@@ -111,7 +111,7 @@ npm --prefix EduGraph run setup:agent -- --all
 
 <p align="center">
   <a href="docs/USE_CASES.md">
-    <img src="docs/assets/ab-showcase-zh.png" alt="同款模型 gpt-6.2-sol 在五个真实中国教育场景下纯 LLM 与接入 EduGraph 的具体例子对比" width="960" />
+    <img src="docs/assets/ab-showcase-zh.png" alt="同款模型 gpt-6.2-sol 在五个真实中国教育场景下纯 LLM 与接入 EduGraph 的具体例子对比" width="720" />
   </a>
 </p>
 

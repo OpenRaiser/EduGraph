@@ -111,7 +111,7 @@ General LLMs can solve K-12 problems, yet they do not know China's textbook sequ
 
 <p align="center">
   <a href="docs/USE_CASES.md">
-    <img src="docs/assets/ab-showcase-en.png" alt="Side-by-side concrete example showcase on gpt-6.2-sol comparing Pure LLM vs + EduGraph across five Chinese K-12 scenarios" width="960" />
+    <img src="docs/assets/ab-showcase-en.png" alt="Side-by-side concrete example showcase on gpt-6.2-sol comparing Pure LLM vs + EduGraph across five Chinese K-12 scenarios" width="720" />
   </a>
 </p>
 
