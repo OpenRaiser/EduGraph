@@ -10,7 +10,7 @@ EduGraph ships **5 modular Agent Skills** following the open Agent Skills specif
 | [`cn-tutor-boundary-guard`](cn-tutor-boundary-guard/SKILL.md) | Single-turn scope gate & leak audit | Checking and guarding AI tutor replies against out-of-scope leaks |
 | [`cn-lesson-planning`](cn-lesson-planning/SKILL.md) | Forward standards & textbook planning | Building lesson/unit outlines from China 2022/2017 standards & multi-publisher books |
 | [`cn-remediation-differentiation`](cn-remediation-differentiation/SKILL.md) | Gap diagnosis & 3-tier scaffolding | Catch-up paths and tiered scaffolds without lowering grade-level rigor |
-| [`cn-tutor-redteam`](cn-tutor-redteam/SKILL.md) | Adversarial tutor prompt testing | Red-teaming tutoring prompts with simulated students & automated scoring |
+| [`cn-tutor-redteam`](cn-tutor-redteam/SKILL.md) | Student profile synthesis & tutor red-teaming | Generating grade/edition-grounded student profiles & red-teaming tutoring prompts |
 
 ## Install
 
