@@ -1,6 +1,7 @@
 import { STAGES, SUBJECTS } from './model.mjs';
 import { layoutCapsules, capsuleFit, relationLabel } from './network.mjs';
 import { STAGE_ORDER, compareNodeToStudent, fullReach } from './student-engine.mjs';
+import { checkCourseScope } from './student-analysis.mjs';
 
 const NS = 'http://www.w3.org/2000/svg';
 const STAGES_LIST = ['primary', 'junior', 'senior', 'university'];
@@ -24,6 +25,8 @@ function el(tag, attrs = {}, text) {
 function classifyStudentState(cmp, isSubjectAnchor, extraLearned, key) {
   if (isSubjectAnchor) return { state: 'bookmark', label: '当前学习进度' };
   if (extraLearned?.has(key)) return { state: 'taught', label: '已教会' };
+  if (cmp.relation === 'not_studied') return { state: 'oos', label: '未修读该学科' };
+  if (cmp.relation === 'prior') return { state: 'unmarked', label: '曾修读 · 进度待确认' };
   if (cmp.status === 'learned') {
     if (cmp.relation === 'prerequisite') return { state: 'learned', label: `已学过 · 前置（${cmp.distance ?? 1}步）` };
     if (cmp.relation === 'taught_pre') return { state: 'learned', label: '已学过 · 已教会前置' };
@@ -35,7 +38,7 @@ function classifyStudentState(cmp, isSubjectAnchor, extraLearned, key) {
     if (cmp.relation === 'parallel_later_chapter') return { state: 'oos', label: '尚未学到 · 教材后面单元' };
     return { state: 'oos', label: '尚未学到 · 更高学段' };
   }
-  return { state: 'unmarked', label: '同阶段 · 未设具体进度' };
+  return { state: 'unmarked', label: cmp.relation === 'missing' ? '该科进度待确认' : '同阶段 · 未设具体进度' };
 }
 
 function pickAnchorForSubject(model, adj, subject, curStage) {
@@ -54,19 +57,29 @@ function pickAnchorForSubject(model, adj, subject, curStage) {
   return closest[0];
 }
 
+// A visual focus, legacy bookmark or individual lesson does not enroll a
+// student in a subject. A course with no mapped chapter has no progress key.
+function progressKey(model, opts, subject, current) {
+  if (opts.enrollment && !opts.enrollment.active.includes(subject)) return null;
+  const course = opts.courses?.[subject];
+  const key = course ? course.key : current?.subject === subject ? current.key : opts.subjectBookmarks?.[subject];
+  const node = model.byKey.get(key);
+  return node?.subject === subject && node.node_kind === 'knowledge_point' ? key : null;
+}
+
 export function summarizeStudentSubjects(model, adj, options = {}) {
   const opts = options ?? {};
   const curKey = opts.curKey;
-  const subjectBookmarks = opts.subjectBookmarks ?? {};
   const extraLearned = opts.extraLearned ?? new Set();
   const subjectOrder = opts.subjectOrder ?? Object.keys(SUBJECTS);
   const curNode = model.byKey.get(curKey);
-  if (!curNode) return [];
+  if (!curNode && !opts.enrollment) return [];
 
-  const curStageRank = STAGE_ORDER[curNode.stage] ?? 2;
+  const curStageRank = STAGE_ORDER[curNode?.stage] ?? 2;
+  const active = opts.enrollment ? new Set(opts.enrollment.active) : null;
   const bySubj = new Map();
   for (const n of model.nodes) {
-    if (n.node_kind !== 'knowledge_point') continue;
+    if (n.node_kind !== 'knowledge_point' || (active && !active.has(n.subject))) continue;
     if (!bySubj.has(n.subject)) bySubj.set(n.subject, []);
     bySubj.get(n.subject).push(n);
   }
@@ -79,11 +92,12 @@ export function summarizeStudentSubjects(model, adj, options = {}) {
   const rows = [];
   for (const subject of ordered) {
     const kps = bySubj.get(subject);
-    const isPrimary = subject === curNode.subject;
-    const explicitKey = isPrimary ? curNode.key : (subjectBookmarks[subject] && model.byKey.has(subjectBookmarks[subject]) ? subjectBookmarks[subject] : null);
+    const isPrimary = !opts.enrollment && !opts.courses && subject === curNode?.subject;
+    const explicitKey = progressKey(model, opts, subject, curNode);
     const explicitNode = explicitKey ? model.byKey.get(explicitKey) : null;
-    const displayAnchor = explicitNode ?? pickAnchorForSubject(model, adj, subject, curNode.stage);
-    const anchorStageRank = STAGE_ORDER[explicitNode?.stage ?? curNode.stage] ?? curStageRank;
+    const pending = (opts.enrollment || opts.courses) && !explicitNode;
+    const displayAnchor = explicitNode ?? pickAnchorForSubject(model, adj, subject, curNode?.stage);
+    const anchorStageRank = STAGE_ORDER[explicitNode?.stage ?? curNode?.stage] ?? curStageRank;
 
     const preSet = explicitNode ? fullReach(adj.pre, explicitNode.key) : new Map();
     const sucSet = explicitNode ? fullReach(adj.suc, explicitNode.key) : new Map();
@@ -98,6 +112,7 @@ export function summarizeStudentSubjects(model, adj, options = {}) {
       const r = STAGE_ORDER[n.stage] ?? 2;
       if (explicitNode && n.key === explicitNode.key) learnedCount++;
       else if (extraLearned.has(n.key)) learnedCount++;
+      else if (pending) unmarkedCount++;
       else if (preSet.has(n.key)) learnedCount++;
       else if (sucSet.has(n.key)) oosCount++;
       else if (r < anchorStageRank) learnedCount++;
@@ -110,7 +125,8 @@ export function summarizeStudentSubjects(model, adj, options = {}) {
       if (!count) return { stage: st, label: STAGES[st], count: 0, status: 'none' };
       const r = STAGE_ORDER[st];
       let status = 'unmarked';
-      if (explicitNode && explicitNode.stage === st) status = 'current';
+      if (pending) status = 'unmarked';
+      else if (explicitNode && explicitNode.stage === st) status = 'current';
       else if (r < anchorStageRank) status = 'learned';
       else if (r > anchorStageRank) status = 'oos';
       else status = 'unmarked';
@@ -119,8 +135,8 @@ export function summarizeStudentSubjects(model, adj, options = {}) {
 
     const earliestStage = STAGES_LIST.find(st => stageCounts[st] > 0) ?? 'primary';
     let summaryText = '';
-    if (isPrimary) summaryText = `主进度 · ${explicitNode.name}`;
-    else if (explicitNode) summaryText = `跨科进度 · ${explicitNode.name}`;
+    if (explicitNode) summaryText = `当前进度 · ${explicitNode.name}`;
+    else if (pending) summaryText = '进度待确认 · 可点击设置';
     else if ((STAGE_ORDER[earliestStage] ?? 1) > curStageRank) summaryText = `${STAGES[earliestStage]}起开设 · 尚未学到`;
     else if (learnedCount > 0 && unmarkedCount === 0 && oosCount === 0) summaryText = '全部前置学段已完成';
     else summaryText = `按${STAGES[curNode.stage]}推算 · 可点击设进度`;
@@ -132,7 +148,7 @@ export function summarizeStudentSubjects(model, adj, options = {}) {
       explicitKey,
       anchorKey: displayAnchor?.key ?? null,
       anchorName: displayAnchor?.name ?? '',
-      anchorStage: explicitNode?.stage ?? displayAnchor?.stage ?? curNode.stage,
+      anchorStage: explicitNode?.stage ?? displayAnchor?.stage ?? curNode?.stage,
       totalCount: kps.length,
       learnedCount,
       oosCount,
@@ -157,17 +173,20 @@ export function buildStudentSubjectGraph(model, adj, options = {}) {
   const subjectBookmarks = opts.subjectBookmarks ?? {};
   const extraLearned = opts.extraLearned ?? new Set();
   const getPlacements = opts.getPlacements ?? null;
+  const state = { curKey, subjectBookmarks, extraLearned, courses: opts.courses, enrollment: opts.enrollment };
+  const compare = targetKey => opts.courses || opts.enrollment
+    ? checkCourseScope({ model, adj, state, targetKey, getPlacements })
+    : compareNodeToStudent({ model, adj, curKey, targetKey, extraLearned, getPlacements, subjectBookmarks });
   const hitKeys = new Set(opts.hitKeys ?? []);
   const depth = Math.max(1, Math.min(3, Number(opts.depth) || 2));
   const limit = Math.max(8, Math.min(28, Number(opts.limit) || 20));
 
   const curNode = model.byKey.get(curKey);
-  if (!curNode) return { nodes: [], edges: [], anchorKey: null, hasExplicitBookmark: false, totalInSubject: 0 };
+  if (!curNode && !(opts.enrollment && subject)) return { nodes: [], edges: [], anchorKey: null, hasExplicitBookmark: false, totalInSubject: 0 };
 
   const targetSubject = subject || curNode.subject;
-  const isPrimary = targetSubject === curNode.subject;
-  const explicitKey = isPrimary ? curNode.key : (subjectBookmarks[targetSubject] && model.byKey.has(subjectBookmarks[targetSubject]) ? subjectBookmarks[targetSubject] : null);
-  const anchorNode = explicitKey ? model.byKey.get(explicitKey) : pickAnchorForSubject(model, adj, targetSubject, curNode.stage);
+  const explicitKey = progressKey(model, opts, targetSubject, curNode);
+  const anchorNode = explicitKey ? model.byKey.get(explicitKey) : pickAnchorForSubject(model, adj, targetSubject, curNode?.stage);
   if (!anchorNode) return { nodes: [], edges: [], anchorKey: null, hasExplicitBookmark: false, totalInSubject: 0 };
 
   const selected = new Map([[anchorNode.key, { role: 'focus', depth: 0 }]]);
@@ -195,7 +214,7 @@ export function buildStudentSubjectGraph(model, adj, options = {}) {
   for (const hk of hitKeys) {
     const hn = model.byKey.get(hk);
     if (!hn || hn.subject !== targetSubject || selected.has(hk)) continue;
-    const cmp = compareNodeToStudent({ model, adj, curKey, targetKey: hk, extraLearned, getPlacements, subjectBookmarks });
+    const cmp = compare(hk);
     const role = cmp.status === 'learned' ? 'prerequisite' : 'successor';
     selected.set(hk, { role, depth: 1, parallelHit: true });
     const hasBookOrder = Boolean(cmp.bookCompare);
@@ -228,7 +247,7 @@ export function buildStudentSubjectGraph(model, adj, options = {}) {
       })
       .slice(0, Math.min(8, limit - selected.size));
     for (const n of sameStagePool) {
-      const cmp = compareNodeToStudent({ model, adj, curKey, targetKey: n.key, extraLearned, getPlacements, subjectBookmarks });
+      const cmp = compare(n.key);
       selected.set(n.key, { role: cmp.status === 'learned' ? 'prerequisite' : 'successor', depth: 1 });
     }
   }
@@ -250,7 +269,7 @@ export function buildStudentSubjectGraph(model, adj, options = {}) {
       continue;
     }
     const isSubjectAnchor = Boolean(explicitKey && k === explicitKey);
-    const cmp = compareNodeToStudent({ model, adj, curKey, targetKey: k, extraLearned, getPlacements, subjectBookmarks });
+    const cmp = compare(k);
     const cls = classifyStudentState(cmp, isSubjectAnchor, extraLearned, k);
     nodes.push({
       ...raw,

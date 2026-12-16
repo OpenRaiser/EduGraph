@@ -632,7 +632,7 @@ test('Agent installer prints copyable configs, merges .mcp.json safely, and inst
     const merged = JSON.parse(await readFile(existingMcpPath, 'utf8'));
     assert.deepEqual(merged.mcpServers.other, { command: 'echo' });
     assert.equal(merged.mcpServers.edugraph.command, 'node');
-    assert.ok(merged.mcpServers.edugraph.args[0].endsWith('scripts/mcp.mjs'));
+    assert.ok(path.normalize(merged.mcpServers.edugraph.args[0]).endsWith(path.join('scripts', 'mcp.mjs')));
 
     const dry = await runSetup({ home: tmpDir, all: true, dryRun: true });
     assert.equal(dry.ok, true);

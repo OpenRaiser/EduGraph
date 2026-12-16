@@ -69,3 +69,49 @@ test('buildStudentSubjectGraph classifies learned, bookmark, oos, taught, and in
   assert.deepEqual(summarizeStudentSubjects(model, adj, null), []);
   assert.equal(buildStudentSubjectGraph(model, adj, null).nodes.length, 0);
 });
+
+const point = (subject, stage) => model.nodes.find(n =>
+  n.node_kind === 'knowledge_point' && n.subject === subject && n.stage === stage).key;
+
+test('overview lists only active courses, including unplaced ones, without reviving older subjects', () => {
+  const math = point('mathematics', 'junior');
+  const biology = point('biology', 'junior');
+  const japanese = point('japanese', 'junior');
+  const opts = {
+    curKey: math,
+    enrollment: { active: ['mathematics', 'english'], prior: ['biology'] },
+    subjectBookmarks: { biology },
+    extraLearned: new Set([japanese]),
+    subjectOrder: ['biology', 'japanese', 'mathematics'],
+  };
+  const rows = summarizeStudentSubjects(model, adj, opts);
+  assert.deepEqual(rows.map(row => row.subject), ['mathematics', 'english']);
+  assert.equal(rows[0].kind, 'bookmark');
+  assert.equal(rows[1].unmarkedCount, rows[1].totalCount);
+  assert.equal(rows[1].stages.find(s => s.stage === 'primary').status, 'unmarked');
+  assert.deepEqual(summarizeStudentSubjects(model, adj, { ...opts, enrollment: { active: [], prior: [] } }), []);
+  const single = buildStudentSubjectGraph(model, adj, { ...opts, subject: 'japanese', hitKeys: [japanese] });
+  assert.equal(single.hasExplicitBookmark, false);
+  assert.equal(single.nodes.find(n => n.key === japanese).studentState, 'taught');
+  assert.ok(single.nodes.every(n => n.studentState !== 'learned'));
+  assert.deepEqual(opts.enrollment.active, ['mathematics', 'english']);
+});
+
+test('an enrolled subject with no progress never inherits another subject’s stage', () => {
+  const english = point('english', 'primary');
+  const opts = {
+    curKey: point('mathematics', 'junior'),
+    enrollment: { active: ['mathematics', 'english'], prior: [] },
+    subject: 'english', hitKeys: [english],
+  };
+  const g = buildStudentSubjectGraph(model, adj, opts);
+  assert.equal(g.hasExplicitBookmark, false);
+  assert.equal(g.nodes.find(n => n.key === english).studentState, 'unmarked');
+  assert.ok(g.nodes.every(n => n.role === 'topic' || n.studentState === 'unmarked'));
+  const noCursor = { ...opts, curKey: null, courses: { mathematics: { key: opts.curKey }, english: { key: null } } };
+  const rows = summarizeStudentSubjects(model, adj, noCursor);
+  assert.equal(rows.length, 2);
+  assert.equal(rows[0].explicitKey, opts.curKey);
+  assert.equal(rows[1].learnedCount, 0);
+  assert.equal(buildStudentSubjectGraph(model, adj, noCursor).hasExplicitBookmark, false);
+});

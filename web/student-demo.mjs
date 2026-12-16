@@ -9,16 +9,13 @@ import {
   buildAdjacency,
   fullReach,
   extractPlacements,
-  pickDisplayPlacement,
-  classifyIntent,
-  splitCompoundStepsDetailed,
-  smartRetrieve,
-  compareNodeToStudent,
   aggregateGate,
   estimateMastery,
-  buildStudentSystemPrompt,
-  lintStudentReply,
+  runStudentReply,
 } from './student-engine.mjs';
+import * as curriculum from './student-curriculum.mjs';
+import { enrollmentFor, selectionOf, courseState } from './student-enrollment.mjs';
+import { buildAnalysisMessages, planStudentTurn, checkCourseScope } from './student-analysis.mjs';
 import {
   summarizeStudentSubjects,
   buildStudentSubjectGraph,
@@ -242,6 +239,7 @@ const GRADE_GROUPS = [
   { stage: '大学', items: [['大一', 19], ['大二', 20], ['大三', 21], ['大四', 22]] },
 ];
 const GRADE_DEFAULT_AGE = Object.fromEntries(GRADE_GROUPS.flatMap(g => g.items));
+const GRADE_LABELS = GRADE_GROUPS.flatMap(g => g.items.map(([label]) => label));
 const STAGE_DEFAULT_GRADE = { primary: '四年级', junior: '八年级', senior: '高二', university: '大一' };
 
 function inferMood(emoBase) {
@@ -259,34 +257,39 @@ function loadCustomProfiles(model) {
     const profiles = [];
     for (const p of parsed) {
       if (!p || typeof p.profileKey !== 'string' || typeof p.stuName !== 'string') continue;
-      if (!model.byKey.has(p.curKey)) {
+      // A removed view cursor should not make the other courses disappear.
+      const node = model.byKey.get(p.curKey) ?? Object.values(p.courses ?? {})
+        .map(c => model.byKey.get(c?.key)).find(n => n?.node_kind === 'knowledge_point');
+      if (!node) {
         preservedRaw.push(p);
         continue;
       }
-      const node = model.byKey.get(p.curKey);
       const cleanBookmarks = {};
       const unmappedBookmarks = {};
       for (const [sub, bk] of Object.entries(p.bookmarks ?? {})) {
         if (typeof bk !== 'string' || sub === node.subject) continue;
-        if (model.byKey.has(bk)) cleanBookmarks[sub] = bk;
+        if (model.byKey.get(bk)?.subject === sub) cleanBookmarks[sub] = bk;
         else unmappedBookmarks[sub] = bk;
       }
       const lo = Math.max(0.1, Math.min(0.95, Number(p.range?.[0] ?? 0.6)));
       const hi = Math.max(lo, Math.min(0.99, Number(p.range?.[1] ?? 0.8)));
       const moodKey = Object.hasOwn(MOOD_PRESETS, p.mood) ? p.mood : inferMood(p.emoBase);
+      const gradeLabel = GRADE_LABELS.includes(p.gradeLabel) ? p.gradeLabel : STAGE_DEFAULT_GRADE[node.stage];
       profiles.push({
         profileKey: p.profileKey,
         custom: true,
         stuName: p.stuName.trim().slice(0, 20),
         age: Math.max(5, Math.min(25, Math.round(Number(p.age) || 12))),
-        gradeLabel: String(p.gradeLabel ?? '').trim().slice(0, 16) || (STAGES[node.stage] ?? '学生'),
+        gradeLabel,
         mbti: normalizeMbti(p.mbti),
         curKey: node.key,
         subject: node.subject,
         stage: node.stage,
         name: node.name,
-        label: `${p.stuName.trim().slice(0, 12)} · ${SUBJECTS[node.subject] ?? node.subject}`,
-        tag: node.name,
+        label: p.stuName.trim().slice(0, 12),
+        tag: gradeLabel,
+        courses: p.courses,
+        selection: p.selection,
         bookmarks: cleanBookmarks,
         unmappedBookmarks,
         range: [lo, hi],
@@ -313,6 +316,8 @@ function saveCustomProfiles(list, preservedRaw = []) {
         mbti: normalizeMbti(p.mbti),
         curKey: p.curKey,
         bookmarks: { ...(p.unmappedBookmarks ?? {}), ...(p.bookmarks ?? {}) },
+        courses: p.courses,
+        selection: p.selection,
         range: p.range,
         mood: p.mood ?? inferMood(p.emoBase),
         behaviorStyle: p.behaviorStyle,
@@ -331,7 +336,6 @@ function buildAutoSamples(model, adj, curKey, bookmarks = {}) {
   const cur = model.byKey.get(curKey);
   if (!cur) return [];
   const samples = [];
-  const hasCross = Object.keys(bookmarks).length > 0;
   const preList = (adj.pre.get(cur.key) ?? []).map(k => model.byKey.get(k)).filter(Boolean);
   const sucList = (adj.suc.get(cur.key) ?? []).map(k => model.byKey.get(k)).filter(Boolean);
   if (preList[0]) {
@@ -355,7 +359,7 @@ function buildAutoSamples(model, adj, curKey, bookmarks = {}) {
     }
     break;
   }
-  samples.push({ label: '追问思路', q: '请说一说你刚才是怎么想的，哪一步最有把握？', anySubj: hasCross });
+  samples.push({ label: '追问思路', q: '请说一说你刚才是怎么想的，哪一步最有把握？' });
   return samples;
 }
 
@@ -373,15 +377,18 @@ const REL_BADGE = {
   cross_subject_earlier_stage: ['跨学科 · 更早学段', 'is-learned'],
   cross_subject_later_stage: ['跨学科 · 更高学段', 'is-oos'],
   cross_subject_same_stage: ['跨学科 · 未设进度', 'is-ambiguous'],
-  missing: ['未匹配', 'is-ambiguous'],
+  not_studied: ['尚未修读', 'is-oos'],
+  prior: ['往年课程 · 进度待确认', 'is-ambiguous'],
+  missing: ['进度待确认', 'is-ambiguous'],
 };
 
 const GATE_META = {
   learned: { label: '已学过', title: '在当前学习范围内，可以正常作答', cls: 'is-learned' },
-  partial: { label: '部分学过', title: '仅学过前半部分，后续步骤超出当前进度', cls: 'is-partial' },
+  partial: { label: '部分学过', title: '只完成已学部分，其余步骤超出当前进度', cls: 'is-partial' },
   out_of_scope: { label: '尚未学到', title: '超出当前学习进度，学生应如实说明不会', cls: 'is-oos' },
   ambiguous: { label: '需要确认', title: '暂未明确归属，建议先向学生或老师确认题意', cls: 'is-ambiguous' },
   followup: { label: '追问思路', title: '承接上一题的认知范围，继续说明解题思路', cls: 'is-followup' },
+  social: { label: '日常对话', title: '依据学生档案和对话上下文回答，不判定知识掌握情况', cls: 'is-followup' },
 };
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -477,46 +484,30 @@ function renderBookTimeline(cmp, curName, tgtName) {
   `;
 }
 
-async function callByokReply(byok, payload) {
-  const t0 = Date.now();
+async function postByok(byok, messages, temperature, max_tokens) {
   const base = byok.baseUrl.replace(/\/+$/, '');
-  const systemPrompt = buildStudentSystemPrompt(payload);
-  const messages = [{ role: 'system', content: systemPrompt }];
-  for (const turn of (payload.history ?? []).slice(-6)) {
-    if (turn?.content) messages.push({ role: turn.role === 'assistant' ? 'assistant' : 'user', content: turn.content });
-  }
-  messages.push({ role: 'user', content: payload.question });
+  const resp = await fetch(`${base}/chat/completions`, {
+    method: 'POST',
+    signal: AbortSignal.timeout(45000),
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${byok.apiKey}` },
+    body: JSON.stringify({ model: byok.model, messages, max_tokens, temperature }),
+  });
+  if (!resp.ok) throw new Error(`API HTTP ${resp.status}`);
+  const content = String((await resp.json())?.choices?.[0]?.message?.content ?? '').trim();
+  if (!content) throw new Error('模型返回空内容');
+  return content;
+}
 
-  const post = async (msgs, temp = 0.55) => {
-    const resp = await fetch(`${base}/chat/completions`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${byok.apiKey}` },
-      body: JSON.stringify({ model: byok.model, messages: msgs, max_tokens: 360, temperature: temp }),
-    });
-    if (!resp.ok) throw new Error(`API HTTP ${resp.status}`);
-    const data = await resp.json();
-    const content = String(data?.choices?.[0]?.message?.content ?? '').trim();
-    if (!content) throw new Error('模型返回空内容');
-    return content;
-  };
+function callByokReply(byok, payload) {
+  return runStudentReply({ ...payload, model: byok.model },
+    (messages, temp, limit) => postByok(byok, messages, temp, limit));
+}
 
-  let reply = (await post(messages, 0.55)).replace(/^["“「]|["”」]$/g, '').trim();
-  const caughtPhrases = lintStudentReply(reply);
-  let rewritten = false;
-  let draftBeforeRewrite = null;
-  if (caughtPhrases.length > 0) {
-    draftBeforeRewrite = reply;
-    try {
-      const cleaned = (await post([
-        { role: 'system', content: '你是学生口语润色器。只修改语气和措辞，严格保留原结论或“没学过不会做”的立场。禁止老师腔、Markdown、括号动作和元术语。直接输出改写后的短句。' },
-        { role: 'user', content: `命中了【${caughtPhrases.join('、')}】，请改自然：\n${reply}` },
-      ], 0.35)).replace(/^["“「]|["”」]$/g, '').trim();
-      if (cleaned) { reply = cleaned; rewritten = true; }
-    } catch {
-      // keep draft
-    }
-  }
-  return { ok: true, model: byok.model, reply, rewritten, caughtPhrases, remainingHits: lintStudentReply(reply), draftBeforeRewrite, latencyMs: Date.now() - t0, systemPrompt };
+function messageDetails(label, messages) {
+  if (!messages?.length) return '';
+  const lines = messages.map(m => '[' + m.role + ']\n' + m.content).join('\n\n');
+  return '<details class="stu-disclosure" style="margin-top:10px"><summary>' + esc(label) +
+    '</summary><pre class="stu-prompt-pre">' + esc(lines) + '</pre></details>';
 }
 
 export async function mountStudentDemo() {
@@ -562,7 +553,11 @@ export async function mountStudentDemo() {
     shardPending.set(key, p);
     return p;
   }
-  const getPlacementsSync = node => node ? (shardCache.get(`${node.subject}/${node.stage}`)?.placements?.get(node.id) ?? null) : null;
+  const getPlacementsSync = node => {
+    if (!node) return null;
+    const list = shardCache.get(`${node.subject}/${node.stage}`)?.placements?.get(node.id) ?? null;
+    return curriculum.filterPlacements(list, state.courses[node.subject], node);
+  };
   const getKeypointSnippet = node => {
     const kp = node ? shardCache.get(`${node.subject}/${node.stage}`)?.json?.concepts?.[node.id]?.keypoints?.[0] : null;
     return kp ? (kp.body || kp.summary || kp.title || '') : '';
@@ -583,6 +578,8 @@ export async function mountStudentDemo() {
     behaviorStyle: p0.behaviorStyle,
     curKey: findNodeByPreset(model, p0).key,
     subjectBookmarks: { ...p0.bookmarks },
+    enrollment: null,
+    courses: {},
     range: [...p0.range],
     dtDays: 2,
     stability: 1.5,
@@ -594,7 +591,6 @@ export async function mountStudentDemo() {
     extraLearned: new Set(),
     autoJumpBugMode: false,
     splitCompound: true,
-    restrictSubject: true,
     llmEnabled: hasServerProxy,
     apiPanelOpen: false,
     selectedModel: apiInfo?.defaultModel || 'gpt-4o-mini',
@@ -633,7 +629,7 @@ export async function mountStudentDemo() {
             <div class="stu-graph-left">
               <div class="view-switch" role="tablist">
                 <button type="button" id="stu-mode-subject" class="active" role="tab" aria-selected="true">学科图谱</button>
-                <button type="button" id="stu-mode-pano" role="tab" aria-selected="false">全学科总览</button>
+                <button type="button" id="stu-mode-pano" role="tab" aria-selected="false">在修学科总览</button>
               </div>
               <div class="stu-subj-pills" id="stu-subj-pills"></div>
               <select id="stu-map-subj" class="stu-subj-select" aria-label="切换查看学科图谱"></select>
@@ -672,7 +668,6 @@ export async function mountStudentDemo() {
           <div id="live-samples" class="stu-samples"></div>
           <div class="stu-composer-foot">
             <div class="stu-opts">
-              <label class="stu-toggle"><input type="checkbox" id="live-opt-subj" checked><span>优先当前学科</span></label>
               <label class="stu-toggle"><input type="checkbox" id="live-opt-split" checked><span>自动拆分复合题</span></label>
             </div>
             ${hasServerProxy ? `
@@ -683,9 +678,9 @@ export async function mountStudentDemo() {
           </div>
           <div id="stu-api-panel" class="stu-api-panel" hidden>
             ${hasServerProxy ? `
-              <p class="stu-api-note">已连接本地推理代理，提问后模拟学生会依据图谱范围即时作答；也可在上方切换模型或暂时关闭自然语言回复，仅观察图谱判定。</p>
+              <p class="stu-api-note">已连接本地代理。启用后，模型先分析问题、匹配知识点，再依据学生的各科进度作答。关闭后仅显示本地图谱判定。</p>
             ` : `
-              <p class="stu-api-note">接入任意 OpenAI 兼容接口即可让模拟学生当场用自然语言作答。EduGraph 不保存也不收集你的密钥；浏览器直连模式会直接把密钥、学生画像、当前提问与近期对话（最多 6 条）发往你填写的模型端点，请仅填写你信任且允许浏览器请求的接口。</p>
+              <p class="stu-api-note">接入兼容 OpenAI 的接口后，模型先分析问题、匹配知识点，再模拟学生作答。浏览器直连会将密钥、学生画像、问题、候选知识点和近期对话发至所填地址，请仅使用可信接口。密钥仅保留在当前标签页。</p>
               <div class="stu-api-grid">
                 <input id="byok-url" type="text" value="https://api.openai.com/v1" placeholder="Base URL（如 https://api.deepseek.com/v1）">
                 <input id="byok-model" type="text" value="gpt-4o-mini" placeholder="模型名称（如 gpt-4o-mini）">
@@ -751,6 +746,7 @@ export async function mountStudentDemo() {
                   <label for="live-dt"><span>距上次复习间隔</span><span id="live-dt-val">2 天</span></label>
                   <input type="range" id="live-dt" min="0" max="30" step="1" value="2">
                 </div>
+                <p class="stu-muted-copy">记忆稳定性 <strong id="live-stability">1.5 天</strong> · 答对后 ×1.5，答错后 ×0.7，最低 0.25 天。两项参数仅用于本次模拟，切换或重置学生时恢复初值。</p>
                 <label class="stu-toggle">
                   <input type="checkbox" id="live-bug-jump">
                   <span>每问一题自动迁移当前进度（对照测试）</span>
@@ -796,29 +792,19 @@ export async function mountStudentDemo() {
         </div>
         <p id="dlg-mbti-cue" class="stu-field-hint" style="margin-top:-10px"></p>
 
-        <div class="stu-field">
-          <label for="dlg-node-search">当前学习进度 <small>绑定真实知识图谱节点，用于判断前置与超纲</small></label>
-          <div class="stu-node-row">
-            <select id="dlg-subj" aria-label="主学科"></select>
-            <div class="stu-picker-wrap">
-              <input id="dlg-node-search" type="text" placeholder="搜索知识点，例如：动量守恒定律 / 现在完成时 / 分数">
-              <div id="dlg-node-dd" class="stu-picker-dd"></div>
+        <section class="stu-field stu-curriculum" aria-labelledby="dlg-progress-title">
+          <div class="stu-progress-title"><strong id="dlg-progress-title">当前学习进度</strong><span id="dlg-course-count" aria-live="polite"></span></div>
+          <p class="stu-field-hint">按年级预选课程，优先使用人教版首章。展开学科可换教材或设置进度。</p>
+          <details class="stu-subject-choice" id="dlg-choice">
+            <summary>调整在修学科</summary>
+            <div class="stu-selection-body">
+              <div id="dlg-subjects"></div>
+              <button type="button" class="stu-act-btn" id="dlg-grade-reset">恢复本年级科目</button>
+              <p class="stu-field-hint">可按学校课程增减科目或添加提前学习的科目。没有选择的外语默认按未修处理。</p>
             </div>
-          </div>
-          <div id="dlg-picked-node"></div>
-        </div>
-
-        <div class="stu-field">
-          <label for="dlg-bm-search">跨学科偏科进度 <small>可选，适合模拟“某科超前、主科正常”的偏科学生</small></label>
-          <div class="stu-node-row">
-            <select id="dlg-bm-subj" aria-label="跨学科科目"></select>
-            <div class="stu-picker-wrap">
-              <input id="dlg-bm-search" type="text" placeholder="搜索另一学科已学到的知识点并点击添加…">
-              <div id="dlg-bm-dd" class="stu-picker-dd"></div>
-            </div>
-          </div>
-          <div id="dlg-bm-list" class="stu-bm-chips"></div>
-        </div>
+          </details>
+          <div id="dlg-courses" class="stu-courses"></div>
+        </section>
 
         <div class="stu-field">
           <label>掌握程度区间 <small>决定对当前与前置知识的把握高低</small></label>
@@ -859,10 +845,13 @@ export async function mountStudentDemo() {
   const subjSel = document.getElementById('live-subj-sel');
   const mapSubjSel = document.getElementById('stu-map-subj');
   const presentSubjs = new Set(model.nodes.filter(n => n.node_kind === 'knowledge_point').map(n => n.subject));
-  const subjOptionsList = SUBJECT_ORDER.filter(s => presentSubjs.has(s))
-    .map(s => `<option value="${s}">${SUBJECTS[s] ?? s}</option>`).join('');
-  subjSel.innerHTML = subjOptionsList;
-  mapSubjSel.innerHTML = `<option value="">切换其他学科…</option>${subjOptionsList}`;
+  const subjects = SUBJECT_ORDER.filter(s => presentSubjs.has(s));
+  function syncSubjectOptions() {
+    const options = Object.keys(state.courses).map(s =>
+      `<option value="${s}">${esc(SUBJECTS[s] ?? s)}</option>`).join('');
+    subjSel.innerHTML = options;
+    mapSubjSel.innerHTML = `<option value="">切换在修学科…</option>${options}`;
+  }
 
   const stuGraphView = new StudentGraphView(
     document.getElementById('stu-network'),
@@ -907,25 +896,17 @@ export async function mountStudentDemo() {
     document.getElementById('sg-act-pin')?.addEventListener('click', async () => {
       state.profileSeq += 1;
       state.reqSeq += 1;
-      if (isSameSubj) {
-        state.curKey = node.key;
-        state.presetId = null;
-        state.isCustom = false;
-        state.chatTurns = [];
-        state.lastResult = null;
-        const box = document.getElementById('live-llm-box');
-        if (box) box.innerHTML = '';
-        if (editStuBtn) editStuBtn.hidden = true;
-      } else {
-        state.subjectBookmarks[node.subject] = node.key;
-        state.restrictSubject = false;
-        document.getElementById('live-opt-subj').checked = false;
-      }
+      setSessionProgress(node);
+      state.chatTurns = [];
+      state.lastResult = null;
+      state.lastLlmPayload = null;
+      const box = document.getElementById('live-llm-box');
+      if (box) box.innerHTML = '';
       state.selectedGraphKey = null;
       renderPresets();
       await renderStudentPanel();
       renderSamples();
-      if (isSameSubj) renderChatLog();
+      renderChatLog();
       if (state.lastQuery) await runQuery(state.lastQuery, { recordHistory: false, triggerLlm: false });
       else renderStudentGraph();
     });
@@ -945,7 +926,7 @@ export async function mountStudentDemo() {
   function renderStudentGraph() {
     const cur = model.byKey.get(state.curKey);
     if (!cur) return;
-    if (!state.graphSubject || !presentSubjs.has(state.graphSubject)) state.graphSubject = cur.subject;
+    if (!state.graphSubject || !state.courses[state.graphSubject]) state.graphSubject = cur.subject;
     mapSubjSel.value = '';
 
     const isSubjectMode = state.graphMode === 'subject';
@@ -958,8 +939,7 @@ export async function mountStudentDemo() {
     document.getElementById('stu-graph-depth-wrap').hidden = !isSubjectMode;
     document.getElementById('stu-pano-stage').hidden = isSubjectMode;
 
-    // Quick pills: primary subject + bookmarked subjects + currently viewed subject if extra
-    const pillSubjects = [cur.subject, ...Object.keys(state.subjectBookmarks).filter(s => s !== cur.subject)];
+    const pillSubjects = subjects.filter(s => state.courses[s]?.key);
     if (!pillSubjects.includes(state.graphSubject)) pillSubjects.push(state.graphSubject);
     const pillsEl = document.getElementById('stu-subj-pills');
     pillsEl.innerHTML = pillSubjects.map(sub => {
@@ -977,13 +957,15 @@ export async function mountStudentDemo() {
     if (!isSubjectMode) {
       const summaries = summarizeStudentSubjects(model, adj, {
         curKey: state.curKey,
+        courses: state.courses,
+        enrollment: state.enrollment,
         subjectBookmarks: state.subjectBookmarks,
         extraLearned: state.extraLearned,
-        subjectOrder: SUBJECT_ORDER,
+        subjectOrder: state.enrollment?.active ?? Object.keys(state.courses),
       });
       const panoEl = document.getElementById('stu-pano-stage');
       panoEl.innerHTML = `<div class="stu-pano-grid">${summaries.map(s => `
-        <button type="button" class="stu-pano-card${s.kind === 'primary' ? ' is-primary' : s.kind === 'bookmark' ? ' is-bookmark' : ''}${s.subject === state.graphSubject ? ' is-active-subj' : ''}" data-pano-subj="${esc(s.subject)}">
+        <button type="button" class="stu-pano-card${s.explicitKey ? ' is-bookmark' : ''}${s.subject === state.graphSubject ? ' is-active-subj' : ''}" data-pano-subj="${esc(s.subject)}">
           <div class="stu-pano-top">
             <strong>${esc(s.subjectLabel)}</strong>
             <small>${s.totalCount} 知识点</small>
@@ -1010,6 +992,8 @@ export async function mountStudentDemo() {
     const hitKeys = state.lastResult?.keys ?? [];
     const graphData = buildStudentSubjectGraph(model, adj, {
       subject: state.graphSubject,
+      courses: state.courses,
+      enrollment: state.enrollment,
       curKey: state.curKey,
       subjectBookmarks: state.subjectBookmarks,
       extraLearned: state.extraLearned,
@@ -1024,7 +1008,7 @@ export async function mountStudentDemo() {
     if (graphData.hasExplicitBookmark) {
       cueEl.innerHTML = `${esc(state.stuName)} · <strong>${esc(subjName)}</strong>（当前进度「${esc(graphData.anchorName)}」· 显示 ${graphData.nodes.filter(n => n.role !== 'topic').length} / ${graphData.totalInSubject} 个知识点）`;
     } else {
-      cueEl.innerHTML = `${esc(state.stuName)} · <strong>${esc(subjName)}</strong>（未设具体进度，按${esc(STAGES[cur.stage] ?? cur.stage)}推算 · 点击任意节点可设为本学科进度）`;
+      cueEl.innerHTML = `${esc(state.stuName)} · <strong>${esc(subjName)}</strong>（进度待确认，点击知识点可设为本学科进度）`;
     }
 
     requestAnimationFrame(() => {
@@ -1067,6 +1051,32 @@ export async function mountStudentDemo() {
 
   const presetBox = document.getElementById('live-presets');
   const editStuBtn = document.getElementById('live-edit-student');
+  const catalogsByStage = new Map();
+  const gradeCode = label => `grade${GRADE_LABELS.indexOf(label) + 1}`;
+  function loadCatalogs(gradeLabel) {
+    const grade = GRADE_LABELS.indexOf(gradeLabel) + 1;
+    const stage = grade <= 6 ? 'primary' : grade <= 9 ? 'junior' : grade <= 12 ? 'senior' : 'university';
+    if (!catalogsByStage.has(stage)) {
+      const available = new Set(model.nodes.filter(n => n.stage === stage).map(n => n.subject));
+      const entries = subjects.filter(s => available.has(s)).map(async subject => {
+        const { json } = await ensureShard(subject, stage);
+        return [subject, curriculum.catalog(json, model, { subject, stage })];
+      });
+      catalogsByStage.set(stage, Promise.all(entries).then(Object.fromEntries));
+    }
+    return catalogsByStage.get(stage);
+  }
+
+  function setSessionProgress(node) {
+    if (!node || !state.courses[node.subject]) return;
+    const prev = state.courses[node.subject];
+    const books = state.catalogs?.[node.subject] ?? [];
+    const course = curriculum.nodeCourse(node, books, prev?.textbookId, gradeCode(state.gradeLabel));
+    state.courses = { ...state.courses, [node.subject]: course };
+    Object.assign(state, curriculum.viewOf(state.courses, node.key));
+    state.graphSubject = node.subject;
+  }
+
   function applyPreset(p) {
     state.profileSeq += 1;
     state.reqSeq += 1;
@@ -1079,6 +1089,13 @@ export async function mountStudentDemo() {
     state.behaviorStyle = p.behaviorStyle;
     state.curKey = p.curKey && model.byKey.has(p.curKey) ? p.curKey : findNodeByPreset(model, p).key;
     state.subjectBookmarks = { ...(p.bookmarks ?? {}) };
+    state.courses = {};
+    state.enrollment = null;
+    state.catalogs = null;
+    state.dtDays = 2;
+    state.stability = 1.5;
+    document.getElementById('live-dt').value = '2';
+    document.getElementById('live-dt-val').textContent = '2 天';
     state.range = [...p.range];
     state.emoBase = [...p.emoBase];
     state.emo = [...p.emoBase];
@@ -1087,12 +1104,13 @@ export async function mountStudentDemo() {
     state.bugText = p.defaultBug || '暂无设定常见误解，可在编辑画像中添加。';
     state.extraLearned = new Set();
     state.lastResult = null;
+    state.lastQuery = '';
+    state.lastTaskPlan = null;
+    document.getElementById('live-result').replaceChildren();
     state.lastLlmPayload = null;
     state.chatTurns = [];
     const llmBox = document.getElementById('live-llm-box');
     if (llmBox) llmBox.innerHTML = '';
-    state.restrictSubject = Object.keys(state.subjectBookmarks).length === 0;
-    document.getElementById('live-opt-subj').checked = state.restrictSubject;
     document.getElementById('live-bug-on').checked = false;
     document.getElementById('live-bug-jump').checked = false;
     state.autoJumpBugMode = false;
@@ -1132,6 +1150,7 @@ export async function mountStudentDemo() {
   }
 
   function renderEmoMini() {
+    document.getElementById('live-stability').textContent = state.stability + ' 天';
     const tags = emotionTagsOf(state.emo);
     document.getElementById('live-emo-mini').innerHTML = tags.map(t => {
       const cls = t.includes('挫败') ? ' is-alert' : (t.includes('焦躁') || t.includes('不确定') || t.includes('放弃')) ? ' is-warn' : '';
@@ -1144,14 +1163,27 @@ export async function mountStudentDemo() {
 
   async function renderStudentPanel() {
     const panelSeq = state.profileSeq;
+    if (!state.catalogs) {
+      const catalogs = await loadCatalogs(state.gradeLabel);
+      if (panelSeq !== state.profileSeq) return;
+      const profile = findProfile(state.presetId);
+      state.catalogs = catalogs;
+      const saved = { courses: profile?.courses, selection: profile?.selection,
+        curKey: state.curKey, bookmarks: state.subjectBookmarks };
+      const grade = gradeCode(state.gradeLabel);
+      state.enrollment = enrollmentFor(grade, saved, model, subjects);
+      state.courses = curriculum.restoreCourses(state.enrollment.active, catalogs, grade, saved, model);
+      Object.assign(state, curriculum.viewOf(state.courses, state.curKey));
+      syncSubjectOptions();
+      renderSamples();
+    }
     const cur = model.byKey.get(state.curKey);
     if (!cur) return;
     subjSel.value = cur.subject;
-    await ensureShard(cur.subject, cur.stage);
-    for (const bk of Object.values(state.subjectBookmarks)) {
-      const bn = model.byKey.get(bk);
-      if (bn) await ensureShard(bn.subject, bn.stage);
-    }
+    await Promise.all([state.curKey, ...Object.values(state.subjectBookmarks)].map(key => {
+      const n = model.byKey.get(key);
+      if (n) return ensureShard(n.subject, n.stage);
+    }));
     if (panelSeq !== state.profileSeq) return;
     const anc = fullReach(adj.pre, cur.key);
     const des = fullReach(adj.suc, cur.key);
@@ -1160,30 +1192,45 @@ export async function mountStudentDemo() {
     const sameDes = [...des.keys()].filter(k => model.byKey.get(k)?.subject === cur.subject).length;
     const parallel = Math.max(0, sameSubjTotal - sameAnc - sameDes);
     const parallelPct = sameSubjTotal ? Math.round((parallel / sameSubjTotal) * 100) : 0;
-    const pl = pickDisplayPlacement(getPlacementsSync(cur));
-
-    const extraBookHtml = Object.entries(state.subjectBookmarks).map(([sub, bk]) => {
-      const bn = model.byKey.get(bk);
-      return bn ? `<div class="stu-cross-note">跨科进度（${esc(SUBJECTS[sub] ?? sub)}）：<strong>${esc(STAGES[bn.stage] ?? bn.stage)} · ${esc(bn.name)}</strong></div>` : '';
-    }).join('');
+    const activeCourse = state.courses[cur.subject];
+    const progressRows = Object.entries(state.courses).map(([subject, course]) =>
+      `<button type="button" data-view-course="${esc(subject)}"${course.key && subject !== cur.subject ? '' : ' disabled'}>
+        <strong>${esc(SUBJECTS[subject] ?? subject)}</strong><span>${esc(course.label)}</span>
+      </button>`).join('');
 
     const mbtiInfo = getMbtiProfile(state.mbti);
     document.getElementById('live-student-card').innerHTML = `
-      <div class="stu-aside-eyebrow">${esc(state.gradeLabel)} · ${state.age} 岁 · ${esc(SUBJECTS[cur.subject] ?? cur.subject)}</div>
+      <div class="stu-aside-eyebrow">${esc(state.gradeLabel)} · ${state.age} 岁 · 档案预览 · ${esc(SUBJECTS[cur.subject] ?? cur.subject)}</div>
       <div class="stu-aside-name-row">
         <h1 class="stu-aside-name">${esc(state.stuName)}</h1>
         <select id="live-mbti-sel" class="stu-mbti-select${mbtiInfo ? '' : ' is-empty'}" aria-label="切换 MBTI 性格" title="${esc(mbtiInfo ? `${mbtiInfo.code} · ${mbtiInfo.title}：${mbtiInfo.cue}` : '可选：切换学生 MBTI 性格倾向（仅影响表达与思考方式）')}">${buildMbtiOptionsHtml(state.mbti, 'MBTI 未设定')}</select>
       </div>
       <a class="stu-aside-concept" href="./#/concept/${encodeURIComponent(cur.key)}" target="_blank"><i></i><span>${esc(cur.name)}</span><span aria-hidden="true">↗</span></a>
       <div class="stu-aside-path">${esc((cur.level_path ?? []).join(' › '))}</div>
-      ${pl ? `<div class="stu-aside-book">教材位置：<strong>${esc(pl.volumeLabel)}</strong> · ${esc(pl.chapterLabel)}（${esc(pl.publisher.replace('出版社', ''))}）</div>` : ''}
-      ${extraBookHtml}
+      <div class="stu-aside-book">${esc(activeCourse?.label ?? '')}</div>
+      <details class="stu-course-overview">
+        <summary>在修学科进度 · 已设 ${1 + Object.keys(state.subjectBookmarks).length} / ${state.enrollment.active.length} 科</summary>
+        <div>${progressRows}</div>
+      </details>
       <div class="node-counts">
         <span class="count-link"><strong>${anc.size}</strong><span>前置</span></span>
         <span class="count-link"><strong>${des.size}</strong><span>后继</span></span>
         <span class="count-link"><strong>${parallelPct}%</strong><span>平行分支</span></span>
       </div>
     `;
+    document.querySelectorAll('#live-student-card [data-view-course]').forEach(btn => btn.addEventListener('click', async () => {
+      const subject = btn.dataset.viewCourse;
+      const key = state.courses[subject]?.key;
+      if (!key) return;
+      state.profileSeq += 1;
+      state.reqSeq += 1;
+      Object.assign(state, curriculum.viewOf(state.courses, key));
+      state.graphMode = 'subject';
+      state.graphSubject = subject;
+      state.selectedGraphKey = null;
+      await renderStudentPanel();
+      renderSamples();
+    }));
     document.getElementById('live-mbti-sel')?.addEventListener('change', e => {
       state.mbti = normalizeMbti(e.target.value);
       const nextInfo = getMbtiProfile(state.mbti);
@@ -1233,16 +1280,12 @@ export async function mountStudentDemo() {
   function renderSamples() {
     const p = findProfile(state.presetId);
     const box = document.getElementById('live-samples');
-    const samples = p?.samples ?? buildAutoSamples(model, adj, state.curKey, state.subjectBookmarks);
+    const samples = (p?.subject === model.byKey.get(state.curKey)?.subject ? p.samples : null) ?? buildAutoSamples(model, adj, state.curKey, state.subjectBookmarks);
     if (!samples.length) { box.innerHTML = ''; return; }
     box.innerHTML = `<span class="stu-samples-lbl">试试这样问</span>` +
       samples.map((s, i) => `<button type="button" class="stu-sample-btn" data-si="${i}">${esc(s.label)}</button>`).join('');
     box.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
       const s = samples[Number(b.dataset.si)];
-      if (s.anySubj) {
-        state.restrictSubject = false;
-        document.getElementById('live-opt-subj').checked = false;
-      }
       document.getElementById('live-q-input').value = s.q;
       runQuery(s.q, { recordHistory: true, forceKey: s.forceKey ?? null, triggerLlm: true });
     }));
@@ -1293,6 +1336,11 @@ export async function mountStudentDemo() {
           });
       if (seq !== state.reqSeq) return;
 
+      const replyGate = data.usedFallback && !['out_of_scope', 'partial'].includes(payload.gate)
+        ? 'ambiguous' : payload.gate;
+      if (data.usedFallback) state.lastResult = null;
+      else if (state.lastResult) state.lastResult.answered = true;
+      const canGrade = !meta.courseOnly && !data.usedFallback && !['social', 'ambiguous'].includes(replyGate);
       const canReplaceLast = Boolean(meta.replaceLastAssistant)
         && state.chatTurns.length >= 2
         && state.chatTurns[state.chatTurns.length - 1].role === 'assistant'
@@ -1300,11 +1348,11 @@ export async function mountStudentDemo() {
         && state.chatTurns[state.chatTurns.length - 2].content === payload.question;
       if (canReplaceLast) {
         state.chatTurns[state.chatTurns.length - 1].content = data.reply;
-        state.chatTurns[state.chatTurns.length - 1].gate = payload.gate;
+        state.chatTurns[state.chatTurns.length - 1].gate = replyGate;
         renderChatLog();
       } else if (meta.recordChat) {
         state.chatTurns.push({ role: 'user', content: payload.question, gate: payload.gate });
-        state.chatTurns.push({ role: 'assistant', content: data.reply, gate: payload.gate });
+        state.chatTurns.push({ role: 'assistant', content: data.reply, gate: replyGate });
         if (state.chatTurns.length > 16) state.chatTurns = state.chatTurns.slice(-16);
         renderChatLog();
       }
@@ -1316,29 +1364,38 @@ export async function mountStudentDemo() {
             <div class="stu-card-title">
               <span>${esc(state.stuName)}</span>
               ${payload.student?.mbti ? `<span class="stu-mbti-pill">${esc(payload.student.mbti)}</span>` : ''}
-              <span class="stu-status-pill ${gm.cls}"><i></i>${esc(gm.label)}</span>
+              <span class="stu-status-pill ${GATE_META[replyGate].cls}"><i></i>${esc(GATE_META[replyGate].label)}</span>
               ${payload.activeBug ? '<span class="stu-status-pill is-oos"><i></i>带有常见误解</span>' : ''}
             </div>
             <span class="stu-card-meta">${esc(data.model)} · ${(data.latencyMs / 1000).toFixed(1)}s</span>
           </div>
           <div class="stu-reply-body">${renderRichText(data.reply)}</div>
           <div class="stu-actions">
-            <button type="button" class="stu-act-btn" id="fb-correct">答对了</button>
-            <button type="button" class="stu-act-btn" id="fb-wrong">指出错误</button>
+            ${canGrade ? `<button type="button" class="stu-act-btn" id="fb-correct">答对了</button>
+            <button type="button" class="stu-act-btn" id="fb-wrong">指出错误</button>` : ''}
             ${hasOosKeys ? '<button type="button" class="stu-act-btn is-primary" id="fb-teach-oos">教会超纲内容并重问</button>' : ''}
             ${payload.activeBug ? '<button type="button" class="stu-act-btn is-primary" id="fb-retire-bug">纠正误解并重问</button>' : ''}
-            <button type="button" class="stu-act-btn" id="fb-followup">追问思路</button>
+            ${canGrade ? '<button type="button" class="stu-act-btn" id="fb-followup">追问思路</button>' : ''}
             <button type="button" class="stu-act-btn" id="fb-regen">重新回答</button>
           </div>
           <details class="stu-disclosure" style="margin-top:12px">
             <summary>查看学生角色提示词</summary>
             <pre class="stu-prompt-pre">${esc(data.systemPrompt)}</pre>
           </details>
+          ${messageDetails('首次作答 · 完整消息（系统、历史与本轮问题）', data.messages)}
+          ${messageDetails('修正作答 · 完整消息（含原回答与修正要求）', data.rewriteMessages)}
+          ${data.usedFallback ? '<p class="stu-notice">修正未通过，已按学习范围使用预设回复。原因：' + esc(data.fallbackReason) + '</p>' : ''}
         </section>
       `;
 
-      document.getElementById('fb-correct')?.addEventListener('click', () => { updateEmotion('correct'); document.getElementById('fb-correct').textContent = '已鼓励'; });
-      document.getElementById('fb-wrong')?.addEventListener('click', () => { updateEmotion('wrong'); document.getElementById('fb-wrong').textContent = `已指出（连错 ${state.wrongStreak} 次）`; });
+      function gradeAnswer(outcome, button) {
+        updateEmotion(outcome);
+        button.textContent = outcome === 'correct' ? '已鼓励' : `已指出（连错 ${state.wrongStreak} 次）`;
+        // One turn corresponds to one change of the memory state.
+        box.querySelectorAll('#fb-correct, #fb-wrong').forEach(b => { b.disabled = true; });
+      }
+      document.getElementById('fb-correct')?.addEventListener('click', e => gradeAnswer('correct', e.currentTarget));
+      document.getElementById('fb-wrong')?.addEventListener('click', e => gradeAnswer('wrong', e.currentTarget));
       document.getElementById('fb-teach-oos')?.addEventListener('click', async () => {
         for (const k of meta.oosKeys) state.extraLearned.add(k);
         updateEmotion('teach');
@@ -1370,33 +1427,109 @@ export async function mountStudentDemo() {
     const q = String(rawQ ?? '').trim();
     if (!q) return;
     const qSeq = ++state.reqSeq;
+    if (!state.catalogs) {
+      await renderStudentPanel();
+      if (qSeq !== state.reqSeq) return;
+    }
     state.lastQuery = q;
     const { recordHistory = false, forceKey = null, triggerLlm = false } = opts ?? {};
     const cur = model.byKey.get(state.curKey);
-    const intentInfo = classifyIntent(q, Boolean(state.lastResult));
     const resEl = document.getElementById('live-result');
-
+    document.getElementById('live-llm-box').innerHTML = '';
+    state.lastLlmPayload = null;
+    if (!cur) {
+      resEl.innerHTML = '<div class="stu-notice">请先在档案中设置可用的学习进度。</div>';
+      return;
+    }
+    const history = state.chatTurns.slice(-6).map(({ role, content }) => ({ role, content }));
+    const connected = triggerLlm && state.llmEnabled && (hasServerProxy || state.byok.apiKey);
+    const analyze = async input => {
+      if (qSeq !== state.reqSeq) throw new Error('已切换问题');
+      if (!hasServerProxy) return postByok(state.byok, buildAnalysisMessages(input), 0, 480);
+      const response = await fetch('./api/student-analyze', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...input, model: state.selectedModel }), signal: AbortSignal.timeout(45000),
+      });
+      if (!response.ok) throw new Error('分析服务不可用');
+      const data = await response.json();
+      if (!data.ok) throw new Error('分析未完成');
+      return data.content;
+    };
+    if (connected && !forceKey) resEl.innerHTML = '<p class="stu-notice">正在识别对话意图，核对题目和图谱候选…</p>';
+    // A change in review interval should update the estimate for the same
+    // resolved task, without replacing model selections with a lexical guess.
+    const previous = state.lastTaskPlan;
+    const reuse = opts.recompute && previous?.question === q;
+    const intentInfo = reuse ? previous.plan : await planStudentTurn({
+      model, deps, question: q, history, hasPrevious: Boolean(state.lastResult?.answered),
+      enrollment: state.enrollment,
+      splitCompound: state.splitCompound, forceKey, analyze: connected ? analyze : null,
+    });
+    if (qSeq !== state.reqSeq) return;
+    state.lastTaskPlan = intentInfo.intent === 'task' ? { question: q, plan: intentInfo } : null;
+    const trace = intentInfo.analysis.map(({ phase, result }) =>
+      phase + ' · ' + JSON.stringify(result, null, 2)).join('\n\n');
+    const traceHtml = trace
+      ? `<details class="stu-disclosure"><summary>${esc(intentInfo.mode)} · 查看分析结果</summary><pre class="stu-prompt-pre">${esc(trace)}</pre></details>`
+      : `<span class="stu-card-meta">${esc(intentInfo.mode)}</span>`;
     if (intentInfo.intent === 'empty') {
       document.getElementById('live-llm-box').innerHTML = '';
       resEl.innerHTML = '<div class="stu-notice is-danger">已忽略无关的指令干扰，请输入具体学科问题。</div>';
       return;
     }
 
-    const crossDesc = Object.entries(state.subjectBookmarks).map(([sub, bk]) => {
-      const bn = model.byKey.get(bk);
-      return bn ? `${SUBJECTS[sub] ?? sub}学到${STAGES[bn.stage] ?? bn.stage}「${bn.name}」` : '';
-    }).filter(Boolean).join('；');
+    const courseSummary = Object.entries(state.courses)
+      .map(([sub, course]) => (SUBJECTS[sub] ?? sub) + '：' + (course.key ? course.label : '在修，具体进度待确认')).join('；');
+    const grade = GRADE_LABELS.indexOf(state.gradeLabel) + 1;
     const baseStudent = {
       name: state.stuName,
       age: state.age,
       gradeLabel: state.gradeLabel,
       mbti: state.mbti,
-      stageLabel: STAGES[cur.stage] ?? cur.stage,
-      subjectLabel: SUBJECTS[cur.subject] ?? cur.subject,
-      curName: cur.name,
-      crossBookmarkDesc: crossDesc,
+      stageLabel: STAGES[grade <= 6 ? 'primary' : grade <= 9 ? 'junior' : grade <= 12 ? 'senior' : 'university'],
+      courseSummary: courseSummary || '尚未确认各科学习进度',
       behaviorStyle: state.behaviorStyle,
     };
+
+    const { intent, subject, clarification } = intentInfo;
+    if (['chat', 'progress', 'profile', 'clarify', 'course'].includes(intent)) {
+      state.lastResult = null;
+      state.selectedGraphKey = null;
+      renderStudentGraph();
+      const gate = intent === 'course' ? 'out_of_scope' : intent === 'clarify' ? 'ambiguous' : 'social';
+      const status = courseState(state.enrollment, subject);
+      const progress = subject
+        ? (SUBJECTS[subject] || subject) + '：' + (status === 'not_studied' ? '尚未修读'
+          : status === 'prior' ? '往年可能学过，具体进度待确认'
+          : state.courses[subject]?.key ? state.courses[subject].label : '在修，具体进度待确认')
+        : '未指定学科，请先问老师指的是哪一科。';
+      const hints = {
+        course: intentInfo.reason + (intentInfo.outputConstraint ? '本轮使用中文，完成能力范围内的内容。' : ''),
+        profile: [state.stuName, state.gradeLabel, state.age + ' 岁'].join(' · '),
+        progress, chat: '日常交流，不涉及学科考查。', clarify: clarification,
+      };
+      const title = { course: '课程范围判定', profile: '学生信息', progress: '学习进度', chat: '日常交流', clarify: '需要确认' }[intent];
+      const alternatives = intentInfo.items.map(it =>
+        `<button type="button" class="stu-act-btn" data-confirm-key="${esc(it.key)}">${esc(SUBJECTS[it.node.subject])} · ${esc(STAGES[it.node.stage])} · ${esc(it.node.name)}</button>`).join('');
+      resEl.innerHTML = `<section class="stu-card">
+        <div class="stu-card-head"><span class="stu-card-title">${title}</span>
+        <span class="stu-card-meta">${intent === 'course' ? '未学 · ' + esc(SUBJECTS[subject]) : gate === 'social' ? '跳过考点检索' : '暂不判断是否学过'}</span></div>
+        <p class="stu-verdict-copy">${esc(hints[intent])}</p>
+        ${alternatives ? '<p>确认考点后重问</p><div class="stu-actions">' + alternatives + '</div>' : ''}
+        ${traceHtml}</section>`;
+      resEl.querySelectorAll('[data-confirm-key]').forEach(button => button.addEventListener('click', () =>
+        runQuery(q, { recordHistory: true, forceKey: button.dataset.confirmKey, triggerLlm: true })));
+      if (triggerLlm) {
+        requestRealStudentReply({
+          model: state.selectedModel, question: intentInfo.cleaned, gate,
+          dialogueIntent: intentInfo.dialogueIntent ?? intent, outputConstraint: intentInfo.outputConstraint,
+          stopBefore: intent === 'course' ? [SUBJECTS[subject]] : [],
+          dialogueHint: hints[intent], clarification,
+          student: baseStudent, history, emotionTags: emotionTagsOf(state.emo),
+        }, { recordChat: recordHistory, courseOnly: intent === 'course', oosKeys: [] }, qSeq);
+      }
+      return;
+    }
 
     if (intentInfo.intent === 'followup' && state.lastResult) {
       const gm = GATE_META.followup;
@@ -1410,6 +1543,7 @@ export async function mountStudentDemo() {
             </div>
           </div>
           <p class="stu-verdict-copy">沿用上一题「${esc(state.lastResult.title)}」的认知范围（${esc(prevLabel)}），直接围绕刚才的解题过程继续追问。</p>
+          ${traceHtml}
         </section>
       `;
       if (triggerLlm) {
@@ -1417,6 +1551,7 @@ export async function mountStudentDemo() {
           model: state.selectedModel,
           question: intentInfo.cleaned,
           gate: 'followup',
+          outputConstraint: intentInfo.outputConstraint,
           allow: state.lastResult.allow ?? [],
           stopBefore: state.lastResult.stopBefore ?? [],
           activeBug: state.bugEnabled && state.lastResult.gate === 'learned' ? state.bugText : '',
@@ -1428,50 +1563,24 @@ export async function mountStudentDemo() {
       return;
     }
 
-    const subjHint = state.restrictSubject ? cur.subject : '';
-    const mainRet = smartRetrieve(model, intentInfo.cleaned, deps, { subject: subjHint, limit: 8 });
-    const splitInfo = (!forceKey && state.splitCompound)
-      ? splitCompoundStepsDetailed(intentInfo.cleaned)
-      : { steps: [intentInfo.cleaned], totalRaw: 1, dropped: 0 };
-    const stepTexts = splitInfo.steps;
-    const pickedSteps = [];
-    const seenKeys = new Set();
-    let unmatchedClauses = splitInfo.dropped;
-    if (forceKey && model.byKey.has(forceKey)) {
-      pickedSteps.push({ clause: intentInfo.cleaned, key: forceKey, node: model.byKey.get(forceKey), score: 999 });
-      seenKeys.add(forceKey);
-    } else if (stepTexts.length > 1) {
-      for (const st of stepTexts) {
-        const top = smartRetrieve(model, st, deps, { subject: subjHint, limit: 3 }).items[0];
-        if (top && top.score >= 12) {
-          if (!seenKeys.has(top.key)) {
-            seenKeys.add(top.key);
-            pickedSteps.push({ clause: st, key: top.key, node: top.node, score: top.score });
-          }
-        } else {
-          unmatchedClauses += 1;
-        }
-      }
+    const pickedSteps = intentInfo.steps;
+    const mainRet = { items: intentInfo.items };
+    const toLoad = new Set();
+    for (const { node } of [...pickedSteps, ...mainRet.items]) {
+      toLoad.add(`${node.subject}/${node.stage}`);
+      const anchor = model.byKey.get(state.courses[node.subject]?.key);
+      if (anchor) toLoad.add(`${anchor.subject}/${anchor.stage}`);
     }
-    if (!pickedSteps.length && mainRet.items[0]) {
-      pickedSteps.push({ clause: intentInfo.cleaned, key: mainRet.items[0].key, node: mainRet.items[0].node, score: mainRet.items[0].score });
-    }
-
-    const toLoad = new Set([`${cur.subject}/${cur.stage}`]);
-    for (const ps of pickedSteps) toLoad.add(`${ps.node.subject}/${ps.node.stage}`);
-    for (const it of mainRet.items) toLoad.add(`${it.node.subject}/${it.node.stage}`);
     await Promise.all([...toLoad].map(pair => { const [s, st] = pair.split('/'); return ensureShard(s, st); }));
     if (qSeq !== state.reqSeq) return;
 
     const evaluated = pickedSteps.map(ps => {
-      const cmp = compareNodeToStudent({ model, adj, curKey: state.curKey, targetKey: ps.key, extraLearned: state.extraLearned, getPlacements: getPlacementsSync, subjectBookmarks: state.subjectBookmarks });
+      const cmp = checkCourseScope({ model, adj, state, targetKey: ps.key, getPlacements: getPlacementsSync });
       const mInfo = estimateMastery({ range: state.range, relation: cmp.relation, distance: cmp.distance ?? 1, dtDays: state.dtDays, stabilityDays: state.stability });
       return { ...ps, cmp, mInfo };
     });
 
-    const weakTop = !forceKey && (!evaluated.length || (evaluated.length === 1 && evaluated[0].score < 8));
-    let gate = weakTop ? 'ambiguous' : aggregateGate(evaluated.map(e => e.cmp));
-    if (!forceKey && unmatchedClauses > 0 && gate === 'learned') gate = 'ambiguous';
+    const gate = evaluated.some(e => e.cmp.status === 'ambiguous') ? 'ambiguous' : aggregateGate(evaluated.map(e => e.cmp));
     const gm = GATE_META[gate];
     if (gate === 'out_of_scope' && recordHistory) updateEmotion('oos');
 
@@ -1482,16 +1591,20 @@ export async function mountStudentDemo() {
     const avgEff = evaluated.length ? evaluated.reduce((s, e) => s + e.mInfo.effective, 0) / evaluated.length : 0.5;
     const masteryBand = avgEff < 0.45 ? 'low' : avgEff < 0.72 ? 'mid' : 'high';
 
-    state.lastResult = { gate, title: evaluated.map(e => e.node.name).join(' + ') || q.slice(0, 16), keys: evaluated.map(e => e.key), allow: allowNames, stopBefore: stopNames };
-    if (evaluated[0]?.node?.subject) state.graphSubject = evaluated[0].node.subject;
+    state.lastResult = gate === 'ambiguous' ? null : { gate, answered: reuse ? Boolean(state.lastResult?.answered) : triggerLlm && !connected, title: evaluated.map(e => e.node.name).join(' + ') || q.slice(0, 16), keys: evaluated.map(e => e.key), allow: allowNames, stopBefore: stopNames };
+    if (state.courses[evaluated[0]?.node?.subject]) state.graphSubject = evaluated[0].node.subject;
     state.selectedGraphKey = null;
     renderStudentGraph();
 
     const notices = [];
+    if (intentInfo.outputConstraint) {
+      notices.push(`<div class="stu-notice">作答方式 · 尚未修读${esc(intentInfo.outputConstraint.label)}，改用中文。以下单独判断学科内容。</div>`);
+    }
     if (state.autoJumpBugMode && recordHistory && evaluated[0] && evaluated[0].key !== state.curKey && evaluated[0].node.subject === cur.subject) {
       const oldName = cur.name;
-      state.curKey = evaluated[0].key;
+      setSessionProgress(evaluated[0].node);
       await renderStudentPanel();
+      if (qSeq !== state.reqSeq) return;
       notices.push(`<div class="stu-notice is-danger">对照模式已将当前进度从「${esc(oldName)}」迁移至「${esc(evaluated[0].node.name)}」。</div>`);
     }
     if (intentInfo.injectionStripped) {
@@ -1517,6 +1630,7 @@ export async function mountStudentDemo() {
             </div>
           </div>
           <p class="stu-step-reason">${esc(ev.cmp.reason)}</p>
+          ${ev.cmp.status === 'learned' ? `<p class="stu-card-meta">本轮估算 · 初始掌握度 ${Math.round(ev.mInfo.m0 * 100)}% · 记忆保持率 ${Math.round(ev.mInfo.retention * 100)}% · 当前掌握度 ${Math.round(ev.mInfo.effective * 100)}%</p>` : ''}
           ${ev.cmp.path && ev.cmp.path.length > 1 ? renderChainSvg(model, ev.cmp.path, anchorNode?.key, ev.key, ev.cmp.status) : ''}
           ${ev.cmp.bookCompare ? renderBookTimeline(ev.cmp.bookCompare, anchorNode?.name ?? '', ev.node.name) : ''}
           ${kpText ? `<details class="stu-disclosure" style="margin-top:10px"><summary>查看知识点讲解</summary><div class="stu-kp-excerpt">${renderRichText(kpText.slice(0, 260))}${kpText.length > 260 ? '…' : ''}</div></details>` : ''}
@@ -1525,7 +1639,7 @@ export async function mountStudentDemo() {
     }).join('') : '<p class="stu-verdict-copy">未检索到匹配的知识点，可换更明确的学科关键词重试。</p>';
 
     const candRows = mainRet.items.map(it => {
-      const c = compareNodeToStudent({ model, adj, curKey: state.curKey, targetKey: it.key, extraLearned: state.extraLearned, getPlacements: getPlacementsSync, subjectBookmarks: state.subjectBookmarks });
+      const c = checkCourseScope({ model, adj, state, targetKey: it.key, getPlacements: getPlacementsSync });
       const [bt, bc] = REL_BADGE[c.relation] ?? ['待确认', 'is-ambiguous'];
       const isPicked = evaluated.some(e => e.key === it.key);
       return `<tr class="${isPicked ? 'is-picked' : ''}">
@@ -1536,8 +1650,8 @@ export async function mountStudentDemo() {
       </tr>`;
     }).join('');
 
-    const anchorNames = [...new Set(evaluated.map(e => model.byKey.get(e.cmp.anchorKey ?? state.curKey)?.name).filter(Boolean))];
-    const basisLabel = anchorNames.length ? anchorNames.join(' / ') : cur.name;
+    const anchorNames = [...new Set(evaluated.map(e => state.courses[e.node.subject]?.label).filter(Boolean))];
+    const basisLabel = anchorNames.join(' / ') || '进度未确认';
 
     resEl.innerHTML = `
       ${notices.join('')}
@@ -1550,6 +1664,7 @@ export async function mountStudentDemo() {
           <span class="stu-card-meta">基于当前进度「${esc(basisLabel)}」</span>
         </div>
         <p class="stu-verdict-copy">${esc(gm.title)}</p>
+        ${traceHtml}
         ${stepsHtml}
         ${mainRet.items.length ? `
           <details class="stu-disclosure" style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line)">
@@ -1582,9 +1697,11 @@ export async function mountStudentDemo() {
         gate,
         allow: allowNames,
         stopBefore: stopNames,
+        outputConstraint: intentInfo.outputConstraint,
         masteryBand,
         activeBug: state.bugEnabled && gate === 'learned' ? state.bugText : '',
-        keypointHints: kpHints.slice(0, 2),
+        keypointHints: gate === 'ambiguous' ? [] : kpHints.slice(0, 2),
+        clarification: gate === 'ambiguous' ? '老师，这部分我们学到哪一节了，您能给我一点提示吗？' : '',
         emotionTags: emotionTagsOf(state.emo),
         student: baseStudent,
         history: state.chatTurns.slice(-6).map(t => ({ role: t.role, content: t.content })),
@@ -1620,6 +1737,7 @@ export async function mountStudentDemo() {
       state.chatTurns = [];
       state.lastLlmPayload = null;
       state.lastResult = null;
+      state.lastTaskPlan = null;
       const box = document.getElementById('live-llm-box');
       if (box) box.innerHTML = '';
       renderChatLog();
@@ -1643,15 +1761,22 @@ export async function mountStudentDemo() {
       if (state.graphMode === 'subject') renderStudentGraph();
     });
   });
+  function invalidateModelReply() {
+    state.reqSeq += 1;
+    state.lastLlmPayload = null;
+    const box = document.getElementById('live-llm-box');
+    if (box) box.innerHTML = state.llmEnabled
+      ? '<div class="stu-notice">模型设置已更新，请重新提问以分析问题并生成回答。</div>' : '';
+  }
   document.getElementById('live-llm-on')?.addEventListener('change', e => {
     state.llmEnabled = e.target.checked;
     syncApiChip();
-    if (state.llmEnabled && state.lastLlmPayload) requestRealStudentReply({ ...state.lastLlmPayload.payload, model: state.selectedModel }, { ...state.lastLlmPayload.meta, recordChat: false });
+    invalidateModelReply();
   });
   document.getElementById('live-model-sel')?.addEventListener('change', e => {
     state.selectedModel = e.target.value;
     syncApiChip();
-    if (state.llmEnabled && state.lastLlmPayload) requestRealStudentReply({ ...state.lastLlmPayload.payload, model: state.selectedModel }, { ...state.lastLlmPayload.meta, recordChat: false });
+    invalidateModelReply();
   });
   const byokKeysByEndpoint = new Map();
   const endpointKeyOf = rawUrl => {
@@ -1706,12 +1831,9 @@ export async function mountStudentDemo() {
     lastByokEndpoint = nextEndpoint;
     state.byok = { baseUrl: url, model: modelId, apiKey: key };
     state.llmEnabled = true;
+    invalidateModelReply();
     if (changedEndpoint) {
-      state.reqSeq += 1;
       state.chatTurns = [];
-      state.lastLlmPayload = null;
-      const llmBox = document.getElementById('live-llm-box');
-      if (llmBox) llmBox.innerHTML = '';
       renderChatLog();
     }
     syncApiChip();
@@ -1720,10 +1842,9 @@ export async function mountStudentDemo() {
   document.getElementById('live-bug-on').addEventListener('change', e => { state.bugEnabled = e.target.checked; renderEmoMini(); });
   document.getElementById('tab-nei-pre').addEventListener('click', () => { state.neighborTab = 'pre'; renderStudentPanel(); });
   document.getElementById('tab-nei-suc').addEventListener('click', () => { state.neighborTab = 'suc'; renderStudentPanel(); });
-  document.getElementById('live-opt-subj').addEventListener('change', e => { state.restrictSubject = e.target.checked; if (state.lastQuery) runQuery(state.lastQuery, { recordHistory: false, triggerLlm: false }); });
   document.getElementById('live-opt-split').addEventListener('change', e => { state.splitCompound = e.target.checked; if (state.lastQuery) runQuery(state.lastQuery, { recordHistory: false, triggerLlm: false }); });
   document.getElementById('live-bug-jump').addEventListener('change', e => { state.autoJumpBugMode = e.target.checked; });
-  document.getElementById('live-dt').addEventListener('input', e => { state.dtDays = Number(e.target.value); document.getElementById('live-dt-val').textContent = `${state.dtDays} 天`; if (state.lastQuery) runQuery(state.lastQuery, { recordHistory: false, triggerLlm: false }); });
+  document.getElementById('live-dt').addEventListener('input', e => { state.dtDays = Number(e.target.value); document.getElementById('live-dt-val').textContent = `${state.dtDays} 天`; if (state.lastQuery) runQuery(state.lastQuery, { recordHistory: false, triggerLlm: false, recompute: true }); });
   document.getElementById('live-reset-student').addEventListener('click', async () => {
     const p = findProfile(state.presetId) ?? PRESETS[0];
     applyPreset(p);
@@ -1742,14 +1863,10 @@ export async function mountStudentDemo() {
   const dlgName = document.getElementById('dlg-name');
   const dlgAge = document.getElementById('dlg-age');
   const dlgGrade = document.getElementById('dlg-grade');
-  const dlgSubj = document.getElementById('dlg-subj');
-  const dlgNodeSearch = document.getElementById('dlg-node-search');
-  const dlgNodeDd = document.getElementById('dlg-node-dd');
-  const dlgPickedNode = document.getElementById('dlg-picked-node');
-  const dlgBmSubj = document.getElementById('dlg-bm-subj');
-  const dlgBmSearch = document.getElementById('dlg-bm-search');
-  const dlgBmDd = document.getElementById('dlg-bm-dd');
-  const dlgBmList = document.getElementById('dlg-bm-list');
+  const dlgCourses = document.getElementById('dlg-courses');
+  const dlgCourseCount = document.getElementById('dlg-course-count');
+  const dlgSubjects = document.getElementById('dlg-subjects');
+  const dlgChoice = document.getElementById('dlg-choice');
   const dlgMin = document.getElementById('dlg-min');
   const dlgMax = document.getElementById('dlg-max');
   const dlgMbti = document.getElementById('dlg-mbti');
@@ -1763,17 +1880,15 @@ export async function mountStudentDemo() {
   const dlgMoodRow = document.getElementById('dlg-mood-row');
   const dlgTplBox = document.getElementById('dlg-templates');
 
-  const subjOptsHtml = SUBJECT_ORDER.filter(s => presentSubjs.has(s))
-    .map(s => `<option value="${s}">${SUBJECTS[s] ?? s}</option>`).join('');
-  dlgSubj.innerHTML = subjOptsHtml;
-  dlgBmSubj.innerHTML = subjOptsHtml;
-  dlgBmSubj.value = presentSubjs.has('english') ? 'english' : SUBJECT_ORDER[0];
   dlgGrade.innerHTML = GRADE_GROUPS.map(g =>
     `<optgroup label="${g.stage}">${g.items.map(([label]) => `<option value="${label}">${label}</option>`).join('')}</optgroup>`
   ).join('');
   dlgGrade.addEventListener('change', () => {
     const suggested = GRADE_DEFAULT_AGE[dlgGrade.value];
     if (suggested) dlgAge.value = String(suggested);
+    // Changing grades applies the new timetable. Keep deliberate choices for
+    // courses common to both grades, but do not carry the old roster across.
+    prepareCourses({ courses: { ...dlgDraft.stash, ...dlgDraft.courses }, selection: {} });
   });
 
   dlgMbti.innerHTML = buildMbtiOptionsHtml('', '不指定 MBTI');
@@ -1793,27 +1908,135 @@ export async function mountStudentDemo() {
   }
   dlgMbti.addEventListener('change', () => syncDlgMbtiCue(true));
 
-  const dlgDraft = { editKey: null, curKey: null, bookmarks: {}, mood: 'steady' };
-
-  function renderDlgPicked() {
-    const n = dlgDraft.curKey ? model.byKey.get(dlgDraft.curKey) : null;
-    dlgPickedNode.innerHTML = n
-      ? `<span class="stu-picked-pill"><i></i><span>${esc(n.name)}</span><small>${esc(SUBJECTS[n.subject] ?? n.subject)} · ${esc(STAGES[n.stage] ?? n.stage)}</small></span>`
-      : '<p class="stu-field-hint">尚未选择进度节点，请在上方搜索并点选一个真实知识点。</p>';
+  const dlgDraft = { editKey: null, viewKey: null, courses: {}, stash: {}, mood: 'steady', version: 0 };
+  function refreshCourseCount() {
+    const ready = Object.values(dlgDraft.courses).filter(c => c.key).length;
+    dlgCourseCount.textContent = `在修 ${dlgDraft.enrollment.active.length} 科 · 已定位 ${ready} 科`;
   }
 
-  function renderDlgBookmarks() {
-    const entries = Object.entries(dlgDraft.bookmarks);
-    dlgBmList.innerHTML = entries.length
-      ? entries.map(([sub, bk]) => {
-          const bn = model.byKey.get(bk);
-          return bn ? `<span class="stu-bm-chip"><span>${esc(SUBJECTS[sub] ?? sub)} · ${esc(bn.name)}</span><button type="button" data-rm-bm="${esc(sub)}" aria-label="移除">×</button></span>` : '';
-        }).join('')
-      : '';
-    dlgBmList.querySelectorAll('[data-rm-bm]').forEach(btn => btn.addEventListener('click', () => {
-      delete dlgDraft.bookmarks[btn.dataset.rmBm];
-      renderDlgBookmarks();
-    }));
+  function renderCourseSummary(row) {
+    const sub = row.dataset.subject;
+    const c = dlgDraft.courses[sub];
+    const status = !c.key ? '待确认' : c.mode === 'auto' ? '默认' : '已调整';
+    row.querySelector('summary').innerHTML = `<strong>${esc(SUBJECTS[sub] ?? sub)}</strong>
+      <span>${esc(c.label)}</span><small class="${!c.key ? 'is-missing' : ''}">${status}</small>`;
+  }
+
+  function renderCourseControls(row) {
+    const sub = row.dataset.subject;
+    const name = esc(SUBJECTS[sub] ?? sub);
+    const grade = gradeCode(dlgGrade.value);
+    const books = dlgDraft.catalogs[sub] ?? [];
+    const course = dlgDraft.courses[sub];
+    const book = books.find(b => b.textbook_id === course.textbookId);
+    const body = row.querySelector('.stu-course-controls');
+    const options = (title, list) => !list.length ? '' :
+      `<optgroup label="${title}">${list.map(b =>
+        `<option value="${esc(b.textbook_id)}"${b === book ? ' selected' : ''}>${esc(b.title)}</option>`).join('')}</optgroup>`;
+    body.innerHTML = `
+      <select aria-label="${name}教材版本与册次" class="stu-course-book">
+        <option value=""${book ? '' : ' selected'} disabled>${books.length ? '选择教材版本与册次' : '本学段暂无可选卷册'}</option>
+        ${options('本年级', books.filter(b => curriculum.supportsGrade(b, grade)))}
+        ${options('同学段其他册次', books.filter(b => !curriculum.supportsGrade(b, grade)))}
+      </select>
+      <button type="button" class="stu-reset-btn">恢复默认</button>
+      <select class="stu-course-point" aria-label="${name}教材知识点"${book?.points.length ? '' : ' disabled'}>
+        <option value="" disabled${!course.chapterId ? ' selected' : ''}>${book?.points.length ? '选择本册知识点' : '暂无映射，可直接搜索图谱'}</option>
+        ${(book?.points ?? []).map((p, i) =>
+          `<option value="${i}"${course.key === p.node.key && course.chapterId === p.chapterId ? ' selected' : ''}>${esc(p.chapterLabel)} · ${esc(p.node.name)}${p.primary ? '' : '（提及或复习）'}</option>`).join('')}
+      </select>
+      <input type="search" aria-label="搜索${name}知识点" placeholder="搜索${name}各学段知识点，未关联章节时不推断教材顺序">
+      <div class="stu-course-results"></div>`;
+    const update = (next, focus) => {
+      dlgDraft.courses[sub] = next;
+      dlgErr.textContent = '';
+      renderCourseSummary(row);
+      renderCourseControls(row);
+      refreshCourseCount();
+      body.querySelector(focus)?.focus({ preventScroll: true });
+    };
+    body.querySelector('.stu-course-book').addEventListener('change', e => {
+      const selected = books.find(b => b.textbook_id === e.target.value);
+      if (selected) update(curriculum.bookCourse(selected), '.stu-course-book');
+    });
+    body.querySelector('.stu-course-point').addEventListener('change', e => {
+      const point = book?.points[e.target.value];
+      if (point) update(curriculum.bookCourse(book, point), '.stu-course-point');
+    });
+    body.querySelector('.stu-reset-btn').addEventListener('click', () =>
+      update(curriculum.defaultCourse(books, grade), '.stu-reset-btn'));
+    const results = body.querySelector('.stu-course-results');
+    body.querySelector('input').addEventListener('input', e => {
+      const q = e.target.value.trim().toLowerCase();
+      if (!q) { results.replaceChildren(); return; }
+      const matches = model.nodes.filter(n => n.node_kind === 'knowledge_point' && n.subject === sub &&
+        [n.name, ...(n.aliases ?? [])].some(s => s.toLowerCase().includes(q)))
+        .sort((a, b) => Number(b.name === q) - Number(a.name === q) || a.name.length - b.name.length)
+        .slice(0, 12);
+      const choices = matches.map(n => curriculum.nodeCourse(n, books, book?.textbook_id, grade));
+      results.innerHTML = choices.map((c, i) =>
+        `<button type="button" data-choice="${i}">${esc(c.label)}</button>`).join('') || '<small>未找到匹配知识点</small>';
+      results.querySelectorAll('button').forEach(b => b.addEventListener('click', () =>
+        update(choices[Number(b.dataset.choice)], 'input')));
+    });
+  }
+
+  function showSubjectChoices() {
+    const { defaults, active } = dlgDraft.enrollment;
+    const group = (name, keys) => `<strong>${name}</strong><div class="stu-choice-rows">${keys.map(sub =>
+      `<label><input type="checkbox" value="${sub}" ${active.includes(sub) ? 'checked' : ''}>${esc(SUBJECTS[sub])}</label>`
+    ).join('')}</div>`;
+    dlgSubjects.innerHTML = group('年级默认', defaults) + group('其他学科', subjects.filter(s => !defaults.includes(s)));
+  }
+
+  dlgSubjects.addEventListener('change', event => {
+    const selected = [...dlgSubjects.querySelectorAll('input:checked')].map(e => e.value);
+    if (!selected.length) {
+      event.target.checked = true;
+      dlgErr.textContent = '请至少保留一门在修学科。';
+      return;
+    }
+    const selection = selectionOf(gradeCode(dlgGrade.value), selected);
+    updateEnrollment({ selection, courses: { ...dlgDraft.stash, ...dlgDraft.courses } });
+  });
+  document.getElementById('dlg-grade-reset').addEventListener('click', () =>
+    updateEnrollment({ selection: {}, courses: { ...dlgDraft.stash, ...dlgDraft.courses } }));
+
+  async function prepareCourses(data) {
+    const version = ++dlgDraft.version;
+    const gradeLabel = dlgGrade.value;
+    dlgCourseCount.textContent = '正在匹配教材…';
+    dlgCourses.replaceChildren();
+    dlgChoice.open = false;
+    dlgChoice.hidden = true;
+    dlgSave.disabled = true;
+    const catalogs = await loadCatalogs(gradeLabel);
+    if (version !== dlgDraft.version) return;
+    dlgDraft.catalogs = catalogs;
+    dlgChoice.hidden = false;
+    updateEnrollment(data);
+  }
+
+  function updateEnrollment(data) {
+    const grade = gradeCode(dlgGrade.value);
+    dlgErr.textContent = '';
+    dlgDraft.stash = { ...data.courses };
+    dlgDraft.enrollment = enrollmentFor(grade, data, model, subjects);
+    dlgDraft.courses = curriculum.restoreCourses(dlgDraft.enrollment.active, dlgDraft.catalogs, grade, data, model);
+    showSubjectChoices();
+    dlgCourses.innerHTML = dlgDraft.enrollment.active.map(s =>
+      `<details data-subject="${esc(s)}" name="stu-course-edit"><summary></summary><div class="stu-course-controls"></div></details>`).join('');
+    dlgCourses.querySelectorAll('details').forEach(row => {
+      renderCourseSummary(row);
+      row.addEventListener('toggle', () => {
+        if (!row.open) return;
+        renderCourseControls(row);
+        dlgCourses.scrollTop = row.offsetTop;
+      });
+    });
+    dlgCourses.scrollTop = 0;
+    refreshCourseCount();
+    dlgSave.disabled = false;
   }
 
   function renderDlgTiers() {
@@ -1847,11 +2070,10 @@ export async function mountStudentDemo() {
       : (STAGE_DEFAULT_GRADE[node?.stage] ?? '八年级');
     dlgGrade.value = pickedGrade;
     dlgAge.value = String(data.age != null ? data.age : (GRADE_DEFAULT_AGE[pickedGrade] ?? 14));
-    dlgDraft.curKey = node?.key ?? null;
-    if (node) dlgSubj.value = node.subject;
-    dlgNodeSearch.value = '';
-    dlgBmSearch.value = '';
-    dlgDraft.bookmarks = { ...(data.bookmarks ?? {}) };
+    dlgDraft.viewKey = node?.key ?? null;
+    dlgDraft.courses = {};
+    dlgDraft.stash = {};
+    prepareCourses(data);
     const lo = Math.round((data.range?.[0] ?? 0.6) * 100);
     const hi = Math.round((data.range?.[1] ?? 0.78) * 100);
     dlgMin.value = String(lo);
@@ -1863,8 +2085,6 @@ export async function mountStudentDemo() {
     dlgStyle.value = data.behaviorStyle ?? '';
     dlgBug.value = data.defaultBug ?? '';
     dlgErr.textContent = '';
-    renderDlgPicked();
-    renderDlgBookmarks();
     renderDlgTiers();
     renderDlgMoods();
   }
@@ -1875,52 +2095,6 @@ export async function mountStudentDemo() {
   dlgTplBox.querySelectorAll('[data-tpl]').forEach(b => b.addEventListener('click', () => {
     populateDialogFrom(PROFILE_TEMPLATES[Number(b.dataset.tpl)]);
   }));
-
-  function bindDialogPicker(subjEl, inputEl, ddEl, onPick) {
-    const show = () => {
-      const sub = subjEl.value;
-      const t = inputEl.value.trim();
-      const list = t
-        ? search(model.index, t, { limit: 24 }).items.map(it => model.byKey.get(it.key)).filter(n => n && n.node_kind === 'knowledge_point' && (!sub || n.subject === sub)).slice(0, 12)
-        : model.nodes.filter(n => n.node_kind === 'knowledge_point' && n.subject === sub).sort((a, b) => ((adj.pre.get(b.key)?.length ?? 0) + (adj.suc.get(b.key)?.length ?? 0)) - ((adj.pre.get(a.key)?.length ?? 0) + (adj.suc.get(a.key)?.length ?? 0))).slice(0, 12);
-      ddEl.innerHTML = list.length
-        ? list.map(n => `<div class="stu-picker-row" data-pick-node="${esc(n.key)}"><span><strong>${esc(n.name)}</strong> <small>${esc(STAGES[n.stage] ?? n.stage)}</small></span><small>${adj.pre.get(n.key)?.length ?? 0}前 / ${adj.suc.get(n.key)?.length ?? 0}后</small></div>`).join('')
-        : '<div class="stu-picker-row"><small>未找到匹配知识点</small></div>';
-      ddEl.querySelectorAll('[data-pick-node]').forEach(row => row.addEventListener('mousedown', e => {
-        e.preventDefault();
-        onPick(row.dataset.pickNode);
-        inputEl.value = '';
-        ddEl.style.display = 'none';
-      }));
-      ddEl.style.display = 'block';
-    };
-    inputEl.addEventListener('focus', show);
-    inputEl.addEventListener('input', show);
-    inputEl.addEventListener('blur', () => setTimeout(() => { ddEl.style.display = 'none'; }, 160));
-    subjEl.addEventListener('change', () => { inputEl.focus(); show(); });
-  }
-
-  bindDialogPicker(dlgSubj, dlgNodeSearch, dlgNodeDd, key => {
-    dlgDraft.curKey = key;
-    const node = model.byKey.get(key);
-    if (node) delete dlgDraft.bookmarks[node.subject];
-    renderDlgPicked();
-    renderDlgBookmarks();
-    dlgErr.textContent = '';
-  });
-
-  bindDialogPicker(dlgBmSubj, dlgBmSearch, dlgBmDd, key => {
-    const node = model.byKey.get(key);
-    const mainNode = dlgDraft.curKey ? model.byKey.get(dlgDraft.curKey) : null;
-    if (!node) return;
-    if (mainNode && node.subject === mainNode.subject) {
-      dlgErr.textContent = '跨学科进度请选择与主学科不同的学科。';
-      return;
-    }
-    dlgErr.textContent = '';
-    dlgDraft.bookmarks[node.subject] = node.key;
-    renderDlgBookmarks();
-  });
 
   dlgMin.addEventListener('input', renderDlgTiers);
   dlgMax.addEventListener('input', renderDlgTiers);
@@ -1933,7 +2107,7 @@ export async function mountStudentDemo() {
     if (existingProfile) {
       populateDialogFrom(existingProfile);
     } else {
-      populateDialogFrom({ stuName: '', age: 14, gradeLabel: '八年级', mbti: '', curKey: null, bookmarks: {}, range: [0.60, 0.78], mood: 'steady', behaviorStyle: '', defaultBug: '' });
+      populateDialogFrom({ stuName: '', age: 14, gradeLabel: '八年级', mbti: '', range: [0.60, 0.78], mood: 'steady', behaviorStyle: '', defaultBug: '' });
     }
     dlg.showModal();
   }
@@ -1941,7 +2115,7 @@ export async function mountStudentDemo() {
   document.getElementById('stu-new-btn').addEventListener('click', () => openProfileDialog(null));
   editStuBtn?.addEventListener('click', () => {
     const existing = customProfiles.find(p => p.profileKey === state.presetId);
-    if (existing) openProfileDialog({ ...existing, mbti: state.mbti });
+    if (existing) openProfileDialog({ ...existing, mbti: state.mbti, curKey: state.curKey, courses: state.catalogs ? state.courses : existing.courses });
   });
   document.getElementById('dlg-close').addEventListener('click', () => dlg.close());
   document.getElementById('dlg-cancel').addEventListener('click', () => dlg.close());
@@ -1981,17 +2155,19 @@ export async function mountStudentDemo() {
   dlgSave.addEventListener('click', async () => {
     const name = dlgName.value.trim();
     if (!name) { dlgErr.textContent = '请填写学生姓名（或点击上方参考示例快速填入）。'; dlgName.focus(); return; }
-    if (!dlgDraft.curKey || !model.byKey.has(dlgDraft.curKey)) { dlgErr.textContent = '请在「当前学习进度」中搜索并选择一个真实知识点。'; dlgNodeSearch.focus(); return; }
-    const node = model.byKey.get(dlgDraft.curKey);
+    const view = curriculum.viewOf(dlgDraft.courses, dlgDraft.viewKey);
+    const node = model.byKey.get(view.curKey);
+    if (!node) {
+      dlgErr.textContent = '当前年级暂无可用的默认进度。请展开任一学科，搜索并选择一个知识点。';
+      dlgErr.scrollIntoView({ block: 'nearest' });
+      return;
+    }
     const age = Math.max(5, Math.min(25, Math.round(Number(dlgAge.value) || 13)));
     const gradeLabel = dlgGrade.value.trim() || (STAGES[node.stage] ?? '学生');
     const rawMin = Math.max(10, Math.min(95, Math.round(Number(dlgMin.value) || 60)));
     const rawMax = Math.max(rawMin, Math.min(99, Math.round(Number(dlgMax.value) || 78)));
     const moodKey = Object.hasOwn(MOOD_PRESETS, dlgDraft.mood) ? dlgDraft.mood : 'steady';
-    const cleanBookmarks = {};
-    for (const [sub, bk] of Object.entries(dlgDraft.bookmarks)) {
-      if (sub !== node.subject && model.byKey.has(bk)) cleanBookmarks[sub] = bk;
-    }
+    const cleanBookmarks = view.subjectBookmarks;
     const profileKey = dlgDraft.editKey ?? `custom-${Date.now().toString(36)}`;
     const profile = {
       profileKey,
@@ -2004,8 +2180,10 @@ export async function mountStudentDemo() {
       subject: node.subject,
       stage: node.stage,
       name: node.name,
-      label: `${name.slice(0, 12)} · ${SUBJECTS[node.subject] ?? node.subject}`,
-      tag: node.name,
+      label: name.slice(0, 12),
+      tag: gradeLabel,
+      courses: curriculum.serializeCourses(dlgDraft.courses),
+      selection: selectionOf(gradeCode(gradeLabel), dlgDraft.enrollment.active),
       bookmarks: cleanBookmarks,
       range: [rawMin / 100, rawMax / 100],
       mood: moodKey,
@@ -2065,13 +2243,12 @@ export async function mountStudentDemo() {
       e.preventDefault();
       state.profileSeq += 1;
       state.reqSeq += 1;
-      state.curKey = row.dataset.setCur;
-      state.presetId = null;
-      state.isCustom = false;
-      state.graphSubject = model.byKey.get(state.curKey)?.subject ?? state.graphSubject;
+      setSessionProgress(model.byKey.get(row.dataset.setCur));
       state.selectedGraphKey = null;
+      state.lastResult = null;
+      state.lastLlmPayload = null;
+      document.getElementById('live-llm-box').innerHTML = '';
       state.chatTurns = [];
-      if (editStuBtn) editStuBtn.hidden = true;
       curInput.value = '';
       curDd.style.display = 'none';
       renderPresets();

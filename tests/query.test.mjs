@@ -170,7 +170,7 @@ test('Zero-dependency CLI, Node example, Python stdlib recipe, and CITATION.cff 
   assert.ok(exOut.learning_path_steps.length >= 1);
   assert.ok(exOut.counts.standards >= 1);
 
-  const pyOut = JSON.parse(execFileSync('python3', [path.join(root, 'examples/query.py'), path.join(root, `data/edugraph-v${release.version}.tar.gz`)], { cwd: root, encoding: 'utf8' }));
+  const pyOut = JSON.parse(execFileSync(process.env.PYTHON || 'python3', [path.join(root, 'examples/query.py'), path.join(root, `data/edugraph-v${release.version}.tar.gz`)], { cwd: root, encoding: 'utf8' }));
   assert.equal(pyOut.version, release.version);
   assert.equal(pyOut.archive_sha256, pinnedSha);
   assert.ok(pyOut.standards.length >= 1);

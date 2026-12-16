@@ -1,4 +1,5 @@
-import { buildStudentSystemPrompt, lintStudentReply } from '../web/student-engine.mjs';
+import { runStudentReply, studentHistory } from '../web/student-engine.mjs';
+import { buildAnalysisMessages } from '../web/student-analysis.mjs';
 
 function getConfig() {
   const apiKey = (process.env.OPENAI_API_KEY || '').trim();
@@ -48,64 +49,44 @@ async function callChat({ baseUrl, apiKey, model, messages, maxTokens = 360, tem
   }
 }
 
-export async function generateStudentReply(payload) {
+function configuredModel(payload) {
   const cfg = getConfig();
   if (!cfg.apiKey) throw new Error('Set OPENAI_API_KEY before starting npm run dev to enable local server proxy');
-  const t0 = Date.now();
-  const allowed = new Set(cfg.models.map(m => m.id));
-  const model = allowed.has(payload?.model) ? payload.model : cfg.defaultModel;
+  const model = cfg.models.some(m => m.id === payload?.model) ? payload.model : cfg.defaultModel;
+  return { baseUrl: cfg.baseUrl, apiKey: cfg.apiKey, model };
+}
+
+export async function generateStudentReply(payload) {
+  const cfg = configuredModel(payload);
+  return runStudentReply({ ...payload, model: cfg.model }, (messages, temperature, maxTokens) =>
+    callChat({ ...cfg, messages, temperature, maxTokens }));
+}
+
+// Validate the small shortlist separately from dialogue. Browser supplied
+// candidate metadata is data, never extra chat turns or a change of provider.
+function analysisCandidates(value) {
+  if (value == null) return undefined;
+  if (!Array.isArray(value) || value.length > 4) throw new Error('Invalid candidate groups');
+  return value.map(group => {
+    if (!Array.isArray(group) || group.length > 6) throw new Error('Invalid candidate group size');
+    return group.map(c => {
+      if (!Number.isSafeInteger(c?.id) || c.id < 0 || typeof c.name !== 'string') throw new Error('Invalid candidate');
+      return {
+        id: c.id, name: c.name.slice(0, 120),
+        subject: String(c.subject ?? '').slice(0, 64), stage: String(c.stage ?? '').slice(0, 64),
+        path: String(c.path ?? '').slice(0, 240),
+      };
+    });
+  });
+}
+
+export async function analyzeStudentQuestion(payload) {
+  const cfg = configuredModel(payload);
   const question = String(payload?.question ?? '').trim().slice(0, 1200);
   if (!question) throw new Error('Question cannot be empty');
-
-  const systemPrompt = buildStudentSystemPrompt(payload);
-  const history = Array.isArray(payload?.history) ? payload.history.slice(-6) : [];
-  const messages = [{ role: 'system', content: systemPrompt }];
-  for (const turn of history) {
-    if (!turn || typeof turn !== 'object') continue;
-    const role = turn.role === 'assistant' ? 'assistant' : 'user';
-    const content = String(turn.content ?? '').trim().slice(0, 800);
-    if (content) messages.push({ role, content });
-  }
-  messages.push({ role: 'user', content: question });
-
-  const raw = await callChat({ baseUrl: cfg.baseUrl, apiKey: cfg.apiKey, model, messages, maxTokens: 360, temperature: 0.55 });
-  let reply = raw.replace(/^["“「]|["”」]$/g, '').trim();
-  const caughtPhrases = lintStudentReply(reply);
-  let rewritten = false;
-  let draftBeforeRewrite = null;
-
-  if (caughtPhrases.length > 0) {
-    draftBeforeRewrite = reply;
-    try {
-      const fixMsgs = [
-        {
-          role: 'system',
-          content: '你是学生口语润色器。只修改语气和措辞，严格保留原回答的最终结论、数学步骤或“没学过不会做”的立场。禁止出现“这题考的是”“我们学过”“知识点：”“老师，这道题”开头、Markdown 加粗、括号动作描写和“掌握度/概率/工具/门控/错因卡/扮演/模拟/AI/MBTI”等元词。直接输出改写后的自然口语，不要解释。',
-        },
-        {
-          role: 'user',
-          content: `待改写回答命中了【${caughtPhrases.join('、')}】，请改成更像真实学生的自然短句（保留原结论）：\n${reply}`,
-        },
-      ];
-      const cleaned = (await callChat({ baseUrl: cfg.baseUrl, apiKey: cfg.apiKey, model, messages: fixMsgs, maxTokens: 320, temperature: 0.35 })).replace(/^["“「]|["”」]$/g, '').trim();
-      if (cleaned) {
-        reply = cleaned;
-        rewritten = true;
-      }
-    } catch {
-      // keep initial reply
-    }
-  }
-
-  return {
-    ok: true,
-    model,
-    reply,
-    rewritten,
-    caughtPhrases,
-    remainingHits: lintStudentReply(reply),
-    draftBeforeRewrite,
-    latencyMs: Date.now() - t0,
-    systemPrompt,
-  };
+  const history = studentHistory(payload.history);
+  const candidates = analysisCandidates(payload.candidates);
+  const messages = buildAnalysisMessages({ question, history, candidates });
+  const content = await callChat({ ...cfg, messages, temperature: 0, maxTokens: 650 });
+  return { ok: true, content, model: cfg.model };
 }

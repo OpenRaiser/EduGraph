@@ -2,7 +2,7 @@ import http from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { getApiStatus, generateStudentReply } from './student-llm.mjs';
+import { getApiStatus, generateStudentReply, analyzeStudentQuestion } from './student-llm.mjs';
 
 const repoRoot = path.resolve(fileURLToPath(new URL('../', import.meta.url)));
 const root = path.join(repoRoot, 'dist');
@@ -64,12 +64,14 @@ http.createServer(async (req, res) => {
       if (req.method === 'HEAD') { res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' }); return res.end(); }
       return sendJson(res, 200, info);
     }
-    if (pathname === '/api/student-reply' && req.method === 'POST') {
+    if ((pathname === '/api/student-reply' || pathname === '/api/student-analyze') && req.method === 'POST') {
       try {
-        const body = await readJsonBody(req);
-        return sendJson(res, 200, await generateStudentReply(body));
+        const analyze = pathname === '/api/student-analyze';
+        const body = await readJsonBody(req, analyze ? 65536 : 32768);
+        const result = analyze ? await analyzeStudentQuestion(body) : await generateStudentReply(body);
+        return sendJson(res, 200, result);
       } catch (err) {
-        return sendJson(res, 400, { ok: false, error: err?.message ?? 'Failed to generate reply' });
+        return sendJson(res, 400, { ok: false, error: err?.message ?? 'Student request failed' });
       }
     }
 
