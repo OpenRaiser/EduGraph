@@ -8,6 +8,13 @@ import {
   MBTI_META,
   WORLDS,
 } from './student-world-engine.mjs';
+import { worldTask, readWorldPractice } from './student-world-notebook.mjs';
+import { matchNotebook, retestCards, normalizeNotebook, CARD_STATUS, CUSTOM_STORAGE_KEY } from './student-notebook.mjs';
+import { createModel } from './model.mjs';
+import { buildAdjacency } from './student-engine.mjs';
+import { checkCourseScope } from './student-analysis.mjs';
+import { enrollmentFor } from './student-enrollment.mjs';
+import { catalog, profileCourses, filterPlacements } from './student-curriculum.mjs';
 
 const WORLD_IDS = ['lecture', 'adaptive', 'accelerated'];
 const ACTION_LABEL = {
@@ -647,6 +654,139 @@ function renderIndustrialRawTrace(stu, bundle, rawMode) {
   `;
 }
 
+// Custom practice never joins the historical cohort. Resolve the real math
+// cursor with the same enrollment, catalog and graph checks as the simulator.
+export function previewWorldTask({ model, adj, profile, grade, materials, task }) {
+  const enrollment = enrollmentFor(grade, profile, model);
+  const year = Number(grade.replace('grade', ''));
+  const stage = year <= 6 ? 'primary' : year <= 9 ? 'junior' : year <= 12 ? 'senior' : 'university';
+  const courses = profileCourses(enrollment.active.filter(s => s === 'mathematics'),
+    { mathematics: materials.get(stage)?.books ?? [] }, grade, profile, model);
+  const scope = checkCourseScope({
+    model, adj, targetKey: task.key,
+    state: { enrollment, courses, extraLearned: new Set() },
+    getPlacements: node => filterPlacements(materials.get(node.stage)?.placements.get(node.id), courses.mathematics, node),
+  });
+  const cards = normalizeNotebook(profile, model);
+  const active = matchNotebook(cards, [task], scope.status);
+  const retest = retestCards(cards, [task], scope.status, task.question);
+  return { progress:model.byKey.get(courses.mathematics?.key)?.name, scope, cards, active, retest };
+}
+
+// Keep the practice panel mounted independently of the replay controls. Load
+// only the graph and math volumes when the user chooses to open it.
+function createPracticePanel(onOpen) {
+  const panel = document.createElement('details');
+  panel.className = 'sw-card';
+  panel.dataset.worldPractice = '';
+  panel.innerHTML = `
+    <summary class="sw-card-head" style="cursor:pointer">
+      <h2>我的学生 · 关卡练习</h2>
+      <span class="sw-insp-voice">使用学生模拟中保存的档案和知识卡片　<span data-disclosure>展开 ▾</span></span>
+    </summary>
+    <div data-fields style="display:grid;gap:10px;margin-top:12px"></div>`;
+  const fields = panel.querySelector('[data-fields]');
+  const materials = new Map();
+  let app, graph, adj, selection = '', course = 'lecture-2', round = 'primary', revision = 0;
+  const getData = async path => {
+    const res = await fetch(`./data/${path}.json`);
+    if (!res.ok) throw new Error('教学资料加载失败');
+    return res.json();
+  };
+  async function loadMaterials(stage) {
+    if (materials.has(stage)) return;
+    const books = catalog(await getData('resources/mathematics/' + stage), graph, {subject:'mathematics', stage});
+    materials.set(stage, { books, placements:app.coursePlacements(books) });
+  }
+  const options = (entries, selected) => entries.map(([v, label]) =>
+    `<option value="${esc(v)}"${selected === v ? ' selected' : ''}>${esc(label)}</option>`).join('');
+  const courses = [['lecture',1],['lecture',2],['lecture',3],['lecture',4],['lecture',5],['lecture',6],
+    ['accelerated',2],['accelerated',3]].map(([world, stage]) => {
+    const task = worldTask(world, stage);
+    return [world + '-' + stage, `${world === 'accelerated' ? '超前班 · ' : ''}第 ${stage} 关 · ${stage === 4 ? '返校抽查 · ' : ''}${task.name}`];
+  });
+  async function refresh() {
+    const rev = ++revision;
+    if (!panel.open) return;
+    try {
+      if (!graph) {
+        fields.innerHTML = '<p class="sw-insp-voice" role="status">正在读取本机档案与知识图谱…</p>';
+        const [demo, data] = await Promise.all([import('./student-demo.mjs'), getData('graph')]);
+        if (rev !== revision) return;
+        app = demo;
+        graph = createModel(data);
+        adj = buildAdjacency(graph);
+      }
+      const loaded = app.loadCustomProfiles(graph);
+      const profiles = loaded.profiles.filter(p => readWorldPractice('#world=lecture&stage=1&profile=' + encodeURIComponent(p.profileKey)));
+      if (!profiles.length) {
+        fields.innerHTML = `<div class="sw-filter-row">
+          <span class="sw-insp-voice">${loaded.ok ? '当前浏览器还没有可用的自定义档案。保存学生后即可选择本关原题或换数复测。' : '无法读取此浏览器的学生档案，请检查本地存储。'}</span>
+          <a class="button primary compact" href="./student-demo.html">前往学生模拟</a></div>`;
+        return;
+      }
+      const profile = profiles.find(p => p.profileKey === selection) ?? profiles[0];
+      selection = profile.profileKey;
+      const [world, number] = course.split('-');
+      const task = worldTask(world, Number(number), round);
+      const query = new URLSearchParams({ world, stage:number, profile:selection, round });
+      const profileLabels = profiles.map(p => [p.profileKey, p.stuName + ' · ' + p.gradeLabel]);
+      fields.innerHTML = `
+        <div class="sw-stage-bar">
+          <label class="sw-insp-voice">学生 <select class="button secondary compact" id="sw-profile">${options(profileLabels, selection)}</select></label>
+          <label class="sw-insp-voice">关卡 <select class="button secondary compact" id="sw-course">${options(courses, course)}</select></label>
+          <label class="sw-insp-voice">题目 <select class="button secondary compact" id="sw-round">${options([['primary','课堂原题'],['retest','换数复测']], round)}</select></label>
+        </div>
+        <div class="sw-trace-stem">${esc(task.question)}</div>
+        <div data-preview aria-live="polite"><span class="sw-insp-voice">正在核对数学进度…</span></div>
+        <div class="sw-filter-row">
+          <span class="sw-insp-voice">在学生模拟中作答与更新卡片。个人练习不计入下方 48 人实验。</span>
+          <a class="button primary compact" id="sw-play-practice" href="./student-demo.html#${esc(query.toString())}">在学生模拟中练习 →</a>
+        </div>`;
+      const grade = app.GRADE_LABELS.indexOf(profile.gradeLabel) + 1;
+      const stage = grade <= 6 ? 'primary' : grade <= 9 ? 'junior' : grade <= 12 ? 'senior' : 'university';
+      const preview = fields.querySelector('[data-preview]');
+      await Promise.all([...new Set(['junior', stage])].map(loadMaterials));
+      if (rev !== revision) return;
+      const { progress, scope, cards, active, retest } = previewWorldTask({
+        model:graph, adj, profile, grade:'grade' + grade, materials, task,
+      });
+      const gate = {learned:'已学', out_of_scope:'未学', ambiguous:'进度待确认'}[scope.status];
+      const lines = [...active, ...retest].map(c =>
+        `<p><strong>${esc(c.operation || task.name)} · ${esc(CARD_STATUS[c.status])}</strong>　${esc(c.note)}</p>`).join('');
+      const info = scope.status === 'learned'
+        ? '本题没有匹配的启用卡片。'
+        : `${esc(scope.reason)} 本题不带入误解。`;
+      preview.innerHTML = `<div class="sw-step-card is-attempt" style="overflow-wrap:anywhere">
+        <div class="sw-step-label">数学进度 · ${esc(progress || '未设置')}　｜　${esc(task.name)} · ${esc(gate)}　｜　共 ${cards.length} 张卡片，触发 ${active.length} 张，待复测 ${retest.length} 张</div>
+        <p>本题步骤　${esc(task.operations.join('、'))}</p>
+        ${lines || `<p>${info}</p>`}
+      </div>`;
+    } catch {
+      if (rev !== revision) return;
+      const target = fields.querySelector('[data-preview]') || fields;
+      target.innerHTML = '<p class="sw-insp-voice" role="alert">档案或教材暂时无法读取，收起后展开可重试。</p>';
+    }
+  }
+  fields.addEventListener('change', event => {
+    const { id, value } = event.target;
+    if (id === 'sw-profile') selection = value;
+    else if (id === 'sw-course') course = value;
+    else if (id === 'sw-round') round = value;
+    else return;
+    refresh();
+    fields.querySelector('#' + id)?.focus();
+  });
+  panel.addEventListener('toggle', () => {
+    if (panel.open) onOpen();
+    panel.querySelector('[data-disclosure]').textContent = panel.open ? '收起 ▴' : '展开 ▾';
+    refresh();
+  });
+  window.addEventListener('storage', e => { if (!e.key || e.key === CUSTOM_STORAGE_KEY) refresh(); });
+  window.addEventListener('pageshow', e => { if (e.persisted) refresh(); });
+  return panel;
+}
+
 export async function mountStudentWorld(options = {}) {
   const opts = options ?? {};
   const root = opts.root || document.getElementById('sw-root');
@@ -662,6 +802,7 @@ export async function mountStudentWorld(options = {}) {
 
   if (!bundle?.worlds?.lecture) {
     root.innerHTML = '<div class="sw-loading">未能加载真实闭环数据文件（assets/student-world-closed-loop.json）。</div>';
+    root.prepend(createPracticePanel(() => {}));
     return null;
   }
 
@@ -686,6 +827,9 @@ export async function mountStudentWorld(options = {}) {
     rawMode: 'unified', // 'unified' | 'mcp' | 'student_only'
   };
 
+  const practice = createPracticePanel(() => {
+    if (state.playing) { stopPlay(); render(); }
+  });
   let playTimer = null;
 
   function stopPlay() {
@@ -999,6 +1143,7 @@ export async function mountStudentWorld(options = {}) {
         </div>
       </section>
 
+      <div data-practice-slot></div>
       <section class="sw-insight-hub" aria-label="4 个真实闭环发现与原始轨迹">
         <div class="sw-ins-tabs" role="tablist">${insightTabsHtml}</div>
         <div class="sw-ins-panel">
@@ -1103,6 +1248,7 @@ export async function mountStudentWorld(options = {}) {
       </section>
     `;
 
+    root.querySelector('[data-practice-slot]').replaceWith(practice);
     bindEvents();
   }
 

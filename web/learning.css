@@ -822,6 +822,28 @@ sub.m-sub{bottom:-.24em}
 .stu-tier-btn.active{background:#1d1f1b;border-color:#1d1f1b;color:#fffefa}
 .stu-range-pair{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px}
 .stu-dlg-err{font-size:12px;color:#983924;min-height:16px}
+.stu-notebook,.stu-note,.stu-note-editor .stu-dlg-body{display:grid;gap:10px}
+.stu-notebook{margin-top:7px;min-width:0;grid-template-columns:minmax(0,1fr)}
+.stu-note{padding:11px 13px;background:var(--page);border:1px solid var(--line);border-radius:10px;font-size:13px;gap:5px;overflow-wrap:anywhere}
+.stu-note p,.stu-note details{margin:0;color:var(--ink-soft);font-size:12.5px;line-height:1.65}
+.stu-note summary{font-size:12px;color:var(--muted);cursor:pointer}
+.stu-note-head,.stu-note-meta,.stu-note-source,.stu-step-cards{display:flex;justify-content:space-between;align-items:center;gap:7px;flex-wrap:wrap}
+.stu-note-head strong,.stu-note-source>span{min-width:0;flex:1 1 140px}
+.stu-note-meta{color:var(--muted);font-size:12px}
+.stu-note-status{font-weight:600;color:#186345}
+.stu-notebook>.stu-act-btn{min-height:33px}
+.stu-note-editor .stu-dlg-body{grid-template-columns:minmax(0,1fr);gap:13px}
+.stu-note-editor .stu-dlg-body>[hidden],.stu-note-editor [hidden]{display:none}
+.stu-note-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:10px}
+.stu-note-editor .stu-field{min-width:0}
+.stu-note-editor .stu-dlg-err:empty{display:none}
+.stu-note-editor #note-hint,.stu-note-editor #note-evidence{border-radius:9px;background:#edf6f1;padding:11px 13px;font-size:13px;line-height:1.6;color:#244d3b;overflow-wrap:anywhere}
+.stu-note-editor #note-hint .stu-note-source{margin-top:6px}
+.stu-ops{color:var(--accent);margin-top:8px;font-size:13px}
+.stu-step-cards{margin:10px 0 8px;gap:8px}
+.stu-step-cards .stu-note-source{flex-basis:100%;padding:10px 12px;color:#584224;background:#fff6e4;border-radius:9px;font-size:13px;overflow-wrap:anywhere}
+#live-note-error{color:#983924;font-size:12px}
+@media(max-width:500px){.stu-note-grid{grid-template-columns:minmax(0,1fr)}.stu-note-editor .stu-dlg-foot{flex-wrap:wrap}.stu-note-editor .stu-dlg-body{gap:10px}.stu-note-editor .stu-field select{min-height:38px}}
 .stu-dlg-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 24px;border-top:1px solid var(--line);background:var(--page);flex-shrink:0}
 .stu-dlg-foot-right{display:flex;align-items:center;gap:8px;margin-left:auto}
 .stu-danger-btn{padding:6px 11px;border:1px solid rgba(184,82,59,.32);border-radius:8px;background:#fffefa;color:#983924;font-size:12px;font-weight:550;cursor:pointer}

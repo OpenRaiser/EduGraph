@@ -1,4 +1,4 @@
-import { runStudentReply, studentHistory } from '../web/student-engine.mjs';
+import { runStudentReply, studentHistory, buildCardMessages } from '../web/student-engine.mjs';
 import { buildAnalysisMessages } from '../web/student-analysis.mjs';
 
 function getConfig() {
@@ -82,6 +82,11 @@ function analysisCandidates(value) {
 
 export async function analyzeStudentQuestion(payload) {
   const cfg = configuredModel(payload);
+  if (payload?.cardMaterial) {
+    const messages=buildCardMessages(payload.cardMaterial);
+    const content=await callChat({...cfg,messages,temperature:0,maxTokens:220});
+    return {ok:true,content,model:cfg.model};
+  }
   const question = String(payload?.question ?? '').trim().slice(0, 1200);
   if (!question) throw new Error('Question cannot be empty');
   const history = studentHistory(payload.history);

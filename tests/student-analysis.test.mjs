@@ -71,6 +71,136 @@ test('model reformulates story problem and can select only a real supplied graph
   assert.equal((await route(candy)).intent,'clarify');
 });
 
+const museum = '历史博物馆原有48件文物，又增加5件，现在共有多少件？';
+const distance = '路程、速度与时间关系';
+const car = '一辆汽车每小时行驶60千米，3小时能行驶多少千米？';
+const pickFirst = ({candidates}) => JSON.stringify({ids:candidates.map(g=>g[0]?.id ?? null)});
+
+test('semantic extraction precedes retrieval and never uses the story as a search term', async()=>{
+  const trace=[];
+  const instrumented={...deps,search:(index,term,options)=>{
+    trace.push(term);
+    return search(index,term,options);
+  }};
+  for (const question of [museum, '学校历史课上有十二人举手，又有五人举手，共多少人举手？']) {
+    trace.length=0;
+    const r=await route(question,{deps:instrumented,analyze:async input=>{
+      if (!input.candidates) {trace.push('提取语义');return analysis('mathematics','加法');}
+      trace.push('复核');return pickFirst(input);
+    }});
+    assert.equal(trace[0],'提取语义');
+    assert.equal(trace.at(-1),'复核');
+    assert.ok(trace.length>2 && trace.slice(1,-1).every(q=>q==='加法'));
+    assert.equal(r.steps[0].node.name,'加法');
+    assert.ok(r.items.every(it=>it.node.subject==='mathematics'));
+    if (question===museum) assert.deepEqual(r.steps[0].operations,['进位加法']);
+  }
+});
+
+test('an offline analyzer uses only explicit quantity relations or asks for clarification',async()=>{
+  const offline=async()=>{throw Error('offline')};
+  for(const analyze of [undefined,offline]) {
+    for (const [question,concept,operation] of [
+      [museum,'加法','进位加法'],
+      ['停车场有12辆汽车，又开来5辆，现在一共有多少辆？','加法','不进位加法'],
+      ['算一下整数加法：378 + 245 等于多少？','加法','进位加法'],
+      [car,distance,'求路程'],
+      ['一艘轮船3小时行驶了180千米，平均每小时行驶多少千米？',distance,'求速度'],
+      ['火车行驶180千米，时速60千米，需要几小时？',distance,'求时间'],
+      ['自行车每小时行驶15千米，3小时能行驶多少千米？',distance,'求路程'],
+    ]) {
+      const r=await route(question,{enrollment:enrollmentFor(4),analyze});
+      assert.equal(r.steps[0]?.node.name,concept,question);
+      assert.equal(r.steps[0].node.subject,'mathematics');
+      assert.deepEqual(r.steps[0].operations,[operation]);
+      assert.ok(r.items.every(i=>i.node.subject==='mathematics'));
+    }
+    const unknown=await route('汽车每小时行驶60千米，行驶2小时后距离终点还有40千米，全程有多远？',{analyze});
+    assert.equal(unknown.intent,'clarify');
+    assert.deepEqual(unknown.steps,[]);
+    assert.deepEqual(unknown.items,[]);
+  }
+  const actualHistory=await route('汽车的发明和普及对第二次工业革命有什么影响？');
+  assert.equal(actualHistory.steps[0].node.subject,'history');
+  assert.equal((await route('汽车是谁发明的？')).steps[0].node.subject,'history');
+  const addition=(await route('加法')).steps[0];
+  assert.equal((await route(museum,{forceKey:addition.key})).steps[0].key,addition.key);
+});
+
+test('query rewrites stay within subject, require a fresh review and retry only once',async()=>{
+  const query='两地相距三百六十公里，两车相向而行，几小时相遇？';
+  for (const succeed of [true,false]) {
+    const calls=[];
+    const r=await route(query,{analyze:async input=>{
+      calls.push(input);
+      if (!input.candidates) return analysis('mathematics','行程问题');
+      if (calls.length===3 && succeed) return pickFirst(input);
+      return JSON.stringify({ids:[null],rewrites:[distance]});
+    }});
+    assert.equal(calls.length,3);
+    assert.ok(calls[1].candidates[0].every(c=>c.name!==distance));
+    assert.ok(calls[2].candidates[0].every(c=>c.subject==='mathematics'));
+    assert.equal(calls[2].candidates[0][0].name,distance);
+    assert.equal(r.intent,succeed?'task':'clarify');
+    assert.equal(r.steps.length,succeed?1:0);
+  }
+  const alternate=await route(query,{analyze:async input=>input.candidates?pickFirst(input):
+    JSON.stringify({intent:'task',subject:'mathematics',steps:[{query:'行程问题',rewrites:[distance]}]})});
+  assert.equal(alternate.steps[0].node.name,distance);
+  assert.equal(alternate.analysis.length,2);
+});
+
+test('a competing background noun or unit cannot override a clear operation',async()=>{
+  for(const [subject,query] of [['history','汽车'],['mathematics','米']]) {
+    const r=await route(car,{analyze:async input=>input.candidates?pickFirst(input):analysis(subject,query)});
+    assert.equal(r.intent,'clarify');
+    assert.deepEqual(r.steps,[]);
+  }
+  const actualPhysics=await route('物理题：汽车2小时行驶120千米，求速度。',{analyze:async input=>input.candidates?pickFirst(input):analysis('physics','速度')});
+  assert.equal(actualPhysics.steps[0].node.subject,'physics');
+});
+
+test('operation evidence is bounded to the question and distinct steps on one point survive merging',async()=>{
+  const eq='一元一次方程';
+  for (const [question,operations] of [
+    ['解一元一次方程：x − 3 = 5，求 x',['移项']],
+    ['利用等式的基本性质，解方程 x - 3 = 5',['移项']],
+    ['2x=8',['系数化为1']],
+    ['x/3 + 1 = 4',['去分母','移项']],
+  ]) {
+    const r=await route(question);
+    assert.equal(r.steps[0].node.name,eq);
+    assert.deepEqual(r.steps[0].operations,operations);
+    const picked=await route(question,{forceKey:r.steps[0].key});
+    assert.deepEqual(picked.steps[0].operations,operations);
+  }
+  const question='请把括号展开并移项';
+  const r=await route(question,{analyze:async input=>input.candidates?pickFirst(input):
+    JSON.stringify({intent:'task',subject:'mathematics',steps:[
+      {query:eq,operations:['去括号'],evidence:['括号展开']},
+      {query:eq,operation:'移项',evidence:'移项'},
+      {query:eq,operation:'去分母',evidence:'不存在的题干'},
+    ]})});
+  assert.equal(r.steps.length,1);
+  assert.deepEqual(r.steps[0].operations,['去括号','移项']);
+  assert.deepEqual(r.steps[0].evidence,['括号展开','移项']);
+});
+
+test('model actions need an actual excerpt and unverified actions cannot override a parsed equation',async()=>{
+  const modelStep=(question,step)=>route(question,{analyze:async input=>input.candidates?pickFirst(input):
+    JSON.stringify({intent:'task',subject:'mathematics',steps:[{query:'一元一次方程',...step}]})});
+  for (const evidence of [undefined,[],['题干中没有的操作']]) {
+    const r=await modelStep('给出一个一元一次方程的例子。',{operations:['移项'],evidence});
+    assert.deepEqual(r.steps[0].operations,[]);
+  }
+  const conflict=await modelStep('2x=8',{operations:['移项'],evidence:['2x=8']});
+  assert.deepEqual(conflict.steps[0].operations,['系数化为1']);
+  const conversational=await modelStep('把未知数的系数化为一。',{operation:'系数化为一',evidence:'系数化为一'});
+  assert.deepEqual(conversational.steps[0].operations,['系数化为1']);
+  const english=await route('把句子改成一般过去时疑问句：You went to the park yesterday.');
+  assert.deepEqual(english.steps[0].operations,['一般过去时疑问句']);
+});
+
 test('unavailable analyzer and invalid choices never invent evidence',async()=>{
   for (const answer of ['{"ids":[null]}','{"ids":[999999999]}','{"ids":[0,1]}','not json']) {
     const r=await route(candy,{analyze:async ({candidates})=>candidates?answer:analysis('mathematics','除法')});

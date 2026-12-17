@@ -13,11 +13,15 @@ import {
   isFiveFourBook,
   aggregateGate,
   estimateMastery,
+  buildCardMessages,
   runStudentReply,
 } from './student-engine.mjs';
 import * as curriculum from './student-curriculum.mjs';
 import { enrollmentFor, selectionOf, courseState } from './student-enrollment.mjs';
 import { buildAnalysisMessages, planStudentTurn, checkCourseScope } from './student-analysis.mjs';
+import { normalizeNotebook, matchNotebook, retestCards, updateCards, CUSTOM_STORAGE_KEY } from './student-notebook.mjs';
+import { mountNoteEditor, renderNoteList, notesForProfile, cardInstruction } from './student-notebook-editor.mjs';
+import { readWorldPractice } from './student-world-notebook.mjs';
 import {
   summarizeStudentSubjects,
   buildStudentSubjectGraph,
@@ -49,6 +53,7 @@ const SUBJECT_ORDER = ['mathematics', 'chinese', 'english', 'physics', 'chemistr
 const PRESETS = [
   {
     id: 'g7-eq',
+    noteOperation: '移项',
     label: '周宁 · 初一数学',
     tag: '一元一次方程',
     stuName: '周宁',
@@ -64,7 +69,11 @@ const PRESETS = [
     range: [0.80, 0.95],
     bookmarks: {},
     samples: [
-      { label: '前置：等式性质', q: '利用等式的基本性质，解方程 x - 3 = 5' },
+      { label: '移项 · x − 3 = 5', q: '解方程 x - 3 = 5' },
+      { label: '对照 · 2x = 8', q: '解方程 2x = 8' },
+      { label: '博物馆文物题', q: '历史博物馆原有48件文物，又增加5件，现在共有多少件？' },
+      { label: '汽车行程题', q: '一辆汽车每小时行驶60千米，3小时能行驶多少千米？' },
+      { label: '等式性质', q: '利用等式的基本性质，解方程 x - 3 = 5' },
       { label: '超纲：二元一次方程组', q: '解二元一次方程组：x + y = 5，x - y = 1' },
       { label: '平行已学：有理数', q: '计算有理数：(-3) + 5 - (-2) 等于多少？' },
       { label: '早学段：三角形内角和', q: '一个三角形两个角是 50° 和 60°，求第三个角（三角形内角和）' },
@@ -76,6 +85,7 @@ const PRESETS = [
   },
   {
     id: 'g3-precocious',
+    noteOperation: '进位加法',
     label: '小宇 · 跨科偏科',
     tag: '小三数学 / 初中英语',
     stuName: '小宇',
@@ -101,6 +111,7 @@ const PRESETS = [
   },
   {
     id: 'g5-letter',
+    noteOperation: '用字母表示乘法',
     label: '林悦 · 五年级数学',
     tag: '用字母表示数',
     stuName: '林悦',
@@ -124,6 +135,7 @@ const PRESETS = [
   },
   {
     id: 'g7-past',
+    noteOperation: '一般过去时疑问句',
     label: '何远 · 初一英语',
     tag: '一般过去时',
     stuName: '何远',
@@ -147,6 +159,7 @@ const PRESETS = [
   },
   {
     id: 'g5-chinese',
+    noteOperation: '作比较',
     label: '林悦 · 五年级语文',
     tag: '说明方法',
     stuName: '林悦',
@@ -170,6 +183,8 @@ const PRESETS = [
   },
   {
     id: 'g10-mono',
+    noteOperation: '求定义域',
+    noteName: '函数定义域',
     label: '陆辰 · 高一数学',
     tag: '函数单调性',
     stuName: '陆辰',
@@ -193,11 +208,10 @@ const PRESETS = [
   },
 ];
 
-const CUSTOM_STORAGE_KEY = 'edugraph.customStudents.v1';
-
 const PROFILE_TEMPLATES = [
   {
     title: '高二理科生 · 动量守恒',
+    noteOperation: '动量守恒条件',
     stuName: '许明哲',
     age: 17,
     gradeLabel: '高二',
@@ -213,6 +227,7 @@ const PROFILE_TEMPLATES = [
   },
   {
     title: '初二偏科生 · 英语突出',
+    noteOperation: '现在完成时与时间段',
     stuName: '苏禾',
     age: 14,
     gradeLabel: '八年级',
@@ -228,6 +243,7 @@ const PROFILE_TEMPLATES = [
   },
   {
     title: '小学四年级 · 稳健型',
+    noteOperation: '异分母分数加法',
     stuName: '安安',
     age: 10,
     gradeLabel: '四年级',
@@ -260,7 +276,7 @@ const GRADE_GROUPS = [
   { stage: '大学', items: [['大一', 19], ['大二', 20], ['大三', 21], ['大四', 22]] },
 ];
 const GRADE_DEFAULT_AGE = Object.fromEntries(GRADE_GROUPS.flatMap(g => g.items));
-const GRADE_LABELS = GRADE_GROUPS.flatMap(g => g.items.map(([label]) => label));
+export const GRADE_LABELS = GRADE_GROUPS.flatMap(g => g.items.map(([label]) => label));
 const STAGE_DEFAULT_GRADE = { primary: '四年级', junior: '八年级', senior: '高二', university: '大一' };
 
 function inferMood(emoBase) {
@@ -268,7 +284,7 @@ function inferMood(emoBase) {
   return conf >= 0.7 ? 'confident' : conf <= 0.45 ? 'cautious' : 'steady';
 }
 
-function loadCustomProfiles(model) {
+export function loadCustomProfiles(model) {
   try {
     const raw = localStorage.getItem(CUSTOM_STORAGE_KEY);
     if (!raw) return { ok: true, profiles: [], preservedRaw: [] };
@@ -317,7 +333,7 @@ function loadCustomProfiles(model) {
         mood: moodKey,
         emoBase: [...MOOD_PRESETS[moodKey].emo],
         behaviorStyle: String(p.behaviorStyle ?? '').trim().slice(0, 220) || '表达简洁自然，先说自己的思路，拿不准会直说。',
-        defaultBug: String(p.defaultBug ?? '').trim().slice(0, 220),
+        notebook: normalizeNotebook(p, model),
       });
     }
     return { ok: true, profiles, preservedRaw };
@@ -342,7 +358,7 @@ function saveCustomProfiles(list, preservedRaw = []) {
         range: p.range,
         mood: p.mood ?? inferMood(p.emoBase),
         behaviorStyle: p.behaviorStyle,
-        defaultBug: p.defaultBug ?? '',
+        notebook: p.notebook,
       })),
       ...preservedRaw,
     ];
@@ -551,6 +567,7 @@ export async function mountStudentDemo() {
   }
 
   const hasServerProxy = Boolean(apiInfo?.ready);
+  const practice = readWorldPractice(location.hash);
 
   const shardCache = new Map();
   const shardPending = new Map();
@@ -609,8 +626,8 @@ export async function mountStudentDemo() {
     emoBase: [...p0.emoBase],
     emo: [...p0.emoBase],
     wrongStreak: 0,
-    bugEnabled: false,
-    bugText: p0.defaultBug,
+    bugEnabled: true,
+    notebook: notesForProfile(p0, model),
     extraLearned: new Set(),
     autoJumpBugMode: false,
     splitCompound: true,
@@ -752,10 +769,12 @@ export async function mountStudentDemo() {
 
           <div class="stu-aside-section">
             <div class="stu-sec-head">
-              <span class="stu-sec-title">常见误解模拟</span>
-              <label class="stu-toggle"><input type="checkbox" id="live-bug-on"><span>开启</span></label>
+              <span class="stu-sec-title">知识卡片</span>
+              <label class="stu-toggle"><input type="checkbox" id="live-bug-on" checked><span>模拟误解</span></label>
             </div>
             <p id="live-bug-desc" class="stu-muted-copy"></p>
+            <div id="live-notebook" class="stu-notebook"></div>
+            <div id="live-note-error" role="alert"></div>
             <div id="live-emo-mini" class="stu-tag-row"></div>
           </div>
 
@@ -849,10 +868,11 @@ export async function mountStudentDemo() {
           <textarea id="dlg-style" maxlength="220" placeholder="例如：思考仔细、句子简短，习惯先说出第一步想法，拿不准时会坦诚请教老师。"></textarea>
         </div>
 
-        <div class="stu-field">
-          <label for="dlg-bug">常见误解 / 易错习惯 <small>可选，开启「常见误解模拟」时会稳定复现</small></label>
-          <input id="dlg-bug" type="text" maxlength="220" placeholder="例如：解方程移项时容易忘记变号，把 x - 3 = 5 写成 x = 5 - 3">
-        </div>
+        <section class="stu-field" aria-label="知识卡片">
+          <strong>知识卡片</strong>
+          <p class="stu-field-hint">一张卡记录一个误解。选定知识点和触发步骤后，只有学过且用到该步骤的题目才会调用。</p>
+          <div id="dlg-notebook" class="stu-notebook"></div>
+        </section>
 
         <div id="dlg-err" class="stu-dlg-err" role="alert"></div>
       </div>
@@ -1124,8 +1144,9 @@ export async function mountStudentDemo() {
     state.emoBase = [...p.emoBase];
     state.emo = [...p.emoBase];
     state.wrongStreak = 0;
-    state.bugEnabled = false;
-    state.bugText = p.defaultBug || '暂无设定常见误解，可在编辑画像中添加。';
+    state.bugEnabled = true;
+    state.notebook = notesForProfile(p, model);
+    document.getElementById('live-note-error').textContent = '';
     state.extraLearned = new Set();
     state.lastResult = null;
     state.lastQuery = '';
@@ -1135,7 +1156,7 @@ export async function mountStudentDemo() {
     state.chatTurns = [];
     const llmBox = document.getElementById('live-llm-box');
     if (llmBox) llmBox.innerHTML = '';
-    document.getElementById('live-bug-on').checked = false;
+    document.getElementById('live-bug-on').checked = true;
     document.getElementById('live-bug-jump').checked = false;
     state.autoJumpBugMode = false;
     state.graphSubject = model.byKey.get(state.curKey)?.subject ?? p.subject;
@@ -1173,6 +1194,77 @@ export async function mountStudentDemo() {
     presetBox.querySelector('.pub-pill.active')?.scrollIntoView({ inline: 'nearest', block: 'nearest' });
   }
 
+  const editCard = mountNoteEditor(root, model, async node => {
+    const shard = await ensureShard(node.subject,node.stage);
+    return shard.json?.concepts?.[node.id]?.keypoints?.filter(k=>k.kind==='pitfall') || [];
+  }, async material => {
+    let content;
+    if (hasServerProxy) {
+      const response = await fetch('./api/student-analyze', {
+        method:'POST', headers:{'Content-Type':'application/json'}, signal:AbortSignal.timeout(45000),
+        body:JSON.stringify({model:state.selectedModel,cardMaterial:material}),
+      });
+      if (!response.ok) throw Error('无法生成草稿');
+      content = (await response.json()).content;
+    } else content = await postByok(state.byok,buildCardMessages(material),0,220);
+    const parsed = JSON.parse(content.trim().replace(/^\x60\x60\x60(?:json)?\s*/i,'').replace(/\x60\x60\x60$/,''));
+    return typeof parsed.note === 'string' ? parsed.note.trim() : '';
+  });
+
+  // Reload before a live write. Never clobber another tab's newer notebook.
+  function commitLive(cards) {
+    const normalized=normalizeNotebook({notebook:cards},model);
+    const fail=msg=>{document.getElementById('live-note-error').textContent=msg;return false};
+    if (state.isCustom) {
+      const latest=loadCustomProfiles(model);
+      const student=latest.profiles.find(p=>p.profileKey===state.presetId);
+      if (!student || JSON.stringify(student.notebook)!==JSON.stringify(state.notebook)) {
+        return fail('本地档案已更改或无法读取。请刷新页面后再试。');
+      }
+      student.notebook=normalized;
+      if (!saveCustomProfiles(latest.profiles,latest.preservedRaw)) return fail('无法保存知识卡片，请检查浏览器存储。');
+      customProfiles=latest.profiles;
+    }
+    document.getElementById('live-note-error').textContent='';
+    state.notebook=normalized;
+    renderLiveNotes();
+    return true;
+  }
+  function editNote(card,{draft=false,seed,answer,question}={}) {
+    const profileSeq=state.profileSeq;
+    const owner=draft ? dlgName.value.trim()||'新建学生' : state.stuName+(state.isCustom?'':' · 仅本次模拟');
+    editCard({card,owner,seed:seed||{key:draft?dlgDraft.viewKey:state.curKey},answer,question,
+      connected:state.llmEnabled&&(hasServerProxy||Boolean(state.byok.apiKey)),
+      commit:value=>{
+        if (!draft && profileSeq!==state.profileSeq) return false;
+        const list=draft?dlgDraft.notebook:state.notebook;
+        const next=card ? list.flatMap(c=>c.cardId===card.cardId ? value?[value]:[] : [c]) : [...list,value];
+        if (draft) {
+          dlgDraft.notebook=normalizeNotebook({notebook:next},model);
+          renderDraftNotes();
+        } else {
+          if (!commitLive(next)) return false;
+          refreshMatch();
+        }
+        return true;
+      },
+    });
+  }
+  function renderLiveNotes(){
+    renderNoteList(document.getElementById('live-notebook'),state.notebook,model,card=>editNote(card));
+  }
+  function renderDraftNotes(){
+    renderNoteList(document.getElementById('dlg-notebook'),dlgDraft.notebook,model,card=>editNote(card,{draft:true}));
+  }
+  function refreshMatch(){
+    if(state.lastTaskPlan && state.lastTaskPlan.question===state.lastQuery) {
+      void runQuery(state.lastQuery,{recompute:true});
+    } else {
+      state.reqSeq++;
+      state.lastLlmPayload=null;
+      document.getElementById('live-llm-box').replaceChildren();
+    }
+  }
   function renderEmoMini() {
     document.getElementById('live-stability').textContent = state.stability + ' 天';
     const tags = emotionTagsOf(state.emo);
@@ -1181,8 +1273,9 @@ export async function mountStudentDemo() {
       return `<span class="stu-tag${cls}"><i></i>${esc(t)}</span>`;
     }).join('');
     const desc = document.getElementById('live-bug-desc');
-    desc.classList.toggle('is-active', state.bugEnabled);
-    desc.textContent = state.bugEnabled ? `当前生效：${state.bugText}` : state.bugText;
+    desc.textContent = (state.bugEnabled ? '按已学考点和步骤匹配。' : '当前暂停模拟误解。') +
+      (state.isCustom ? '本设备自动保存。' : '示例学生的改动仅本次有效。');
+    renderLiveNotes();
   }
 
   async function renderStudentPanel() {
@@ -1402,7 +1495,8 @@ export async function mountStudentDemo() {
             ${canGrade ? `<button type="button" class="stu-act-btn" id="fb-correct">答对了</button>
             <button type="button" class="stu-act-btn" id="fb-wrong">指出错误</button>` : ''}
             ${hasOosKeys ? '<button type="button" class="stu-act-btn is-primary" id="fb-teach-oos">教会超纲内容并重问</button>' : ''}
-            ${payload.activeBug ? '<button type="button" class="stu-act-btn is-primary" id="fb-retire-bug">纠正误解并重问</button>' : ''}
+            ${canGrade && replyGate==='learned' && meta.steps?.length===1 ? '<button type="button" class="stu-act-btn" id="fb-add-note">记录为知识卡片</button>' : ''}
+            ${canGrade && meta.active?.length===1 ? '<button type="button" class="stu-act-btn is-primary" id="fb-retire-bug">纠正本卡并重问</button>' : ''}
             ${canGrade ? '<button type="button" class="stu-act-btn" id="fb-followup">追问思路</button>' : ''}
             <button type="button" class="stu-act-btn" id="fb-regen">重新回答</button>
           </div>
@@ -1430,12 +1524,14 @@ export async function mountStudentDemo() {
         await renderStudentPanel();
         await runQuery(state.lastQuery, { recordHistory: true, triggerLlm: true });
       });
+      document.getElementById('fb-add-note')?.addEventListener('click', () => {
+        editNote(null,{seed:meta.steps[0],question:payload.question,answer:data.reply});
+      });
       document.getElementById('fb-retire-bug')?.addEventListener('click', async () => {
-        state.bugEnabled = false;
-        document.getElementById('live-bug-on').checked = false;
+        if (!commitLive(updateCards(state.notebook,[meta.active[0].cardId],'repaired',state.lastQuery))) return;
         updateEmotion('teach');
         renderEmoMini();
-        await runQuery(state.lastQuery, { recordHistory: true, triggerLlm: true });
+        await runQuery(state.lastQuery, { recordHistory:true,triggerLlm:true,recompute:true,corrected:true });
       });
       document.getElementById('fb-followup')?.addEventListener('click', () => {
         const fq = '请说一说你刚才是怎么想的，哪一步最有把握或最犹豫？';
@@ -1460,7 +1556,9 @@ export async function mountStudentDemo() {
       if (qSeq !== state.reqSeq) return;
     }
     state.lastQuery = q;
-    const { recordHistory = false, forceKey = null, triggerLlm = false } = opts ?? {};
+    const worldTask = practice && state.presetId===practice.profileKey && q===practice.question.trim() &&
+      (!opts.forceKey || opts.forceKey===practice.key) ? practice : null;
+    const { recordHistory = false, forceKey = worldTask?.key ?? null, triggerLlm = false } = opts ?? {};
     const cur = model.byKey.get(state.curKey);
     const resEl = document.getElementById('live-result');
     document.getElementById('live-llm-box').innerHTML = '';
@@ -1473,7 +1571,7 @@ export async function mountStudentDemo() {
     const connected = triggerLlm && state.llmEnabled && (hasServerProxy || state.byok.apiKey);
     const analyze = async input => {
       if (qSeq !== state.reqSeq) throw new Error('已切换问题');
-      if (!hasServerProxy) return postByok(state.byok, buildAnalysisMessages(input), 0, 480);
+      if (!hasServerProxy) return postByok(state.byok, buildAnalysisMessages(input), 0, 650);
       const response = await fetch('./api/student-analyze', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ ...input, model: state.selectedModel }), signal: AbortSignal.timeout(45000),
@@ -1494,6 +1592,10 @@ export async function mountStudentDemo() {
       splitCompound: state.splitCompound, forceKey, analyze: connected ? analyze : null,
     });
     if (qSeq !== state.reqSeq) return;
+    if (worldTask && intentInfo.intent==='task' && intentInfo.steps[0]?.key===worldTask.key) {
+      intentInfo.steps[0].operations = worldTask.operations;
+      intentInfo.mode = 'StudentWorld · 第 '+worldTask.stage+' 关 · '+(worldTask.round==='retest'?'换题复测':'初测');
+    }
     state.lastTaskPlan = intentInfo.intent === 'task' ? { question: q, plan: intentInfo } : null;
     const trace = intentInfo.analysis.map(({ phase, result }) =>
       phase + ' · ' + JSON.stringify(result, null, 2)).join('\n\n');
@@ -1582,7 +1684,7 @@ export async function mountStudentDemo() {
           outputConstraint: intentInfo.outputConstraint,
           allow: state.lastResult.allow ?? [],
           stopBefore: state.lastResult.stopBefore ?? [],
-          activeBug: state.bugEnabled && state.lastResult.gate === 'learned' ? state.bugText : '',
+          activeBug: state.bugEnabled ? cardInstruction(matchNotebook(state.notebook,state.lastResult.steps,state.lastResult.gate),model) : '',
           emotionTags: emotionTagsOf(state.emo),
           student: baseStudent,
           history: state.chatTurns.slice(-6).map(t => ({ role: t.role, content: t.content })),
@@ -1609,6 +1711,8 @@ export async function mountStudentDemo() {
     });
 
     const gate = evaluated.some(e => e.cmp.status === 'ambiguous') ? 'ambiguous' : aggregateGate(evaluated.map(e => e.cmp));
+    const active = state.bugEnabled ? matchNotebook(state.notebook,evaluated,gate) : [];
+    const retests = state.bugEnabled ? retestCards(state.notebook,evaluated,gate,q) : [];
     const gm = GATE_META[gate];
     if (gate === 'out_of_scope' && recordHistory) updateEmotion('oos');
 
@@ -1619,12 +1723,13 @@ export async function mountStudentDemo() {
     const avgEff = evaluated.length ? evaluated.reduce((s, e) => s + e.mInfo.effective, 0) / evaluated.length : 0.5;
     const masteryBand = avgEff < 0.45 ? 'low' : avgEff < 0.72 ? 'mid' : 'high';
 
-    state.lastResult = gate === 'ambiguous' ? null : { gate, answered: reuse ? Boolean(state.lastResult?.answered) : triggerLlm && !connected, title: evaluated.map(e => e.node.name).join(' + ') || q.slice(0, 16), keys: evaluated.map(e => e.key), allow: allowNames, stopBefore: stopNames };
+    state.lastResult = gate === 'ambiguous' ? null : { gate, steps:pickedSteps, answered: reuse ? Boolean(state.lastResult?.answered) : triggerLlm && !connected, title: evaluated.map(e => e.node.name).join(' + ') || q.slice(0, 16), keys: evaluated.map(e => e.key), allow: allowNames, stopBefore: stopNames };
     if (state.courses[evaluated[0]?.node?.subject]) state.graphSubject = evaluated[0].node.subject;
     state.selectedGraphKey = null;
     renderStudentGraph();
 
     const notices = [];
+    if (worldTask) notices.push('<div class="stu-notice">已载入 '+esc(intentInfo.mode)+'，按个人档案练习，不会修改实验回放。<a href="./student-world.html">返回 StudentWorld</a></div>');
     if (intentInfo.outputConstraint) {
       notices.push(`<div class="stu-notice">作答方式 · 尚未修读${esc(intentInfo.outputConstraint.label)}，改用中文。以下单独判断学科内容。</div>`);
     }
@@ -1644,6 +1749,11 @@ export async function mountStudentDemo() {
       const anchorNode = model.byKey.get(ev.cmp.anchorKey ?? state.curKey);
       const canTeach = ev.cmp.status === 'out_of_scope' && !state.extraLearned.has(ev.key);
       const kpText = getKeypointSnippet(ev.node);
+      const matching=active.filter(c=>c.conceptKey===ev.key);
+      const testing=retests.filter(c=>c.conceptKey===ev.key);
+      const hasNotes=state.notebook.some(c=>c.conceptKey===ev.key);
+      const why=!state.bugEnabled?'已暂停误解模拟':gate!=='learned'?'未确认整题已学，不调用误解卡片':
+        hasNotes?'本轮没有符合步骤和状态的误解卡片':'这个考点还没有知识卡片';
       return `
         <article class="stu-step">
           <div class="stu-step-head">
@@ -1657,7 +1767,17 @@ export async function mountStudentDemo() {
               ${canTeach ? `<button type="button" class="stu-act-btn is-primary" data-teach-key="${esc(ev.key)}">教会此知识点</button>` : ''}
             </div>
           </div>
+          ${ev.operations?.length ? `<div class="stu-ops">本题步骤　<strong>${esc(ev.operations.join(' · '))}</strong></div>` : ''}
           <p class="stu-step-reason">${esc(ev.cmp.reason)}</p>
+          <div class="stu-step-cards">
+            ${matching.map(c=>`<div class="stu-note-source"><span><b>触发误解 · ${esc(c.operation||ev.node.name)}</b>　${esc(c.note)}</span>
+              <button type="button" class="stu-act-btn" data-note-result="repaired" data-card="${esc(c.cardId)}">标记已纠正</button></div>`).join('')}
+            ${testing.map(c=>`<div class="stu-note-source"><span><b>换题复测 · ${esc(c.operation||ev.node.name)}</b>　${esc(c.note)}</span>
+              <button type="button" class="stu-act-btn" data-note-result="solid" data-card="${esc(c.cardId)}">复测通过</button>
+              <button type="button" class="stu-act-btn" data-note-result="buggy" data-card="${esc(c.cardId)}">仍会出错</button></div>`).join('')}
+            ${!matching.length && !testing.length ? `<span class="stu-muted-copy">${esc(why)}</span>` : ''}
+            ${gate==='learned' ? `<button type="button" class="stu-act-btn" data-note-for="${idx}">为此考点建卡</button>` : ''}
+          </div>
           ${ev.cmp.status === 'learned' ? `<p class="stu-card-meta">本轮估算 · 初始掌握度 ${Math.round(ev.mInfo.m0 * 100)}% · 记忆保持率 ${Math.round(ev.mInfo.retention * 100)}% · 当前掌握度 ${Math.round(ev.mInfo.effective * 100)}%</p>` : ''}
           ${ev.cmp.path && ev.cmp.path.length > 1 ? renderChainSvg(model, ev.cmp.path, anchorNode?.key, ev.key, ev.cmp.status) : ''}
           ${ev.cmp.bookCompare ? renderBookTimeline(ev.cmp.bookCompare, anchorNode?.name ?? '', ev.node.name) : ''}
@@ -1708,6 +1828,14 @@ export async function mountStudentDemo() {
       </section>
     `;
 
+    resEl.querySelectorAll('[data-note-for]').forEach(b=>b.addEventListener('click',()=>{
+      const seed=pickedSteps[Number(b.dataset.noteFor)];
+      const answer=document.querySelector('#live-llm-box .stu-reply-body')?.textContent||'';
+      editNote(null,{seed,question:q,answer});
+    }));
+    resEl.querySelectorAll('[data-note-result]').forEach(b=>b.addEventListener('click',()=>{
+      if(commitLive(updateCards(state.notebook,[b.dataset.card],b.dataset.noteResult,q))) refreshMatch();
+    }));
     resEl.querySelectorAll('[data-teach-key]').forEach(b => b.addEventListener('click', async () => {
       state.extraLearned.add(b.dataset.teachKey);
       updateEmotion('teach');
@@ -1727,13 +1855,14 @@ export async function mountStudentDemo() {
         stopBefore: stopNames,
         outputConstraint: intentInfo.outputConstraint,
         masteryBand,
-        activeBug: state.bugEnabled && gate === 'learned' ? state.bugText : '',
+        activeBug: cardInstruction(active,model),
+        corrected: Boolean(opts.corrected),
         keypointHints: gate === 'ambiguous' ? [] : kpHints.slice(0, 2),
         clarification: gate === 'ambiguous' ? '老师，这部分我们学到哪一节了，您能给我一点提示吗？' : '',
         emotionTags: emotionTagsOf(state.emo),
         student: baseStudent,
-        history: state.chatTurns.slice(-6).map(t => ({ role: t.role, content: t.content })),
-      }, { recordChat: recordHistory, oosKeys }, qSeq);
+        history: (opts.corrected ? [] : state.chatTurns.slice(-6)).map(t => ({ role: t.role, content: t.content })),
+      }, { recordChat: recordHistory, oosKeys, steps:pickedSteps, active }, qSeq);
     }
   }
 
@@ -1867,7 +1996,11 @@ export async function mountStudentDemo() {
     syncApiChip();
     msg.textContent = `已启用 ${modelId}（仅存当前标签页内存，点击「提问学生」生效）`;
   });
-  document.getElementById('live-bug-on').addEventListener('change', e => { state.bugEnabled = e.target.checked; renderEmoMini(); });
+  document.getElementById('live-bug-on').addEventListener('change', e => {
+    state.bugEnabled = e.target.checked;
+    renderEmoMini();
+    refreshMatch();
+  });
   document.getElementById('tab-nei-pre').addEventListener('click', () => { state.neighborTab = 'pre'; renderStudentPanel(); });
   document.getElementById('tab-nei-suc').addEventListener('click', () => { state.neighborTab = 'suc'; renderStudentPanel(); });
   document.getElementById('live-opt-split').addEventListener('change', e => { state.splitCompound = e.target.checked; if (state.lastQuery) runQuery(state.lastQuery, { recordHistory: false, triggerLlm: false }); });
@@ -1900,7 +2033,6 @@ export async function mountStudentDemo() {
   const dlgMbti = document.getElementById('dlg-mbti');
   const dlgMbtiCue = document.getElementById('dlg-mbti-cue');
   const dlgStyle = document.getElementById('dlg-style');
-  const dlgBug = document.getElementById('dlg-bug');
   const dlgErr = document.getElementById('dlg-err');
   const dlgDelete = document.getElementById('dlg-delete');
   const dlgSave = document.getElementById('dlg-save');
@@ -2172,7 +2304,8 @@ export async function mountStudentDemo() {
     lastAutoStyle = '';
     syncDlgMbtiCue(false);
     dlgStyle.value = data.behaviorStyle ?? '';
-    dlgBug.value = data.defaultBug ?? '';
+    dlgDraft.notebook = notesForProfile(data, model);
+    renderDraftNotes();
     dlgErr.textContent = '';
     renderDlgTiers();
     renderDlgMoods();
@@ -2190,6 +2323,7 @@ export async function mountStudentDemo() {
 
   function openProfileDialog(existingProfile = null) {
     dlgDraft.editKey = existingProfile?.profileKey ?? null;
+    dlgDraft.savedNotes = JSON.stringify(existingProfile?.notebook);
     dlgTitle.textContent = existingProfile ? '编辑学生画像' : '新建学生画像';
     dlgSave.textContent = existingProfile ? '保存修改' : '创建并开始提问';
     dlgDelete.hidden = !existingProfile;
@@ -2199,6 +2333,7 @@ export async function mountStudentDemo() {
       populateDialogFrom({ stuName: '', age: 14, gradeLabel: '八年级', mbti: '', range: [0.60, 0.78], mood: 'steady', behaviorStyle: '', defaultBug: '' });
     }
     dlg.showModal();
+    dlg.querySelector('.stu-dlg-body').scrollTop = 0;
   }
 
   document.getElementById('stu-new-btn').addEventListener('click', () => openProfileDialog(null));
@@ -2236,7 +2371,7 @@ export async function mountStudentDemo() {
     renderChatLog();
     await renderStudentPanel();
     if (dpSeq !== state.profileSeq || dSeq !== state.reqSeq) return;
-    const firstQ = PRESETS[0].samples[1]?.q ?? '';
+    const firstQ = PRESETS[0].samples[0]?.q ?? '';
     document.getElementById('live-q-input').value = firstQ;
     if (firstQ) await runQuery(firstQ, { recordHistory: false, triggerLlm: false });
   });
@@ -2286,7 +2421,7 @@ export async function mountStudentDemo() {
       mood: moodKey,
       emoBase: [...MOOD_PRESETS[moodKey].emo],
       behaviorStyle: dlgStyle.value.trim() || '表达简洁自然，先说自己的思路，拿不准会直说。',
-      defaultBug: dlgBug.value.trim(),
+      notebook: dlgDraft.notebook,
     };
     const loaded = loadCustomProfiles(model);
     if (!loaded.ok) {
@@ -2295,6 +2430,10 @@ export async function mountStudentDemo() {
     }
     const latest = loaded.profiles;
     const idx = latest.findIndex(p => p.profileKey === profileKey);
+    if (dlgDraft.editKey && (idx < 0 || dlgDraft.savedNotes !== JSON.stringify(latest[idx].notebook))) {
+      dlgErr.textContent = '其他页面已修改该学生的知识卡片或删除画像。请刷新后再编辑。';
+      return;
+    }
     if (idx >= 0) {
       const keptUnmapped = {};
       for (const [sub, bk] of Object.entries(latest[idx].unmappedBookmarks ?? {})) {
@@ -2362,13 +2501,19 @@ export async function mountStudentDemo() {
   subjSel.addEventListener('change', () => { curInput.focus(); showNodePicker(''); });
 
   syncApiChip();
+  const worldProfile=practice && customProfiles.find(p=>p.profileKey===practice.profileKey);
+  if (worldProfile) applyPreset(worldProfile);
   const initProfileSeq = state.profileSeq;
   const initReqSeq = state.reqSeq;
   renderPresets();
   renderSamples();
   await renderStudentPanel();
   if (state.profileSeq !== initProfileSeq || state.reqSeq !== initReqSeq) return;
-  const initQ = PRESETS[0].samples[1].q;
+  if (practice && !worldProfile) {
+    document.getElementById('live-result').innerHTML='<p class="stu-notice">未找到这份本地档案，请回到 StudentWorld 重新选择学生。</p>';
+    return;
+  }
+  const initQ = practice?.question ?? PRESETS[0].samples[0].q;
   document.getElementById('live-q-input').value = initQ;
   await runQuery(initQ, { recordHistory: false, triggerLlm: false });
 }

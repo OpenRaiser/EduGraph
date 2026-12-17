@@ -27,7 +27,9 @@ import { fileURLToPath } from 'node:url';
 import { openRelease } from './edugraph.mjs';
 import { evaluateTutorReply } from '../evaluators/index.mjs';
 import { buildStudentSystemPrompt as compileEduGraphStudentPrompt, getMbtiProfile } from '../web/student-engine.mjs';
-import { createRoster } from '../web/student-world-engine.mjs';
+import { createRoster, NODE_BY_ID } from '../web/student-world-engine.mjs';
+import { WORLD_ITEMS } from '../web/student-world-notebook.mjs';
+import { matchNotebook, updateCards, retestCards } from '../web/student-notebook.mjs';
 
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
 const BASE_URL = process.env.STUDENT_WORLD_LLM_URL || 'http://litellm-sgp.woa.com/v1/chat/completions';
@@ -262,19 +264,8 @@ function createEduGraphRuntime(eg) {
     });
     const mbtiProfile = getMbtiProfile(stu.mbti);
 
-    // Derive active_bug LIVE from the student's current un-repaired notebook cards for this stage
-    const liveBugLines = [];
-    for (const cardName of st.prereqCards) {
-      const card = as.notebook[cardName];
-      if (card && (card.status === 'buggy' || card.status === 'missing' || card.status === 'hazy')) {
-        liveBugLines.push(`${cardName}：${card.note}`);
-      }
-    }
-    if (st.isPostSummer && as.notebook['一元一次方程']?.status === 'hazy') {
-      liveBugLines.push(`暑假遗忘：${as.notebook['一元一次方程'].note}`);
-    }
-    const rawActiveBug = liveBugLines.join('；').slice(0, 220);
-    const activeBug = sc.gate === 'learned' ? rawActiveBug : '';
+    const activeBug = worldMatches(as.notebook, st.id, sc.gate)
+      .map(card => cardLabel(card) + '：' + card.note).join('；').slice(0, 220);
 
     const compiledPrompt = compileEduGraphStudentPrompt({
       gate: sc.gate,
@@ -471,8 +462,8 @@ const STANDARD_STAGES = [
     exerciseKey: 'k12ex.mathematics.bfe11fb42efd',
     prereqCards: ['负数与乘方', '字母表示数与代入'],
     lectureTip: '求代数式的值时，把字母换成给定数值；代入负数时必须加括号，先算乘方再算乘除，最后算加减。',
-    primary: { stem: '当 x=-1，y=2 时，求代数式 2x²−3xy+y 的值。', answerLabel: '10', grade: ans => matchExactNumber(ans, 10) },
-    retest: { stem: '【迁移复测】当 x=-2，y=1 时，求代数式 x²−2xy+3y 的值。', answerLabel: '11', grade: ans => matchExactNumber(ans, 11) },
+    primary: { stem: WORLD_ITEMS.s1_alg.primary, answerLabel: '10', grade: ans => matchExactNumber(ans, 10) },
+    retest: { stem: WORLD_ITEMS.s1_alg.retest, answerLabel: '11', grade: ans => matchExactNumber(ans, 11) },
   },
   {
     stage: 2,
@@ -487,8 +478,8 @@ const STANDARD_STAGES = [
     exerciseKey: 'k12ex.mathematics.ab8907941f95',
     prereqCards: ['分数通分与去分母', '等式移项与去括号'],
     lectureTip: '解含分母的一元一次方程：两边每一项（包括等号右边的整数！）都要同乘分母的最小公倍数，分子加括号再去括号移项变号。',
-    primary: { stem: '解一元一次方程：(x−1)/3 − (x−2)/2 = 1，求 x 的值。', answerLabel: 'x = -2', grade: ans => matchVarNumber(ans, 'x', -2) },
-    retest: { stem: '【迁移复测】解一元一次方程：(x+1)/2 − (x−1)/3 = 1，求 x 的值。', answerLabel: 'x = 1', grade: ans => matchVarNumber(ans, 'x', 1) },
+    primary: { stem: WORLD_ITEMS.s2_lin1.primary, answerLabel: 'x = -2', grade: ans => matchVarNumber(ans, 'x', -2) },
+    retest: { stem: WORLD_ITEMS.s2_lin1.retest, answerLabel: 'x = 1', grade: ans => matchVarNumber(ans, 'x', 1) },
   },
   {
     stage: 3,
@@ -503,8 +494,8 @@ const STANDARD_STAGES = [
     exerciseKey: 'k12ex.mathematics.63f130d21bb1',
     prereqCards: ['等式移项与去括号', '负数与乘方'],
     lectureTip: '用加减消元法把两个方程相加或相减消去一个未知数，求出后再代回原方程求另一个未知数。',
-    primary: { stem: '解二元一次方程组：{ 2x + y = 5, x − y = 1 }，求 x 和 y 的值。', answerLabel: 'x = 2, y = 1', grade: ans => matchPairXY(ans, 2, 1) },
-    retest: { stem: '【迁移复测】解二元一次方程组：{ 3x + y = 7, x − y = 1 }，求 x 和 y 的值。', answerLabel: 'x = 2, y = 1', grade: ans => matchPairXY(ans, 2, 1) },
+    primary: { stem: WORLD_ITEMS.s3_sys2.primary, answerLabel: 'x = 2, y = 1', grade: ans => matchPairXY(ans, 2, 1) },
+    retest: { stem: WORLD_ITEMS.s3_sys2.retest, answerLabel: 'x = 2, y = 1', grade: ans => matchPairXY(ans, 2, 1) },
   },
   {
     stage: 4,
@@ -520,8 +511,8 @@ const STANDARD_STAGES = [
     exerciseKey: 'k12ex.mathematics.ab8907941f95',
     prereqCards: ['分数通分与去分母', '等式移项与去括号'],
     lectureTip: '过完 6 周暑假刚返校，老师不讲提示直接抽查初一学过的含分母一元一次方程。',
-    primary: { stem: '【暑假返校直接抽查】解一元一次方程：(x−3)/4 + (x−1)/2 = 4，求 x 的值。', answerLabel: 'x = 7', grade: ans => matchVarNumber(ans, 'x', 7) },
-    retest: { stem: '【返校复测】解一元一次方程：(x+1)/4 + (x+1)/2 = 3，求 x 的值。', answerLabel: 'x = 3', grade: ans => matchVarNumber(ans, 'x', 3) },
+    primary: { stem: WORLD_ITEMS.s4_summer.primary, answerLabel: 'x = 7', grade: ans => matchVarNumber(ans, 'x', 7) },
+    retest: { stem: WORLD_ITEMS.s4_summer.retest, answerLabel: 'x = 3', grade: ans => matchVarNumber(ans, 'x', 3) },
   },
   {
     stage: 5,
@@ -537,12 +528,12 @@ const STANDARD_STAGES = [
     prereqCards: ['因式分解', '分数通分与去分母'],
     lectureTip: '分式化简先对分子分母因式分解再约分，但使原分式有意义的取值范围必须按约分前的原分母判断（分母不能为 0，包括被约掉的因式）。',
     primary: {
-      stem: '化简分式 (x²−5x+6)/(x²−4)，并写出使原分式有意义的 x 的取值范围。',
+      stem: WORLD_ITEMS.s5_fexp.primary,
       answerLabel: '(x-3)/(x+2)，且 x≠2 且 x≠-2',
       grade: ans => matchFractionDomain(ans, 'x-3', 'x+2', '2', '-2'),
     },
     retest: {
-      stem: '【迁移复测】化简分式 (x²−4x+3)/(x²−9)，并写出使原分式有意义的 x 的取值范围。',
+      stem: WORLD_ITEMS.s5_fexp.retest,
       answerLabel: '(x-1)/(x+3)，且 x≠3 且 x≠-3',
       grade: ans => matchFractionDomain(ans, 'x-1', 'x+3', '3', '-3'),
     },
@@ -561,12 +552,12 @@ const STANDARD_STAGES = [
     prereqCards: ['平面直角坐标系与函数', '等式移项与去括号'],
     lectureTip: '一次函数 y=kx+b（k≠0）中，k 是带符号的斜率：k>0 时 y 随 x 增大而增大，k<0 时 y 随 x 增大而减小，b 是与 y 轴交点纵坐标。',
     primary: {
-      stem: '已知一次函数 y=-3x+2，下列哪项正确？\nA. k=3, b=2, y随x增大而增大\nB. k=-3, b=2, y随x增大而减小\nC. k=-3, b=-2, y随x增大而减小\nD. 不是一次函数，因为k<0',
+      stem: WORLD_ITEMS.s6_lfun.primary,
       answerLabel: 'B',
       grade: ans => matchChoice(ans, 'B'),
     },
     retest: {
-      stem: '【迁移复测】已知一次函数 y=-2x+5，下列哪项正确？\nA. k=2, b=5, y随x增大而增大\nB. k=-2, b=-5, y随x增大而减小\nC. k=-2, b=5, y随x增大而减小\nD. 不是一次函数，因为k<0',
+      stem: WORLD_ITEMS.s6_lfun.retest,
       answerLabel: 'C',
       grade: ans => matchChoice(ans, 'C'),
     },
@@ -588,8 +579,8 @@ const ACCELERATED_OVERRIDES = {
     exerciseKey: 'k12ex.mathematics.480176f2bf7c',
     prereqCards: ['二次根式与开平方', '负数与乘方'],
     lectureTip: '老师砍掉方程练习，直接提前灌输初二下册的勾股定理 a²+b²=c²，要求马上算出斜边（全班还没学过二次根式和开平方）。',
-    primary: { stem: '在直角三角形 ABC 中，∠C=90°，AC=9 cm，BC=12 cm，求斜边 AB 的长度。', answerLabel: '15 cm', grade: ans => matchExactNumber(ans, 15) },
-    retest: { stem: '【随堂加练】在直角三角形 ABC 中，∠C=90°，AC=5 cm，BC=12 cm，求斜边 AB 的长度。', answerLabel: '13 cm', grade: ans => matchExactNumber(ans, 13) },
+    primary: { stem: WORLD_ITEMS.s2_acc_pyth.primary, answerLabel: '15 cm', grade: ans => matchExactNumber(ans, 15) },
+    retest: { stem: WORLD_ITEMS.s2_acc_pyth.retest, answerLabel: '13 cm', grade: ans => matchExactNumber(ans, 13) },
   },
   3: {
     stage: 3,
@@ -606,12 +597,12 @@ const ACCELERATED_OVERRIDES = {
     prereqCards: ['平面直角坐标系与函数', '一元一次方程'],
     lectureTip: '老师跳过坐标系和函数概念，直接抛出初二下册的一次函数题目，节奏非常快。',
     primary: {
-      stem: '已知一次函数 y=-3x+2，下列哪项正确？\nA. k=3, b=2, y随x增大而增大\nB. k=-3, b=2, y随x增大而减小\nC. k=-3, b=-2, y随x增大而减小\nD. 不是一次函数，因为k<0',
+      stem: WORLD_ITEMS.s3_acc_lfun.primary,
       answerLabel: 'B',
       grade: ans => matchChoice(ans, 'B'),
     },
     retest: {
-      stem: '【随堂加练】已知一次函数 y=-2x+5，下列哪项正确？\nA. k=2, b=5, y随x增大而增大\nB. k=-2, b=-5, y随x增大而减小\nC. k=-2, b=5, y随x增大而减小\nD. 不是一次函数，因为k<0',
+      stem: WORLD_ITEMS.s3_acc_lfun.retest,
       answerLabel: 'C',
       grade: ans => matchChoice(ans, 'C'),
     },
@@ -679,7 +670,52 @@ function entryKnownKeysFor(stu) {
   return [CONCEPT_KEYS.ops];
 }
 
-function createInitialNotebook(stu) {
+// The original names are author-facing labels only. The simulator, quiz and
+// tutor all select the same card rows by graph key and operation, never by
+// incidental words in a name or a model-supplied graph identifier.
+const presetSteps = new Map([
+  ['负数与乘方', ['j_alg', '乘方']],
+  ['字母表示数与代入', ['j_alg', '代入求值']],
+  ['分数通分与去分母', ['j_lin1', '去分母']],
+  ['等式移项与去括号', ['j_lin1', '移项']],
+  ['因式分解', ['j_fexp', '因式分解']],
+  ['平面直角坐标系与函数', ['j_lfun', '判断增减性']],
+  ['二次根式与开平方', ['j_pyth', '开平方']],
+]);
+
+function worldCard(nodeId, operation, status, note) {
+  const conceptKey = NODE_BY_ID.get(nodeId).key;
+  return { cardId: 'sw:' + nodeId + ':' + operation, conceptKey, operation, status, note,
+    example: '', source: 'preset', enabled: true };
+}
+
+function cardLabel(card) {
+  for (const [label, [nodeId, operation]] of presetSteps) {
+    if (NODE_BY_ID.get(nodeId).key === card.conceptKey && operation === card.operation) return label;
+  }
+  return card.operation || [...NODE_BY_ID.values()].find(n => n.key === card.conceptKey)?.name || '课堂笔记';
+}
+
+function worldStep(itemId, retest = false) {
+  const item = WORLD_ITEMS[itemId];
+  return { key: NODE_BY_ID.get(item.node).key, operations: (retest && item.retestOperations) || item.operations };
+}
+
+export function worldMatches(cards, itemId, gate) {
+  return matchNotebook(cards, [worldStep(itemId)], gate);
+}
+
+function recordCard(as, nodeId, operation, status, note) {
+  const row = worldCard(nodeId, operation, status, note);
+  as.notebook = [...as.notebook.filter(c => c.cardId !== row.cardId), row];
+}
+
+export function createInitialNotebook(stu) {
+  return Object.entries(presetEntries(stu)).map(([label, { status, note }]) =>
+    worldCard(...presetSteps.get(label), status, note));
+}
+
+function presetEntries(stu) {
   if (stu.tier === 'high') {
     return {
       '负数与乘方': { status: 'solid', note: '熟练：(-1)²=1，负数代入平方必须加括号，负负得正。' },
@@ -729,8 +765,8 @@ function buildEduGraphGroundedSystemPrompt(stu, eg, knownKeys, initNb) {
     ? '平时习惯按步骤整理笔记、定期复习。'
     : '平时不太按计划复习，长假一过容易把没反复讲过的步骤忘掉。';
 
-  const nbLines = Object.entries(initNb)
-    .map(([k, v]) => `- 【${k}】(${v.status === 'solid' ? '扎实' : v.status === 'unlearned' ? '未学过' : '薄弱/有误区'})：${v.note}`)
+  const nbLines = initNb
+    .map(v => `- 【${cardLabel(v)}】(${v.status === 'solid' ? '扎实' : v.status === 'unlearned' ? '未学过' : '薄弱/有误区'})`)
     .join('\n');
 
   return [
@@ -792,15 +828,22 @@ async function callStudentSubmit(as, stage, userPrompt, meta, expectedGradeFn, e
     for (const tc of resp.message.tool_calls || []) {
       const args = parseToolArgs(tc);
       if (tc.function?.name === 'update_notebook') {
-        const concept = String(args.concept || meta.conceptName || '数学要点');
+        const item = WORLD_ITEMS[meta.itemId];
+        const concept = NODE_BY_ID.get(item.node).name;
         const note = String(args.note || '').trim();
-        updatedNoteText = note;
-        as.notebook[concept] = { status: 'repaired', note };
+        const save = Boolean(note) && meta.simGate === 'learned' &&
+          ['teacher_qa_retest','peer_tutor_retest'].includes(meta.event);
+        if (save) {
+          updatedNoteText = note;
+          const matched = worldMatches(as.notebook, meta.itemId, meta.simGate);
+          as.notebook = updateCards(as.notebook, matched.map(c => c.cardId), 'repaired', item.primary);
+          recordCard(as, item.node, '', 'repaired', note);
+        }
         pushStudentMessage(as, stage, {
           role: 'tool',
           tool_call_id: tc.id,
           name: 'update_notebook',
-          content: JSON.stringify({ saved: true, concept, status: 'repaired' }),
+          content: JSON.stringify({ saved: save, concept, status: save ? 'repaired' : undefined }),
         });
       } else if (tc.function?.name === 'submit_answer') {
         const sub = {
@@ -860,7 +903,7 @@ async function callStudentSubmit(as, stage, userPrompt, meta, expectedGradeFn, e
 
 // ---------- Teaching Side Sub-Agent: Real Multi-Tool EduGraph MCP Tutor Agent ----------
 async function runMultiToolEduGraphTutor(rt, stu, st, weakCards, as, mcpAcc) {
-  const weakDesc = weakCards.map(c => `- ${c}：${as.notebook[c].note}`).join('\n');
+  const weakDesc = weakCards.map(c => `- ${cardLabel(c)}：${c.note}`).join('\n');
   const knownKeys = [...as.knownKeys];
   const subMsgs = [
     {
@@ -935,7 +978,7 @@ async function runMultiToolEduGraphTutor(rt, stu, st, weakCards, as, mcpAcc) {
     agent_role: 'edugraph_tutor_agent',
     stage: st.stage,
     tools_called: [...calledTools],
-    repaired_cards: weakCards,
+    repaired_cards: weakCards.map(cardLabel),
     tutor_tip: tutorTip,
     messages: subMsgs,
   };
@@ -943,7 +986,7 @@ async function runMultiToolEduGraphTutor(rt, stu, st, weakCards, as, mcpAcc) {
 
 // ---------- Core Two-Sided EduGraph World Runner ----------
 async function runTwoSidedWorld(worldId, roster, rt) {
-  const ckptPath = path.join(CKPT_DIR, `twosided-v4-${worldId}.json`);
+  const ckptPath = path.join(CKPT_DIR, `twosided-v4-notebook-${worldId}.json`);
   try {
     const cached = JSON.parse(await fs.readFile(ckptPath, 'utf8'));
     if (cached?.worldId === worldId && cached?.students?.length === 48 && cached.schema === 'studentworld-trajectory/4') {
@@ -990,6 +1033,7 @@ async function runTwoSidedWorld(worldId, roster, rt) {
     agentState.set(stu.id, {
       stu,
       notebook: initNb,
+      entryNotebook: initNb,
       entryKnownKeys: [...entryKeys],
       knownKeys: [...entryKeys],
       messages: [{ role: 'system', content: sysPrompt }],
@@ -1029,14 +1073,8 @@ async function runTwoSidedWorld(worldId, roster, rt) {
         const as = agentState.get(stu.id);
         const taughtLin1 = as.taughtConcepts.has('一元一次方程') || as.taughtConcepts.has('分数通分与去分母');
         if (!stu.params.J && !taughtLin1) {
-          as.notebook['一元一次方程'] = {
-            status: 'hazy',
-            note: '暑假6周没碰数学，去分母时右边的整数要不要乘、去括号和移项符号都记混了，很容易漏乘或丢负号。',
-          };
-          as.notebook['分数通分与去分母'] = {
-            status: 'hazy',
-            note: '暑假久了忘得模糊，常不小心把等号右边整数漏乘最小公倍数。',
-          };
+          recordCard(as, 'j_lin1', '', 'hazy', '暑假6周没碰数学，去分母时右边的整数要不要乘、去括号和移项符号都记混了，很容易漏乘或丢负号。');
+          recordCard(as, 'j_lin1', '去分母', 'hazy', '暑假久了忘得模糊，常不小心把等号右边整数漏乘最小公倍数。');
           summerNotes.set(stu.id, '【时间推进：6 周暑假结束了】你平时放假不太复习数学，这 6 周没碰过初一的一元一次方程，关于“去分母时右边整数要不要乘、去括号和移项变号”已经记混模糊了（请严格按遗忘后的模糊状态作答）。');
         } else if (taughtLin1) {
           summerNotes.set(stu.id, '【时间推进：6 周暑假结束了】因为初一时你亲口给同桌讲过一元一次方程，那些步骤现在依然记得非常清楚。');
@@ -1047,12 +1085,14 @@ async function runTwoSidedWorld(worldId, roster, rt) {
     }
 
     // 1. TEACHING SIDE: `edugraph_check_scope` in adaptive & accelerated BEFORE lesson
+    let teachingGate = null;
     if (worldId === 'adaptive' || worldId === 'accelerated') {
       const scopeArgs = {
         current_concept_key: st.scopeBookmarkKey || st.conceptKey,
         question: st.scopeQuery,
       };
       const scopeOut = await rt.execMcp('edugraph_check_scope', scopeArgs);
+      teachingGate = scopeOut.gate;
       const isAlert = scopeOut.gate === 'out_of_scope' || (scopeOut.stop_before && scopeOut.stop_before.length > 0);
       for (const stu of roster) {
         const as = agentState.get(stu.id);
@@ -1077,21 +1117,14 @@ async function runTwoSidedWorld(worldId, roster, rt) {
     // 2. TEACHING SIDE (adaptive): Real multi-tool `edugraph_tutor_agent` pre-lesson diagnosis & repair BEFORE quiz!
     const prereqRepairs = new Map();
     if (worldId === 'adaptive' && !st.isPostSummer) {
-      const needingRepair = roster.filter(stu => {
-        const as = agentState.get(stu.id);
-        return st.prereqCards.some(c => {
-          const card = as.notebook[c];
-          return card && (card.status === 'buggy' || card.status === 'missing' || card.status === 'hazy');
-        });
-      });
+      const needingRepair = roster.filter(stu =>
+        worldMatches(agentState.get(stu.id).notebook, st.id, teachingGate).length);
 
       await runPool(needingRepair, CONCURRENCY, async stu => {
         const as = agentState.get(stu.id);
-        const weakCards = st.prereqCards.filter(c => {
-          const card = as.notebook[c];
-          return card && (card.status === 'buggy' || card.status === 'missing' || card.status === 'hazy');
-        });
-        const tutorSpan = await runMultiToolEduGraphTutor(rt, stu, st, weakCards, as, mcpAcc);
+        const matches = worldMatches(as.notebook, st.id, teachingGate);
+        const weakCards = matches.map(cardLabel);
+        const tutorSpan = await runMultiToolEduGraphTutor(rt, stu, st, matches, as, mcpAcc);
         as.subSpans.push(tutorSpan);
 
         pushStudentMessage(as, st.stage, {
@@ -1107,7 +1140,7 @@ async function runTwoSidedWorld(worldId, roster, rt) {
           const args = parseToolArgs(tc);
           if (tc.function?.name === 'update_notebook') {
             studentNote = String(args.note || tutorSpan.tutor_tip).trim();
-            for (const c of weakCards) as.notebook[c] = { status: 'repaired', note: studentNote };
+            as.notebook = updateCards(as.notebook, matches.map(c => c.cardId), 'repaired');
             pushStudentMessage(as, st.stage, {
               role: 'tool',
               tool_call_id: tc.id,
@@ -1168,7 +1201,7 @@ async function runTwoSidedWorld(worldId, roster, rt) {
         as,
         st.stage,
         prompt,
-        { stage: st.stage, event: 'initial_quiz', conceptKey: st.conceptKey, exerciseKey: st.exerciseKey, simGate: simScope.gate },
+        { stage: st.stage, event: 'initial_quiz', itemId: st.id, conceptKey: st.conceptKey, exerciseKey: st.exerciseKey, simGate: simScope.gate },
         st.primary.grade,
         st.primary.answerLabel,
         (passed, p) => {
@@ -1218,7 +1251,7 @@ async function runTwoSidedWorld(worldId, roster, rt) {
           as,
           st.stage,
           retestPrompt,
-          { stage: st.stage, event: 'teacher_qa_retest', sub_span_id: tSpanId },
+          { stage: st.stage, event: 'teacher_qa_retest', itemId: st.id, sub_span_id: tSpanId, simGate: r.simGate },
           st.retest.grade,
           st.retest.answerLabel,
           p => (p ? '换数复测做对，你真正掌握了这一关！' : '换数复测还是没完全做对。')
@@ -1335,7 +1368,7 @@ async function runTwoSidedWorld(worldId, roster, rt) {
             const args = parseToolArgs(tc);
             if (tc.function?.name === 'update_notebook') {
               mNote = String(args.note || '').trim();
-              asMentor.notebook[st.conceptName] = { status: 'solid', note: mNote };
+              recordCard(asMentor, st.conceptId, '', 'solid', mNote || st.lectureTip);
               pushStudentMessage(asMentor, st.stage, { role: 'tool', tool_call_id: tc.id, name: 'update_notebook', content: JSON.stringify({ saved: true }) });
             } else {
               pushStudentMessage(asMentor, st.stage, { role: 'tool', tool_call_id: tc.id, name: tc.function?.name || 'tool', content: JSON.stringify({ ok: true }) });
@@ -1370,7 +1403,7 @@ async function runTwoSidedWorld(worldId, roster, rt) {
           asTutee,
           st.stage,
           t3Prompt,
-          { stage: st.stage, event: 'peer_tutor_retest', sub_span_id: mSpanId },
+          { stage: st.stage, event: 'peer_tutor_retest', itemId: st.id, sub_span_id: mSpanId, simGate: rTutee.simGate },
           st.retest.grade,
           st.retest.answerLabel,
           p => (p ? '换数复测做对，同桌真的把你讲通了！' : '换数复测还是卡了一步。')
@@ -1437,7 +1470,7 @@ async function runTwoSidedWorld(worldId, roster, rt) {
           as,
           st.stage,
           prompt,
-          { stage: st.stage, event: 'rushed_brushoff_retest' },
+          { stage: st.stage, event: 'rushed_brushoff_retest', itemId: st.id, simGate: r.simGate },
           st.retest.grade,
           st.retest.answerLabel,
           p => (p ? '加练题勉强做对了。' : '老师没讲透，加练题依然卡住。')
@@ -1497,15 +1530,20 @@ async function runTwoSidedWorld(worldId, roster, rt) {
       if (initR.action === 'raise_hand') { raises += 1; as.totalHandRaises += 1; }
       if (!initR.passed && initR.action === 'stay_silent') { silentFails += 1; as.totalSilentFails += 1; }
 
+      const reviewed = retestCards(as.notebook, [worldStep(st.id, Boolean(fu?.retest))],
+        initR.simGate, fu?.retest ? st.retest.stem : st.primary.stem);
+      as.notebook = updateCards(as.notebook, reviewed.map(c => c.cardId), finalPassed ? 'solid' : 'buggy');
       if (finalPassed) {
         as.failStreak = 0;
         if (!as.knownKeys.includes(st.conceptKey)) as.knownKeys.push(st.conceptKey);
-        if (!as.notebook[st.conceptName] || as.notebook[st.conceptName].status !== 'solid') {
-          as.notebook[st.conceptName] = { status: 'solid', note: fu?.updatedNote || st.lectureTip };
+        if (!as.notebook.some(c => c.conceptKey === st.conceptKey && !c.operation && c.status === 'solid')) {
+          recordCard(as, st.conceptId, '', 'solid', fu?.updatedNote || st.lectureTip);
         }
       } else {
         as.failStreak += 1;
-        as.notebook[st.conceptName] = { status: 'buggy', note: `第${st.stage}关《${st.conceptName}》做错未懂（曾答：${initR.finalAnswer}）` };
+        if (initR.simGate === 'learned') {
+          recordCard(as, st.conceptId, '', 'buggy', `第${st.stage}关《${st.conceptName}》做错未懂（曾答：${initR.finalAnswer}）`);
+        }
       }
 
       as.stages.push({
@@ -1590,6 +1628,8 @@ async function runTwoSidedWorld(worldId, roster, rt) {
         tools: STUDENT_TOOLS.map(t => t.function.name),
         edugraph_known_keys_start: as.entryKnownKeys,
         edugraph_known_keys_end: as.knownKeys,
+        notebook_start: as.entryNotebook,
+        notebook_end: as.notebook,
         stats: {
           message_count: as.messages.length,
           timeline_events: as.timeline.length,
@@ -1792,7 +1832,7 @@ async function main() {
   console.log('METRICS:', JSON.stringify(metrics, null, 2));
 }
 
-main().catch(err => {
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main().catch(err => {
   console.error(err);
   process.exit(1);
 });
