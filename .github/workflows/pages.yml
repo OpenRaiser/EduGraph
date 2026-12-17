@@ -74,6 +74,8 @@ jobs:
         with:
           node-version: '22'
           package-manager-cache: false
+      - name: Rebuild the expected site from the deployed commit
+        run: npm run build
       - name: Verify the live public site and full dataset download
         timeout-minutes: 8
         run: node scripts/verify-deployment.mjs
