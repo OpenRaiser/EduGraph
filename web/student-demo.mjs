@@ -1,4 +1,5 @@
-import { createModel, orderChapters, SUBJECTS, STAGES } from './model.mjs';
+import { createModel, SUBJECTS, STAGES } from './model.mjs';
+import { hydrateCatalog } from './textbook-views.mjs';
 import { renderRichText } from './math.mjs';
 import { search } from './core/bm25.mjs';
 import { isLongQuery, normalize } from './core/tokenize.mjs';
@@ -8,7 +9,8 @@ import {
   getMbtiProfile,
   buildAdjacency,
   fullReach,
-  extractPlacements,
+  bookOrderScore,
+  isFiveFourBook,
   aggregateGate,
   estimateMastery,
   runStudentReply,
@@ -23,6 +25,25 @@ import {
 } from './student-graph.mjs';
 
 const deps = { search, isLongQuery, normalize };
+
+// Use exactly the same strong links and directory order as the profile picker.
+export function coursePlacements(books) {
+  const map = new Map();
+  for (const book of books) {
+    const score = bookOrderScore(book);
+    for (const point of book.points) {
+      if (!point.primary) continue;
+      const {node, directoryId, alternative, chapterId, chapterLabel, chapterIndex, chapterTotal} = point;
+      const list = map.get(node.id) ?? [];
+      list.push({textbookId:book.textbook_id, publisher:book.publisher, edition:book.edition ?? '',
+        volumeLabel:book.volume_label || book.volume, isFiveFour:isFiveFourBook(book), directoryId, alternative,
+        chapterId, chapterLabel, chapterIndex, chapterTotal, isPrimary:true, role:'primary',
+        bookScore:score, normScore:score + (chapterIndex / chapterTotal) * 0.9});
+      map.set(node.id, list);
+    }
+  }
+  return map;
+}
 const SUBJECT_ORDER = ['mathematics', 'chinese', 'english', 'physics', 'chemistry', 'biology', 'history', 'geography', 'politics', 'science', 'information-technology', 'general-technology', 'music', 'fine-arts', 'arts', 'physical-education', 'japanese', 'russian'];
 
 const PRESETS = [
@@ -539,13 +560,15 @@ export async function mountStudentDemo() {
     if (shardPending.has(key)) return shardPending.get(key);
     const p = fetch(`./data/resources/${subject}/${stage}.json`)
       .then(r => r.ok ? r.json() : null)
+      .then(hydrateCatalog)
       .then(json => {
-        const val = { json, placements: json ? extractPlacements(json, orderChapters) : new Map() };
+        const books = curriculum.catalog(json, model, {subject, stage});
+        const val = { json, books, placements: coursePlacements(books) };
         shardCache.set(key, val);
         return val;
       })
       .catch(() => {
-        const val = { json: null, placements: new Map() };
+        const val = { json: null, books: [], placements: new Map() };
         shardCache.set(key, val);
         return val;
       })
@@ -794,7 +817,7 @@ export async function mountStudentDemo() {
 
         <section class="stu-field stu-curriculum" aria-labelledby="dlg-progress-title">
           <div class="stu-progress-title"><strong id="dlg-progress-title">当前学习进度</strong><span id="dlg-course-count" aria-live="polite"></span></div>
-          <p class="stu-field-hint">按年级预选课程，优先使用人教版首章。展开学科可换教材或设置进度。</p>
+          <p class="stu-field-hint">展开学科，按教材和章节选择知识点，也可以直接搜索知识点查找教材位置。</p>
           <details class="stu-subject-choice" id="dlg-choice">
             <summary>调整在修学科</summary>
             <div class="stu-selection-body">
@@ -1059,8 +1082,8 @@ export async function mountStudentDemo() {
     if (!catalogsByStage.has(stage)) {
       const available = new Set(model.nodes.filter(n => n.stage === stage).map(n => n.subject));
       const entries = subjects.filter(s => available.has(s)).map(async subject => {
-        const { json } = await ensureShard(subject, stage);
-        return [subject, curriculum.catalog(json, model, { subject, stage })];
+        const { books } = await ensureShard(subject, stage);
+        return [subject, books];
       });
       catalogsByStage.set(stage, Promise.all(entries).then(Object.fromEntries));
     }
@@ -1071,7 +1094,7 @@ export async function mountStudentDemo() {
     if (!node || !state.courses[node.subject]) return;
     const prev = state.courses[node.subject];
     const books = state.catalogs?.[node.subject] ?? [];
-    const course = curriculum.nodeCourse(node, books, prev?.textbookId, gradeCode(state.gradeLabel));
+    const course = prev?.key === node.key ? prev : curriculum.nodeCourse(node, books, prev?.textbookId, gradeCode(state.gradeLabel), prev?.directoryId, prev?.chapterId);
     state.courses = { ...state.courses, [node.subject]: course };
     Object.assign(state, curriculum.viewOf(state.courses, node.key));
     state.graphSubject = node.subject;
@@ -1192,10 +1215,14 @@ export async function mountStudentDemo() {
     const sameDes = [...des.keys()].filter(k => model.byKey.get(k)?.subject === cur.subject).length;
     const parallel = Math.max(0, sameSubjTotal - sameAnc - sameDes);
     const parallelPct = sameSubjTotal ? Math.round((parallel / sameSubjTotal) * 100) : 0;
+    const describe = (subject,course) => {
+      const {place,point} = curriculum.progressSummary(course,state.catalogs?.[subject],model);
+      return [place,point].filter(Boolean).join(' · ') || '选择教材或搜索知识点';
+    };
     const activeCourse = state.courses[cur.subject];
     const progressRows = Object.entries(state.courses).map(([subject, course]) =>
       `<button type="button" data-view-course="${esc(subject)}"${course.key && subject !== cur.subject ? '' : ' disabled'}>
-        <strong>${esc(SUBJECTS[subject] ?? subject)}</strong><span>${esc(course.label)}</span>
+        <strong>${esc(SUBJECTS[subject] ?? subject)}</strong><span>${esc(describe(subject,course))}</span>
       </button>`).join('');
 
     const mbtiInfo = getMbtiProfile(state.mbti);
@@ -1207,7 +1234,7 @@ export async function mountStudentDemo() {
       </div>
       <a class="stu-aside-concept" href="./#/concept/${encodeURIComponent(cur.key)}" target="_blank"><i></i><span>${esc(cur.name)}</span><span aria-hidden="true">↗</span></a>
       <div class="stu-aside-path">${esc((cur.level_path ?? []).join(' › '))}</div>
-      <div class="stu-aside-book">${esc(activeCourse?.label ?? '')}</div>
+      <div class="stu-aside-book">${esc(describe(cur.subject,activeCourse))}</div>
       <details class="stu-course-overview">
         <summary>在修学科进度 · 已设 ${1 + Object.keys(state.subjectBookmarks).length} / ${state.enrollment.active.length} 科</summary>
         <div>${progressRows}</div>
@@ -1910,16 +1937,14 @@ export async function mountStudentDemo() {
 
   const dlgDraft = { editKey: null, viewKey: null, courses: {}, stash: {}, mood: 'steady', version: 0 };
   function refreshCourseCount() {
-    const ready = Object.values(dlgDraft.courses).filter(c => c.key).length;
-    dlgCourseCount.textContent = `在修 ${dlgDraft.enrollment.active.length} 科 · 已定位 ${ready} 科`;
+    dlgCourseCount.textContent = '在修 ' + dlgDraft.enrollment.active.length + ' 科';
   }
 
   function renderCourseSummary(row) {
     const sub = row.dataset.subject;
-    const c = dlgDraft.courses[sub];
-    const status = !c.key ? '待确认' : c.mode === 'auto' ? '默认' : '已调整';
+    const {place,point} = curriculum.progressSummary(dlgDraft.courses[sub],dlgDraft.catalogs[sub],model);
     row.querySelector('summary').innerHTML = `<strong>${esc(SUBJECTS[sub] ?? sub)}</strong>
-      <span>${esc(c.label)}</span><small class="${!c.key ? 'is-missing' : ''}">${status}</small>`;
+      <span>${esc(place || '选择教材或搜索知识点')}${point ? ' · <b>'+esc(point)+'</b>' : ''}</span>`;
   }
 
   function renderCourseControls(row) {
@@ -1929,55 +1954,106 @@ export async function mountStudentDemo() {
     const books = dlgDraft.catalogs[sub] ?? [];
     const course = dlgDraft.courses[sub];
     const book = books.find(b => b.textbook_id === course.textbookId);
+    const chapter = book?.chapters.find(c => c.id === course.chapterId);
+    const choices = (chapter?.points ?? []).filter(p=>!p.lookup);
+    const selected = choices.find(p => p.node.key === course.key);
+    const graphPoint = !selected && model.byKey.get(course.key);
+    const current = books.filter(b => b.preferred !== false);
     const body = row.querySelector('.stu-course-controls');
+    const start = curriculum.defaultCourse(books,grade);
+    const changed = ['textbookId','chapterId','key'].some(k=>(course[k]??null)!==(start[k]??null));
     const options = (title, list) => !list.length ? '' :
       `<optgroup label="${title}">${list.map(b =>
         `<option value="${esc(b.textbook_id)}"${b === book ? ' selected' : ''}>${esc(b.title)}</option>`).join('')}</optgroup>`;
+    const points = (title, primary) => {
+      const items = choices.map((p,i)=>p.primary===primary ?
+        `<option value="${i}"${p===selected?' selected':''}>${esc(p.node.name)}</option>` : '').join('');
+      return items ? `<optgroup label="${title}">${items}</optgroup>` : '';
+    };
     body.innerHTML = `
-      <select aria-label="${name}教材版本与册次" class="stu-course-book">
-        <option value=""${book ? '' : ' selected'} disabled>${books.length ? '选择教材版本与册次' : '本学段暂无可选卷册'}</option>
-        ${options('本年级', books.filter(b => curriculum.supportsGrade(b, grade)))}
-        ${options('同学段其他册次', books.filter(b => !curriculum.supportsGrade(b, grade)))}
-      </select>
-      <button type="button" class="stu-reset-btn">恢复默认</button>
-      <select class="stu-course-point" aria-label="${name}教材知识点"${book?.points.length ? '' : ' disabled'}>
-        <option value="" disabled${!course.chapterId ? ' selected' : ''}>${book?.points.length ? '选择本册知识点' : '暂无映射，可直接搜索图谱'}</option>
-        ${(book?.points ?? []).map((p, i) =>
-          `<option value="${i}"${course.key === p.node.key && course.chapterId === p.chapterId ? ' selected' : ''}>${esc(p.chapterLabel)} · ${esc(p.node.name)}${p.primary ? '' : '（提及或复习）'}</option>`).join('')}
-      </select>
-      <input type="search" aria-label="搜索${name}知识点" placeholder="搜索${name}各学段知识点，未关联章节时不推断教材顺序">
-      <div class="stu-course-results"></div>`;
-    const update = (next, focus) => {
+      <div class="stu-find-row">
+        <input type="search" aria-label="搜索${name}知识点" placeholder="输入知识点，查找对应教材和章节" autocomplete="off">
+        ${changed?'<button type="button" class="stu-act-btn stu-course-origin">还原起点</button>':''}
+      </div>
+      <div class="stu-course-results" aria-live="polite"></div>
+      <div class="stu-course-picker">
+        <label>教材版本与册次
+          <select aria-label="${name}教材版本与册次" class="stu-course-book"${books.length?'':' disabled'}>
+            <option value=""${book ? '' : ' selected'} disabled>${books.length ? '选择教材' : '可直接搜索知识点'}</option>
+            ${options('本年级', current.filter(b => curriculum.supportsGrade(b, grade)))}
+            ${options('同学段其他册次', current.filter(b => !curriculum.supportsGrade(b, grade)))}
+            ${options('本年级其他版本', books.filter(b => !b.preferred && curriculum.supportsGrade(b, grade)))}
+            ${options('同学段其他版本', books.filter(b => !b.preferred && !curriculum.supportsGrade(b, grade)))}
+          </select>
+        </label>
+        <label>章节
+          <select class="stu-course-chapter" aria-label="${name}教材章节"${book?.chapters.length?'':' disabled'}>
+            <option value="" disabled${chapter?'':' selected'}>${graphPoint?'未绑定章节':'选择章节'}</option>
+            ${(book?.chapters??[]).map(ch => `<option value="${esc(ch.id)}"${ch===chapter?' selected':''}>${esc(ch.shortName ?? ch.name)}</option>`).join('')}
+          </select>
+        </label>
+      </div>
+      <div class="stu-point-row">
+        <label>学到的知识点
+          <select class="stu-course-point" aria-label="${name}教材知识点"${choices.length ? '' : ' disabled'}>
+            <option value="" disabled${selected ? '' : ' selected'}>${graphPoint ? esc(graphPoint.name) : choices.length ? '选择知识点' : chapter ? '可在上方搜索知识点' : '先选章节或直接搜索'}</option>
+            ${points('本章知识点',true)}${points('根据章节推荐，请按实际进度选择',false)}
+          </select>
+        </label>
+        <button type="button" class="stu-act-btn is-primary stu-apply-point"${selected||graphPoint?'':' disabled'}>学到这里</button>
+      </div>`;
+
+    const update = (next, focus, finish=false) => {
       dlgDraft.courses[sub] = next;
+      if (finish && next.key && model.byKey.get(next.key)?.subject === sub) dlgDraft.viewKey = next.key;
       dlgErr.textContent = '';
       renderCourseSummary(row);
+      if (finish) {
+        row.open = false;
+        row.querySelector('summary').focus({preventScroll:true});
+        return;
+      }
       renderCourseControls(row);
-      refreshCourseCount();
       body.querySelector(focus)?.focus({ preventScroll: true });
     };
     body.querySelector('.stu-course-book').addEventListener('change', e => {
-      const selected = books.find(b => b.textbook_id === e.target.value);
-      if (selected) update(curriculum.bookCourse(selected), '.stu-course-book');
+      const next = books.find(b => b.textbook_id === e.target.value);
+      if (!next) return;
+      const initial = curriculum.bookCourse(next,undefined,'auto');
+      update({...initial,mode:'manual'}, '.stu-course-book');
     });
+    body.querySelector('.stu-course-chapter').addEventListener('change', e =>
+      update(curriculum.chapterCourse(book, e.target.value), '.stu-course-chapter'));
     body.querySelector('.stu-course-point').addEventListener('change', e => {
-      const point = book?.points[e.target.value];
+      const point = choices[e.target.value];
       if (point) update(curriculum.bookCourse(book, point), '.stu-course-point');
     });
-    body.querySelector('.stu-reset-btn').addEventListener('click', () =>
-      update(curriculum.defaultCourse(books, grade), '.stu-reset-btn'));
+    body.querySelector('.stu-apply-point').addEventListener('click', () => {
+      if (selected || graphPoint) update(selected ? curriculum.bookCourse(book,selected) : course,null,true);
+    });
+    body.querySelector('.stu-course-origin')?.addEventListener('click', () =>
+      update(start, '.stu-course-book'));
     const results = body.querySelector('.stu-course-results');
-    body.querySelector('input').addEventListener('input', e => {
-      const q = e.target.value.trim().toLowerCase();
-      if (!q) { results.replaceChildren(); return; }
-      const matches = model.nodes.filter(n => n.node_kind === 'knowledge_point' && n.subject === sub &&
-        [n.name, ...(n.aliases ?? [])].some(s => s.toLowerCase().includes(q)))
-        .sort((a, b) => Number(b.name === q) - Number(a.name === q) || a.name.length - b.name.length)
-        .slice(0, 12);
-      const choices = matches.map(n => curriculum.nodeCourse(n, books, book?.textbook_id, grade));
-      results.innerHTML = choices.map((c, i) =>
-        `<button type="button" data-choice="${i}">${esc(c.label)}</button>`).join('') || '<small>未找到匹配知识点</small>';
-      results.querySelectorAll('button').forEach(b => b.addEventListener('click', () =>
-        update(choices[Number(b.dataset.choice)], 'input')));
+    const input = body.querySelector('input');
+    input.addEventListener('input', () => {
+      if (!input.value.trim()) { results.replaceChildren(); return; }
+      const matches = curriculum.progressSearch(model,sub,books,course,grade,input.value);
+      results.innerHTML = matches.map(({node,options},i) => `
+        <div class="stu-progress-hit">
+          <div>
+            <strong>${esc(node.name)}</strong> <small>${esc(STAGES[node.stage])}</small>
+            ${options.length===1 ? `<span>${esc(options[0].label)}</span>` :
+            `<select aria-label="${esc(node.name)}对应教材及章节">${options.map(({label},j)=>`<option value="${j}">${esc(label)}</option>`).join('')}</select>`}
+          </div>
+          <button type="button" data-choice="${i}" class="stu-act-btn" aria-label="学到这里，${esc(node.name)}">学到这里</button>
+        </div>`).join('') || '<small>没有找到这个知识点，请尝试其他名称。</small>';
+      results.querySelectorAll('[data-choice]').forEach(button=>{
+        button.addEventListener('click',()=>{
+          const entry = matches[Number(button.dataset.choice)];
+          const index = Number(button.closest('.stu-progress-hit').querySelector('select')?.value ?? 0);
+          update(entry.options[index].course,null,true);
+        });
+      });
     });
   }
 
@@ -1986,7 +2062,7 @@ export async function mountStudentDemo() {
     const group = (name, keys) => `<strong>${name}</strong><div class="stu-choice-rows">${keys.map(sub =>
       `<label><input type="checkbox" value="${sub}" ${active.includes(sub) ? 'checked' : ''}>${esc(SUBJECTS[sub])}</label>`
     ).join('')}</div>`;
-    dlgSubjects.innerHTML = group('年级默认', defaults) + group('其他学科', subjects.filter(s => !defaults.includes(s)));
+    dlgSubjects.innerHTML = group('本年级科目', defaults) + group('其他学科', subjects.filter(s => !defaults.includes(s)));
   }
 
   dlgSubjects.addEventListener('change', event => {
@@ -2158,7 +2234,7 @@ export async function mountStudentDemo() {
     const view = curriculum.viewOf(dlgDraft.courses, dlgDraft.viewKey);
     const node = model.byKey.get(view.curKey);
     if (!node) {
-      dlgErr.textContent = '当前年级暂无可用的默认进度。请展开任一学科，搜索并选择一个知识点。';
+      dlgErr.textContent = '请至少为一门在修学科选择一个知识点。';
       dlgErr.scrollIntoView({ block: 'nearest' });
       return;
     }

@@ -1,0 +1,119 @@
+// Add printed directory evidence to empty ChinaTextbook source views.
+// Never synthesize teaching edges, edition matches, or progress points.
+const methods=new Set(['pdf-bookmarks','printed-toc','section-headings']);
+const positive=n=>Number.isSafeInteger(n) && n>0;
+
+function filePath(url,revision) {
+  const parsed=new URL(url);
+  if(parsed.search || parsed.hash || parsed.username || parsed.password)throw Error('Invalid supplement URL');
+  const path=decodeURIComponent(parsed.pathname).normalize('NFC');
+  const base='/TapXWorld/ChinaTextbook/';
+  const kind=parsed.origin==='https://github.com'?'(?:blob|tree)/'
+    :parsed.origin==='https://raw.githubusercontent.com'?'':null;
+  if(kind===null || !path.startsWith(base))throw Error('Unexpected supplement repository');
+  const match=path.slice(base.length).match(new RegExp('^'+kind+revision+'/(.+)$'));
+  if(!match || match[1].split('/').some(p=>!p || p==='.' || p==='..'))throw Error('Invalid supplement revision or file path');
+  return match[1];
+}
+
+function checkedUrl(link,url,revision,covers) {
+  const actual=filePath(url,revision);
+  const original=filePath(link.source_url,revision);
+  let expected=original;
+  if(link.source_url.includes('/tree/')){
+    // A shared directory may contain other grades. Bind split files by the
+    // exact cover source or the basename of a one-book merge directory.
+    const known=covers?.covers?.[covers.byTextbook?.[link.source_textbook_id]]?.source;
+    if(known)expected=filePath(known,revision);
+    else if(original.endsWith('.pdf_merge_folder'))expected=original+'/'+original.split('/').at(-1).replace(/_merge_folder$/,'.1');
+  }
+  if(actual!==expected || !/\.pdf(?:\.\d+)?$/i.test(actual))throw Error('Source file does not match '+link.source_id);
+  return 'https://github.com/TapXWorld/ChinaTextbook/blob/'+revision+'/'+actual.split('/').map(encodeURIComponent).join('/');
+}
+
+export function compileCatalogSupplements({supplement,sourceLinks,sourceChapters,covers,existingLabels={}}) {
+  const {revision,books}=supplement;
+  if(!/^[a-f0-9]{40}$/.test(revision) || !Array.isArray(books))throw Error('Invalid catalog supplement');
+  const links=new Map(sourceLinks.map(l=>[l.source_id,l]));
+  const occupied=new Set(sourceChapters.map(ch=>ch.textbook_id));
+  const chapters=[],labels=Object.create(null),provenance=new Map();
+  let additionalOutlines=0;
+  for(const {source_id,textbook_id,method,pdf_pages,source_url,crosscheck_url,items,prior_chapter_ids} of books) {
+    const link=links.get(source_id);
+    if(!link || link.source_textbook_id!==textbook_id || link.source_revision!==revision)
+      throw Error('Unmatched catalog supplement '+source_id);
+    if(link.teaches || provenance.has(source_id))
+      throw Error('Cannot replace a catalog '+source_id);
+    // Preserve an unlabelled source outline separately, including its old IDs.
+    // Do not splice the printed directory into that chapter sequence.
+    if(occupied.has(textbook_id) || link.chapters || prior_chapter_ids!==undefined){
+      const old=sourceChapters.filter(c=>c.textbook_id===textbook_id);
+      if(!Array.isArray(prior_chapter_ids) || !old.length || old.length!==link.chapters ||
+        old.length!==prior_chapter_ids.length || old.some((c,i)=>c.chapter_id!==prior_chapter_ids[i] ||
+          existingLabels[c.chapter_id] || c.page_start!=null || !c.uncertain))
+        throw Error('Cannot replace a catalog '+source_id);
+      additionalOutlines++;
+    }
+    if(!methods.has(method) || !Array.isArray(pdf_pages) || (!pdf_pages.length && method!=='pdf-bookmarks') ||
+       !pdf_pages.every(positive) || !Array.isArray(items) || !items.length)
+      throw Error('Missing catalog evidence '+source_id);
+    const url=checkedUrl(link,source_url,revision,covers);
+    if(crosscheck_url!==undefined && crosscheck_url!=='https://www.renjiaoshe.com/yinyue/hujiaoban/')
+      throw Error('Unexpected secondary source '+source_id);
+    provenance.set(source_id,{source_url:url,method,pdf_pages:[...new Set(pdf_pages)].sort((a,b)=>a-b),
+      ...(crosscheck_url?{crosscheck_url}:{}),...(prior_chapter_ids?{prior_chapter_ids}:{})});
+    occupied.add(textbook_id);
+    const parents=[],order=[];
+    for(const [i,item] of items.entries()){
+      const {title,level=1,page_start=null}=item;
+      if(!positive(level) || level>parents.length+1 || typeof title!=='string' ||
+         !title.trim() || title.length>240 || (page_start!==null && !positive(page_start)))
+        throw Error('Invalid catalog chapter '+source_id+' at '+(i+1));
+      parents.length=level-1;
+      order.length=level;
+      order[level-1]=(order[level-1]??0)+1;
+      const chapter_id=textbook_id+'.supplement.'+order.join('.');
+      chapters.push({type:'TextbookChapter',chapter_id,textbook_id,parent_id:parents.at(-1)??null,
+        level,order:order[level-1],page_start,uncertain:true});
+      labels[chapter_id]={title:title.trim()};
+      parents.push(chapter_id);
+    }
+  }
+  return {chapters,labels,provenance,additionalOutlines};
+}
+
+// Reattach audited short display labels by *existing* ID. The build checks
+// those IDs against the actual chapters of the owning book in its own shard.
+export function restoreCatalogLabels({records,revision,sourceLinks,volumes,covers,labels}) {
+  const links=new Map(sourceLinks.map(link=>[link.source_id,link]));
+  const owners=new Map(volumes.map(v=>[v.bookId,v.sourceIds]));
+  const restored=new Map();
+  let count=0;
+  for(const {textbook_id,source_id,source_url,items,chapter_count=items?.length} of records){
+    const link=links.get(source_id);
+    const ownsFile=owners.get(textbook_id)?.includes(source_id) || link?.source_textbook_id===textbook_id;
+    if(!link || link.source_revision!==revision || !ownsFile || !positive(chapter_count) ||
+      !Array.isArray(items) || !items.length || items.length>chapter_count || restored.has(textbook_id))throw Error('Invalid title source '+textbook_id);
+    const url=checkedUrl(link,source_url,revision,covers);
+    const pdf_pages=[...new Set(items.map(c=>c.pdf_page))].sort((a,b)=>a-b);
+    for(const {chapter_id,title,pdf_page} of items){
+      if(!positive(pdf_page) || typeof title!=='string' || !title.trim() || title.length>240 ||
+        !chapter_id.startsWith(textbook_id+'.') || Object.hasOwn(labels,chapter_id))
+        throw Error('Invalid restored title '+chapter_id);
+      labels[chapter_id]={title:title.trim()};
+      count++;
+    }
+    restored.set(textbook_id,{ids:items.map(c=>c.chapter_id),chapter_count,
+      evidence:{source_url:url,method:'printed-toc',pdf_pages,restored_count:items.length}});
+  }
+  const pending=new Set(restored.keys());
+  function evidenceFor(book,chapters){
+    const id=book.textbook_id,record=restored.get(id);
+    if(!record)return;
+    const ids=new Set(chapters.filter(c=>c.textbook_id===id).map(c=>c.chapter_id));
+    if(ids.size!==record.chapter_count || record.ids.some(key=>!ids.has(key)))throw Error('Stale title evidence '+id);
+    pending.delete(id);
+    return record.evidence;
+  }
+  return {evidenceFor,pending,books:restored.size,count};
+}

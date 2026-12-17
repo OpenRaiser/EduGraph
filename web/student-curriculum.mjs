@@ -1,6 +1,7 @@
 // The catalog is derived from the same public TEACHES mappings as the simulator.
 // A per-subject cursor is separate from the subject currently shown on the graph.
 import { orderChapters, STAGES } from './model.mjs';
+import { hydrateCatalog, unifiedVolumes, chapterLabel as titleOf, supplementLabel } from './textbook-views.mjs';
 
 const isPep = b => Boolean(b.publisher?.includes('人民教育') || (!b.publisher && b.sourceEdition?.startsWith('人教版')));
 const editionKey = id => id?.split('.')[0];
@@ -18,79 +19,70 @@ const bookTitle = book => {
   return [publisher, book.edition, variant, book.volume_label || book.volume].filter(Boolean).join(' ') + suffix;
 };
 
-// Source views have a different chapter identity from normalized textbooks.
-// A filename can identify a multi-year volume even when grade stores only its
-// upper bound. Keep the source id and never infer learning from a candidate edge.
-function sourceBook(view) {
-  let path = view.source_url || '';
-  try { path = decodeURIComponent(path); } catch { /* keep the original title */ }
-  const book = { ...view.textbook };
-  const parts = path.split('/');
-  const filename = parts.pop();
-  const description = [book.series, book.variant, book.volume_label, filename].join(' ');
-  if (/教师|教学用书|教学参考|教参/.test(description)) return null;
-  // A source folder may supply the editor/edition missing from volume metadata.
-  book.sourceEdition = parts.reverse().find(p => /版(?:（|-|$)/.test(p))?.split('-')[0];
-  if (book.stage === 'university' && filename) {
-    book.volume_label = filename.replace(/\.pdf(?:\.\d+|_merge_folder)?$/i, '');
-    book.edition = '';
-    book.variant = '';
-  }
-  const range = description.match(/([1-9])\s*(?:至|[-–—~])\s*([1-9])\s*年级全一册/);
-  if (range && Number(range[1]) <= Number(range[2])) {
-    book.grades = Array.from({ length: range[2] - range[1] + 1 }, (_, i) => 'grade' + (Number(range[1]) + i));
-    book.volume_label = range[0];
-  } else if (book.stage === 'primary') {
-    // A series' starting year (e.g. 一年级起点) is not this volume's grade.
-    const printed = filename.match(/([一二三四五六])年级(?:上册|下册|全一册)/);
-    if (printed) {
-      book.grade = 'grade' + ('一二三四五六'.indexOf(printed[1]) + 1);
-      book.volume_label = printed[0];
-    }
-  }
-  const supplementary = /图册|书法练习指导|学生活动手册|学习辅导|习题全解|学生读本/.test(description);
-  const chapterCount = view.chapters?.length ?? 0;
-  const candidateCount = view.teaches?.length ?? Object.values(view.chapterConcepts ?? {}).flat().length;
-  const status = !chapterCount ? '已收录卷册，目录尚未解析'
-    : candidateCount ? '已有目录，候选知识点尚未核实' : '已有目录，尚未关联知识点';
-  const title = bookTitle(book) + (filename.endsWith('_merge_folder') ? '（合并目录）' : '');
-  return { ...book, sourceOnly: true, supplementary, chapterCount, status, title, points: [] };
-}
-
-// Exposed directories omit chapter titles. Use their actual tree order, not a
-// lexicographic sort on ids (the first chapter in a volume can be e.g. c11).
+// The same volume can have multiple independent outlines. A chapter index
+// belongs to one outline only, even if a second one has the same row numbers.
 export function catalog(shard, model, scope = {}) {
-  const subject = scope.subject ?? shard?.textbooks?.[0]?.subject;
-  const stage = scope.stage ?? shard?.textbooks?.[0]?.stage;
-  const inScope = b => b && (!subject || b.subject === subject) && (!stage || b.stage === stage);
-  const books = (shard?.textbooks ?? []).filter(inScope).map(book => {
-    const chapters = orderChapters(shard.chapters ?? [], book.textbook_id);
-    const points = [];
-    let unit = 0;
-    chapters.forEach((ch, chapterIndex) => {
-      if (ch.orderPath.length === 1) unit++;
-      const id = ch.chapter_id.split('.').at(-1);
-      const chapterLabel = /^c\d+$/.test(id) ? `第${id.slice(1)}章`
-        : /^u\d+$/.test(id) ? `第${id.slice(1)}单元`
-        : `目录 ${ch.orderPath.join('.')}`;
-      for (const link of shard.chapterConcepts?.[ch.chapter_id] ?? []) {
-        const node = model.nodes[link.id];
-        if (node?.node_kind !== 'knowledge_point' || node.subject !== book.subject || node.stage !== book.stage) continue;
-        points.push({ node, unit, chapterId: ch.chapter_id, chapterIndex, chapterLabel, primary: link.role === 'primary' });
+  if (!shard) return [];
+  shard = hydrateCatalog(shard);
+  const subject = scope.subject ?? shard.textbooks?.[0]?.subject;
+  const stage = scope.stage ?? shard.textbooks?.[0]?.stage;
+  const books = [];
+  for (const v of unifiedVolumes(shard)) {
+    const {canonical, sources, groupId, preferred} = v;
+    const book={...v.book};
+    if (!book.variant && sources.length===1 && book.subject==='english') book.variant=sources[0].textbook.variant;
+    if ((subject && book.subject !== subject) || (stage && book.stage !== stage)) continue;
+    const description = [book.series, book.variant, book.volume_label, book.sourceEdition].join(' ');
+    if (book.teacherGuide || /教师|教学用书|教学参考|教参/.test(description)) continue;
+    const supplementary = /图册|书法练习指导|学生活动手册|学习辅导|习题全解|学生读本|习题答案/.test(description);
+    const points = [], chapters = [];
+    const dirs = [v,...v.alternatives].filter(d => !d.source ||
+      d.source.textbook.subject === book.subject && d.source.textbook.stage === book.stage);
+    if (!dirs.length) continue;
+    for (const dir of dirs) {
+      const id = dir.source?.textbook.textbook_id ?? book.textbook_id;
+      const evidence = dir.source?.catalog_supplement ?? (dir.source?.textbook ?? book).catalog_restore;
+      const note = supplementLabel(evidence);
+      const ordered = orderChapters(dir.chapters, id);
+      // Supplement and legacy rows can belong to the same source ID.
+      const directoryId = dir.source ? id + ':' + ordered[0]?.chapter_id : id;
+      const alternative = dir !== dirs[0];
+      let unit = 0;
+      for (const [chapterIndex,ch] of ordered.entries()) {
+        if (ch.orderPath.length === 1) unit++;
+        const label = shard.catalogLabels?.[ch.chapter_id];
+        const suffix = ch.chapter_id.split('.').at(-1);
+        const name = label || ch.title ? titleOf({...ch,...label}) : /^c\d+$/.test(suffix) ? '第'+suffix.slice(1)+'章'
+          : /^u\d+$/.test(suffix) ? '第'+suffix.slice(1)+'单元' : '目录 ' + ch.orderPath.join('.');
+        const reference = alternative;
+        const title = reference ? '参考目录 · ' + name : name;
+        const shortName = title.replace(/^目录 (\d+)\./, '第$1章 · $1.');
+        const row = {id:ch.chapter_id, shortName, name:note ? title + '（' + note + '）' : title, directoryId, chapterIndex, points:[]};
+        chapters.push(row);
+        for (const link of dir.chapterConcepts?.[ch.chapter_id] ?? []) {
+          if (link.review_status === 'rejected') continue;
+          const node = model.nodes[link.id];
+          if (node?.node_kind !== 'knowledge_point' || (node.subject !== book.subject && !(book.subject === 'arts' && ['primary','junior'].includes(book.stage) && ['music','fine-arts'].includes(node.subject))) || node.stage !== book.stage) continue;
+          const auto = link.method?.startsWith('chapter-') && link.review_status === 'auto_matched';
+          const primary = link.role === 'primary' && !link.uncertain && !['candidate','rejected'].includes(link.review_status)
+            && (auto || (!dir.source && !link.method?.startsWith('chapter-')) || ['verified','human_reviewed','accepted'].includes(link.review_status));
+          const reason = link.reason || (primary ? '教材主讲关联' : link.role === 'review' ? '复习内容' :
+            link.role === 'mentioned' ? '章节提及' : '原目录关联尚未核实');
+          const point = {node, lookup:link.role==='related', unit, chapterId:ch.chapter_id, chapterLabel:title, chapterIndex, chapterTotal:ordered.length,
+            directoryId, alternative, primary, evidence:reason, auto:Boolean(auto)};
+          row.points.push(point);
+          if (primary) points.push(point);
+        }
+        row.points.sort((a,b) => Number(b.primary) - Number(a.primary));
       }
-    });
-    points.sort((a, b) => a.unit - b.unit || Number(b.primary) - Number(a.primary) || a.chapterIndex - b.chapterIndex);
-    const placeholder = book.toc_completeness === 'unit_only_gap' && chapters.every(c => c.uncertain);
-    return { ...book, title: bookTitle(book), points, chapterCount: chapters.length, placeholder };
-  });
-  const seen = new Set(books.map(b => b.textbook_id));
-  for (const view of shard?.sourceViews ?? []) {
-    if (!inScope(view.textbook) || seen.has(view.textbook.textbook_id) ||
-        view.existing_textbook_ids?.length || view.preferred_textbook_id) continue;
-    const book = sourceBook(view);
-    if (!book) continue;
-    seen.add(book.textbook_id);
-    books.push(book);
+    }
+    const placeholder = !dirs[0].source && book.toc_completeness === 'unit_only_gap' && dirs[0].chapters.every(c => c.uncertain);
+    const aliases = sources.filter(s=>s.textbook.subject===book.subject && s.textbook.stage===book.stage)
+      .map(s=>s.textbook.textbook_id).filter(id=>id!==book.textbook_id);
+    const status = points.length ? '' : chapters.some(ch=>ch.points.some(p=>!p.lookup)) ? '已有内容候选，请选择进度'
+      : chapters.some(ch=>ch.points.length) ? '有检索线索，可手选知识点' : '';
+    books.push({...book,groupId,preferred,sourceOnly:!canonical,aliases,supplementary,status,chapters,
+      title:bookTitle(book),points,chapterCount:dirs[0].chapters.length,placeholder});
   }
   const titles = new Map();
   for (const b of books) titles.set(b.title, (titles.get(b.title) ?? 0) + 1);
@@ -99,51 +91,106 @@ export function catalog(shard, model, scope = {}) {
   }
   return books.sort((a, b) => Number(isPep(b)) - Number(isPep(a))
     || Number(isFiveFour(a)) - Number(isFiveFour(b))
+    || Number(b.preferred) - Number(a.preferred)
+    || String(b.edition ?? '').localeCompare(String(a.edition ?? ''), 'zh', {numeric:true})
     || Number(Boolean(a.sourceOnly)) - Number(Boolean(b.sourceOnly))
-    || String(b.edition ?? '').localeCompare(String(a.edition ?? ''))
     || byVolume(a, b) || a.textbook_id.localeCompare(b.textbook_id));
 }
 
-export function bookCourse(book, point = book.points.find(p => p.unit === 1 && p.primary), mode = 'manual') {
-  const status = point ? '' : book.status || missingMapping(book);
+const openingPoint = book => book.points.find(p => !p.alternative && p.unit === 1 && p.primary);
+export function bookCourse(book, point = openingPoint(book), mode = 'manual') {
+  const status = point ? '' : book.status || (openingPoint(book) ? '未指定知识点' : missingMapping(book));
+  // Position the selector on the first chapter even if there is no teaching
+  // edge. Keep the graph cursor empty until an actual point is selected.
+  const opening = !point && mode==='auto' ? book.chapters?.find(c =>
+    !/课程目标与教学内容设计|教材编写说明|扉页|封面|版权页/.test(c.shortName ?? c.name)) : null;
   return {
     mode: point ? mode : (mode === 'manual' ? mode : 'unknown'),
     key: point?.node.key ?? null,
     textbookId: book.textbook_id, publisher: book.publisher, edition: book.edition ?? '',
-    volumeLabel: book.volume_label || book.volume, chapterId: point?.chapterId ?? null,
-    chapterIndex: point?.chapterIndex ?? null, status,
-    label: point ? `${book.title} · ${point.chapterLabel} · ${point.node.name}` : `${book.title} · ${status}`,
+    volumeLabel: book.volume_label || book.volume, chapterId: point?.chapterId ?? opening?.id ?? null,
+    chapterIndex: point?.chapterIndex ?? null, directoryId:point?.directoryId ?? opening?.directoryId ?? null, candidate:Boolean(point && !point.primary), status,
+    label: point ? `${book.title} · ${point.chapterLabel} · ${point.node.name}` : [book.title,opening?.name,status].filter(Boolean).join(' · '),
   };
 }
 
 function missingMapping(book) {
   if (!book.chapterCount && !book.points.length) return '已收录卷册，目录尚未解析';
   if (!book.points.length) return book.placeholder ? '仅有占位目录，尚未关联知识点' : '已有目录，尚未关联知识点';
-  return book.points.some(p => p.unit === 1) ? '首章仅复习或提及，请手选进度' : '首章暂无主讲映射';
+  return book.chapters[0]?.points.some(p => !p.primary) ? '首章仅有候选知识点，请手选进度' : '首章暂无主讲映射';
+}
+
+// Handbooks and workbooks can still be browsed, but are not course defaults.
+function defaultStudentBook(book) {
+  if (book.teacherGuide || book.supplementary || book.preferred === false) return false;
+  const description = [book.title, book.series, book.variant, book.volume_label, book.sourceEdition].join(' ');
+  return !/教师|教学用书|教学参考|教参|练习册|习题册|作业本|作业册|活动手册|学习手册|学习指导|同步练习|配套练习|实验手册|实验报告册|教学指南|答案解析|workbook\b|teacher's book/i.test(description);
+}
+
+// Upper and all-year books both start at the beginning of the school year.
+// Senior books can be numbered continuously across years (e.g. vol3 in grade 11).
+function startVolumeOrder(book) {
+  const code = book.volume ?? '';
+  const label = book.volume_label ?? '';
+  if (book.stage === 'senior' || book.stage === 'university') {
+    const optional = /^sm/.test(code) || /选修|选择性必修/.test(label);
+    const number = Number(code.match(/\d+/)?.[0]) || (/下册/.test(label) ? 2 : 1);
+    return (optional ? 100 : 0) + number;
+  }
+  if (/下册|下学期|第二学期/.test(label) || /^vol(?:[2-9]|\d{2,})$/.test(code)) return Infinity;
+  return /^vol(?:1|all)$/.test(code) || /上册|上学期|第一学期|全一册/.test(label) ? 0 : 1;
+}
+
+function titledOpening(book) {
+  const name = book.chapters?.[0]?.name?.split('（原书目录')[0]?.trim();
+  return Boolean(name && !/^(?:目录\s*[\d.]+|第[一二三四五六七八九十百\d]+(?:章|课|节|单元|部分)|\[?(?:unit|module|lesson|chapter)\s*[一二三四五六七八九十\d]+\]?|[\d.\s]+)$|^\s*参考目录|\d+dpi\b/i.test(name));
 }
 
 export function defaultCourse(books, grade) {
-  const matching = books.filter(b => supportsGrade(b, grade) && !b.supplementary);
-  const choices = matching.filter(b => !isFiveFour(b));
-  const pep = choices.filter(isPep);
-  // Never silently change publisher, school system, grade or semester.
-  const first = pep.filter(b => !pep.some(other => byVolume(other, b) < 0));
-  const book = first.find(b => b.points.some(p => p.unit === 1 && p.primary)) ?? first[0];
+  const year = Number(String(grade).replace(/^grade/, ''));
+  const stage = year <= 6 ? 'primary' : year <= 9 ? 'junior' : year <= 12 ? 'senior' : 'university';
+  const eligible = books.filter(b => (!b.stage || b.stage === stage) && defaultStudentBook(b));
+  const matching = eligible.filter(b => supportsGrade(b, grade));
+  const choices = matching.filter(b => !isFiveFour(b) && !/五[·・•]?四|5[·・•-]4/.test([b.variant,b.sourceEdition,b.title].join(' ')));
+  const sciencePress = b => b.subject === 'science' && b.publisher === '教育科学出版社';
+  // Volume codes are publisher-specific. A senior vol4 and sm1 may both
+  // denote the first elective volume, so compare the PEP series first.
+  const book = choices.filter(b => Number.isFinite(startVolumeOrder(b))).sort((a,b) =>
+    Number(isPep(b)) - Number(isPep(a))
+    || startVolumeOrder(a) - startVolumeOrder(b)
+    || Number(titledOpening(b)) - Number(titledOpening(a))
+    || Number(sciencePress(b)) - Number(sciencePress(a))
+    || Number(Boolean(b.publisher)) - Number(Boolean(a.publisher))
+    || Number(Boolean(b.chapters?.length)) - Number(Boolean(a.chapters?.length))
+    || String(b.edition ?? '').localeCompare(String(a.edition ?? ''), 'zh', {numeric:true})
+    || Number(Boolean(openingPoint(b))) - Number(Boolean(openingPoint(a)))
+    || a.textbook_id.localeCompare(b.textbook_id))[0];
   if (book) return bookCourse(book, undefined, 'auto');
-  const status = choices.length ? '本年级目录无人教版，请选择其他版本'
+  const status = choices.length ? '本年级仅有后续册次，请手选进度'
     : matching.length ? '本年级仅收录五四制教材，请核对学制'
-    : books.some(b => !b.grade && !b.supplementary) ? '本学段有教材未标年级，请手选册次'
-    : books.some(b => !b.supplementary) ? '本学段有教材，未标为本年级，请核对册次'
+    : eligible.some(b => !b.grade && !b.grades?.length) ? '本学段有教材未标年级，请手选册次'
+    : eligible.length ? '本学段有教材，未标为本年级，请核对册次'
     : books.length ? '本学段仅收录配套资料，可手选图谱进度'
     : '本学段未收录可选学生用书，可手选图谱进度';
   return { mode: 'unknown', key: null, textbookId: null, status, label: status };
 }
 
-export function nodeCourse(node, books, preferredId = null, grade = '') {
+export function chapterCourse(book, chapterId) {
+  const ch = book.chapters.find(c => c.id === chapterId);
+  if (!ch) return bookCourse(book, null);
+  const direct = ch.points.find(p => p.primary);
+  if (direct) return bookCourse(book, direct);
+  const status = ch.points.length ? '候选知识点待手选' : '已选章节，未指定知识点';
+  return {...bookCourse(book, null), chapterId, directoryId:ch.directoryId, status, label:book.title + ' · ' + ch.name};
+}
+
+export function nodeCourse(node, books, preferredId = null, grade = '', directoryId = null, chapterId = null) {
   const id = preferredId || defaultCourse(books, grade).textbookId;
   const book = books.find(b => b.textbook_id === id && b.subject === node.subject && b.stage === node.stage);
   if (book) {
-    const point = book.points.find(p => p.node.key === node.key && p.primary);
+    const places = book.points.filter(p => p.node.key === node.key && p.primary &&
+      (directoryId ? p.directoryId === directoryId : !p.alternative));
+    const point = places.find(p=>p.chapterId===chapterId) ?? (places.length===1 ? places[0] : null);
     if (point) return bookCourse(book, point);
     if (preferredId) return manualProgress(book, node);
   }
@@ -153,6 +200,83 @@ export function nodeCourse(node, books, preferredId = null, grade = '') {
 function manualProgress(book, node) {
   const status = '手选进度，未绑定章节';
   return { ...bookCourse(book, null), key: node.key, status, label: `${book.title} · ${node.name}（${status}）` };
+}
+
+// Student-facing labels omit catalog provenance. The original name stays on
+// the row so that the bookcase can display the source pages independently.
+export function progressSummary(course, books, model) {
+  const book = books?.find(b => b.textbook_id === course?.textbookId);
+  const chapter = book?.chapters.find(ch => ch.id === course?.chapterId);
+  const node = model.byKey.get(course?.key);
+  const title = chapter?.shortName ?? chapter?.name;
+  return {
+    place: [book?.title ?? (node && STAGES[node.stage]), node?.name===title ? '' : title].filter(Boolean).join(' · '),
+    point: node?.name ?? '',
+  };
+}
+
+// A node may occur twice in one volume. Keep the individual chapter IDs and
+// require a deliberate click before changing a student's book or position.
+export function progressSearch(model, subject, books, course, grade, query) {
+  const normalize = s => String(s ?? '').normalize('NFKC').toLowerCase().replace(/\s+/g, '');
+  const q = normalize(query);
+  if (!q) return [];
+  const active = books.find(b => b.textbook_id === course?.textbookId);
+  const year = Number(grade?.replace('grade',''));
+  const stage = active?.stage ?? (year<=6?'primary':year<=9?'junior':year<=12?'senior':'university');
+  const positions = new Map();
+  for (const book of books) {
+    if (book.subject !== subject || book.teacherGuide) continue;
+    for (const chapter of book.chapters) {
+      const seen = new Set();
+      for (const point of chapter.points) {
+        const {node} = point;
+        if (point.lookup || seen.has(node.key)) continue;
+        seen.add(node.key);
+        const entries = positions.get(node.key) ?? [];
+        const score = (book===active ? 100 : 0) + (book===active && chapter.id===course.chapterId ? 50 : 0) +
+          (point.primary ? 24 : 0) + (supportsGrade(book,grade) ? 16 : 0) +
+          (!point.alternative ? 8 : 0) + (book.preferred ? 4 : 0) + (!book.supplementary ? 2 : 0);
+        entries.push({book, chapter, point, score});
+        positions.set(node.key, entries);
+      }
+    }
+  }
+  const matches = [];
+  for (const n of model.nodes) {
+    if (n.node_kind !== 'knowledge_point' || (n.subject !== subject && !positions.has(n.key))) continue;
+    const name = normalize(n.name);
+    const aliases = (n.aliases ?? []).map(normalize);
+    const quality = name === q ? 4 : aliases.includes(q) ? 3 : name.startsWith(q) ? 2 :
+      name.includes(q) || aliases.some(a => a.includes(q)) ? 1 : 0;
+    if (!quality) continue;
+    const places = positions.get(n.key) ?? [];
+    const rank = quality*100 + (n.stage===stage ? 30 : 0) +
+      (places.some(p=>p.book===active) ? 12 : places.length ? 6 : 0);
+    matches.push({node:n, places, rank});
+  }
+  return matches.sort((a,b)=>b.rank-a.rank || a.node.name.length-b.node.name.length).slice(0,12).map(({node,places})=>{
+    // Avoid mixing the same concept from dozens of publishers. The selected
+    // volume takes precedence. If it has no match, offer the closest volumes
+    // explicitly; changing the book above also allows unrestricted browsing.
+    const local = places.filter(p=>p.book===active);
+    const main = local.filter(p=>!p.point.alternative || p.chapter.id===course.chapterId);
+    const nearby = places.filter(p=>p.book.preferred && !p.book.supplementary && !p.point.alternative &&
+      (supportsGrade(p.book,grade) || (active && editionKey(p.book.textbook_id)===editionKey(active.textbook_id))));
+    const available = main.length ? main : local.length ? local : nearby.length ? nearby : places;
+    const options = available.sort((a,b)=>b.score-a.score).map(({book,chapter,point})=>({
+      label:[book.title,chapter.shortName ?? chapter.name].join(' · ') + (point.primary ? '' : '（建议位置）'),
+      course:bookCourse(book,point),
+    }));
+    // If the selected edition has no chapter for this node, keep the book
+    // choice and allow a node-only cursor instead of inferring textbook order.
+    if (!options.length || (active && !local.length)) {
+      const bind = active && active.subject===node.subject && active.stage===node.stage;
+      options.unshift({label:bind ? active.title+' · 只记录知识点' : STAGES[node.stage]+' · 只记录知识点',
+        course: bind ? manualProgress(active,node) : nodeCourse(node,[])});
+    }
+    return {node,options};
+  });
 }
 
 // Compatibility with the original profile format and preset examples. The
@@ -167,16 +291,19 @@ export function restoreCourses(subjects, catalogs, grade, profile, model) {
     const key = saved ? saved.key : legacy[subject];
     const node = model.byKey.get(key);
     if (!saved || saved.mode === 'manual') {
-      const book = books.find(b => b.textbook_id === saved?.textbookId);
-      if (book && !key) return [subject, bookCourse(book)];
+      const book = books.find(b => b.textbook_id === saved?.textbookId || b.aliases?.includes(saved?.textbookId));
+      if (book && !key && saved?.chapterId) return [subject, chapterCourse(book, saved.chapterId)];
+      if (book && !key) return [subject, bookCourse(book, null)];
       if (saved?.textbookId && !book && !key) {
         const status = '原选教材不在当前目录，请重新选册';
         return [subject, { ...saved, key: null, status, label: status }];
       }
-      if (node?.subject === subject && node.node_kind === 'knowledge_point') {
+      if (node?.node_kind === 'knowledge_point' && (node.subject === subject ||
+          (subject === 'arts' && book?.stage === node.stage && ['music','fine-arts'].includes(node.subject) &&
+            book.chapters.some(ch => ch.id === saved?.chapterId && ch.points.some(p => p.node.key === key))))) {
         // A graph-only selection must not acquire a different textbook on reload.
         if (saved && !saved.textbookId) return [subject, nodeCourse(node, [])];
-        const point = book?.points.find(p => p.node.key === key && p.chapterId === saved.chapterId);
+        const point = book?.chapters.find(c => c.id === saved.chapterId)?.points.find(p => p.node.key === key);
         if (point) return [subject, bookCourse(book, point)];
         if (book && node.stage === book.stage) return [subject, manualProgress(book, node)];
         return [subject, nodeCourse(node, books, saved?.textbookId, grade)];
@@ -204,9 +331,13 @@ export function serializeCourses(courses) {
 
 export function filterPlacements(list, course, node) {
   if (!course) return list;
-  if (!list || !course.textbookId || !course.chapterId) return null;
+  if (!list || !course.textbookId || !course.chapterId || course.candidate) return null;
   const family = editionKey(course.textbookId);
   const filtered = list.filter(p => p.publisher === course.publisher && p.edition === course.edition
+    && (p.textbookId === course.textbookId
+      ? (p.directoryId ?? p.textbookId) === (course.directoryId ?? course.textbookId)
+      : !p.alternative && (course.directoryId ?? course.textbookId) === course.textbookId &&
+        (p.directoryId ?? p.textbookId) === p.textbookId)
     && editionKey(p.textbookId) === family &&
     (node.key === course.key
       ? p.textbookId === course.textbookId && p.chapterIndex === course.chapterIndex

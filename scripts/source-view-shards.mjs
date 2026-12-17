@@ -29,7 +29,8 @@ export function indexSourceViews({nodes,textbooks,sourceBooks,sourceChapters,sou
     const ts=teaches.get(book.textbook_id)??[],cc=Object.create(null),scopes=new Set([scopeOf(book)]);
     for(const t of ts){
       const id=nodeIds.get(t.to),scope=scopeOf(nodes[id]);scopes.add(scope);
-      const rm=t.review_meta?.method?{review_method:t.review_meta.method}:{};
+      const rm={...(t.review_meta?.method?{review_method:t.review_meta.method}:{}),
+        ...(t.method?.startsWith('chapter-')?{method:t.method,confidence:t.confidence,reason:t.reason}:{})};
       (cc[t.from]??=[]).push({id,role:t.role,review_status:t.review_status,uncertain:t.uncertain,...rm});
       const index=shardFor(scope).conceptMappings;
       if(!index.has(t.to))index.set(t.to,[]);

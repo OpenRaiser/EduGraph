@@ -1,3 +1,5 @@
+import { hydrateCatalog } from './textbook-views.mjs';
+
 export const STAGE_ORDER = Object.freeze({ primary: 1, junior: 2, senior: 3, university: 4 });
 export const STAGE_LABELS = Object.freeze({ primary: '小学', junior: '初中', senior: '高中', university: '大学' });
 export const FLOOR_MASTERY = 0.02;
@@ -141,6 +143,7 @@ export function isFiveFourBook(book) {
 export function extractPlacements(shard, orderChapters) {
   const map = new Map();
   if (!shard) return map;
+  shard = hydrateCatalog(shard);
   const chapterMeta = new Map();
   for (const b of shard.textbooks ?? []) {
     const ordered = orderChapters(shard.chapters ?? [], b.textbook_id);
@@ -170,6 +173,12 @@ export function extractPlacements(shard, orderChapters) {
     const nodeId = Number(idStr);
     const list = [];
     for (const t of entry?.teaches ?? []) {
+      // Chapter order is evidence of instruction only for a main teaching
+      // link. A suggested match, review or passing mention cannot mark it learned.
+      if (t.uncertain || ['candidate', 'rejected'].includes(t.review_status) ||
+          (t.role && t.role !== 'primary')) continue;
+      if (t.method?.startsWith('chapter-') &&
+          !['auto_matched', 'verified', 'human_reviewed', 'accepted'].includes(t.review_status)) continue;
       const cm = chapterMeta.get(t.from);
       if (!cm) continue;
       list.push({

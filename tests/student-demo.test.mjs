@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { createModel, orderChapters } from '../web/model.mjs';
+import { hydrateCatalog } from '../web/textbook-views.mjs';
 import { search } from '../web/core/bm25.mjs';
 import { isLongQuery, normalize } from '../web/core/tokenize.mjs';
 import {
@@ -74,6 +75,33 @@ test('Student engine resolves prerequisites, successors, textbook parallel fallb
   const taught = compareNodeToStudent({ model, adj, curKey: eqNode.key, targetKey: pyKey, extraLearned: new Set([pyKey]), getPlacements: getPl });
   assert.equal(taught.status, 'learned');
   assert.equal(taught.relation, 'taught');
+});
+
+test('Packed and hydrated catalogs keep candidate-only concepts outside textbook order inference', () => {
+  const rat = model.nodes.find(n => n.name === '有理数' && n.subject === 'mathematics' && n.stage === 'junior');
+  const book = {textbook_id:'math', publisher:'人民教育出版社', grade:'grade7', stage:'junior', volume:'vol1'};
+  const current = {from:'math.2', role:'primary', method:'chapter-name', review_status:'auto_matched'};
+  const candidates = [
+    {from:'math.1', role:'primary', method:'chapter-subject', review_status:'candidate'},
+    {from:'math.1', role:'primary', method:'literal-name', review_status:'machine_reviewed', uncertain:true},
+    {from:'math.1', role:'mentioned', method:'manual'},
+  ];
+  const packed = {
+    directories:[{book, chapters:[1,2].map(order => ({
+      textbook_id:'math', chapter_id:'math.' + order, order, teaches:order === 1
+        ? candidates.map(t => ({...t, id:rat.id})) : [{...current, id:eqNode.id}],
+    }))}],
+    concepts:{[rat.id]:{teaches:candidates}, [eqNode.id]:{teaches:[current]}},
+  };
+  for (const data of [packed, hydrateCatalog(packed)]) {
+    const placements = extractPlacements(data, orderChapters);
+    assert.equal(placements.get(eqNode.id)[0].chapterIndex, 1);
+    assert.equal(placements.has(rat.id), false);
+    const result = compareNodeToStudent({model, adj, curKey:eqNode.key, targetKey:rat.key,
+      getPlacements:node => placements.get(node.id)});
+    assert.equal(result.status, 'ambiguous');
+    assert.equal(result.relation, 'parallel_no_chapter');
+  }
 });
 
 test('Student engine supports cross-stage subject bookmarks, followup bypass, injection stripping, and forgetting curve', () => {

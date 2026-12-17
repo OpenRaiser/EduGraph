@@ -1,6 +1,6 @@
 import {findNodes,degree,SUBJECTS,STAGES} from './model.mjs';
 import {SUBJECT_PALETTES,DEFAULT_PALETTE,resolveCover,renderBookFallback} from './covers.mjs';
-import {publisherLabel,volumeLabel,sourceUrl} from './textbook-views.mjs';
+import {publisherLabel,volumeLabel,sourceUrl,supplementLabel,unifiedVolumes} from './textbook-views.mjs';
 
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num=n=>Number(n??0).toLocaleString('en-US');
@@ -217,7 +217,7 @@ function buildHierarchyIndex(model,manifest){
         concepts:kps.length,
         topics:list.length-kps.length,
         prerequisites:meta?.prerequisites??0,
-        textbooks:meta?.textbooks??0,
+        textbooks:meta?.volumeGroups??meta?.textbooks??0,
         keypoints:meta?.keypoints??0,
         exercises:meta?.exercises??0,
         topTopics:roots.filter(r=>r.node_kind==='topic').slice(0,5).map(r=>({key:r.key,name:r.name,cnt:kpCountByKey.get(r.key)??0}))
@@ -541,6 +541,114 @@ function buildNestedScopeTreemapHtml(idx,model,subject,stage,focusTopicKey=null)
   return`<div class="tm-canvas meso">${html}</div>`;
 }
 
+// A shelf card represents one volume across editions. Keep each edition's
+// chapters, concept links and covers together, even when the latest TOC is empty.
+export function shelfEntries(volumes,subject,stage,coverCatalog){
+  const groups=new Map();
+  for(const volume of volumes){
+    const {book,groupId}=volume;
+    if(book.subject!==subject||book.stage!==stage)continue;
+    const key=groupId??book.textbook_id;
+    if(!groups.has(key))groups.set(key,[]);
+    groups.get(key).push({...volume,cover:resolveCover(book,coverCatalog)});
+  }
+  return [...groups.values()].map(editions=>{
+    editions.sort((a,b)=>Number(!!b.preferred)-Number(!!a.preferred)
+      ||String(b.book.edition??'').localeCompare(String(a.book.edition??''),'en',{numeric:true}));
+    return {...editions[0],editions};
+  });
+}
+
+function shelfTitle(book){
+  const vol=volumeLabel(book);
+  const system=/五[·•・]?四/.test(book.series)?'五四制':'';
+  const series=/主编|配套/.test(book.sourceEdition)?book.sourceEdition:'';
+  return [vol,...[book.variant,system,series].filter(v=>v&&!vol.includes(v))].join(' ');
+}
+
+function shelfPublisher(book){return book.publisher||book.sourceEdition?.split('（')[0]||publisherLabel(book);}
+function shelfEdition(book){
+  if(!book.edition)return '';
+  return /^\d{4}$/.test(book.edition)?`${book.edition} 年版`:book.edition;
+}
+
+// The status belongs to the individual link, not to the book or its origin.
+// Older source rows without an explicit verdict were only suggestions.
+function shelfLinkStatus(link,source){
+  if(link.role==='related')return '仅供检索';
+  if(link.uncertain || link.review_status==='candidate')return '候选';
+  if(link.review_status==='auto_matched')return '自动匹配';
+  if((source || link.method?.startsWith('chapter-')) &&
+      !['verified','human_reviewed','accepted'].includes(link.review_status))return '候选';
+  return '';
+}
+
+function shelfLinkSummary({chapters,chapterConcepts,source}){
+  let total=0,auto=0,candidates=0,lookups=0;
+  for(const ch of chapters)for(const link of chapterConcepts?.[ch.chapter_id]??[]){
+    const status=shelfLinkStatus(link,source);
+    if(status==='仅供检索'){lookups++;continue}
+    total++;
+    if(status==='候选')candidates++;
+    if(status==='自动匹配')auto++;
+  }
+  if(!total && lookups)return '仅提供检索线索，暂无章节内容关联';
+  if(total && total===candidates)return `${total} 条候选知识点关联`;
+  const parts=[auto && `自动匹配 ${auto} 条`,candidates && `候选 ${candidates} 条`].filter(Boolean);
+  return `${total} 条知识点关联`+(parts.length?'（'+parts.join('，')+'）':'');
+}
+
+function shelfLinkHtml(link,node,source){
+  if(!node)return '';
+  const status=shelfLinkStatus(link,source);
+  const role={primary:'主讲',review:'复习',mentioned:'提及'}[link.role];
+  const method={'literal-name':'知识点名称匹配','standard-bridge':'通过课程标准关联',manual:'人工整理'}[link.method];
+  const reason=link.reason || method || (source?'原目录关联':'教材章节关联');
+  const score=Number.isFinite(link.confidence)?'置信度 '+link.confidence.toFixed(2):'';
+  const hint=[status,role,reason,score].filter(Boolean).join(' · ');
+  const tag=[link.role!=='primary' && role,status].filter(Boolean).join(' · ');
+  return `<button type="button" class="hub-chip sm" data-ov-concept="${esc(node.key)}" title="${esc(hint)}">${esc(node.name)}${tag?` <small>${esc(tag)}</small>`:''} ↗</button>`;
+}
+
+export function shelfDialogHtml(card,labels,nodes,version=0,directory=0){
+  const edition=card.editions[version];
+  const {book,cover}=edition;
+  const directories=[edition,...(edition.alternatives??[])];
+  const {chapters,chapterConcepts,source}=directories[directory];
+  const pub=shelfPublisher(book),vol=shelfTitle(book),subj=SUBJECTS[book.subject]??book.subject;
+  const fb=renderBookFallback(book,subj,vol,pub);
+  const img=cover?`<img class="textbook-cover" src="${esc(cover.asset)}" alt="${esc(pub)} ${esc(vol)}">`:'';
+  const evidence=source?.catalog_supplement??(source?.textbook??book).catalog_restore;
+  const link=sourceUrl(evidence??source??(directories.length===1?edition.sources?.[0]:null));
+  const counts=shelfLinkSummary(directories[directory]);
+  const choose=(key,name,choices,current)=>choices.length<2?'':`<label>${name}<select data-toc-${key} aria-label="${name}">${choices.map((text,i)=>`<option value="${i}"${i===current?' selected':''}>${esc(text)}</option>`).join('')}</select></label>`;
+  const versions=choose('version','教材版本',card.editions.map((e,i)=>(shelfEdition(e.book)||'版本 '+(i+1))+(i===0?'（默认）':'')),version);
+  const hasTitles=d=>d.chapters.some(c=>labels?.chapters?.[c.chapter_id]?.title || c.display_title);
+  function outlineName(d,i){
+    if(labels && d.chapters.length && !hasTitles(d))return '章节序号';
+    if(d.source?.catalog_supplement)return book.edition && !d.source.textbook?.edition?'原书参考目录':'原书目录';
+    if((d.source?.textbook??book).catalog_restore)return '原有章节明细';
+    return i?'备选目录 '+i:'主目录';
+  }
+  const catalogs=choose('catalog','本版目录',directories.map((d,i)=>`${outlineName(d,i)}（${d.chapters.length} 项）`),directory);
+  const controls=versions||catalogs?`<div class="catalog-selector">${versions}${catalogs}</div>`:'';
+  const missingTitles=labels && chapters.length && !hasTitles(directories[directory]);
+  const otherEdition=card.editions.some((e,i)=>i!==version && hasTitles(e));
+  const notice=[supplementLabel(evidence),missingTitles && otherEdition?'切换教材版本可查看其他版次的章节标题。':''].filter(Boolean)
+    .map(line=>`<p class="meso-dlg-meta">${esc(line)}</p>`).join('');
+  const chHtml=chapters.length?`<ol class="meso-toc-list">${chapters.map((ch,i)=>{
+    const title=labels?.chapters?.[ch.chapter_id]?.title||ch.display_title||`目录第 ${i+1} 项`;
+    const mapped=(chapterConcepts?.[ch.chapter_id]??[]).map(m=>shelfLinkHtml(m,nodes[m.id],source)).join('');
+    const tags=mapped?`<div class="meso-toc-kps">${mapped}</div>`:'';
+    return`<li class="lvl${Math.min(3,ch.level||1)}"><div class="meso-toc-row"><span>${esc(title)}</span>${ch.page_start?`<small>P.${ch.page_start}</small>`:''}</div>${tags}</li>`;
+  }).join('')}</ol>`:'<p class="empty-state">暂未收录本版目录。</p>';
+  return `<div class="dialog-header"><div class="meso-dlg-book"><span class="meso-book-cover sm">${fb}${img}</span>
+    <div><div class="eyebrow">${esc([pub,STAGES[book.stage],shelfEdition(book)].filter(Boolean).join(' · '))}</div>
+    <h2>${esc(subj)} · ${esc(vol)}</h2>
+    <p class="meso-dlg-meta">${chapters.length} 条目录 · ${counts}${link?` · <a href="${esc(link)}" target="_blank" rel="noopener noreferrer">查看来源 ↗</a>`:''}</p></div></div>
+    <button type="button" class="icon-button" data-close-toc aria-label="关闭">×</button></div><div class="meso-dlg-body">${controls}${notice}${chHtml}</div>`;
+}
+
 export function createOverviewController(options={}){
   const {
     spineEl,zoomBarEl,stageEl,
@@ -558,7 +666,6 @@ export function createOverviewController(options={}){
     topicKey:null,
     conceptKey:null
   };
-  let shelfBooks=[];
 
   function ancestryOf(key){
     const chain=[];
@@ -797,7 +904,7 @@ export function createOverviewController(options={}){
       const sObj=idx.subjectById.get(subj);
       const stObj=scope?sObj?.stages.find(x=>x.scope===scope):null;
       if(stObj){
-        tip.innerHTML=`<strong>${esc(sObj.label)} · ${esc(STAGES[stObj.stage])}</strong><div class="ov-tip-grid"><span>${num(stObj.concepts)} 知识点</span><span>${num(stObj.topics)} 主题</span><span>${num(stObj.prerequisites)} 先修边</span><span>${num(stObj.textbooks)} 规范教材</span></div><div class="ov-tip-cta">点击进入知识结构 →</div>`;
+        tip.innerHTML=`<strong>${esc(sObj.label)} · ${esc(STAGES[stObj.stage])}</strong><div class="ov-tip-grid"><span>${num(stObj.concepts)} 知识点</span><span>${num(stObj.topics)} 主题</span><span>${num(stObj.prerequisites)} 先修边</span><span>${num(stObj.textbooks)} 教材卷册</span></div><div class="ov-tip-cta">点击进入知识结构 →</div>`;
       }else if(sObj){
         tip.innerHTML=`<strong>${esc(sObj.label)}（全学段）</strong><div class="ov-tip-grid"><span>${num(sObj.concepts)} 知识点</span><span>${sObj.stages.map(x=>STAGES[x.stage]).join(' → ')}</span></div><div class="ov-tip-cta">点击进入该学科 →</div>`;
       }
@@ -823,42 +930,32 @@ export function createOverviewController(options={}){
     try{
       const [res,coverCatalog,labels]=await Promise.all([getResources(subject,stage),getCoverCatalog(),getCatalogLabels()]);
       if((state.mode!=='stage'&&state.mode!=='topic')||state.mesoView!=='books'||`${state.subject}/${state.stage}`!==token)return;
-      const linkedCanon=new Set();
-      const entries=[];
-      for(const sv of res.sourceViews??[]){
-        for(const cid of sv.existing_textbook_ids??[])linkedCanon.add(cid);
-        if(!sv.textbook)continue;
-        entries.push({id:sv.source_id,book:sv.textbook,cover:resolveCover(sv.textbook,coverCatalog,sv.existing_textbook_ids),chapters:sv.chapters??[],chapterConcepts:sv.chapterConcepts??{},teachesCount:sv.teaches?.length??0,sourceUrl:sourceUrl(sv)});
-      }
-      for(const cb of res.textbooks??[]){
-        if(linkedCanon.has(cb.textbook_id))continue;
-        const chs=(res.chapters??[]).filter(c=>c.textbook_id===cb.textbook_id);
-        entries.push({id:cb.textbook_id,book:cb,cover:resolveCover(cb,coverCatalog),chapters:chs,chapterConcepts:res.chapterConcepts??{},teachesCount:chs.reduce((s,c)=>s+(res.chapterConcepts?.[c.chapter_id]?.length??0),0),sourceUrl:null});
-      }
+      const entries=shelfEntries(unifiedVolumes(res),subject,stage,coverCatalog);
       const volRank=b=>{
         const g=Number((String(b.grade||'').match(/\d+/)||[])[0]||0),v=String(b.volume||'');
         const mm=v.match(/^m(\d+)$/),sm=v.match(/^sm(\d+)$/);
         return g*1000+(mm?100+Number(mm[1]):sm?200+Number(sm[1]):v.startsWith('vol1')?10:v.startsWith('vol2')?20:30);
       };
       entries.sort((a,b)=>Number(Boolean(b.cover))-Number(Boolean(a.cover))||Number(b.chapters.length>0)-Number(a.chapters.length>0)||String(a.book.publisher??'').localeCompare(String(b.book.publisher??''),'zh')||volRank(a.book)-volRank(b.book));
-      shelfBooks=entries;
       const withCover=entries.filter(e=>e.cover).length,withCh=entries.filter(e=>e.chapters.length>0).length;
       const cardsHtml=entries.length?entries.map((e,i)=>{
-        const subj=SUBJECTS[e.book.subject]??e.book.subject,vol=volumeLabel(e.book),pub=publisherLabel(e.book);
+        const subj=SUBJECTS[e.book.subject]??e.book.subject,vol=shelfTitle(e.book),pub=shelfPublisher(e.book);
         const fb=renderBookFallback(e.book,subj,vol,pub);
         const img=e.cover?`<img class="textbook-cover" src="${esc(e.cover.asset)}" alt="${esc(pub)} ${esc(vol)}" loading="lazy" decoding="async">`:'';
-        return`<button type="button" class="meso-book-card" data-meso-book="${i}"><span class="meso-book-cover">${fb}${img}</span><span class="meso-book-info"><strong>${esc(vol)}</strong><small>${esc(pub)}</small><em>${e.chapters.length?`${e.chapters.length} 章`:'元信息'}${e.teachesCount?` · ${e.teachesCount} 关联`:''}</em></span></button>`;
+        const versions=[shelfEdition(e.book),e.editions.length>1 && `${e.editions.length} 个版本`].filter(Boolean).join(' · ');
+        const counts=shelfLinkSummary(e);
+        return`<button type="button" class="meso-book-card" data-meso-book="${i}" title="${esc(pub)} ${esc(vol)} · ${counts}"><span class="meso-book-cover">${fb}${img}</span><span class="meso-book-info"><strong>${esc(vol)}</strong><small>${esc(pub)}</small>${versions?`<small>${esc(versions)}</small>`:''}<em>${e.chapters.length?`${e.chapters.length} 条目录`:'暂无目录'}</em></span></button>`;
       }).join(''):'<div class="empty-state">当前学段暂无收录教材</div>';
 
       stageEl.innerHTML=`<div class="books-panel">
         <div class="bp-head">
-          <div><h3>${esc(SUBJECTS[subject]??subject)} · ${esc(STAGES[stage]??stage)} 多版本教材书架</h3><p>共 ${num(entries.length)} 册 · ${num(withCover)} 册实拍封面 · ${num(withCh)} 册已析目录 · 点击任意教材查看完整目录与关联知识点</p></div>
+          <div><h3>${esc(SUBJECTS[subject]??subject)} · ${esc(STAGES[stage]??stage)} 多版本教材书架</h3><p>共 ${num(entries.length)} 册 · ${num(withCover)} 册实拍封面 · ${num(withCh)} 册有目录 · 同册优先展示最新已知版本，点击可查看目录与其他版本</p></div>
         </div>
         <div class="meso-book-rail">${cardsHtml}</div>
       </div><dialog id="meso-toc-dialog" class="meso-toc-dialog"></dialog>`;
 
       for(const btn of stageEl.querySelectorAll('[data-meso-book]')){
-        btn.onclick=()=>openTocDialog(shelfBooks[Number(btn.dataset.mesoBook)],labels);
+        btn.onclick=()=>openTocDialog(entries[Number(btn.dataset.mesoBook)],labels);
       }
     }catch(err){
       stageEl.innerHTML=`<div class="books-panel"><div class="empty-state">教材加载失败：${esc(err.message)}</div></div>`;
@@ -868,26 +965,22 @@ export function createOverviewController(options={}){
   function openTocDialog(entry,labels){
     const dlg=stageEl.querySelector('#meso-toc-dialog');
     if(!dlg||!entry)return;
-    const pub=publisherLabel(entry.book),vol=volumeLabel(entry.book),subj=SUBJECTS[entry.book.subject]??entry.book.subject;
-    const fb=renderBookFallback(entry.book,subj,vol,pub);
-    const img=entry.cover?`<img class="textbook-cover" src="${esc(entry.cover.asset)}" alt="${esc(pub)} ${esc(vol)}">`:'';
-    const chHtml=entry.chapters.length?`<ol class="meso-toc-list">${entry.chapters.map(ch=>{
-      const l=labels?.chapters?.[ch.chapter_id];
-      const title=l?.title||`第 ${ch.order} 单元`;
-      const mapped=(entry.chapterConcepts?.[ch.chapter_id]??[]).map(m=>model.nodes[m.id]).filter(Boolean);
-      const tags=mapped.length?`<div class="meso-toc-kps">${mapped.map(n=>`<button type="button" class="hub-chip sm" data-ov-concept="${esc(n.key)}">${esc(n.name)} ↗</button>`).join('')}</div>`:'';
-      return`<li class="lvl${Math.min(3,ch.level||1)}"><div class="meso-toc-row"><span>${esc(title)}</span>${ch.page_start?`<small>P.${ch.page_start}</small>`:''}</div>${tags}</li>`;
-    }).join('')}</ol>`:'<p class="empty-state">该册 PDF 为扫描版或自定义编码字体，按零编造原则保留卷册元信息与原文件链接。</p>';
-    dlg.innerHTML=`<div class="dialog-header"><div class="meso-dlg-book"><span class="meso-book-cover sm">${fb}${img}</span><div><div class="eyebrow">${esc(pub)} · ${esc(STAGES[entry.book.stage]??'')}</div><h2>${esc(subj)} · ${esc(vol)}${entry.book.variant?` ${esc(entry.book.variant)}`:''}</h2><p class="meso-dlg-meta">${entry.chapters.length} 章节 · ${entry.teachesCount} 条知识点关联${entry.sourceUrl?` · <a href="${esc(entry.sourceUrl)}" target="_blank" rel="noopener noreferrer">ChinaTextbook PDF 原文件 ↗</a>`:''}</p></div></div><button type="button" class="icon-button" data-close-toc aria-label="关闭">×</button></div><div class="meso-dlg-body">${chHtml}</div>`;
-    dlg.querySelector('[data-close-toc]').onclick=()=>dlg.close();
-    dlg.onclick=e=>{if(e.target===dlg)dlg.close();};
+    dlg.innerHTML=shelfDialogHtml(entry,labels,model.nodes);
+    dlg.onchange=e=>{
+      const switchingEdition=e.target.matches('[data-toc-version]');
+      const version=Number(dlg.querySelector('[data-toc-version]')?.value??0);
+      const directory=switchingEdition?0:Number(e.target.value);
+      dlg.innerHTML=shelfDialogHtml(entry,labels,model.nodes,version,directory);
+      dlg.querySelector(switchingEdition?'[data-toc-version]':'[data-toc-catalog]')?.focus();
+    };
+    dlg.onclick=e=>{if(e.target===dlg||e.target.closest('[data-close-toc]'))dlg.close();};
     dlg.showModal();
   }
 
   function renderStage(){
     constResizeObserver?.disconnect();
     const c=manifest.counts??{};
-    const svTotal=manifest.sourceViews?.counts?.source_views??c.textbooks;
+    const volumeTotal=manifest.volumeIndex?.groups??c.textbooks;
     if(state.mode==='macro'){
       const visual=state.macroView==='constellation'?buildConstellationHtml(idx):buildMacroTreemapHtml(idx);
       stageEl.innerHTML=`
@@ -899,7 +992,7 @@ export function createOverviewController(options={}){
             <span><strong>${num(c.knowledge_points)}</strong> 知识点</span>
             <span><strong>${num(c.prerequisite_edges)}</strong> 先修</span>
             <span><strong>${num(c.standard_items)}</strong> 课标与主题</span>
-            <span><strong>${num(svTotal)}</strong> 教材卷册</span>
+            <span><strong>${num(volumeTotal)}</strong> 教材卷册</span>
           </div>
         </div>
         <div class="atlas-stage-body">${visual}</div>

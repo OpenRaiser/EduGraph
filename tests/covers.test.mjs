@@ -1,8 +1,9 @@
+import {hydrateCatalog} from '../web/textbook-views.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {resolveCover,chapterCoverMeta,renderChapterCover} from '../web/covers.mjs';
-const read=async p=>JSON.parse(await readFile(new URL('../dist/'+p,import.meta.url),'utf8'));
+const read=async p=>hydrateCatalog(JSON.parse(await readFile(new URL('../dist/'+p,import.meta.url),'utf8')));
 const catalog=await read('assets/covers/catalog.json'),manifest=await read('data/manifest.json');
 const books=(await Promise.all(manifest.scopes.map(s=>read(`data/resources/${s.subject}/${s.stage}.json`)))).flatMap(s=>[...s.textbooks,...(s.sourceViews??[]).map(v=>v.textbook).filter(Boolean)]);
 const byId=new Map(books.map(b=>[b.textbook_id,b]));

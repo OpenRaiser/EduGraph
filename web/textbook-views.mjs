@@ -1,3 +1,60 @@
+// One persisted directory shape per book/file. The provenance tells us where
+// a chapter came from. Forward and reverse lookups are built in memory only.
+export function packCatalog(shard) {
+  const {textbooks,chapters,chapterConcepts,sourceViews,catalogLabels,...rest}=shard;
+  const groups=new Map();
+  for(const c of chapters){
+    if(!groups.has(c.textbook_id))groups.set(c.textbook_id,[]);
+    groups.get(c.textbook_id).push(c);
+  }
+  const pack=(book,rows,index,origin=null,edges=[])=>{
+    const full=new Map();
+    for(const t of edges){
+      if(!full.has(t.from))full.set(t.from,[]);
+      full.get(t.from).push(t);
+    }
+    return {book,origin,chapters:rows.map(c=>({
+      ...c,label:catalogLabels[c.chapter_id]??null,
+      teaches:(index[c.chapter_id]??[]).map((hit,i)=>{
+        const source=full.get(c.chapter_id)?.[i];
+        if(!source)return hit;
+        const {from,...metadata}=source;
+        return {...metadata,id:hit.id};
+      })
+    }))};
+  };
+  const directories=textbooks.map(book=>pack(book,groups.get(book.textbook_id)??[],chapterConcepts));
+  for(const {textbook,chapters:rows,teaches,chapterConcepts:index,...origin} of sourceViews)
+    directories.push(pack(textbook,rows,index,origin,teaches));
+  return {...rest,directories};
+}
+
+// Compatibility adapter for existing graph, study and command-line clients.
+// Legacy releases and synthetic fixtures can still be read without migration.
+export function hydrateCatalog(raw){
+  if(!Array.isArray(raw?.directories))return raw;
+  const {directories,...out}=raw;
+  const textbooks=[],chapters=[],sourceViews=[],chapterConcepts=Object.create(null),catalogLabels=Object.create(null);
+  for(const {book,origin,chapters:items} of directories){
+    const rows=origin?[]:chapters,links=origin?Object.create(null):chapterConcepts,edges=[];
+    if(!origin)textbooks.push(book);
+    for(const {label,teaches,...chapter} of items){
+      rows.push(chapter);
+      const key=chapter.chapter_id;
+      if(label)catalogLabels[key]=label;
+      if(teaches.length)links[key]=teaches.map(t=>{
+        if(!origin)return t;
+        const {id,...edge}=t;
+        edges.push({from:key,...edge});
+        const {role,review_status,uncertain,method,confidence,reason,review_meta}=edge;
+        return {id,role,review_status,uncertain,method,confidence,reason,review_method:review_meta?.method};
+      });
+    }
+    if(origin)sourceViews.push({...origin,textbook:book,chapters:rows,chapterConcepts:links,teaches:edges});
+  }
+  return {...out,textbooks,chapters,chapterConcepts,sourceViews,catalogLabels};
+}
+
 export function editionLabel(book){return book?.edition?`目录版本 ${book.edition}`:'版次未确认';}
 export function publisherLabel(book){return typeof book?.publisher==='string'&&book.publisher.trim()?book.publisher:'出版社待确认';}
 export function volumeLabel(book){
@@ -7,6 +64,77 @@ export function volumeLabel(book){
 }
 export function sourceUrl(view){
   try{const url=new URL(view?.source_url);return url.protocol==='https:'&&url.hostname==='github.com'&&url.pathname.startsWith('/TapXWorld/ChinaTextbook/')?url.href:null;}catch{return null;}
+}
+
+// These page numbers locate the evidence in the PDF, not the printed start
+// page of a chapter. Keep them separate from chapter.page_start.
+export function supplementLabel(supplement) {
+  if(!supplement)return '';
+  const method={'pdf-bookmarks':'PDF 书签','printed-toc':'原书目录','section-headings':'正文标题'}[supplement.method];
+  const ranges=[];
+  for(const p of supplement.pdf_pages){
+    const last=ranges.at(-1);
+    if(last && p===last[1]+1)last[1]=p;
+    else ranges.push([p,p]);
+  }
+  const pages=ranges.map(([a,b])=>a===b?a:a+'–'+b).join('、');
+  const action=supplement.restored_count?' · 恢复 '+supplement.restored_count+' 条标题':'补录';
+  return method+action+(pages?' · PDF 第 '+pages+' 页':'')+
+    (supplement.crosscheck_url?' · 原文件受损，标题经同版目录核对':'');
+}
+
+// Collapse repeated printings of the same table of contents without copying
+// any concept links between editions. Equality requires more than row numbers.
+function sameOutline(a,b,labels) {
+  if(!a.length || a.length!==b.length)return false;
+  const normalize=s=>s?.normalize('NFKC').replace(/^(?:第?[一二三四五六七八九十百零〇0-9]+(?:课|节|章|单元|部分)?[.、\s]+)/,'').replace(/\s+/g,'');
+  return a.every((ch,i)=>{
+    const other=b[i],title=normalize(labels[ch.chapter_id]?.title);
+    return title && title===normalize(labels[other.chapter_id]?.title) &&
+      ch.order===other.order && ch.level===other.level &&
+      a.findIndex(c=>c.chapter_id===ch.parent_id)===b.findIndex(c=>c.chapter_id===other.parent_id) &&
+      ch.page_start!=null && ch.page_start===other.page_start;
+  });
+}
+
+// Every returned record is an edition. groupId points to the default edition.
+// Other outlines are selectable evidence, not additional textbooks.
+export function unifiedVolumes(res) {
+  res=hydrateCatalog(res);
+  const canonical=new Map((res.textbooks??[]).map(b=>[b.textbook_id,b]));
+  const views=new Map((res.sourceViews??[]).map(v=>[v.source_id,v]));
+  const chapters=new Map();
+  for(const ch of res.chapters??[]) {
+    if(!chapters.has(ch.textbook_id))chapters.set(ch.textbook_id,[]);
+    chapters.get(ch.textbook_id).push(ch);
+  }
+  const rows=res.volumes??[...canonical.keys()].map(bookId=>({bookId,groupId:bookId,preferred:true,sourceIds:[]}));
+  return rows.map(row=>{
+    const sources=row.sourceIds.map(id=>views.get(id)).filter(Boolean);
+    const base=canonical.get(row.bookId);
+    const book=base??sources.find(v=>v.textbook.textbook_id===row.bookId)?.textbook;
+    if(!book)throw Error('Missing volume '+row.bookId);
+    const directories=sources.flatMap(source=>{
+      const directory={book:source.textbook,source,chapters:source.chapters,chapterConcepts:source.chapterConcepts};
+      const prior=source.catalog_supplement?.prior_chapter_ids;
+      if(!prior)return [directory];
+      return [{...directory,chapters:source.chapters.filter(c=>!prior.includes(c.chapter_id))},
+        {...directory,source:{...source,catalog_supplement:undefined},chapters:source.chapters.filter(c=>prior.includes(c.chapter_id))}];
+    });
+    if(base)directories.unshift({book,source:null,chapters:chapters.get(row.bookId)??[],chapterConcepts:res.chapterConcepts});
+    // The shelf and student form prefer a titled ChinaTextbook outline for the same book.
+    const quality=d=>!d.chapters.length?0:d.chapters.some(c=>res.catalogLabels?.[c.chapter_id]?.title)?(d.source?3:2):1;
+    directories.sort((a,b)=>quality(b)-quality(a)||Number(!!a.source)-Number(!!b.source)||b.chapters.length-a.chapters.length);
+    // Keep the original IDs and authored links for identical reprints.
+    const match=directories.findIndex(d=>!d.source && directories[0].source &&
+      sameOutline(d.chapters,directories[0].chapters,res.catalogLabels??{}));
+    if(match>0)directories.unshift(...directories.splice(match,1));
+    const primary=directories[0];
+    const alternatives=directories.slice(1).filter((d,i)=>d.chapters.length &&
+      !directories.slice(0,i+1).some(prev=>sameOutline(prev.chapters,d.chapters,res.catalogLabels??{})));
+    return {...primary,book,groupId:row.groupId,preferred:row.preferred,sources,alternatives,
+      canonical:base?{book,chapters:chapters.get(row.bookId)??[],chapterConcepts:res.chapterConcepts}:null};
+  });
 }
 export function groupTextbooks(resources,entry){
   if(!resources||!entry)return[];
@@ -21,14 +149,16 @@ export function groupTextbooks(resources,entry){
     const source=sources.get(teach.source_id);if(!source)continue;
     const chapter=(source.chapters??[]).find(c=>c.chapter_id===teach.from);if(!chapter)continue;
     const valid=(source.existing_textbook_ids??[]).filter(id=>bookMap.has(id));
-    const id=valid.includes(source.preferred_textbook_id)?source.preferred_textbook_id:valid.find(id=>groups.has(id))??valid[0]??source.textbook.textbook_id;
-    if(!bookMap.has(id))bookMap.set(id,source.textbook);
+    const id=source.volumeId??(valid.includes(source.preferred_textbook_id)?source.preferred_textbook_id:valid.find(id=>groups.has(id))??valid[0]??source.textbook.textbook_id);
+    if(!bookMap.has(id))bookMap.set(id,resources.sourceViews.find(v=>v.textbook.textbook_id===id)?.textbook??source.textbook);
     const group=ensure(id);
     if(group){group.sourceOnly=!valid.length&&!group.mappings.length;group.sourceMappings.push({teach,chapter,source});}
   }
-  for(const group of groups.values())group.sources=[...sources.values()].filter(v=>v.existing_textbook_ids?.includes(group.book.textbook_id)||v.textbook.textbook_id===group.book.textbook_id);
+  for(const group of groups.values())group.sources=[...sources.values()].filter(v=>v.volumeId?v.volumeId===group.book.textbook_id:
+    v.existing_textbook_ids?.includes(group.book.textbook_id)||v.textbook.textbook_id===group.book.textbook_id);
   const priority=b=>publisherLabel(b).includes('人民教育')?0:publisherLabel(b).includes('北京师范')?1:2;
-  return [...groups.values()].sort((a,b)=>priority(a.book)-priority(b.book)||publisherLabel(a.book).localeCompare(publisherLabel(b.book),'zh')||Number(a.book.grade?.replace(/\D/g,''))-Number(b.book.grade?.replace(/\D/g,''))||String(a.book.volume).localeCompare(String(b.book.volume)));
+  const preferred=new Set((resources.volumes??[]).filter(v=>v.preferred).map(v=>v.bookId));
+  return [...groups.values()].sort((a,b)=>priority(a.book)-priority(b.book)||publisherLabel(a.book).localeCompare(publisherLabel(b.book),'zh')||Number(a.book.grade?.replace(/\D/g,''))-Number(b.book.grade?.replace(/\D/g,''))||String(a.book.volume).localeCompare(String(b.book.volume))||Number(preferred.has(b.book.textbook_id))-Number(preferred.has(a.book.textbook_id))||String(b.book.edition??'').localeCompare(String(a.book.edition??'')));
 }
 export function catalogForGroup(resources,group,selectedId){
   let source=group.sources.find(v=>v.source_id===selectedId);

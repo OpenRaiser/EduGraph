@@ -1,20 +1,20 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { createModel, orderChapters } from '../web/model.mjs';
-import { buildAdjacency, extractPlacements } from '../web/student-engine.mjs';
+import { createModel } from '../web/model.mjs';
+import { buildAdjacency } from '../web/student-engine.mjs';
+import { coursePlacements } from '../web/student-demo.mjs';
 import { buildStudentSubjectGraph, summarizeStudentSubjects } from '../web/student-graph.mjs';
 import { catalog, defaultCourse, bookCourse, restoreCourses, viewOf, serializeCourses, filterPlacements } from '../web/student-curriculum.mjs';
 
 const read = async path => JSON.parse(await readFile(new URL('../dist/data/' + path + '.json', import.meta.url), 'utf8'));
 const model = createModel(await read('graph'), await read('search'));
 const subjects = [...new Set(model.nodes.filter(n => n.node_kind === 'knowledge_point').map(n => n.subject))];
-const juniorMath = await read('resources/mathematics/junior');
 const catalogs = Object.fromEntries(await Promise.all(['mathematics', 'english', 'chinese', 'science', 'japanese']
   .map(async s => [s, catalog(await read('resources/' + s + '/junior'), model)])));
 const defaults = restoreCourses(subjects, catalogs, 'grade7', {}, model);
 
-test('each subject has an independent course, with PEP first chapters or an explicit gap', () => {
+test('each subject has an independent course, preferring PEP and falling back within the grade', () => {
   assert.equal(Object.keys(defaults).length, subjects.length);
   assert.ok(subjects.length >= 18);
   for (const s of ['mathematics', 'english', 'chinese']) {
@@ -26,10 +26,13 @@ test('each subject has an independent course, with PEP first chapters or an expl
     assert.ok(c.label.includes(model.byKey.get(c.key).name));
   }
   assert.equal(model.byKey.get(defaults.mathematics.key).name, '有理数');
-  assert.equal(defaults.science.key, null);
-  assert.match(defaults.science.label, /无人教版/);
-  assert.equal(defaults.japanese.key, null);
-  assert.equal(defaults.japanese.mode, 'unknown');
+  const science = catalogs.science.find(b => b.textbook_id === defaults.science.textbookId);
+  assert.equal(science.grade, 'grade7');
+  assert.equal(science.volume, 'vol1');
+  assert.ok(science.publisher && !science.publisher.includes('人民教育'));
+  assert.doesNotMatch(science.chapters[0].name, /^第\d+章$/);
+  assert.equal(model.byKey.get(defaults.japanese.key).subject, 'japanese');
+  assert.equal(defaults.japanese.mode, 'auto');
   assert.equal(defaultCourse([], 'grade7').key, null);
 });
 
@@ -62,7 +65,7 @@ test('manual versions and selected chapter survive saving, viewing another subje
   assert.equal(changed.mathematics.key, c.key);
   assert.match(changed.chinese.volumeLabel, /八年级/);
   const node = model.byKey.get(c.key);
-  const actual = filterPlacements(extractPlacements(juniorMath, orderChapters).get(node.id), c, node);
+  const actual = filterPlacements(coursePlacements(catalogs.mathematics).get(node.id), c, node);
   assert.ok(actual.length);
   assert.ok(actual.every(p => p.textbookId === c.textbookId && p.chapterIndex === c.chapterIndex));
 });
@@ -70,7 +73,7 @@ test('manual versions and selected chapter survive saving, viewing another subje
 test('legacy cursor and cross-stage bookmarks remain explicit, missing subjects stay unknown on the graph', () => {
   const curKey = model.nodes.find(n => n.subject === 'mathematics' && n.stage === 'junior' && n.name === '一元一次方程' && n.node_kind === 'knowledge_point').key;
   const english = 'english.junior.language-knowledge.grammar.clauses.attributive-clauses';
-  const courses = restoreCourses(subjects, catalogs, 'grade7', { curKey, bookmarks: { english } }, model);
+  const courses = restoreCourses(subjects, {...catalogs, japanese:[]}, 'grade7', { curKey, bookmarks: { english } }, model);
   assert.equal(courses.mathematics.key, curKey);
   assert.equal(courses.english.key, english);
   assert.equal(courses.english.mode, 'manual');

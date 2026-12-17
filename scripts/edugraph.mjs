@@ -19,6 +19,7 @@ import {
 } from './curriculum-filters.mjs';
 import { isLongQuery, normalize } from '../web/core/tokenize.mjs';
 import { orderChapters } from '../web/model.mjs';
+import { hydrateCatalog } from '../web/textbook-views.mjs';
 import {
   buildAdjacency,
   extractPlacements,
@@ -29,6 +30,7 @@ import {
   aggregateGate,
 } from '../web/student-engine.mjs';
 import { verifyReleaseArchive } from './verify-public-site.mjs';
+import { resolveVolumes } from './volume-index.mjs';
 
 const DEFAULT_ROOT = path.resolve(fileURLToPath(new URL('../', import.meta.url)));
 const ACTIVE_TEMP_DIRS = new Set();
@@ -258,6 +260,67 @@ export async function ensureVerifiedRelease(rawRoot = DEFAULT_ROOT) {
   return { release, archive, archiveBytes, archiveSha256: expectedSha, sourceDir, sourceViewsDir, verifiedRelPaths: expectedKeys };
 }
 
+// A preferred edition is a navigation choice. Only report editions with a
+// matching chapter in this query, keeping the original evidence rows separate.
+function matchedVolumes(textbooks, sourceCatalogs, { bookById, volumeById, volumeBySource }) {
+  const hits = new Map();
+  function hit(volume) {
+    const { bookId, groupId, preferred } = volume;
+    if (!hits.has(bookId)) {
+      const book = bookById.get(bookId);
+      hits.set(bookId, {
+        textbook_id: bookId,
+        preferred_textbook_id: groupId,
+        preferred,
+        subject: book.subject,
+        stage: book.stage,
+        publisher: book.publisher ?? null,
+        edition: book.edition ?? null,
+        variant: book.variant ?? null,
+        grade: book.grade ?? null,
+        volume_label: book.volume_label ?? null,
+        has_canonical_match: false,
+        matched_source_ids: [],
+      });
+    }
+    return hits.get(bookId);
+  }
+  for (const row of textbooks) hit(volumeById.get(row.textbook_id)).has_canonical_match = true;
+  for (const row of sourceCatalogs) {
+    const ids = hit(volumeBySource.get(row.source_id)).matched_source_ids;
+    if (!ids.includes(row.source_id)) ids.push(row.source_id);
+  }
+  return [...hits.values()].sort((a, b) => Number(b.preferred) - Number(a.preferred)
+    || a.preferred_textbook_id.localeCompare(b.preferred_textbook_id)
+    || a.textbook_id.localeCompare(b.textbook_id));
+}
+
+// Keep the release's full evidence and review metadata when an edge occurs
+// in both sources. A chapter may only appear once per queried concept.
+function chapterEvidence(releaseEdges, builtEdges) {
+  const rows = new Map();
+  for (const edge of releaseEdges) rows.set(edge.from, edge);
+  for (const edge of builtEdges ?? []) {
+    if (!rows.has(edge.from)) rows.set(edge.from, edge);
+  }
+  return [...rows.values()];
+}
+
+function chapterReview(edge, chapter) {
+  // A supplemental outline can still be provisional even if the match
+  // against its printed title is confident. Keep these signals separate.
+  const derived = edge.method?.startsWith('chapter-');
+  return {
+    confidence: edge.confidence ?? null,
+    method: edge.method ?? null,
+    reason: edge.reason ?? null,
+    review_status: edge.review_status ?? null,
+    review_meta: edge.review_meta ?? null,
+    chapter_uncertain: Boolean(chapter?.uncertain),
+    uncertain: Boolean(edge.review_status === 'candidate' || edge.uncertain || (!derived && chapter?.uncertain)),
+  };
+}
+
 function summarizeNode(n) {
   return {
     key: n.key,
@@ -322,6 +385,58 @@ export async function openRelease(options = {}) {
   let sourceViewsCache = null;
   let catalogLabelsCache = null;
   const scopeCache = new Map();
+  const builtScopes = new Map();
+  let builtKeys;
+
+  // The web build numbers concepts by its own graph order. Resolve offsets
+  // through that graph, never by implicitly assuming the release file order.
+  // Only resources() reads this overlay. Student placements stay release-only.
+  async function readBuiltKeys() {
+    const dir = path.join(root, 'dist', 'data');
+    const download = await readJson(path.join(dir, 'download.json'));
+    if (download.sha256 !== archiveSha256) return null;
+    const meta = await readJson(path.join(dir, 'manifest.json'));
+    if (meta.version !== release.version || !meta.chapterAlignment) return null;
+    const graphData = await readJson(path.join(dir, 'graph.json'));
+    const keys = graphData.nodes.map(n => n.key);
+    if (keys.length !== byKey.size || new Set(keys).size !== byKey.size || keys.some(k => !byKey.has(k))) return null;
+    return keys;
+  }
+
+  async function readBuiltScope(scope) {
+    try {
+      const keys = await (builtKeys ??= readBuiltKeys());
+      if (!keys) return null;
+      const data = hydrateCatalog(await readJson(path.join(root, 'dist', 'data', 'resources', scope + '.json')));
+      const canonical = new Map(), source = new Map(), sourceChapters = new Map();
+      const derived = t => t.method?.startsWith('chapter-');
+      for (const [id, entry] of Object.entries(data.concepts)) {
+        const extra = (entry.teaches ?? []).filter(derived);
+        if (extra.length) canonical.set(keys[id], extra);
+      }
+      // One view may occur in several subject shards, e.g. arts and music.
+      // Read the edge once, from the queried scope, not also sourceTeaches.
+      for (const view of data.sourceViews ?? []) {
+        for (const chapter of view.chapters) sourceChapters.set(chapter.chapter_id, chapter);
+        for (const t of view.teaches) {
+          if (!derived(t)) continue;
+          if (!source.has(t.to)) source.set(t.to, []);
+          source.get(t.to).push(t);
+        }
+      }
+      return {canonical, source, sourceChapters, labels: data.catalogLabels};
+    } catch (err) {
+      // A fresh checkout or an in-progress build has no complete overlay.
+      if (err.code === 'ENOENT') return null;
+      throw err;
+    }
+  }
+
+  function builtScope(subject, stage) {
+    const scope = subject + '/' + stage;
+    if (!builtScopes.has(scope)) builtScopes.set(scope, readBuiltScope(scope));
+    return builtScopes.get(scope);
+  }
 
   async function ensureRichSearch() {
     if (!richSearchPromise) {
@@ -452,18 +567,27 @@ export async function openRelease(options = {}) {
 
   async function loadSourceViews() {
     if (!sourceViewsCache) {
-      const [books, chapters, teaches, links] = await Promise.all(
-        ['textbooks', 'chapters', 'teaches', 'source-links'].map(f => readJsonl(path.join(sourceViewsDir, `${f}.jsonl`)))
-      );
-      const bookById = new Map(books.map(b => [b.textbook_id, b]));
+      const bookFiles = verifiedRelPaths.filter(rel => rel.startsWith('textbook-alignment/') && rel.endsWith('/textbooks.jsonl'));
+      const [books, chapters, teaches, links, batches] = await Promise.all([
+        ...['textbooks', 'chapters', 'teaches', 'source-links'].map(f => readJsonl(path.join(sourceViewsDir, `${f}.jsonl`))),
+        Promise.all(bookFiles.map(rel => readJsonl(path.join(sourceDir, rel)))),
+      ]);
+      const textbooks = batches.flat();
+      const { sourceBooks, sourceLinks, volumes } = resolveVolumes({ textbooks, sourceBooks: books, sourceLinks: links });
+      const bookById = new Map([...textbooks, ...sourceBooks].map(b => [b.textbook_id, b]));
+      const volumeById = new Map(volumes.map(v => [v.bookId, v]));
+      const volumeBySource = new Map();
+      for (const v of volumes) {
+        for (const sourceId of v.sourceIds) volumeBySource.set(sourceId, v);
+      }
       const chapterById = new Map(chapters.map(c => [c.chapter_id, c]));
-      const linkByBook = new Map(links.map(l => [l.source_textbook_id, l]));
+      const linkByBook = new Map(sourceLinks.map(l => [l.source_textbook_id, l]));
       const teachesByConcept = new Map();
       for (const t of teaches) {
         if (!teachesByConcept.has(t.to)) teachesByConcept.set(t.to, []);
         teachesByConcept.get(t.to).push(t);
       }
-      sourceViewsCache = { bookById, chapterById, linkByBook, teachesByConcept };
+      sourceViewsCache = { bookById, chapterById, linkByBook, teachesByConcept, volumeById, volumeBySource };
     }
     return sourceViewsCache;
   }
@@ -818,12 +942,14 @@ export async function openRelease(options = {}) {
       return { ...baseEnvelope(), ...lookup(rawKey) };
     }
     const n = res.node;
-    const [scopeData, stdData, svData, labels] = await Promise.all([
+    const [scopeData, stdData, svData, labels, built] = await Promise.all([
       loadScope(n.subject, n.stage),
       loadStandards(),
       loadSourceViews(),
-      loadCatalogLabels()
+      loadCatalogLabels(),
+      builtScope(n.subject, n.stage),
     ]);
+    const labelOf = id => built?.labels?.[id] ?? labels[id];
     const keypoints = scopeData.keypoints
       .filter(k => k.kp_key === n.key)
       .map(k => ({
@@ -868,12 +994,11 @@ export async function openRelease(options = {}) {
         evidence_type: 'curriculum_standard'
       };
     });
-    const canonicalTextbooks = scopeData.teaches
-      .filter(t => t.to === n.key)
+    const canonicalTextbooks = chapterEvidence(scopeData.teaches.filter(t => t.to === n.key), built?.canonical.get(n.key))
       .map(t => {
         const ch = scopeData.chapterById.get(t.from);
         const bk = ch ? scopeData.bookById.get(ch.textbook_id) : null;
-        const lbl = ch ? labels[ch.chapter_id] : null;
+        const lbl = ch ? labelOf(ch.chapter_id) : null;
         return {
           textbook_id: bk?.textbook_id ?? ch?.textbook_id ?? null,
           publisher: bk?.publisher ?? null,
@@ -886,19 +1011,15 @@ export async function openRelease(options = {}) {
           printed_title: lbl?.title ?? null,
           printed_number: lbl?.number ?? null,
           role: t.role,
-          confidence: t.confidence ?? null,
-          method: t.method ?? null,
-          review_status: t.review_status ?? null,
-          review_meta: t.review_meta ?? null,
-          uncertain: Boolean(t.uncertain || ch?.uncertain),
+          ...chapterReview(t, ch),
           evidence_type: 'canonical_textbook'
         };
       });
-    const sourceCatalogs = (svData.teachesByConcept.get(n.key) ?? []).map(t => {
-      const ch = svData.chapterById.get(t.from);
+    const sourceCatalogs = chapterEvidence(svData.teachesByConcept.get(n.key) ?? [], built?.source.get(n.key)).map(t => {
+      const ch = svData.chapterById.get(t.from) ?? built?.sourceChapters.get(t.from);
       const bk = ch ? svData.bookById.get(ch.textbook_id) : null;
       const link = bk ? svData.linkByBook.get(bk.textbook_id) : null;
-      const lbl = ch ? labels[ch.chapter_id] : null;
+      const lbl = ch ? labelOf(ch.chapter_id) : null;
       return {
         source_id: link?.source_id ?? null,
         source_url: link?.source_url ?? null,
@@ -908,14 +1029,12 @@ export async function openRelease(options = {}) {
         volume_label: bk?.volume_label ?? null,
         chapter_id: t.from,
         chapter_order: ch?.order ?? null,
+        chapter_level: ch?.level ?? null,
         page_start: ch?.page_start ?? null,
         printed_title: lbl?.title ?? null,
         printed_number: lbl?.number ?? null,
         role: t.role,
-        method: t.method ?? null,
-        review_status: t.review_status ?? null,
-        review_meta: t.review_meta ?? null,
-        uncertain: Boolean(t.uncertain || ch?.uncertain),
+        ...chapterReview(t, ch),
         evidence_type: 'source_catalog_view'
       };
     });
@@ -927,6 +1046,7 @@ export async function openRelease(options = {}) {
       keypoints,
       exercises,
       standards,
+      unified_volumes: matchedVolumes(canonicalTextbooks, sourceCatalogs, svData),
       textbooks: canonicalTextbooks,
       source_catalogs: sourceCatalogs
     };

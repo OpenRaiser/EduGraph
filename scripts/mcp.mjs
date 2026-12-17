@@ -231,13 +231,13 @@ const TOOLS = [
   },
   {
     name: 'edugraph_resources',
-    description: 'Retrieve verified teaching resources for a ConceptKey: explanations (keypoints), practice exercises, national curriculum standards, and multi-publisher textbook & independent catalog chapter alignments.',
+    description: 'Retrieve explanations, exercises, curriculum standards and unified_volumes for a ConceptKey. Volumes list only matching editions, preferred first. preferred_textbook_id is the default edition for navigation. textbooks and source_catalogs retain separate chapter evidence and review status.',
     inputSchema: {
       type: 'object',
       properties: {
         concept_key: { type: 'string', description: 'Durable ConceptKey to inspect.' },
         max_exercises: { type: 'integer', minimum: 0, maximum: 50, description: 'Cap returned exercises (default 10).' },
-        max_textbooks: { type: 'integer', minimum: 0, maximum: 50, description: 'Cap returned canonical textbooks and source catalogs each (default 20).' },
+        max_textbooks: { type: 'integer', minimum: 0, maximum: 50, description: 'Cap unified_volumes, textbooks and source_catalogs separately (default 20 each).' },
       },
       required: ['concept_key'],
     },
@@ -507,10 +507,12 @@ export function createMcpHandler(options = {}) {
           keypoints: raw.keypoints.length,
           exercises: raw.exercises.length,
           standards: raw.standards.length,
+          unified_volumes: raw.unified_volumes.length,
           textbooks: raw.textbooks.length,
           source_catalogs: raw.source_catalogs.length,
         },
         exercises: raw.exercises.slice(0, maxEx),
+        unified_volumes: raw.unified_volumes.slice(0, maxTb),
         textbooks: raw.textbooks.slice(0, maxTb),
         source_catalogs: raw.source_catalogs.slice(0, maxTb),
       };

@@ -1,3 +1,4 @@
+import {hydrateCatalog} from '../web/textbook-views.mjs';
 import assert from 'node:assert/strict';
 import {readFile,appendFile} from 'node:fs/promises';
 import {execFileSync} from 'node:child_process';
@@ -22,7 +23,7 @@ async function get(resource){
   }
   throw new Error(`Public resource unavailable: ${resource}: ${last.message}`);
 }
-const json=async resource=>JSON.parse((await get(resource)).toString('utf8'));
+const json=async resource=>hydrateCatalog(JSON.parse((await get(resource)).toString('utf8')));
 const html=(await get('')).toString('utf8');assert.match(html,/EduGraph/);assert.match(html,/learning\.css/);assert.match(html,/id="hero-network"/);
 const manifest=await json('data/manifest.json');
 const configured=JSON.parse(await readFile(new URL('../data/release.json',import.meta.url),'utf8'));

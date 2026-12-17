@@ -1,3 +1,4 @@
+import {hydrateCatalog} from '../web/textbook-views.mjs';
 import {readdir,readFile,lstat} from 'node:fs/promises';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -76,7 +77,7 @@ export async function verifyPublicSite(root=fileURLToPath(new URL('../dist/',imp
   for(const scope of manifest.scopes){
     if(!/^[a-z]+(?:-[a-z]+)*$/.test(scope.subject)||!Object.hasOwn(STAGES,scope.stage))throw new Error('Invalid public resource partition');
     allowed.add(`data/resources/${scope.subject}/${scope.stage}.json`);
-    const shard=JSON.parse(await readFile(path.join(root,`data/resources/${scope.subject}/${scope.stage}.json`),'utf8'));
+    const shard=hydrateCatalog(JSON.parse(await readFile(path.join(root,`data/resources/${scope.subject}/${scope.stage}.json`),'utf8')));
     for(const c of shard.chapters??[])chapterIds.add(c.chapter_id);
     for(const view of shard.sourceViews??[])for(const c of view.chapters??[])chapterIds.add(c.chapter_id);
   }

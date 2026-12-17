@@ -1,5 +1,6 @@
+import {hydrateCatalog} from '../web/textbook-views.mjs';
 import test from 'node:test';import assert from 'node:assert/strict';import {readFile} from 'node:fs/promises';import {createHash} from 'node:crypto';
-const read=async p=>JSON.parse(await readFile(new URL('../'+p,import.meta.url),'utf8'));
+const read=async p=>hydrateCatalog(JSON.parse(await readFile(new URL('../'+p,import.meta.url),'utf8')));
 const manifest=await read('dist/data/manifest.json');
 const graph=await read('dist/data/graph.json');
 const sourceTeaches=(await readFile(new URL(`../data/source-views-v${manifest.version}/teaches.jsonl`,import.meta.url),'utf8')).trim().split('\n').map(JSON.parse);
@@ -7,7 +8,7 @@ const edgeId=t=>JSON.stringify([t.from,t.to]);
 const expectedTeaches=new Map(sourceTeaches.map(t=>[edgeId(t),t]));
 test('Source catalogs are separate, bidirectionally linked, and retain uncertainty',async()=>{
   assert.equal(expectedTeaches.size,sourceTeaches.length,'Source chapter/Concept pairs must be unique');
-  const ids=new Set(),counts={source_views:0,with_catalog:0,chapters:0,teaches:0};
+  const seen=new Set(),ids=new Set(),counts={source_views:0,with_catalog:0,chapters:0,teaches:0};
   const shards=new Map(await Promise.all(manifest.scopes.map(async s=>[`${s.subject}/${s.stage}`,await read(`dist/data/resources/${s.subject}/${s.stage}.json`)])));
   for(const scope of manifest.scopes){
     const shard=shards.get(`${scope.subject}/${scope.stage}`),books=new Set([...shard.textbooks,...(shard.linkedTextbooks??[])].map(b=>b.textbook_id));
@@ -16,11 +17,19 @@ test('Source catalogs are separate, bidirectionally linked, and retain uncertain
       assert(!books.has(view.textbook.textbook_id),'A source view must not duplicate a canonical book ID');assert(view.existing_textbook_ids.every(id=>books.has(id)));
       const chapters=new Set(view.chapters.map(c=>c.chapter_id));
       for(const c of view.chapters){assert(!('title'in c)&&!('number'in c));assert.equal(c.textbook_id,view.textbook.textbook_id);if(c.parent_id)assert(chapters.has(c.parent_id));}
-      for(const t of view.teaches){assert(chapters.has(t.from));assert.deepEqual(t,expectedTeaches.get(edgeId(t)),'The browser must preserve the source edge and review metadata');assert.equal(t.uncertain,true);
+      for(const t of view.teaches){assert(chapters.has(t.from));if(expectedTeaches.has(edgeId(t))){
+          seen.add(edgeId(t));
+          assert.deepEqual(t,expectedTeaches.get(edgeId(t)),'The browser must preserve the source edge and review metadata');assert.equal(t.uncertain,true);
+        }else{
+          assert.match(t.method,/^chapter-/);
+          assert.ok(['auto_matched','candidate'].includes(t.review_status));
+          assert.equal(t.uncertain,t.review_status==='candidate');
+        }
         const indexed=view.chapterConcepts[t.from].find(m=>{const n=graph.nodes[m.id];return n.key===t.to&&shards.get(`${n.subject}/${n.stage}`).concepts[m.id]?.sourceTeaches.some(x=>x.source_id===view.source_id&&x.from===t.from&&x.review_status===t.review_status&&x.uncertain===t.uncertain);});assert(indexed);}
       assert.match(view.source_url,/^https:\/\/github\.com\/TapXWorld\/ChinaTextbook\/(blob|tree)\/[a-f0-9]{40}\//);
     }
   }
+  assert.equal(seen.size,expectedTeaches.size);
   assert.deepEqual(counts,manifest.sourceViews.counts);
   const publicLinks=(await readFile(new URL(`../data/source-views-v${manifest.version}/source-links.jsonl`,import.meta.url),'utf8')).trim().split('\n').map(JSON.parse);
   assert.deepEqual([...ids].sort(),publicLinks.map(l=>l.source_id).sort());
