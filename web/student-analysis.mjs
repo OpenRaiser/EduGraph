@@ -206,6 +206,10 @@ export function checkCourseScope({model,adj,state,targetKey,getPlacements}) {
       reason:'按本年级与选课记录，学生尚未修读' + SUBJECTS[sub] + '。'};
     if (status === 'prior') return {...noPath, status:'ambiguous', relation:'prior',
       reason:'往年课程可能涉及这部分内容，未记录该科的具体进度。'};
+    if (course?.pointOnly && anchor && targetKey!==anchor) {
+      return {...noPath, status:'ambiguous', relation:'isolated',
+        reason:'仅记录了当前知识点，没有其他知识点的学习记录。'};
+    }
     if (!anchor) return {...noPath, status:'ambiguous', relation:'missing',
       reason:(course?.label ? course.label + '。' : '') + '没有可核对的进度，请先确认教材或知识点。'};
   }

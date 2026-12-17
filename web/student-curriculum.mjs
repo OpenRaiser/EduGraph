@@ -68,7 +68,7 @@ export function catalog(shard, model, scope = {}) {
             && (auto || (!dir.source && !link.method?.startsWith('chapter-')) || ['verified','human_reviewed','accepted'].includes(link.review_status));
           const reason = link.reason || (primary ? '教材主讲关联' : link.role === 'review' ? '复习内容' :
             link.role === 'mentioned' ? '章节提及' : '原目录关联尚未核实');
-          const point = {node, lookup:link.role==='related', unit, chapterId:ch.chapter_id, chapterLabel:title, chapterIndex, chapterTotal:ordered.length,
+          const point = {node, method:link.method, lookup:link.role==='related', unit, chapterId:ch.chapter_id, chapterLabel:title, chapterIndex, chapterTotal:ordered.length,
             directoryId, alternative, primary, evidence:reason, auto:Boolean(auto)};
           row.points.push(point);
           if (primary) points.push(point);
@@ -143,6 +143,9 @@ function startVolumeOrder(book) {
 
 function titledOpening(book) {
   const name = book.chapters?.[0]?.name?.split('（原书目录')[0]?.trim();
+  // Prefer an edition with its opening chapter over one missing the
+  // beginning of the first required volume.
+  if (book.stage === 'senior' && startVolumeOrder(book) === 1 && /^第[二三四五六七八九十2-9]+章/.test(name)) return false;
   return Boolean(name && !/^(?:目录\s*[\d.]+|第[一二三四五六七八九十百\d]+(?:章|课|节|单元|部分)|\[?(?:unit|module|lesson|chapter)\s*[一二三四五六七八九十\d]+\]?|[\d.\s]+)$|^\s*参考目录|\d+dpi\b/i.test(name));
 }
 
@@ -173,6 +176,82 @@ export function defaultCourse(books, grade) {
     : books.length ? '本学段仅收录配套资料，可手选图谱进度'
     : '本学段未收录可选学生用书，可手选图谱进度';
   return { mode: 'unknown', key: null, textbookId: null, status, label: status };
+}
+
+// Editable simulator starting points for cohorts without a year-specific
+// volume. These are graph concepts, not new textbook mappings or syllabi.
+const starterNames = {
+  'information-technology': {3:'信息',4:'数字化学习',5:'数据采集',6:'数据保护',7:'网络资源类型',8:'算法',10:'数据',11:'计算机网络',12:'人工智能'},
+  'physical-education': {10:'健康促进',11:'体能发展原理',12:'体能锻炼计划制订'},
+  'general-technology': {10:'设计图样',11:'结构与功能',12:'工程设计'},
+  arts: {10:'艺术起源',11:'艺术与时代',12:'艺术与科学的相互作用'},
+  mathematics: {11:'空间向量',12:'分类加法计数原理',13:'函数',14:'行列式',15:'随机事件',16:'命题'},
+};
+
+function graphStart(subject, grade, model, book) {
+  const year = Number(grade.replace('grade',''));
+  const stage = year<=6 ? 'primary' : year<=9 ? 'junior' : year<=12 ? 'senior' : 'university';
+  const nodes = model.nodes.filter(n => n.node_kind==='knowledge_point' && n.subject===subject);
+  const same = nodes.filter(n => n.stage===stage);
+  const pool = same.length ? same : nodes;
+  const preferred = starterNames[subject]?.[year];
+  const node = pool.find(n=>n.name===preferred) ?? pool.find(n=>n.grade_band===String(year)) ?? pool[0];
+  if (!node) return null;
+  // A concept reused across stages establishes this point only. In particular,
+  // a primary IT profile must not inherit the secondary prerequisite chain.
+  const pointOnly = node.stage!==stage;
+  return { mode:'auto', key:node.key, textbookId:book?.textbook_id ?? null, chapterId:null,
+    pointOnly, label:[book?.title || '图谱知识点',node.name].join(' · ') };
+}
+
+// Select concrete progress for the simulator, without changing the catalog's
+// distinction between verified links, suggestions and search-only matches.
+export function profileStart(subject, books, grade, model, selectedBook) {
+  const base = selectedBook ? bookCourse(selectedBook,undefined,'auto') : defaultCourse(books, grade);
+  const book = selectedBook ?? books.find(b=>b.textbook_id===base.textbookId);
+  if (book) {
+    const own = p => !p.lookup && p.node.subject===subject;
+    const direct = openingPoint(book);
+    if (direct && own(direct)) return bookCourse(book,direct,'auto');
+    // Stay with the printed opening. A secondary outline can help when
+    // the only match is a weak semantic guess or an introductory page.
+    const rows = book.chapters.filter(c=>!/教学目标与教学内容|课程目标与教学|教学内容及课时|教材编写说明/.test(c.name));
+    const openings = rows.flatMap(c=>c.points.filter(p=>own(p) && p.unit===1));
+    const main = openings.find(p=>!p.alternative);
+    const weak = main?.method==='chapter-semantic' && !main.chapterLabel.includes(main.node.name.slice(0,2));
+    const point = (weak ? null : main)
+      ?? openings.find(p=>p.primary)
+      ?? openings[0]
+      ?? rows.flatMap(c=>c.points).find(own);
+    if (point) return bookCourse(book,point,'auto');
+  }
+  return graphStart(subject,grade,model,book) ?? base;
+}
+
+export function profileChapter(book, chapterId) {
+  const row = book.chapters.find(c=>c.id===chapterId);
+  const point = row?.points.find(p=>!p.lookup && p.node.subject===book.subject)
+    ?? row?.points.find(p=>!p.lookup);
+  return point ? bookCourse(book,point) : chapterCourse(book,chapterId);
+}
+
+export function profileCourses(subjects, catalogs, grade, profile, model) {
+  const courses = restoreCourses(subjects,catalogs,grade,profile,model);
+  for (const subject of subjects) {
+    const books = catalogs[subject] ?? [];
+    const course = courses[subject];
+    if (course.mode==='manual' && course.key) continue;
+    if (course.mode==='manual' && course.textbookId) {
+      const book = books.find(b=>b.textbook_id===course.textbookId);
+      if (book) {
+        const chosen = course.chapterId && profileChapter(book,course.chapterId);
+        courses[subject] = chosen?.key ? chosen : {...profileStart(subject,books,grade,model,book),mode:'manual'};
+        continue;
+      }
+    }
+    courses[subject] = profileStart(subject,books,grade,model);
+  }
+  return courses;
 }
 
 export function chapterCourse(book, chapterId) {
@@ -210,7 +289,7 @@ export function progressSummary(course, books, model) {
   const node = model.byKey.get(course?.key);
   const title = chapter?.shortName ?? chapter?.name;
   return {
-    place: [book?.title ?? (node && STAGES[node.stage]), node?.name===title ? '' : title].filter(Boolean).join(' · '),
+    place: [book?.title ?? (course?.pointOnly ? '图谱知识点' : node && STAGES[node.stage]), node?.name===title ? '' : title].filter(Boolean).join(' · '),
     point: node?.name ?? '',
   };
 }

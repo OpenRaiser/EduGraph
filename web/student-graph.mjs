@@ -99,8 +99,9 @@ export function summarizeStudentSubjects(model, adj, options = {}) {
     const displayAnchor = explicitNode ?? pickAnchorForSubject(model, adj, subject, curNode?.stage);
     const anchorStageRank = STAGE_ORDER[explicitNode?.stage ?? curNode?.stage] ?? curStageRank;
 
-    const preSet = explicitNode ? fullReach(adj.pre, explicitNode.key) : new Map();
-    const sucSet = explicitNode ? fullReach(adj.suc, explicitNode.key) : new Map();
+    const pointOnly = opts.courses?.[subject]?.pointOnly;
+    const preSet = explicitNode && !pointOnly ? fullReach(adj.pre, explicitNode.key) : new Map();
+    const sucSet = explicitNode && !pointOnly ? fullReach(adj.suc, explicitNode.key) : new Map();
 
     const stageCounts = { primary: 0, junior: 0, senior: 0, university: 0 };
     let learnedCount = 0;
@@ -112,7 +113,7 @@ export function summarizeStudentSubjects(model, adj, options = {}) {
       const r = STAGE_ORDER[n.stage] ?? 2;
       if (explicitNode && n.key === explicitNode.key) learnedCount++;
       else if (extraLearned.has(n.key)) learnedCount++;
-      else if (pending) unmarkedCount++;
+      else if (pending || pointOnly) unmarkedCount++;
       else if (preSet.has(n.key)) learnedCount++;
       else if (sucSet.has(n.key)) oosCount++;
       else if (r < anchorStageRank) learnedCount++;
@@ -125,7 +126,7 @@ export function summarizeStudentSubjects(model, adj, options = {}) {
       if (!count) return { stage: st, label: STAGES[st], count: 0, status: 'none' };
       const r = STAGE_ORDER[st];
       let status = 'unmarked';
-      if (pending) status = 'unmarked';
+      if (pending || pointOnly) status = 'unmarked';
       else if (explicitNode && explicitNode.stage === st) status = 'current';
       else if (r < anchorStageRank) status = 'learned';
       else if (r > anchorStageRank) status = 'oos';

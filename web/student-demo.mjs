@@ -817,12 +817,13 @@ export async function mountStudentDemo() {
 
         <section class="stu-field stu-curriculum" aria-labelledby="dlg-progress-title">
           <div class="stu-progress-title"><strong id="dlg-progress-title">当前学习进度</strong><span id="dlg-course-count" aria-live="polite"></span></div>
-          <p class="stu-field-hint">展开学科，按教材和章节选择知识点，也可以直接搜索知识点查找教材位置。</p>
+          <p class="stu-field-hint">切换年级会重设各科起点。展开学科可按教材调整，也可直接搜索知识点。</p>
           <details class="stu-subject-choice" id="dlg-choice">
             <summary>调整在修学科</summary>
             <div class="stu-selection-body">
               <div id="dlg-subjects"></div>
               <button type="button" class="stu-act-btn" id="dlg-grade-reset">恢复本年级科目</button>
+              <button type="button" class="stu-act-btn" id="dlg-progress-reset">重设各科起点</button>
               <p class="stu-field-hint">可按学校课程增减科目或添加提前学习的科目。没有选择的外语默认按未修处理。</p>
             </div>
           </details>
@@ -1195,7 +1196,7 @@ export async function mountStudentDemo() {
         curKey: state.curKey, bookmarks: state.subjectBookmarks };
       const grade = gradeCode(state.gradeLabel);
       state.enrollment = enrollmentFor(grade, saved, model, subjects);
-      state.courses = curriculum.restoreCourses(state.enrollment.active, catalogs, grade, saved, model);
+      state.courses = curriculum.profileCourses(state.enrollment.active, catalogs, grade, saved, model);
       Object.assign(state, curriculum.viewOf(state.courses, state.curKey));
       syncSubjectOptions();
       renderSamples();
@@ -1614,7 +1615,7 @@ export async function mountStudentDemo() {
     const allowNames = evaluated.filter(e => e.cmp.status === 'learned').map(e => e.node.name);
     const stopNames = evaluated.filter(e => e.cmp.status === 'out_of_scope').map(e => e.node.name);
     const oosKeys = evaluated.filter(e => e.cmp.status === 'out_of_scope').map(e => e.key);
-    const kpHints = evaluated.filter(e => e.cmp.status === 'learned').map(e => getKeypointSnippet(e.node)).filter(Boolean);
+    const kpHints = evaluated.filter(e => e.cmp.status === 'learned' && !state.courses[e.node.subject]?.pointOnly).map(e => getKeypointSnippet(e.node)).filter(Boolean);
     const avgEff = evaluated.length ? evaluated.reduce((s, e) => s + e.mInfo.effective, 0) / evaluated.length : 0.5;
     const masteryBand = avgEff < 0.45 ? 'low' : avgEff < 0.72 ? 'mid' : 'high';
 
@@ -1913,9 +1914,12 @@ export async function mountStudentDemo() {
   dlgGrade.addEventListener('change', () => {
     const suggested = GRADE_DEFAULT_AGE[dlgGrade.value];
     if (suggested) dlgAge.value = String(suggested);
-    // Changing grades applies the new timetable. Keep deliberate choices for
-    // courses common to both grades, but do not carry the old roster across.
-    prepareCourses({ courses: { ...dlgDraft.stash, ...dlgDraft.courses }, selection: {} });
+    // Opening a saved profile is different from choosing a new school year.
+    // Do not let the previous grade's manual points, bookmarks or view win.
+    dlgDraft.viewKey = null;
+    dlgDraft.courses = {};
+    dlgDraft.stash = {};
+    prepareCourses({ selection: {} });
   });
 
   dlgMbti.innerHTML = buildMbtiOptionsHtml('', '不指定 MBTI');
@@ -1958,9 +1962,13 @@ export async function mountStudentDemo() {
     const choices = (chapter?.points ?? []).filter(p=>!p.lookup);
     const selected = choices.find(p => p.node.key === course.key);
     const graphPoint = !selected && model.byKey.get(course.key);
+    const chapterOptions = (book?.chapters ?? []).map(ch => {
+      const available = ch.points.some(p=>!p.lookup);
+      return `<option value="${esc(ch.id)}"${ch===chapter?' selected':''}${available?'':' disabled'}>${esc(ch.shortName ?? ch.name)}${available?'':'（无可选知识点）'}</option>`;
+    }).join('');
     const current = books.filter(b => b.preferred !== false);
     const body = row.querySelector('.stu-course-controls');
-    const start = curriculum.defaultCourse(books,grade);
+    const start = curriculum.profileStart(sub,books,grade,model);
     const changed = ['textbookId','chapterId','key'].some(k=>(course[k]??null)!==(start[k]??null));
     const options = (title, list) => !list.length ? '' :
       `<optgroup label="${title}">${list.map(b =>
@@ -1989,7 +1997,7 @@ export async function mountStudentDemo() {
         <label>章节
           <select class="stu-course-chapter" aria-label="${name}教材章节"${book?.chapters.length?'':' disabled'}>
             <option value="" disabled${chapter?'':' selected'}>${graphPoint?'未绑定章节':'选择章节'}</option>
-            ${(book?.chapters??[]).map(ch => `<option value="${esc(ch.id)}"${ch===chapter?' selected':''}>${esc(ch.shortName ?? ch.name)}</option>`).join('')}
+            ${chapterOptions}
           </select>
         </label>
       </div>
@@ -1997,11 +2005,12 @@ export async function mountStudentDemo() {
         <label>学到的知识点
           <select class="stu-course-point" aria-label="${name}教材知识点"${choices.length ? '' : ' disabled'}>
             <option value="" disabled${selected ? '' : ' selected'}>${graphPoint ? esc(graphPoint.name) : choices.length ? '选择知识点' : chapter ? '可在上方搜索知识点' : '先选章节或直接搜索'}</option>
-            ${points('本章知识点',true)}${points('根据章节推荐，请按实际进度选择',false)}
+            ${points('本章知识点',true)}${points('本章建议知识点',false)}
           </select>
         </label>
         <button type="button" class="stu-act-btn is-primary stu-apply-point"${selected||graphPoint?'':' disabled'}>学到这里</button>
-      </div>`;
+      </div>
+      ${course.pointOnly ? '<small class="stu-field-hint">当前学段没有对应教材，仅记录所选知识点，不推断其他内容已学。</small>' : ''}`;
 
     const update = (next, focus, finish=false) => {
       dlgDraft.courses[sub] = next;
@@ -2019,11 +2028,11 @@ export async function mountStudentDemo() {
     body.querySelector('.stu-course-book').addEventListener('change', e => {
       const next = books.find(b => b.textbook_id === e.target.value);
       if (!next) return;
-      const initial = curriculum.bookCourse(next,undefined,'auto');
+      const initial = curriculum.profileStart(sub,books,grade,model,next);
       update({...initial,mode:'manual'}, '.stu-course-book');
     });
     body.querySelector('.stu-course-chapter').addEventListener('change', e =>
-      update(curriculum.chapterCourse(book, e.target.value), '.stu-course-chapter'));
+      update(curriculum.profileChapter(book, e.target.value), '.stu-course-chapter'));
     body.querySelector('.stu-course-point').addEventListener('change', e => {
       const point = choices[e.target.value];
       if (point) update(curriculum.bookCourse(book, point), '.stu-course-point');
@@ -2078,6 +2087,10 @@ export async function mountStudentDemo() {
   document.getElementById('dlg-grade-reset').addEventListener('click', () =>
     updateEnrollment({ selection: {}, courses: { ...dlgDraft.stash, ...dlgDraft.courses } }));
 
+  document.getElementById('dlg-progress-reset').addEventListener('click', () => {
+    dlgDraft.viewKey = null;
+    updateEnrollment({selection:selectionOf(gradeCode(dlgGrade.value),dlgDraft.enrollment.active)});
+  });
   async function prepareCourses(data) {
     const version = ++dlgDraft.version;
     const gradeLabel = dlgGrade.value;
@@ -2098,7 +2111,7 @@ export async function mountStudentDemo() {
     dlgErr.textContent = '';
     dlgDraft.stash = { ...data.courses };
     dlgDraft.enrollment = enrollmentFor(grade, data, model, subjects);
-    dlgDraft.courses = curriculum.restoreCourses(dlgDraft.enrollment.active, dlgDraft.catalogs, grade, data, model);
+    dlgDraft.courses = curriculum.profileCourses(dlgDraft.enrollment.active, dlgDraft.catalogs, grade, data, model);
     showSubjectChoices();
     dlgCourses.innerHTML = dlgDraft.enrollment.active.map(s =>
       `<details data-subject="${esc(s)}" name="stu-course-edit"><summary></summary><div class="stu-course-controls"></div></details>`).join('');
@@ -2231,6 +2244,14 @@ export async function mountStudentDemo() {
   dlgSave.addEventListener('click', async () => {
     const name = dlgName.value.trim();
     if (!name) { dlgErr.textContent = '请填写学生姓名（或点击上方参考示例快速填入）。'; dlgName.focus(); return; }
+    const incomplete = dlgDraft.enrollment.active.find(sub =>
+      model.byKey.get(dlgDraft.courses[sub]?.key)?.node_kind !== 'knowledge_point');
+    if (incomplete) {
+      dlgErr.textContent = '请为' + SUBJECTS[incomplete] + '选择知识点。可直接搜索，或还原该科起点。';
+      const row = [...dlgCourses.querySelectorAll('details')].find(r=>r.dataset.subject===incomplete);
+      if (row) { row.open = true; row.querySelector('summary').focus(); }
+      return;
+    }
     const view = curriculum.viewOf(dlgDraft.courses, dlgDraft.viewKey);
     const node = model.byKey.get(view.curKey);
     if (!node) {
