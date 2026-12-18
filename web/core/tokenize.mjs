@@ -107,14 +107,17 @@ const SYMBOL_MAP = new Map(
   })
 );
 
+const LATEX_CMDS = [...LATEX_MAP.entries()].sort((a, b) => b[0].length - a[0].length);
+
 /** @param {string} text */
 export function normalize(text) {
   if (typeof text !== "string") return "";
   let s = toHalfWidth(text);
 
-  const cmds = [...LATEX_MAP.keys()].sort((a, b) => b.length - a.length);
-  for (const cmd of cmds) {
-    if (s.includes(cmd)) s = s.split(cmd).join(` ${LATEX_MAP.get(cmd)} `);
+  if (s.includes("\\")) {
+    for (const [cmd, rep] of LATEX_CMDS) {
+      if (s.includes(cmd)) s = s.split(cmd).join(` ${rep} `);
+    }
   }
 
   s = s.replace(/[{}$\\^_]+/g, " ");
@@ -226,9 +229,9 @@ export class AliasDict {
     if (!n) return;
     if (!this.byAlias.has(n)) this.byAlias.set(n, new Set());
     this.byAlias.get(n).add(key);
-    const len = [...n].length;
-    if (len > this.maxAliasChars) this.maxAliasChars = len;
-    this.firstChars.add([...n][0]);
+    const chars = [...n];
+    if (chars.length > this.maxAliasChars) this.maxAliasChars = chars.length;
+    this.firstChars.add(chars[0]);
   }
 
   get size() {

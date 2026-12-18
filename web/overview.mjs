@@ -653,7 +653,7 @@ export function createOverviewController(options={}){
   const {
     spineEl,zoomBarEl,stageEl,
     model,manifest,
-    getResources,getCoverCatalog,getCatalogLabels,
+    getResources,getCoverCatalog,getCatalogLabels,ensureSearchIndex,
     onOpenConcept,onOpenSubject,onOpenTopic,onOpenOverview,onToggleSpine
   }=options??{};
   const idx=buildHierarchyIndex(model,manifest);
@@ -836,8 +836,12 @@ export function createOverviewController(options={}){
       </button>`).join('');
       drop.hidden=false;
     };
-    inp.addEventListener('input',update);
-    inp.addEventListener('focus',()=>{if(inp.value.trim())update();});
+    const warmSearch=()=>{
+      if(model.index||!ensureSearchIndex)return;
+      ensureSearchIndex().then(idx=>{if(idx&&inp.isConnected&&inp.value.trim())update();});
+    };
+    inp.addEventListener('input',()=>{warmSearch();update();});
+    inp.addEventListener('focus',()=>{warmSearch();if(inp.value.trim())update();});
   }
 
   let constResizeObserver=null;

@@ -178,6 +178,15 @@ function compactTitle(str) {
   return normalize(str).replace(/\s+/g, "");
 }
 
+function pushMonotonic(map, key, docId) {
+  const list = map.get(key);
+  if (!list) {
+    map.set(key, [docId]);
+    return;
+  }
+  if (list[list.length - 1] !== docId) list.push(docId);
+}
+
 function pushUnique(map, key, docId) {
   let list = map.get(key);
   if (!list) {
@@ -228,7 +237,7 @@ export class InvertedIndex {
 
   _indexSlugAndTitles(docId, key, name, aliases) {
     for (const term of extractSlugTerms(key)) {
-      pushUnique(this.slugPostings, term, docId);
+      pushMonotonic(this.slugPostings, term, docId);
     }
     const titles = [];
     const seenTitle = new Set();
@@ -239,7 +248,7 @@ export class InvertedIndex {
       seenTitle.add(ct);
       titles.push(ct);
       for (const ch of uniqueCjkChars(ct)) {
-        pushUnique(this.charPostings, ch, docId);
+        pushMonotonic(this.charPostings, ch, docId);
       }
     }
     if (titles.length) this.docTitles.set(docId, titles);

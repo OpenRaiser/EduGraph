@@ -1,4 +1,4 @@
-import { createModel, SUBJECTS, STAGES } from './model.mjs';
+import { createModel, attachSearchIndex, findNodes, SUBJECTS, STAGES } from './model.mjs';
 import { hydrateCatalog } from './textbook-views.mjs';
 import { renderRichText } from './math.mjs';
 import { search } from './core/bm25.mjs';
@@ -552,18 +552,37 @@ export async function mountStudentDemo() {
   if (!root) return;
 
   let model, adj, apiInfo;
+  let searchDataPromise = fetch('./data/search.json')
+    .then(r => { if (!r.ok) throw new Error(`search.json HTTP ${r.status}`); return r.json(); })
+    .catch(() => null);
   try {
-    const [graphData, searchData, apiResp] = await Promise.all([
+    const [graphData, apiResp] = await Promise.all([
       fetch('./data/graph.json').then(r => { if (!r.ok) throw new Error(`graph.json HTTP ${r.status}`); return r.json(); }),
-      fetch('./data/search.json').then(r => { if (!r.ok) throw new Error(`search.json HTTP ${r.status}`); return r.json(); }),
       fetch('./api/models').then(r => r.ok ? r.json() : { ready: false, models: [] }).catch(() => ({ ready: false, models: [] })),
     ]);
-    model = createModel(graphData, searchData);
+    model = createModel(graphData, null);
     adj = buildAdjacency(model);
     apiInfo = apiResp;
   } catch (err) {
     root.innerHTML = `<div class="stu-main"><div class="stu-notice is-danger">无法加载知识图谱数据（${esc(err.message)}）。请先运行 <code>npm run build && npm run dev</code>。</div></div>`;
     return;
+  }
+  let searchAttachPromise = null;
+  function ensureSearchIndex() {
+    if (model.index) return Promise.resolve(model.index);
+    if (!searchAttachPromise) {
+      searchAttachPromise = (searchDataPromise ?? fetch('./data/search.json').then(r => { if (!r.ok) throw new Error(`search.json HTTP ${r.status}`); return r.json(); }))
+        .then(data => {
+          if (!data) throw new Error('检索索引不可用');
+          return attachSearchIndex(model, data);
+        })
+        .catch(err => {
+          searchDataPromise = null;
+          searchAttachPromise = null;
+          throw err;
+        });
+    }
+    return searchAttachPromise;
   }
 
   const hasServerProxy = Boolean(apiInfo?.ready);
@@ -1586,6 +1605,10 @@ export async function mountStudentDemo() {
     // resolved task, without replacing model selections with a lexical guess.
     const previous = state.lastTaskPlan;
     const reuse = opts.recompute && previous?.question === q;
+    if (!reuse && !model.index) {
+      await ensureSearchIndex();
+      if (qSeq !== state.reqSeq) return;
+    }
     const intentInfo = reuse ? previous.plan : await planStudentTurn({
       model, deps, question: q, history, hasPrevious: Boolean(state.lastResult?.answered),
       enrollment: state.enrollment,
@@ -2470,8 +2493,15 @@ export async function mountStudentDemo() {
     const sub = subjSel.value;
     const t = String(term ?? '').trim();
     const list = t
-      ? search(model.index, t, { limit: 30 }).items.map(it => model.byKey.get(it.key)).filter(n => n && n.node_kind === 'knowledge_point' && (!sub || n.subject === sub)).slice(0, 14)
+      ? (model.index
+        ? search(model.index, t, { limit: 30 }).items.map(it => model.byKey.get(it.key)).filter(n => n && n.node_kind === 'knowledge_point' && (!sub || n.subject === sub)).slice(0, 14)
+        : findNodes(model, t, { subject: sub, kind: 'knowledge_point' }).slice(0, 14))
       : model.nodes.filter(n => n.node_kind === 'knowledge_point' && n.subject === sub).sort((a, b) => ((adj.pre.get(b.key)?.length ?? 0) + (adj.suc.get(b.key)?.length ?? 0)) - ((adj.pre.get(a.key)?.length ?? 0) + (adj.suc.get(a.key)?.length ?? 0))).slice(0, 14);
+    if (t && !model.index) {
+      ensureSearchIndex().then(() => {
+        if (curDd.style.display === 'block' && curInput.value.trim() === t) showNodePicker(t);
+      }).catch(() => {});
+    }
     curDd.innerHTML = list.length
       ? list.map(n => `<div class="stu-picker-row" data-set-cur="${esc(n.key)}"><span><strong>${esc(n.name)}</strong> <small>${esc(STAGES[n.stage] ?? n.stage)}</small></span><small>${adj.pre.get(n.key)?.length ?? 0}前 / ${adj.suc.get(n.key)?.length ?? 0}后</small></div>`).join('')
       : '<div class="stu-picker-row"><small>未找到匹配知识点</small></div>';

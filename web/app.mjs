@@ -1,4 +1,4 @@
-import {createModel,findNodes,neighborhood,degree,pathEvidence,orderChapters,standardLabel,SUBJECTS,STAGES} from './model.mjs';
+import {createModel,attachSearchIndex,findNodes,neighborhood,degree,pathEvidence,orderChapters,standardLabel,SUBJECTS,STAGES} from './model.mjs';
 import {NetworkView} from './network.mjs';
 import {resolveCover,renderBookFallback,chapterCoverMeta,renderChapterCover} from './covers.mjs';
 import {renderHero} from './hero.mjs';
@@ -11,7 +11,7 @@ const num=n=>Number(n??0).toLocaleString('en-US');
 const reducedMotion=()=>window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
 const yearLabel=book=>book?.edition?`${book.edition} 年版`:'';
 const state={key:null,history:[],tab:'keypoints',view:'network',browse:'results',direction:'both',depth:3,resultLimit:60,request:0,trayOpen:false,focusMode:false};
-let model,manifest,download,currentResources=null,standardsPromise=null,overview=null;
+let model,manifest,download,currentResources=null,standardsPromise=null,searchIndexPromise=null,overview=null;
 let coverCatalog=null,coverPromise=null;
 let catalogLabels=null,catalogLabelsPromise=null;
 let heroLoaded=false;
@@ -39,6 +39,22 @@ function setFocusMode(on){
   const btn=$('#toggle-focus');
   if(btn){btn.setAttribute('aria-pressed',String(state.focusMode));btn.classList.toggle('active',state.focusMode);btn.textContent=state.focusMode?'显示详情':'专注';}
   if(state.view==='network')requestAnimationFrame(()=>renderCenter());
+}
+function ensureSearchIndex(){
+  if(model?.index)return Promise.resolve(model.index);
+  if(!searchIndexPromise){
+    searchIndexPromise=fetchJson('data/search.json').then(indexData=>{
+      const idx=attachSearchIndex(model,indexData);
+      if($('#search')?.value.trim()&&state.trayOpen)renderResults();
+      return idx;
+    }).catch(err=>{searchIndexPromise=null;console.warn('检索索引加载失败',err);return null;});
+  }
+  return searchIndexPromise;
+}
+function scheduleSearchPreload(){
+  const load=()=>{ensureSearchIndex();};
+  if(typeof window.requestIdleCallback==='function')window.requestIdleCallback(load,{timeout:2500});
+  else setTimeout(load,1500);
 }
 function loadCovers(){
   if(!coverPromise)coverPromise=fetchJson('assets/covers/catalog.json').then(data=>{
@@ -504,8 +520,8 @@ function bind(){
   });
   document.addEventListener('error',event=>{if(event.target instanceof HTMLImageElement&&event.target.classList.contains('textbook-cover')){event.target.hidden=true;event.target.closest('.cover-wrap')?.classList.add('cover-unavailable');}},true);
   $('#toggle-tray').onclick=()=>{if(!state.trayOpen)renderResults();setTray(!state.trayOpen);};
-  $('#search').addEventListener('focus',()=>{renderResults();setTray(true);});
-  $('#search').addEventListener('input',()=>{state.resultLimit=60;if(state.browse==='tree')setBrowse('results',true);else{renderResults();setTray(true);}});
+  $('#search').addEventListener('focus',()=>{ensureSearchIndex();renderResults();setTray(true);});
+  $('#search').addEventListener('input',()=>{ensureSearchIndex();state.resultLimit=60;if(state.browse==='tree')setBrowse('results',true);else{renderResults();setTray(true);}});
   for(const select of ['#subject','#stage'])$(select).onchange=()=>{state.resultLimit=60;renderResults();setTray(true);};
   $('#browse-results').onclick=()=>setBrowse('results',true);$('#browse-tree').onclick=()=>setBrowse('tree',true);
   function setBrowse(mode,openTray=false){state.browse=mode;for(const b of $$('.sidebar-tabs button')){const active=b.id===`browse-${mode}`;b.classList.toggle('active',active);b.setAttribute('aria-selected',active);}renderResults();if(openTray)setTray(true);}
@@ -601,8 +617,8 @@ function bind(){
   let resizeTimer;new ResizeObserver(()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{if(state.view==='network')renderCenter();},150);}).observe($('#network-stage'));
 }
 try{
-  const[data,index,meta,dl]=await Promise.all([fetchJson('data/graph.json'),fetchJson('data/search.json'),fetchJson('data/manifest.json'),fetchJson('data/download.json')]);
-  $('#loading-text').textContent='正在准备知识网络…';model=createModel(data,index);manifest=meta;download=dl;
+  const[data,meta,dl]=await Promise.all([fetchJson('data/graph.json'),fetchJson('data/manifest.json'),fetchJson('data/download.json')]);
+  $('#loading-text').textContent='正在准备知识网络…';model=createModel(data,null);manifest=meta;download=dl;
   const availableSubjects=new Set(manifest.scopes.map(s=>s.subject));
   for(const [key,label]of Object.entries(SUBJECTS))if(availableSubjects.has(key))$('#subject').insertAdjacentHTML('beforeend',`<option value="${key}">${label}</option>`);
   if(window.innerWidth<=900)$('#atlas-shell').classList.add('spine-collapsed');
@@ -616,6 +632,7 @@ try{
     getResources:(su,st)=>resourcesByScope(su,st),
     getCoverCatalog:()=>loadCovers(),
     getCatalogLabels:()=>loadCatalogLabels(),
+    ensureSearchIndex:()=>ensureSearchIndex(),
     onOpenConcept:key=>{closeSpineOnMobile();navigate(key);},
     onOpenSubject:(su,st)=>{closeSpineOnMobile();location.hash=st?`/subject/${encodeURIComponent(su)}/${encodeURIComponent(st)}`:`/subject/${encodeURIComponent(su)}`;},
     onOpenTopic:key=>{closeSpineOnMobile();location.hash=`/topic/${encodeURIComponent(key)}`;},
@@ -625,5 +642,5 @@ try{
       if(!$('#explorer').hidden&&state.view==='network')requestAnimationFrame(renderCenter);
     }
   });
-  populateAbout();bind();$('#loading').hidden=true;await route();
+  populateAbout();bind();$('#loading').hidden=true;await route();scheduleSearchPreload();
 }catch(error){$('#loading').innerHTML=`<h1>暂时无法打开 EduGraph</h1><p>${esc(error.message)}</p><p style="margin-top:12px">请通过本地预览服务或 GitHub Pages 访问，而非直接双击 HTML 文件。</p><button class="button secondary" style="margin-top:20px" onclick="location.reload()">重试</button>`;console.error(error);}

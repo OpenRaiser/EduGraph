@@ -33,10 +33,29 @@ export function createModel(data,indexData){
   const index=indexData?InvertedIndex.deserialize({...indexData,docs:nodes.map(n=>({key:n.key,name:n.name,aliases:n.aliases,levelPath:n.level_path}))}):null;
   return {nodes,byKey,edges,graph,index};
 }
+export function attachSearchIndex(model,indexData){
+  if(!model||!indexData)return model?.index??null;
+  if(!model.index){
+    model.index=InvertedIndex.deserialize({...indexData,docs:model.nodes.map(n=>({key:n.key,name:n.name,aliases:n.aliases,levelPath:n.level_path}))});
+  }
+  return model.index;
+}
+function quickFindNodes(nodes,q){
+  const lower=q.toLowerCase();
+  const exact=[],partial=[];
+  for(const n of nodes){
+    const name=String(n.name??'').toLowerCase();
+    if(name===lower){exact.push(n);continue;}
+    if(name.includes(lower)||(n.aliases??[]).some(a=>String(a).toLowerCase().includes(lower))||(n.level_path??[]).some(p=>String(p).toLowerCase().includes(lower))){
+      partial.push(n);
+    }
+  }
+  return [...exact,...partial];
+}
 export function findNodes(model,query,options={}){
   const {subject='',stage='',kind='knowledge_point'}=options??{};
   const q=String(query??'').trim();
-  const matches=q?search(model.index,q,{limit:100000}).items.map(i=>model.byKey.get(i.key)):model.nodes;
+  const matches=q?(model.index?search(model.index,q,{limit:100000}).items.map(i=>model.byKey.get(i.key)):quickFindNodes(model.nodes,q)):model.nodes;
   const result=matches.filter(n=>n&&(!subject||n.subject===subject)&&(!stage||n.stage===stage)&&(!kind||n.node_kind===kind));
   if(!q) result.sort((a,b)=>degree(model,b.key)-degree(model,a.key)||String(a.name??a.key).localeCompare(String(b.name??b.key),'zh'));
   return result;

@@ -219,7 +219,7 @@ await json('data/standards.json',standards.map(s=>pick(s,['id','text','subject',
 const index = new InvertedIndex();
 for(const n of nodes) index.addDoc({key:n.key,name:n.name,aliases:n.aliases,levelPath:n.level_path});
 await json('data/search.json', index.serialize());
-await json('data/manifest.json',{version:manifest.graph_version,publication_status:release.publicationStatus??manifest.publication_status,expansion_status:release.expansionStatus??manifest.expansion_status,counts:manifest.counts,coverage:manifest.coverage,review_status:manifest.review_status,sourceViews:sourceIndex,chapterAlignment:alignment.stats,volumeIndex:resolved.stats,scopes:summary,defaultKey:nodes.find(n=>n.name==='分数'&&n.stage==='primary')?.key,generatedAt:new Date().toISOString()});
+await json('data/manifest.json',{version:manifest.graph_version,publication_status:release.publicationStatus??manifest.publication_status,expansion_status:release.expansionStatus??manifest.expansion_status,counts:manifest.counts,review_status:manifest.review_status,sourceViews:sourceIndex,chapterAlignment:alignment.stats,volumeIndex:resolved.stats,scopes:summary,defaultKey:nodes.find(n=>n.name==='分数'&&n.stage==='primary')?.key,generatedAt:new Date().toISOString()});
 const archive = path.join(out,'downloads',`edugraph-v${manifest.graph_version}.tar.gz`);
 await cp(pinnedArchive, archive);
 await writeFile(`${archive}.sha256`,`${pinnedDigest}  ${path.basename(archive)}\n`);

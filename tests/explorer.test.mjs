@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
-import {createModel,findNodes,neighborhood,pathEvidence,orderChapters,SUBJECTS,statusLabel} from '../web/model.mjs';
+import {createModel,attachSearchIndex,findNodes,neighborhood,pathEvidence,orderChapters,SUBJECTS,statusLabel} from '../web/model.mjs';
 const read=async p=>hydrateCatalog(JSON.parse(await readFile(new URL('../dist/'+p,import.meta.url),'utf8')));
 const [graph,index,manifest]=await Promise.all([read('data/graph.json'),read('data/search.json'),read('data/manifest.json')]);
 const model=createModel(graph,index);
@@ -155,6 +155,17 @@ test('All browser resource shards preserve complete public counts and valid join
     }
   }
   assert.equal(unique.exercises.size,manifest.counts.exercises);assert.equal(unique.keypoints.size,manifest.counts.keypoints);assert.equal(unique.textbooks.size,manifest.counts.textbooks);assert.equal(unique.chapters.size,manifest.counts.textbook_chapters);assert.equal(teaches,manifest.counts.teaches_edges+manifest.chapterAlignment.canonicalEdges);assert.equal(covers,manifest.counts.covers_edges);
+});
+test('Lazy search works before index attachment and upgrades cleanly via attachSearchIndex',()=>{
+  const lazy=createModel(graph,null);
+  assert.equal(lazy.index,null);
+  const quick=findNodes(lazy,'分数',{subject:'mathematics',stage:'primary'});
+  assert.equal(quick[0].key,fraction.key);
+  attachSearchIndex(lazy,index);
+  assert.ok(lazy.index);
+  const upgraded=findNodes(lazy,'分数',{subject:'mathematics',stage:'primary'});
+  assert.equal(upgraded[0].key,fraction.key);
+  assert.deepEqual(upgraded.slice(0,5).map(n=>n.key),findNodes(model,'分数',{subject:'mathematics',stage:'primary'}).slice(0,5).map(n=>n.key));
 });
 test('Complete downloadable release has a verified SHA-256 digest matching the Git-pinned archive',async()=>{
   const download=await read('data/download.json');
