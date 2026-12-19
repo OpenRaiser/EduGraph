@@ -143,23 +143,16 @@ export async function ensureVerifiedRelease(rawRoot = DEFAULT_ROOT) {
   verifyReleaseArchive(archive, release.version);
 
   const memberHashes = tarMemberHashes(archiveBytes);
-  const sourceViewsDir = path.join(root, 'data', release.sourceViews);
-  const svStat = await lstat(sourceViewsDir);
-  if (svStat.isSymbolicLink() || !svStat.isDirectory()) {
-    throw new Error(`Source-views path must be a regular directory: ${sourceViewsDir}`);
-  }
+  const svPrefix = `${release.sourceViews}/`;
+  const svExpectedFiles = {};
   for (const name of ['index.json', 'textbooks.jsonl', 'chapters.jsonl', 'teaches.jsonl', 'source-links.jsonl']) {
-    const memberKey = `${release.sourceViews}/${name}`;
-    const filePath = path.join(sourceViewsDir, name);
-    const fStat = await lstat(filePath);
-    if (fStat.isSymbolicLink() || !fStat.isFile()) {
-      throw new Error(`Source-views entry must be a regular file: ${filePath}`);
+    const memberKey = `${svPrefix}${name}`;
+    if (!memberHashes.has(memberKey)) {
+      throw new Error(`Pinned release archive is missing ${memberKey}`);
     }
-    const localHash = createHash('sha256').update(await readFile(filePath)).digest('hex');
-    if (localHash !== memberHashes.get(memberKey)) {
-      throw new Error(`Working-tree ${memberKey} differs from pinned release archive`);
-    }
+    svExpectedFiles[name] = memberHashes.get(memberKey);
   }
+  const svExpectedKeys = Object.keys(svExpectedFiles).sort();
 
   const versionPrefix = `v${release.version}/`;
   const expectedFiles = {};
@@ -168,26 +161,26 @@ export async function ensureVerifiedRelease(rawRoot = DEFAULT_ROOT) {
   }
   const expectedKeys = Object.keys(expectedFiles).sort();
 
-  const isValidTree = async dir => {
+  const isValidTreeFor = async (dir, filesMap, keysList) => {
     try {
       const actual = await collectTreeHashes(dir);
       const actualKeys = Object.keys(actual).sort();
-      return expectedKeys.length === actualKeys.length
-        && expectedKeys.every((k, i) => k === actualKeys[i] && expectedFiles[k] === actual[k]);
+      return keysList.length === actualKeys.length
+        && keysList.every((k, i) => k === actualKeys[i] && filesMap[k] === actual[k]);
     } catch (err) {
       if (err.code === 'ENOENT') return false;
       throw err;
     }
   };
 
-  const verifyOrExtract = async targetDir => {
-    if (await isValidTree(targetDir)) return targetDir;
+  const verifyOrExtractTree = async (targetDir, memberDir, filesMap, keysList, lockTag) => {
+    if (await isValidTreeFor(targetDir, filesMap, keysList)) return targetDir;
     const parentDir = path.dirname(targetDir);
     await mkdir(parentDir, { recursive: true });
     await access(parentDir, fsConstants.W_OK);
     // Extract into a private sibling staging directory; publish into targetDir only under an exclusive
     // lock when targetDir does not already exist (never replacing an existing empty or mismatched dir).
-    const lockDir = path.resolve(parentDir, `.edugraph-lock-v${release.version}`);
+    const lockDir = path.resolve(parentDir, `.edugraph-lock-${lockTag}`);
     let ownsLock = false;
     try {
       mkdirSync(lockDir);
@@ -195,18 +188,18 @@ export async function ensureVerifiedRelease(rawRoot = DEFAULT_ROOT) {
       registerTempCleanup(lockDir);
     } catch (lockErr) {
       if (lockErr.code !== 'EEXIST') throw lockErr;
-      if (await isValidTree(targetDir)) return targetDir;
+      if (await isValidTreeFor(targetDir, filesMap, keysList)) return targetDir;
     }
 
     let stageDir = null;
     let keepStage = false;
     try {
-      if (ownsLock && await isValidTree(targetDir)) return targetDir;
+      if (ownsLock && await isValidTreeFor(targetDir, filesMap, keysList)) return targetDir;
       stageDir = registerTempCleanup(mkdtempSync(path.join(parentDir, '.edugraph-stage-')));
-      const stagedTarget = path.join(stageDir, `v${release.version}`);
-      execFileSync('tar', ['-xzf', archive, '-C', stageDir, `v${release.version}`], { stdio: 'pipe' });
+      const stagedTarget = path.join(stageDir, memberDir);
+      execFileSync('tar', ['-xzf', archive, '-C', stageDir, memberDir], { stdio: 'pipe' });
       if (!ownsLock) {
-        if (await isValidTree(targetDir)) return targetDir;
+        if (await isValidTreeFor(targetDir, filesMap, keysList)) return targetDir;
         keepStage = true;
         return stagedTarget;
       }
@@ -218,7 +211,7 @@ export async function ensureVerifiedRelease(rawRoot = DEFAULT_ROOT) {
         else throw stErr;
       }
       if (targetExists) {
-        if (await isValidTree(targetDir)) return targetDir;
+        if (await isValidTreeFor(targetDir, filesMap, keysList)) return targetDir;
         keepStage = true;
         return stagedTarget;
       }
@@ -227,7 +220,7 @@ export async function ensureVerifiedRelease(rawRoot = DEFAULT_ROOT) {
         return targetDir;
       } catch (renErr) {
         if (renErr.code !== 'EEXIST' && renErr.code !== 'ENOTEMPTY' && renErr.code !== 'EPERM') throw renErr;
-        if (await isValidTree(targetDir)) return targetDir;
+        if (await isValidTreeFor(targetDir, filesMap, keysList)) return targetDir;
         keepStage = true;
         return stagedTarget;
       }
@@ -237,26 +230,61 @@ export async function ensureVerifiedRelease(rawRoot = DEFAULT_ROOT) {
     }
   };
 
-  let sourceDir = path.join(root, `data/open/v${release.version}`);
-  try {
-    sourceDir = await verifyOrExtract(sourceDir);
-  } catch (err) {
-    const isPermErr = e => e.code === 'EACCES'
-      || e.code === 'EPERM'
-      || e.code === 'EROFS'
-      || (e.status != null && /permission denied|read-only file system|cannot mkdir|cannot open/i.test(String(e.stderr ?? '')));
-    if (!isPermErr(err)) throw err;
-    const uidTag = typeof process.getuid === 'function'
-      ? `uid-${process.getuid()}`
-      : (process.env.USERNAME || process.env.USER || 'user').replace(/[^a-zA-Z0-9_-]/g, '_');
-    const userCacheDir = path.join(os.tmpdir(), `edugraph-release-cache-${uidTag}`, expectedSha.slice(0, 16), `v${release.version}`);
+  const isPermErr = e => e.code === 'EACCES'
+    || e.code === 'EPERM'
+    || e.code === 'EROFS'
+    || (e.status != null && /permission denied|read-only file system|cannot mkdir|cannot open/i.test(String(e.stderr ?? '')));
+
+  const extractWithFallback = async (preferredDir, memberDir, filesMap, keysList, lockTag) => {
     try {
-      sourceDir = await verifyOrExtract(userCacheDir);
-    } catch (err2) {
-      if (!isPermErr(err2)) throw err2;
-      const privateRoot = registerTempCleanup(mkdtempSync(path.join(os.tmpdir(), 'edugraph-release-')));
-      sourceDir = await verifyOrExtract(path.join(privateRoot, `v${release.version}`));
+      return await verifyOrExtractTree(preferredDir, memberDir, filesMap, keysList, lockTag);
+    } catch (err) {
+      if (!isPermErr(err)) throw err;
+      const uidTag = typeof process.getuid === 'function'
+        ? `uid-${process.getuid()}`
+        : (process.env.USERNAME || process.env.USER || 'user').replace(/[^a-zA-Z0-9_-]/g, '_');
+      const userCacheDir = path.join(os.tmpdir(), `edugraph-release-cache-${uidTag}`, expectedSha.slice(0, 16), memberDir);
+      try {
+        return await verifyOrExtractTree(userCacheDir, memberDir, filesMap, keysList, lockTag);
+      } catch (err2) {
+        if (!isPermErr(err2)) throw err2;
+        const privateRoot = registerTempCleanup(mkdtempSync(path.join(os.tmpdir(), 'edugraph-release-')));
+        return await verifyOrExtractTree(path.join(privateRoot, memberDir), memberDir, filesMap, keysList, lockTag);
+      }
     }
+  };
+
+  const sourceDir = await extractWithFallback(
+    path.join(root, `data/open/v${release.version}`),
+    `v${release.version}`,
+    expectedFiles,
+    expectedKeys,
+    `v${release.version}`,
+  );
+
+  // Use legacy data/source-views-vX.Y.Z when present and verified; otherwise extract from the pinned tarball into gitignored data/open/.
+  const legacySvDir = path.join(root, 'data', release.sourceViews);
+  let sourceViewsDir;
+  let legacySvExists = false;
+  try {
+    const svStat = await lstat(legacySvDir);
+    legacySvExists = !svStat.isSymbolicLink() && svStat.isDirectory();
+  } catch (err) {
+    if (err.code !== 'ENOENT') throw err;
+  }
+  if (legacySvExists) {
+    if (!await isValidTreeFor(legacySvDir, svExpectedFiles, svExpectedKeys)) {
+      throw new Error(`Working-tree ${release.sourceViews} differs from pinned release archive`);
+    }
+    sourceViewsDir = legacySvDir;
+  } else {
+    sourceViewsDir = await extractWithFallback(
+      path.join(root, 'data/open', release.sourceViews),
+      release.sourceViews,
+      svExpectedFiles,
+      svExpectedKeys,
+      release.sourceViews,
+    );
   }
   return { release, archive, archiveBytes, archiveSha256: expectedSha, sourceDir, sourceViewsDir, verifiedRelPaths: expectedKeys };
 }

@@ -120,7 +120,7 @@ test('Formal JSON Schema validates 100% of ALL shipped JSON/JSONL records (zero 
   assert.equal(matchesSchema({}, schema, defs), false, 'Root schema must reject empty object');
 
   const base = path.join(root, `data/open/v${release.version}`);
-  const sv = path.join(root, 'data', release.sourceViews);
+  const sv = path.join(root, 'data/open', release.sourceViews);
 
   async function walkAll(dir) {
     const out = [];

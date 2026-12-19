@@ -2,6 +2,8 @@ import {hydrateCatalog} from '../web/textbook-views.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
+import path from 'node:path';
+import {ensureVerifiedRelease} from '../scripts/edugraph.mjs';
 import {unifiedVolumes} from '../web/textbook-views.mjs';
 import {createModel} from '../web/model.mjs';
 import {resolveVolumes} from '../scripts/volume-index.mjs';
@@ -18,7 +20,8 @@ const sources=shards.flatMap((shard,i)=>shard.sourceViews.filter(v=>
 const rows=shards.flatMap(unifiedVolumes);
 const byId=new Map(rows.map(v=>[v.book.textbook_id,v]));
 const pathOf=s=>decodeURIComponent(s.source_url);
-const lines=async name=>(await readFile(new URL('../data/source-views-v'+manifest.version+'/'+name+'.jsonl',import.meta.url),'utf8'))
+const {sourceViewsDir}=await ensureVerifiedRelease();
+const lines=async name=>(await readFile(path.join(sourceViewsDir,name+'.jsonl'),'utf8'))
   .trim().split(/\r?\n/).map(JSON.parse);
 
 test('high school module numbers are local to compulsory and selective series',()=>{

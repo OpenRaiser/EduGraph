@@ -33,7 +33,7 @@ const sourceArchive=fileURLToPath(new URL(`../data/edugraph-v${configured.versio
 const readSource=resource=>execFileSync('tar',['-xOf',sourceArchive,`v${configured.version}/${resource}`],{encoding:'utf8',maxBuffer:16*1024*1024});
 const sourceManifest=JSON.parse(readSource('manifest.json'));
 assert.deepEqual(manifest.counts,sourceManifest.counts);
-const sourceBooks=(await readFile(new URL(`../data/${configured.sourceViews}/textbooks.jsonl`,import.meta.url),'utf8')).split(/\r?\n/).filter(Boolean).map(JSON.parse);
+const sourceBooks=execFileSync('tar',['-xOf',sourceArchive,`${configured.sourceViews}/textbooks.jsonl`],{encoding:'utf8',maxBuffer:16*1024*1024}).split(/\r?\n/).filter(Boolean).map(JSON.parse);
 assert.deepEqual(new Set(manifest.scopes.map(s=>`${s.subject}/${s.stage}`)),new Set([...Object.keys(sourceManifest.counts.keypoint_partitions),...sourceBooks.map(b=>`${b.subject}/${b.stage}`)]));
 assert.ok(manifest.scopes.every(s=>SUBJECTS[s.subject]));
 assert.equal(manifest.publication_status,configured.publicationStatus??sourceManifest.publication_status);
@@ -77,7 +77,7 @@ assert.deepEqual(coverSignatures(deployedCovers),coverSignatures(sourceCovers),'
 // The build restores chapter titles and remaps covers to the unified volumes.
 // Compare both catalogs to a clean build of this commit, not the raw inputs.
 const generatedCatalogs=new Set(['assets/catalog-labels.json','assets/covers/catalog.json']);
-for(const file of ['app.mjs','model.mjs','network.mjs','edge-routes.mjs','covers.mjs','hero.mjs','math.mjs','overview.mjs','textbook-views.mjs','student-demo.html','student-demo.mjs','student-analysis.mjs','student-curriculum.mjs','student-enrollment.mjs','student-engine.mjs','student-graph.mjs','student-notebook.mjs','student-notebook-editor.mjs','student-world.html','student-world.mjs','student-world-engine.mjs','student-world-notebook.mjs','styles.css','learning.css','core/graph.mjs','core/bm25.mjs','core/tokenize.mjs','assets/favicon.svg',...generatedCatalogs,'assets/student-world-closed-loop.json','assets/covers/NOTICE.txt']){
+for(const file of ['app.mjs','model.mjs','network.mjs','edge-routes.mjs','covers.mjs','hero.mjs','math.mjs','overview.mjs','textbook-views.mjs','student-demo.html','student-demo.mjs','student-analysis.mjs','student-curriculum.mjs','student-enrollment.mjs','student-engine.mjs','student-graph.mjs','student-notebook.mjs','student-notebook-editor.mjs','student-world.html','student-world.mjs','student-world-engine.mjs','student-world-notebook.mjs','styles.css','learning.css','core/graph.mjs','core/bm25.mjs','core/tokenize.mjs','assets/favicon.svg',...generatedCatalogs,'assets/student-world-closed-loop.json.gz','assets/covers/NOTICE.txt']){
   const directory=generatedCatalogs.has(file)?'../dist/':'../web/';
   const source=await readFile(new URL(directory+file,import.meta.url));
   const expected=createHash('sha256').update(source).digest('hex');

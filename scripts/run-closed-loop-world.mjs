@@ -18,11 +18,12 @@
  *   3. Evaluator Side (`edugraph_evaluate_tutor`):
  *      - Deterministic `evaluateTutorReply()` audits every teacher / peer-mentor / rushed-teacher explanation.
  *
- * Output: web/assets/student-world-closed-loop.json (schema: student-world-closed-loop/4)
+ * Output: web/assets/student-world-closed-loop.json.gz (schema: student-world-closed-loop/4)
  */
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
+import { gzipSync } from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 import { openRelease } from './edugraph.mjs';
 import { evaluateTutorReply } from '../evaluators/index.mjs';
@@ -1818,9 +1819,9 @@ async function main() {
     worlds,
   };
 
-  const outPath = path.join(ROOT, 'web/assets/student-world-closed-loop.json');
+  const outPath = path.join(ROOT, 'web/assets/student-world-closed-loop.json.gz');
   await fs.mkdir(path.dirname(outPath), { recursive: true });
-  await fs.writeFile(outPath, JSON.stringify(bundle), 'utf8');
+  await fs.writeFile(outPath, gzipSync(Buffer.from(JSON.stringify(bundle), 'utf8'), { level: 9 }));
   const stat = await fs.stat(outPath);
 
   console.log('\n========== TWO-SIDED EDUGRAPH CLOSED-LOOP SIMULATION COMPLETE ==========');

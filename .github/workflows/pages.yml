@@ -36,7 +36,7 @@ jobs:
     needs: check
     runs-on: ubuntu-latest
     permissions:
-      contents: write
+      contents: read
       pages: write
       id-token: write
     steps:
@@ -47,10 +47,6 @@ jobs:
           package-manager-cache: false
       - name: Build the public explorer
         run: npm run build
-      - name: Update the gh-pages branch
-        run: node scripts/publish-branch.mjs
-        env:
-          GH_TOKEN: ${{ github.token }}
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with:
@@ -67,7 +63,7 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - name: Publish the same gh-pages build
+      - name: Publish the Pages artifact
         id: deployment
         uses: actions/deploy-pages@v4
       - uses: actions/checkout@v6

@@ -1,6 +1,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { ensureVerifiedRelease } from './edugraph.mjs';
 
 // Private catalog inputs are read explicitly. Only verified public chapter IDs
 // and short display labels are written; evidence, paths and audit notes stay private.
@@ -124,11 +125,11 @@ async function main(argv) {
     else throw new Error('Usage: node scripts/import-catalog-labels.mjs --input structured-catalog.json [--input another.json] [--output labels.json]');
   }
   if (!inputs.length) throw new Error('At least one explicit --input structured catalog file is required.');
-  const release = JSON.parse(await fs.readFile(path.join(root, 'data/release.json'), 'utf8'));
-  const canonicalFiles = await chapterFiles(path.join(root, 'data/open', `v${release.version}`, 'textbook-alignment'));
+  const { sourceDir, sourceViewsDir } = await ensureVerifiedRelease(root);
+  const canonicalFiles = await chapterFiles(path.join(sourceDir, 'textbook-alignment'));
   const canonical = (await Promise.all(canonicalFiles.map(jsonl))).flat();
-  const source = await jsonl(path.join(root, 'data', release.sourceViews, 'chapters.jsonl'));
-  const sourceLinks = await jsonl(path.join(root, 'data', release.sourceViews, 'source-links.jsonl'));
+  const source = await jsonl(path.join(sourceViewsDir, 'chapters.jsonl'));
+  const sourceLinks = await jsonl(path.join(sourceViewsDir, 'source-links.jsonl'));
   const documents = await Promise.all(inputs.map(async filename => JSON.parse(await fs.readFile(filename, 'utf8'))));
   const { asset, stats } = collectCatalogLabels(documents, [...canonical, ...source], sourceLinks);
   await fs.mkdir(path.dirname(output), { recursive: true });

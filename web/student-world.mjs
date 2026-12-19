@@ -1,6 +1,6 @@
 /**
  * StudentWorld — 100% Real Closed-Loop Multi-Agent Classroom Explorer
- * Powered directly by web/assets/student-world-closed-loop.json (48 real LLM Student Agents × 6 real graded stages × 3 teaching methods).
+ * Powered directly by web/assets/student-world-closed-loop.json.gz (48 real LLM Student Agents × 6 real graded stages × 3 teaching methods).
  * Zero synthetic scores, zero fabricated transcripts.
  */
 import {
@@ -794,14 +794,21 @@ export async function mountStudentWorld(options = {}) {
 
   let bundle = null;
   try {
-    const res = await fetch('./assets/student-world-closed-loop.json');
-    if (res.ok) bundle = await res.json();
+    const res = await fetch('./assets/student-world-closed-loop.json.gz');
+    if (res.ok) {
+      const buf = new Uint8Array(await res.arrayBuffer());
+      const isGzip = buf.length >= 2 && buf[0] === 0x1f && buf[1] === 0x8b;
+      const text = isGzip
+        ? await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).text()
+        : new TextDecoder().decode(buf);
+      bundle = JSON.parse(text);
+    }
   } catch {
     bundle = null;
   }
 
   if (!bundle?.worlds?.lecture) {
-    root.innerHTML = '<div class="sw-loading">未能加载真实闭环数据文件（assets/student-world-closed-loop.json）。</div>';
+    root.innerHTML = '<div class="sw-loading">未能加载真实闭环数据文件（assets/student-world-closed-loop.json.gz）。</div>';
     root.prepend(createPracticePanel(() => {}));
     return null;
   }

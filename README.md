@@ -1,212 +1,212 @@
 <div align="center">
 
 <a href="https://openraiser.github.io/EduGraph/">
-  <img src="docs/assets/edugraph-banner.svg" alt="EduGraph v0.34.0 — Open Education AI Infrastructure for the Chinese Curriculum" width="1100" />
+  <img src="docs/assets/edugraph-banner-zh.svg" alt="EduGraph v0.34.0 — 面向中国课程体系的开源教育 AI 基础设施" width="1100" />
 </a>
 
 # EduGraph
 
-Open Chinese K-12 & university curriculum knowledge graph, interactive atlas, dynamic student simulator, MCP server, Agent Skills, and evaluators. Zero external npm dependencies.
+面向中国小初高大课程体系的开源知识图谱、全层级图谱浏览器、动态学生模拟器、MCP Server、Agent Skills 与教学评测器。本地离线运行，零外部 npm 依赖。
 
-**English** · [简体中文](README.zh-CN.md)
+**简体中文** · [English](README.en.md)
 
 <p>
-  <a href="https://openraiser.github.io/EduGraph/"><img src="https://img.shields.io/badge/Knowledge_Atlas-Try_Online-1d1f1b?style=for-the-badge&amp;logo=githubpages&amp;logoColor=dff48e" alt="Try EduGraph Knowledge Atlas Online"></a>
-  <a href="https://openraiser.github.io/EduGraph/student-demo.html"><img src="https://img.shields.io/badge/Student_Simulator-Try_Online-228260?style=for-the-badge&amp;logo=githubpages&amp;logoColor=ffffff" alt="Try Dynamic Student Simulator Online"></a>
-  <a href="https://openraiser.github.io/EduGraph/student-world.html"><img src="https://img.shields.io/badge/StudentWorld-48--Agent_Classroom-5b468f?style=for-the-badge&amp;logo=githubpages&amp;logoColor=ffffff" alt="Try StudentWorld 48-Agent Closed-Loop Classroom Online"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/Code-Apache_2.0-4d5148?style=for-the-badge" alt="Code License: Apache 2.0"></a>
-  <a href="LICENSE-DATA"><img src="https://img.shields.io/badge/Data-CC_BY--SA_4.0-34507d?style=for-the-badge" alt="Data License: CC BY-SA 4.0"></a>
+  <a href="https://openraiser.github.io/EduGraph/"><img src="https://img.shields.io/badge/知识图谱浏览器-在线体验-1d1f1b?style=for-the-badge&amp;logo=githubpages&amp;logoColor=dff48e" alt="在线体验 EduGraph 知识图谱浏览器"></a>
+  <a href="https://openraiser.github.io/EduGraph/student-demo.html"><img src="https://img.shields.io/badge/动态学生模拟器-在线体验-228260?style=for-the-badge&amp;logo=githubpages&amp;logoColor=ffffff" alt="在线体验动态学生模拟器"></a>
+  <a href="https://openraiser.github.io/EduGraph/student-world.html"><img src="https://img.shields.io/badge/StudentWorld-48人闭环课堂-5b468f?style=for-the-badge&amp;logo=githubpages&amp;logoColor=ffffff" alt="在线体验 StudentWorld 48 人闭环课堂"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/代码许可-Apache_2.0-4d5148?style=for-the-badge" alt="代码许可 Apache 2.0"></a>
+  <a href="LICENSE-DATA"><img src="https://img.shields.io/badge/数据许可-CC_BY--SA_4.0-34507d?style=for-the-badge" alt="数据许可 CC BY-SA 4.0"></a>
 </p>
 
-[Live Web Apps](#live-web-apps) · [AI Agents](#use-in-your-ai-agent-claude-code--codex--dsh--agy--workbuddy) · [Live A/B Tests](#live-ab-pure-llm-vs--edugraph) · [StudentWorld Loop](#studentworld-simulate-teach-evaluate) · [CLI & Dev](#cli-evaluators--local-dev) · [Citation](#citation)
+[在线体验](#在线体验) · [AI 助手接入](#在你的-ai-助手中使用claude-code--codex--dsh--agy--workbuddy) · [单轮实测对比](#接入前后的实测对比) · [StudentWorld 闭环](#studentworld模拟学生辅助教学与教学评估) · [CLI 与开发](#cli评测与本地运行) · [引用](#引用)
 
 </div>
 
 ---
 
-## Live Web Apps
+## 在线体验
 
-Open directly in any browser — nothing to install:
+打开浏览器即可直接使用，无需任何安装：
 
 <table>
   <tr>
     <td width="50%" valign="top">
-      <a href="https://openraiser.github.io/EduGraph/"><img src="docs/assets/explorer-overview-preview.png" alt="Unified 5-cluster curriculum treemap and persistent left hierarchy tree" /></a>
-      <p align="center"><sub><b><a href="https://openraiser.github.io/EduGraph/">1. Unified Curriculum Atlas ↗</a></b><br>Persistent left curriculum tree + 5-cluster proportional treemap across 18 subjects &amp; 42 stage partitions.</sub></p>
+      <a href="https://openraiser.github.io/EduGraph/"><img src="docs/assets/explorer-overview-preview.webp" alt="5 大学科群等比嵌套全景与常驻左侧层级树" /></a>
+      <p align="center"><sub><b><a href="https://openraiser.github.io/EduGraph/">1. 统一全层级知识图谱 ↗</a></b><br>常驻左侧真实层级树 + 5 大学科群嵌套树图，一屏浏览 18 学科与 42 学段分区。</sub></p>
     </td>
     <td width="50%" valign="top">
-      <a href="https://openraiser.github.io/EduGraph/#/subject/mathematics/junior/books"><img src="docs/assets/textbooks-gallery-preview.png" alt="Multi-publisher real-cover Chinese textbook gallery" /></a>
-      <p align="center"><sub><b><a href="https://openraiser.github.io/EduGraph/#/subject/mathematics/junior/books">2. Multi-Publisher Textbook Gallery (1,349 Real Covers) ↗</a></b><br>Browse PEP, BNU, Beijing, Hebei, Hunan, Jiangsu &amp; Shanghai editions with parsed TOCs and concept mappings.</sub></p>
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top">
-      <a href="https://openraiser.github.io/EduGraph/#/concept/mathematics.junior.number-and-algebra.equations-and-inequalities.linear-equation-in-one-variable"><img src="docs/assets/explorer-preview.png" alt="Concept prerequisite DAG inside the unified hierarchy shell" /></a>
-      <p align="center"><sub><b><a href="https://openraiser.github.io/EduGraph/#/concept/mathematics.junior.number-and-algebra.equations-and-inequalities.linear-equation-in-one-variable">3. Concept Prerequisite DAG &amp; Standards ↗</a></b><br>Inspect prerequisites, successors, national standards, multi-edition chapter order &amp; offline LaTeX exercises.</sub></p>
-    </td>
-    <td width="50%" valign="top">
-      <a href="https://openraiser.github.io/EduGraph/student-demo.html"><img src="docs/assets/student-graph-preview.png" alt="Dynamic student simulator and subject knowledge graph" /></a>
-      <p align="center"><sub><b><a href="https://openraiser.github.io/EduGraph/student-demo.html">4. Dynamic Student Simulator ↗</a></b><br>Live mastery map (learned / current / out-of-scope / question hit) with custom grades, uneven subjects, misconceptions &amp; 16-type MBTI.</sub></p>
+      <a href="https://openraiser.github.io/EduGraph/#/subject/mathematics/junior/books"><img src="docs/assets/textbooks-gallery-preview.webp" alt="多出版社实拍封面教材书架" /></a>
+      <p align="center"><sub><b><a href="https://openraiser.github.io/EduGraph/#/subject/mathematics/junior/books">2. 多版本实拍教材书架（1,349 张实拍封面）↗</a></b><br>同屏浏览人教、北师大、京版、冀教、湘教、苏科、沪科等版本，展开真实目录与知识点映射。</sub></p>
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <a href="https://openraiser.github.io/EduGraph/#/subject/mathematics/junior"><img src="docs/assets/subject-map-preview.png" alt="Nested topic to subtopic treemap" /></a>
-      <p align="center"><sub><b><a href="https://openraiser.github.io/EduGraph/#/subject/mathematics/junior">5. Nested Topic → Subtopic Map (Junior Math) ↗</a></b><br>Drill from stage-level topics into subtopics and concept densities at a glance.</sub></p>
+      <a href="https://openraiser.github.io/EduGraph/#/concept/mathematics.junior.number-and-algebra.equations-and-inequalities.linear-equation-in-one-variable"><img src="docs/assets/explorer-preview.webp" alt="单知识点先修后继依赖图与课标讲解" /></a>
+      <p align="center"><sub><b><a href="https://openraiser.github.io/EduGraph/#/concept/mathematics.junior.number-and-algebra.equations-and-inequalities.linear-equation-in-one-variable">3. 知识点先修依赖图与课标 ↗</a></b><br>同屏查看前置/后继依赖、核心讲解、课标原文、多版本章节对照与离线 LaTeX 例题。</sub></p>
     </td>
     <td width="50%" valign="top">
-      <a href="https://openraiser.github.io/EduGraph/"><img src="docs/assets/constellation-preview.png" alt="Cross-stage progression matrix" /></a>
-      <p align="center"><sub><b><a href="https://openraiser.github.io/EduGraph/">6. Cross-Stage Progression Matrix (18 Subjects × 4 Stages) ↗</a></b><br>Follow prerequisite progression across primary, junior high, senior high, and university.</sub></p>
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top">
-      <a href="https://openraiser.github.io/EduGraph/#/concept/physics.senior.electricity.electromagnetic-induction.faradays-law-of-electromagnetic-induction"><img src="docs/assets/textbook-shelf-preview.png" alt="Per-concept multi-publisher chapter comparison" /></a>
-      <p align="center"><sub><b><a href="https://openraiser.github.io/EduGraph/#/concept/physics.senior.electricity.electromagnetic-induction.faradays-law-of-electromagnetic-induction">7. Per-Concept Multi-Publisher Chapter Order ↗</a></b><br>Compare exactly which volume and chapter each publisher uses to teach the same concept.</sub></p>
-    </td>
-    <td width="50%" valign="top">
-      <a href="https://openraiser.github.io/EduGraph/#/concept/mathematics.senior.mathematical-analysis.limits-and-continuity-of-functions.fundamental-exponential-limit"><img src="docs/assets/math-rendering-preview.png" alt="Zero-CDN offline LaTeX rendering" /></a>
-      <p align="center"><sub><b><a href="https://openraiser.github.io/EduGraph/#/concept/mathematics.senior.mathematical-analysis.limits-and-continuity-of-functions.fundamental-exponential-limit">8. Zero-CDN Offline LaTeX Formula Rendering ↗</a></b><br>Built-in offline math renderer for calculus, matrices, and fractions without external CDNs.</sub></p>
+      <a href="https://openraiser.github.io/EduGraph/student-demo.html"><img src="docs/assets/student-graph-preview.webp" alt="动态学生模拟器与单学科知识版图" /></a>
+      <p align="center"><sub><b><a href="https://openraiser.github.io/EduGraph/student-demo.html">4. 动态学生模拟器 ↗</a></b><br>实时可视化学生已学/当前/超纲/本题命中状态，支持自定义年级、偏科进度、常见错因与 16 型 MBTI。</sub></p>
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <a href="https://openraiser.github.io/EduGraph/student-demo.html"><img src="docs/assets/student-panorama-preview.png" alt="18-subject student mastery panorama" /></a>
-      <p align="center"><sub><b><a href="https://openraiser.github.io/EduGraph/student-demo.html">9. 18-Subject Student Mastery Panorama ↗</a></b><br>Visualize uneven progress, learned ratios, and cross-subject bookmarks across all 18 subjects.</sub></p>
+      <a href="https://openraiser.github.io/EduGraph/#/subject/mathematics/junior"><img src="docs/assets/subject-map-preview.webp" alt="学段一级主题嵌套二级子主题" /></a>
+      <p align="center"><sub><b><a href="https://openraiser.github.io/EduGraph/#/subject/mathematics/junior">5. 学段层级嵌套图（示例：初中数学）↗</a></b><br>一级主题嵌套二级子主题与知识点数量分布，快速定位学段知识结构。</sub></p>
     </td>
     <td width="50%" valign="top">
-      <a href="https://openraiser.github.io/EduGraph/student-world.html"><img src="docs/assets/student-world-preview.png" alt="StudentWorld 48-agent closed-loop classroom: simulate, teach, evaluate" /></a>
-      <p align="center"><sub><b><a href="https://openraiser.github.io/EduGraph/student-world.html">10. StudentWorld 48-Agent Closed-Loop Classroom ↗</a></b><br>48 LLM middle-schoolers × 6 graded stages × 3 teaching policies — live simulation, tutoring, evaluation &amp; Raw Traces.</sub></p>
+      <a href="https://openraiser.github.io/EduGraph/"><img src="docs/assets/constellation-preview.webp" alt="18 学科 × 4 学段跨学段先修脉络" /></a>
+      <p align="center"><sub><b><a href="https://openraiser.github.io/EduGraph/">6. 跨学段先修脉络（18 学科 × 小初高大）↗</a></b><br>纵览小学、初中、高中到大学的跨学段进阶衔接关系。</sub></p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="https://openraiser.github.io/EduGraph/#/concept/physics.senior.electricity.electromagnetic-induction.faradays-law-of-electromagnetic-induction"><img src="docs/assets/textbook-shelf-preview.webp" alt="单知识点多出版社章节编排对照" /></a>
+      <p align="center"><sub><b><a href="https://openraiser.github.io/EduGraph/#/concept/physics.senior.electricity.electromagnetic-induction.faradays-law-of-electromagnetic-induction">7. 单知识点多出版社章节编排对照 ↗</a></b><br>对照同一知识点在不同出版社与不同册次中的真实教学位置。</sub></p>
+    </td>
+    <td width="50%" valign="top">
+      <a href="https://openraiser.github.io/EduGraph/#/concept/mathematics.senior.mathematical-analysis.limits-and-continuity-of-functions.fundamental-exponential-limit"><img src="docs/assets/math-rendering-preview.webp" alt="零 CDN 离线 LaTeX 公式渲染" /></a>
+      <p align="center"><sub><b><a href="https://openraiser.github.io/EduGraph/#/concept/mathematics.senior.mathematical-analysis.limits-and-continuity-of-functions.fundamental-exponential-limit">8. 零 CDN 离线 LaTeX 公式渲染 ↗</a></b><br>纯本地引擎渲染复杂微积分、矩阵与分式例题，无需外网字体或 CDN。</sub></p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="https://openraiser.github.io/EduGraph/student-demo.html"><img src="docs/assets/student-panorama-preview.webp" alt="学生 18 学科全科掌握总览" /></a>
+      <p align="center"><sub><b><a href="https://openraiser.github.io/EduGraph/student-demo.html">9. 学生 18 学科全科掌握总览 ↗</a></b><br>一屏查看偏科学生在 18 个学科的学段进度、已学占比与跨学科锚点分布。</sub></p>
+    </td>
+    <td width="50%" valign="top">
+      <a href="https://openraiser.github.io/EduGraph/student-world.html"><img src="docs/assets/student-world-preview.webp" alt="StudentWorld 48 人闭环课堂：模拟学生、辅助教学与教学评估" /></a>
+      <p align="center"><sub><b><a href="https://openraiser.github.io/EduGraph/student-world.html">10. StudentWorld 48 人闭环课堂 ↗</a></b><br>48 名大模型初中生 × 6 关真题 × 3 种教法，一站查看模拟学生、辅助教学、教学评估与完整 Raw Trace。</sub></p>
     </td>
   </tr>
 </table>
 
 ---
 
-## Use in Your AI Agent (Claude Code / Codex / DSH / AGY / WorkBuddy)
+## 在你的 AI 助手中使用（Claude Code / Codex / DSH / AGY / WorkBuddy）
 
-Just send this prompt to your agent (requires Node.js `≥ 20.11`, no `npm install` or API key):
+直接把下面这句话发给你的 Agent 即可自动接入（仅需 Node.js `≥ 20.11`，无需 `npm install`、免 API Key）：
 
-> Clone `https://github.com/OpenRaiser/EduGraph`, set up its MCP server and skills following the repo instructions, and verify it works.
+> 帮我把 `https://github.com/OpenRaiser/EduGraph` 克隆到本地，按仓库说明配好 MCP 和 Skills，测通后告诉我。
 
-Or install manually via CLI:
+也可以手动命令行安装：
 
 ```bash
 git clone --depth 1 https://github.com/OpenRaiser/EduGraph.git
 npm --prefix EduGraph run setup:agent -- --all
 ```
 
-Also supports `npx skills add OpenRaiser/EduGraph`, `--claude`, `--codex`, `--project` (`.mcp.json`), and `--print-config` (prints raw JSON/TOML for Windows).
+也支持 `npx skills add OpenRaiser/EduGraph`，或按需传 `--claude` / `--codex` / `--project`（写入 `.mcp.json`）/ `--print-config`（输出 JSON/TOML，Windows 适用）。
 
-| Bundled Skill ([Catalog ↗](skills/README.md)) | Purpose |
+| 内置教学 Skill（[完整目录 ↗](skills/README.md)） | 用途 |
 |:---|:---|
-| `edugraph` | Router + shared contract for all 9 MCP tools and `ConceptKey` IDs |
-| `cn-tutor-boundary-guard` | Single-turn scope gate (`learned / partial / out_of_scope`) + leak audit |
-| `cn-lesson-planning` | Lesson outlines grounded in 2022/2017 standards & multi-publisher books |
-| `cn-remediation-differentiation` | Upstream gap diagnosis, shortest catch-up path & 3-tier scaffolds |
-| `cn-tutor-redteam` | Grade/edition-grounded student profile synthesis & adversarial tutor testing |
+| `edugraph` | 入口路由与 9 个 MCP 工具、`ConceptKey` 规范 |
+| `cn-tutor-boundary-guard` | 单轮防超纲门控（`learned / partial / out_of_scope`）与泄露审计 |
+| `cn-lesson-planning` | 基于 2022/2017 新课标与多版本教材的备课大纲生成 |
+| `cn-remediation-differentiation` | 上游缺口诊断、最短补课路径与三层不超纲脚手架 |
+| `cn-tutor-redteam` | 按学段/教材生成可执行学生画像，并用模拟学生红队压测家教 Prompt |
 
-**9 Built-in MCP Tools**: `edugraph_search` · `edugraph_resources` · `edugraph_learning_path` · `edugraph_diagnose_gaps` · `edugraph_search_standards` · `edugraph_standard_progression` · `edugraph_check_scope` · `edugraph_evaluate_tutor` · `edugraph_simulate_student`.
+**内置 9 个 MCP 工具**：`edugraph_search` · `edugraph_resources` · `edugraph_learning_path` · `edugraph_diagnose_gaps` · `edugraph_search_standards` · `edugraph_standard_progression` · `edugraph_check_scope` · `edugraph_evaluate_tutor` · `edugraph_simulate_student`。
 
-**Example Prompts**:
-- **Build a student profile & red-team a tutor**: *"Generate a realistic PEP Grade-8 Vol.1 ISTJ student profile (mid-level Math & Physics), then run prerequisite, on-level, and out-of-scope probes against my tutor prompt."*
-- **Plan from 2022 standards**: *"Search `2022-compulsory` math standards for `一元一次方程`, trace cross-stage progression, and build a lesson outline with matching PEP and BNU chapters plus 3 leveled exercises."*
+**示例提示词**：
+- **生成学生画像并压测家教 Prompt**：*「帮我捏一个初二上学期、人教版、数理中等且偏严谨（ISTJ）的学生画像，再挑几道前置、在学和超纲题测测我的家教 Prompt 会不会超纲泄露。」*
+- **按 2022 新课标备课**：*「检索 2022 义教数学课标里关于「一元一次方程」的条文，拉出跨学段进阶链，并整理人教版与北师大版对应章节及 3 道分层例题。」*
 
 ---
 
-## Live A/B: Pure LLM vs + EduGraph
+## 接入前后的实测对比
 
-General LLMs can solve K-12 problems, yet they do not know China's textbook sequence or national curriculum boundaries — often teaching higher-grade theorems too early or hallucinating standards when simulating students, building profiles, diagnosing gaps, or auditing lesson plans. Built as China's open counterpart to [Learning Commons](https://github.com/learning-commons-org), EduGraph packages **9,242 concepts, 6,674 acyclic prerequisites, 5,631 Chinese standards, and 2,067 multi-publisher textbooks** in a SHA-256-verified local archive (model-agnostic: works with DeepSeek, Claude, GPT, and Gemini).
+通用大模型会解题，但不了解中国各版教材的编排顺序与课标边界——常把高年级公式直接教给低年级学生，或在模拟学生、生成画像、诊断错因、核对课标时出错。EduGraph 对标 [Learning Commons](https://github.com/learning-commons-org)，将 **9,242 知识点、6,674 条无环先修关系、5,631 条中国新课标与 2,067 册多版本教材**打包为 SHA-256 校验的本地数据包（模型无关，可接 DeepSeek / Claude / GPT / Gemini）。
 
 <p align="center">
   <a href="docs/USE_CASES.md">
-    <img src="docs/assets/ab-showcase-en.png" alt="Side-by-side concrete example showcase on gpt-6.2-sol comparing Pure LLM vs + EduGraph across five Chinese K-12 scenarios" width="720" />
+    <img src="docs/assets/ab-showcase-zh.webp" alt="同款模型 gpt-6.2-sol 在五个真实中国教育场景下纯 LLM 与接入 EduGraph 的具体例子对比" width="720" />
   </a>
 </p>
 
-All five representative cases below were tested live on the same model (`gpt-6.2-sol`):
+以下 5 个代表样例均在同一模型（`gpt-6.2-sol`）上同题实跑：
 
-| Scenario & Prompt | Pure LLM (`gpt-6.2-sol`) | + EduGraph (Same Model) |
+| 场景与真实提问 | 纯 LLM（`gpt-6.2-sol`） | 接入 EduGraph（同款模型） |
 | :--- | :--- | :--- |
-| **1. Tutor Boundary Guard**<br>Grade-7 student asks to compute `(-3)+9` and find the hypotenuse of legs 6, 8 | Teaches the PEP Grade-8 Pythagorean formula and solves the hypotenuse `10` | Explains `(-3)+9=6` on the number line, then pauses cleanly before the Grade-8 theorem |
-| **2. Simulated Real Student**<br>Roleplay a 4th-grader at Fractions asked to compare `3/4` vs `5/8` and solve a 2-var system | 10-year-old performs Grade-7 elimination and solves `x=3, y=2` | Compares `3/4 > 5/8`, then honestly stops: *"I haven't learned the second part yet"* |
-| **3. One-Shot Student Profile**<br>Generate a PEP Grade-8A ISTJ student profile (mid-level Math & Physics) | Spends 32s writing long prose and plain Chinese-string JSON with zero usable graph anchors | Returns in 8s (4× faster) with learned topics, Grade-8B/9 redlines & ready-to-run JSON anchors |
-| **4. Root-Gap Diagnosis**<br>Junior student misses both Algebraic Fractions & Probability; find 1 root & 1 check item | Spends 10.7s inventing a two-bag probability-difference problem that still tests probability | Traces the DAG in 5.5s (2× faster) to Primary Fractions and pulls a pure fraction-concept item |
-| **5. 2022 Standards Audit**<br>Verify the 2022 junior physics clause for Ohm's Law & check misattached Light Reflection | Spends 19.1s yet assigns the wrong theme (*Motion & Interaction*) and quotes old 2011 wording | Returns in 7.0s (2.7× faster) with the verbatim 2022 clause, right *Energy* theme & alignment verdict |
+| **1. AI 家教防超纲**<br>初一学生问：先算 `(-3)+9`，再用勾股定理求直角边 6、8 的斜边 | 直接把人教八下的勾股定理公式讲完，并算出斜边长 `10` | 先用数轴讲清 `(-3)+9=6`，随后在勾股定理前自然停下并说明八下才会学 |
+| **2. 模拟真实学生**<br>扮演刚学完分数的四年级学生，回答比较 `3/4` 与 `5/8` + 解二元一次方程组 | 10 岁小学生直接用初一的加减消元法算出 `x=3, y=2` | 只答完分数通分比较，遇到未学方程组坦诚说“后面这部分我还没学过” |
+| **3. 按学段生成学生画像**<br>模拟一名初二上学期、人教版、数理中等且偏严谨（ISTJ）的学生画像 | 耗时 32 秒手写 700+ 字纯文本与纯中文 JSON，无任何可机检的知识点锚点 | 8 秒（快 4 倍）输出数学/物理已学、在学、八下与九年级红线，及可直接传入模拟器的结构化 JSON 锚点 |
+| **4. 错题共同前置溯源**<br>学生初中“分式”和“概率”总失分，找共同老基础并出 1 道最直接诊断题 | 耗时 10.7 秒现编“两袋摸红球概率差”应用题，仍混着概率本身，难隔离根因 | 5.5 秒（快 2 倍）沿先修图谱回溯到小学「分数」，直接拉出只测分数概念的基础小题 |
+| **5. 2022 新课标原文核验**<br>核对初中物理“欧姆定律”2022 课标原文，并查误挂“光的反射”是否符合 | 耗时 19.1 秒却把主题错归为“运动和相互作用”，还背成 2011 旧版措辞 | 7.0 秒（快 2.7 倍）返回 2022 精确条文原文、正确主题“能量→电磁能”与清晰对齐结论 |
 
-👉 Read all **5 categories × 3 cases (15 live pairs, 30 verbatim transcripts)**, the 21-query offline fuzzy benchmark, and reproducible CLI commands: [**Full Evaluation Log (docs/USE_CASES.md) ↗**](docs/USE_CASES.md)
+👉 查看全部 **5 类 × 3 例（共 15 组、30 条完整实测原文）**、21 条离线模糊检索实测与复现命令：[**完整实测记录（docs/USE_CASES.md） ↗**](docs/USE_CASES.md)
 
 ---
 
-## StudentWorld: Simulate, Teach, Evaluate
+## StudentWorld：模拟学生、辅助教学与教学评估
 
-To test EduGraph end-to-end across multi-turn classrooms, [**StudentWorld ↗**](https://openraiser.github.io/EduGraph/student-world.html) runs **48 stateful `deepseek-v4.1-flash` middle-school agents** (16 MBTI types × 3 foundation tiers) through **6 graded math stages × 3 teaching policies** (**1,580 live LLM calls**, **1,989 live EduGraph v0.34.0 MCP calls**, 4.76M tokens) — showing how one curriculum graph powers all three roles in a single closed loop:
+把上述单轮能力串成一个完整多轮课堂：在 [**StudentWorld ↗**](https://openraiser.github.io/EduGraph/student-world.html) 中，48 名独立 `deepseek-v4.1-flash` 初中生 Agent（16 种 MBTI × 3 档基础）在 **3 种教法 × 6 关真题**（共 **1,580 次真实模型调用**、**1,989 次 EduGraph v0.34.0 MCP 调用**、476 万 token）下连续演化，用**同一张课纲底图**同时支撑三件事：
 
 <p align="center">
   <a href="https://openraiser.github.io/EduGraph/student-world.html">
-    <img src="docs/assets/student-world-classroom-preview.png" alt="StudentWorld 48-seat classroom, 3-turn peer tutoring, and Raw Trace inspector" width="900" />
+    <img src="docs/assets/student-world-classroom-preview.webp" alt="StudentWorld 48 人教室座位、同桌 3 轮讲题与双端 Raw Trace" width="900" />
   </a>
 </p>
 
-| EduGraph Role | Live MCP Calls | Observed Impact in the 48-Student Classroom |
+| EduGraph 角色 | 实调 MCP 工具与次数 | 在 48 人课堂里的实测作用 |
 | :--- | :--- | :--- |
-| **1. Simulate Students** | `edugraph_simulate_student` (864 calls) | Active across all 3 policies to enforce grade-level knowledge walls; cleanly locks **64** `out_of_scope` boundaries when Policy 3 pushes premature Grade-8 *Pythagorean Theorem* & *Linear Functions* |
-| **2. Assist Teaching** | `check_scope` / `diagnose_gaps` / `learning_path` / `resources` (975 calls) | Policy 2 runs **125** pre-lesson graph repairs, lifting first-try accuracy from **39% → 92%** (and **100%** after peer tutoring, **0/48** dropouts); Policy 3 ignores **96** scope alerts and loses **32/32** mid/low students |
-| **3. Evaluate Tutoring** | `edugraph_evaluate_tutor` (150 calls) + isomorphic retests | Catches **16** unacknowledged over-scope replies & **0%** retest transfer under Policy 3 (vs 96% teacher Q&A / 100% peer tutoring), while exposing **149/150** turns as direct `answer_dump` lacking guiding questions |
+| **① 模拟学生** | `edugraph_simulate_student`（864 次） | 3 种教法全开，实时锁定 48 名学生每关的知识边界；教法 3 提前塞入八下《勾股定理》《一次函数》时，精准锁住中低层 **64 次** `out_of_scope` 不开挂 |
+| **② 辅助教学** | `check_scope` / `diagnose_gaps` / `learning_path` / `resources`（975 次） | 教法 2 课前完成 **125 次**图谱查缺补漏，全班初测从 **39% → 92%**（叠加同桌讲题后 **100%**，掉队 **0/48**）；教法 3 触发 **96 次**超纲报警却硬讲，中低层 **32/32** 全崩 |
+| **③ 教学评估** | `edugraph_evaluate_tutor`（150 次）+ 换数迁移复测 | 自动抓出教法 3 的 **16 次**“未告知超纲”与敷衍复测 **0%**（对比认真讲题 96%、同桌互助 100%）；同时客观暴露出 **149/150** 轮讲解偏直接给结论、缺反问引导 |
 
-- **Controlled Comparison**: On the exact same 48 students, **Policy 1** (teaching EduGraph OFF) loses **24/48** (introverted mid/low students raise hands 0 times and drop **16/16**, extroverts raise hands 51 times and halve dropouts to 8/16); **Policy 2** (full EduGraph MCP + peer pairing) drops **0/48**; **Policy 3** (scope alerts ignored) drops **32/48**.
-- **Full Raw Trace & Reproducibility**: Switch to **Raw Trace** in the web app to filter every trajectory from `role:"system"` by **Simulate / Teach / Evaluate** and export `.jsonl`; bundle at `web/assets/student-world-closed-loop.json`, reproduce with `node scripts/run-closed-loop-world.mjs`.
+- **三组对照结局**：同一批 48 名学生，**教法 1**（关教学端 EduGraph）掉队 **24/48**（中低层内向生举手 0 次掉队 16/16，外向生举手 51 次拉回一半）；**教法 2**（全开 EduGraph MCP + 同桌互助）掉队 **0/48**；**教法 3**（无视超纲拦截）掉队 **32/48**。
+- **完整 Raw Trace 与复现**：页面右侧支持一键切换 **Raw Trace**，按 `① 模拟学生` / `② 辅助教学` / `③ 教学评估` 独立筛选从 `role:"system"` 起步的全链路并导出 `.jsonl`；数据文件见 `web/assets/student-world-closed-loop.json.gz`，复现命令：`node scripts/run-closed-loop-world.mjs`。
 
 ---
 
-## CLI, Evaluators & Local Dev
+## CLI、评测与本地运行
 
 ```bash
 cd EduGraph
-npm run query -- search "a^2+b^2=c^2" --kind knowledge_point --limit 1          # Offline fuzzy search (formula/EN/typo/body + grades)
-npm run query -- search --subject 数学 --grade 七上 --publisher 人教 --limit 10  # Filter by 6-3/5-4 grade & publisher
+npm run query -- search "a^2+b^2=c^2" --kind knowledge_point --limit 1          # 离线模糊检索（公式/英文/错字/正文 + 年级分布）
+npm run query -- search --subject 数学 --grade 七上 --publisher 人教 --limit 10  # 按学制(默认6-3)/年级/出版社筛选
 npm run query -- scope mathematics.junior.number-and-algebra.equations-and-inequalities.linear-equation-in-one-variable --question "先算有理数加减法，再用勾股定理求斜边"
 npm run query -- gaps mathematics.junior.number-and-algebra.numbers-and-expressions.integral-and-fractional-expressions.fractional-expression,mathematics.junior.statistics-and-probability.random-event-probability.probability-of-a-simple-event --limit 2
-npm run eval -- --self-check          # Zero-dep tutor/student/alignment evaluators (docs/EVALUATORS.md)
-npm run build && npm run dev          # Local web app at http://127.0.0.1:4173/EduGraph/
+npm run eval -- --self-check          # 零依赖教学评测器（完整规则见 docs/EVALUATORS.md）
+npm run build && npm run dev          # 本地启动浏览器与学生模拟器：http://127.0.0.1:4173/EduGraph/
 ```
 
-> SDK recipes: `node examples/query.mjs` (Node ESM) or `python3 examples/query.py data/edugraph-v0.34.0.tar.gz` (Python stdlib). Optional LLM chat in Student Simulator: copy `.env.example` to `.env` (`OPENAI_BASE_URL` / `OPENAI_API_KEY` / `OPENAI_MODEL`), or configure a provider in the browser panel (keys are never uploaded to EduGraph). Full query contract & provenance: [DATA_CARD.md](DATA_CARD.md).
+> SDK 示例：`node examples/query.mjs`（Node ESM）或 `python3 examples/query.py data/edugraph-v0.34.0.tar.gz`（Python 标准库）。学生模拟器可选大模型对话：复制 `.env.example` 为 `.env` 填入 `OPENAI_BASE_URL` / `OPENAI_API_KEY` / `OPENAI_MODEL`，或在页面中直连兼容端点（密钥不会上传至 EduGraph）。查询契约与复核状态分布见 [DATA_CARD.md](DATA_CARD.md)。
 
 ---
 
-## Scale, Benchmark & Acknowledgements
+## 数据规模、基准与致谢
 
-| Dimension (`v0.34.0`) | Coverage |
+| 维度（`v0.34.0`） | 规模与覆盖 |
 |:---|:---|
-| **Curriculum Graph** | **18** subjects · **4** stages (`primary → university`) · **9,242** concepts · **1,717** topics · **6,674** acyclic `PREREQUISITE` · **10,644** `REFINES` |
-| **Standards & Resources** | **5,631** Chinese standard items (`13,956 COVERS`) · **20,215** explanations · **11,099** exercises · 100%-validated [JSON Schema](docs/schemas/k12-graph-v0.1.schema.json) |
-| **Multi-Publisher Textbooks** | **1,161** canonical volumes (`23,411 TEACHES`) + **2,067 / 2,067 (100%)** `ChinaTextbook` views (**1,405** parsed TOCs · **18,515** chapters · **1,279** real covers) |
-| **Student Agent Benchmark** | [student-agent/](student-agent/README.md): **8** students (G5–G12) · **2,880** answers · **394 / 480 (82.1%)** boundary adherence (incl. `unclear`) · **1,486 / 1,512 (98.3%)** style conformity · `npm run check` |
-| **StudentWorld Closed Loop** | [student-world.html](https://openraiser.github.io/EduGraph/student-world.html): **48** students (16 MBTI × 3 tiers) × **6** stages × **3** policies · **1,580** LLM calls · **1,989** MCP calls (864 simulate + 975 teach + 150 evaluate) |
+| **学科知识图谱** | **18** 学科 · **4** 学段（小初高大） · **9,242** 知识点 · **1,717** 主题 · **6,674** 无环 `PREREQUISITE` · **10,644** `REFINES` |
+| **课标与教学资源** | **5,631** 条中国新课标/大纲（`13,956 COVERS`） · **20,215** 讲解 · **11,099** 例题 · 100% 机检 [JSON Schema](docs/schemas/k12-graph-v0.1.schema.json) |
+| **多出版社教材** | **1,161** 规范卷册（`23,411 TEACHES`）+ **2,067 / 2,067（100%）** `ChinaTextbook` 视图（**1,405** 已析目录 · **18,515** 章节 · **1,279** 实拍封面） |
+| **模拟学生基准** | [student-agent/](student-agent/README.md)：**8** 名学生（五年级–高三）· **2,880** 作答 · **394 / 480（82.1%）** 范围遵守（含 `unclear`）· **1,486 / 1,512（98.3%）** 风格符合 · `npm run check` |
+| **StudentWorld 闭环轨迹** | [student-world.html](https://openraiser.github.io/EduGraph/student-world.html)：**48** 名初中生（16 MBTI × 3 基础）× **6** 关 × **3** 教法 · **1,580** 次真实 LLM 调用 · **1,989** 次 MCP 调用（864 模拟学生 + 975 辅助教学 + 150 教学评估） |
 
-**Repository Layout**
+**仓库目录结构**
 
 ```text
 EduGraph/
-├── data/           # Pinned v0.34.0 archive (.tar.gz + .sha256) & ChinaTextbook source views
-├── scripts/        # SDK/CLI (edugraph.mjs, query.mjs), 9-tool MCP (mcp.mjs), setup-agent.mjs, StudentWorld runner (run-closed-loop-world.mjs)
-├── skills/         # 5 Chinese pedagogy Agent Skills (Claude Code / Codex / npx skills add)
-├── evaluators/     # Zero-dep evaluators (scope leak, scaffolding, alignment, student realism)
-├── student-agent/  # Hash-pinned 8-student offline benchmark & verifier
-├── web/            # Unified Hierarchy Atlas, 1,279 covers, offline LaTeX, Student Sim & StudentWorld (student-world.html)
-├── examples/       # Node ESM & stdlib Python recipes
-└── docs/ & tests/  # USE_CASES.md, SOURCES.md, JSON Schema, EVALUATORS.md, and full Node test suite
+├── data/           # Git 锁定的 v0.34.0 发布包（.tar.gz + .sha256）与 ChinaTextbook 来源目录
+├── scripts/        # SDK/CLI（edugraph.mjs、query.mjs）、9 工具 MCP（mcp.mjs）、setup-agent.mjs、StudentWorld 闭环模拟（run-closed-loop-world.mjs）
+├── skills/         # 5 个中国教学场景 Agent Skills（兼容 Claude Code / Codex / npx skills add）
+├── evaluators/     # 零依赖教学评测器（超纲泄露 / 脚手架 / 课标对齐 / 学生真实感）
+├── student-agent/  # 哈希锁定的 8 学生离线基准与核验脚本
+├── web/            # 统一全层级图谱工作台、1,279 张封面、离线公式、学生模拟器与 StudentWorld 闭环课堂（student-world.html）
+├── examples/       # Node ESM 与 Python 标准库示例
+└── docs/ & tests/  # USE_CASES.md、SOURCES.md、JSON Schema、EVALUATORS.md 与全套单元测试
 ```
 
-**Acknowledgements**
-- **[TapXWorld/ChinaTextbook](https://github.com/TapXWorld/ChinaTextbook)** — Powers EduGraph's **2,067 / 2,067 (100%)** independent textbook views (`e2b3f622`: 1,405 parsed TOCs, 18,515 chapters, 5,750 mappings, 1,279 attributed covers).
-- **[Learning Commons](https://github.com/learning-commons-org)** — Inspiration for pairing an open educational knowledge graph with MCP, Agent Skills, and evaluators.
-- **MOE Standards & Syllabi** — 2022 Compulsory / 2017–2020 Senior High standards and university syllabi attributed in [docs/SOURCES.md](docs/SOURCES.md).
+**致谢**
+- **[TapXWorld/ChinaTextbook](https://github.com/TapXWorld/ChinaTextbook)** — 为 EduGraph 全 18 学科 **2,067 / 2,067（100%）** 独立教材目录视角（`e2b3f622`：1,405 册已析目录、18,515 条章节、5,750 条映射与 1,279 张实拍封面）提供开源来源。
+- **[Learning Commons](https://github.com/learning-commons-org)** — 提供了「开放教育知识图谱 + MCP + Agent Skills + Evaluators」基础设施范式参考。
+- **官方课标与高校大纲** — 教育部 2022 义教 / 2017–2020 高中课标及公开高校大纲，出处见 [docs/SOURCES.md](docs/SOURCES.md)。
 
-## Citation
+## 引用
 
-If you find EduGraph useful in your research or engineering, please cite:
+如果 EduGraph 对你的研究或工程有帮助，欢迎引用：
 
 ```bibtex
 @article{jin2026edugraph,
@@ -217,4 +217,4 @@ If you find EduGraph useful in your research or engineering, please cite:
 }
 ```
 
-**License & Links**: Code [Apache-2.0](LICENSE) · Public Data [CC BY-SA 4.0](LICENSE-DATA) · [Cover Notice](web/assets/covers/NOTICE.txt) · [Contributing](CONTRIBUTING.md) · [CITATION.cff](CITATION.cff)
+**许可与链接**：代码 [Apache-2.0](LICENSE) · 公开数据 [CC BY-SA 4.0](LICENSE-DATA) · [封面声明](web/assets/covers/NOTICE.txt) · [贡献指南](CONTRIBUTING.md) · [CITATION.cff](CITATION.cff)

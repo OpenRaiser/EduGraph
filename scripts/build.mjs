@@ -11,7 +11,7 @@ import {resolveVolumes} from './volume-index.mjs';
 import {ensureVerifiedRelease} from './edugraph.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
-const { release, archive: pinnedArchive, archiveBytes: pinnedBytes, archiveSha256: pinnedDigest, sourceDir: source } = await ensureVerifiedRelease(root);
+const { release, archive: pinnedArchive, archiveBytes: pinnedBytes, archiveSha256: pinnedDigest, sourceDir: source, sourceViewsDir: sourceFolder } = await ensureVerifiedRelease(root);
 const out = path.join(root, 'dist');
 const readJson = async p => JSON.parse(await readFile(p, 'utf8'));
 const readLines = async p => (await readFile(p, 'utf8')).split(/\r?\n/).filter(Boolean).map(JSON.parse);
@@ -31,7 +31,6 @@ async function json(rel, data) {
 }
 function pick(row, names) { return Object.fromEntries(names.filter(k => row[k] !== undefined).map(k => [k, row[k]])); }
 const manifest = await readJson(path.join(source, 'manifest.json'));
-const sourceFolder=path.join(root,'data',release.sourceViews);
 const sourceIndex=await readJson(path.join(sourceFolder,'index.json'));
 const [sourceBooks,sourceChapters,sourceTeaches,sourceLinks]=await Promise.all(['textbooks','chapters','teaches','source-links'].map(n=>readLines(path.join(sourceFolder,n+'.jsonl'))));
 const nodes = (await Promise.all((await files(path.join(source, 'knowledge-points'), 'nodes.jsonl')).map(readLines))).flat();
@@ -74,7 +73,7 @@ console.log('Supplemental directories',sourceIndex.supplement,sourceIndex.extern
 const publishedCovers=new Set(Object.values(coverCatalog.covers).map(c=>c.asset));
 await cp(path.join(root,'web'), out, {recursive:true,filter:sourcePath=>{
   const relative=path.relative(path.join(root,'web'),sourcePath).split(path.sep).join('/');
-  return !/^assets\/covers\/[^/]+\.jpg$/.test(relative)||publishedCovers.has(relative);
+  return !/^assets\/covers\/[^/]+\.(?:jpg|webp)$/.test(relative)||publishedCovers.has(relative);
 }});
 await cp(path.join(root,'LICENSE'),path.join(out,'LICENSE'));
 await cp(path.join(root,'LICENSE-DATA'),path.join(out,'LICENSE-DATA'));

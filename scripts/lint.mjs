@@ -360,7 +360,7 @@ export function lintSmokeTestCopy(uiSources, smokeSource, domSources = null) {
 export function lintWebAllowlist(webFiles, verifySiteSource) {
   const errors = [];
   for (const rel of webFiles) {
-    if (/^assets\/covers\/[0-9a-f]{16}\.jpg$/.test(rel)) continue;
+    if (/^assets\/covers\/[0-9a-f]{16}\.webp$/.test(rel)) continue;
     if (!verifySiteSource.includes(`'${rel}'`) && !verifySiteSource.includes(`"${rel}"`)) {
       errors.push(`web/${rel}: file is not registered in scripts/verify-public-site.mjs public allowlist.`);
     }
@@ -444,7 +444,7 @@ export function lintDocDataSync({ release, sourceViewsIndex, coverCatalog, sourc
       [/[`(]([\d,]+)\s+TEACHES`/g, sourceManifest.counts.teaches_edges, 'teaches_edges'],
       [/\*\*([\d,]+)\*\*\s+(?:chapters|章节)/g, sourceViewsIndex.counts.chapters, 'source_view_chapters'],
     ];
-    for (const docName of ['README.md', 'README.zh-CN.md', 'DATA_CARD.md']) {
+    for (const docName of ['README.md', 'README.en.md', 'DATA_CARD.md']) {
       const content = docsMap[docName] ?? '';
       for (const [re, expected, label] of expectedPairs) {
         for (const [, rawNum] of content.matchAll(re)) {
@@ -695,7 +695,7 @@ export async function runLint(rootDir = DEFAULT_ROOT) {
 
   const docCandidates = [
     'README.md',
-    'README.zh-CN.md',
+    'README.en.md',
     'CONTRIBUTING.md',
     'CITATION.cff',
     'DATA_CARD.md',
@@ -736,7 +736,10 @@ export async function runLint(rootDir = DEFAULT_ROOT) {
   errors.push(...lintWebAllowlist(webFiles, filesMap['scripts/verify-public-site.mjs'] ?? ''));
 
   const release = JSON.parse(await readFile(path.join(rootDir, 'data/release.json'), 'utf8'));
-  const sourceViewsIndex = JSON.parse(await readFile(path.join(rootDir, `data/${release.sourceViews}/index.json`), 'utf8'));
+  const svIndexRaw = await readOptional(path.join(rootDir, `data/${release.sourceViews}/index.json`))
+    ?? await readOptional(path.join(rootDir, `data/open/${release.sourceViews}/index.json`))
+    ?? execFileSync('tar', ['-xOf', path.join(rootDir, `data/edugraph-v${release.version}.tar.gz`), `${release.sourceViews}/index.json`], { encoding: 'utf8' });
+  const sourceViewsIndex = JSON.parse(svIndexRaw);
   const coverCatalog = JSON.parse(await readFile(path.join(rootDir, 'web/assets/covers/catalog.json'), 'utf8'));
 
   let sourceManifest = null;

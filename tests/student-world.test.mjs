@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
+import { gunzipSync } from 'node:zlib';
 import {
   ALL_NODES,
   MBTI_ORDER,
@@ -27,7 +28,7 @@ test('All StudentWorld curriculum ConceptKeys exist in the real built EduGraph v
   for (const node of ALL_NODES) {
     assert.ok(keys.has(node.key), `unknown ConceptKey in StudentWorld: ${node.key}`);
   }
-  const bundle = JSON.parse(await readFile(new URL('../web/assets/student-world-closed-loop.json', import.meta.url), 'utf8'));
+  const bundle = JSON.parse(gunzipSync(await readFile(new URL('../web/assets/student-world-closed-loop.json.gz', import.meta.url))).toString('utf8'));
   for (const wid of ['lecture', 'adaptive', 'accelerated']) {
     for (const st of bundle.worlds[wid].students[0].stages) {
       assert.ok(keys.has(st.conceptKey), `unknown closed-loop ConceptKey: ${st.conceptKey}`);
@@ -36,7 +37,7 @@ test('All StudentWorld curriculum ConceptKeys exist in the real built EduGraph v
 });
 
 test('Two-sided EduGraph closed-loop bundle has student-side edugraph_simulate_student across all 3 methods, teaching-side MCP calls, full wire-level System->Tool->Multi-Turn trajectories, and genuine emergent findings', async () => {
-  const bundle = JSON.parse(await readFile(new URL('../web/assets/student-world-closed-loop.json', import.meta.url), 'utf8'));
+  const bundle = JSON.parse(gunzipSync(await readFile(new URL('../web/assets/student-world-closed-loop.json.gz', import.meta.url))).toString('utf8'));
   assert.equal(bundle.schema, 'student-world-closed-loop/4');
   assert.equal(bundle.student_count, 48);
   assert.equal(bundle.stage_count, 6);

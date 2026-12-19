@@ -65,15 +65,16 @@ export async function verifyPublicSite(root=fileURLToPath(new URL('../dist/',imp
   allowed.add('textbook-views.mjs');
   allowed.add('student-enrollment.mjs');
   for (const file of ['student-notebook.mjs','student-notebook-editor.mjs','student-world-notebook.mjs']) allowed.add(file);
-  for(const file of ['student-demo.html','student-demo.mjs','student-engine.mjs','student-analysis.mjs','student-curriculum.mjs','student-graph.mjs','student-world.html','student-world.mjs','student-world-engine.mjs','assets/student-world-closed-loop.json'])allowed.add(file);
+  for(const file of ['student-demo.html','student-demo.mjs','student-engine.mjs','student-analysis.mjs','student-curriculum.mjs','student-graph.mjs','student-world.html','student-world.mjs','student-world-engine.mjs','assets/student-world-closed-loop.json.gz'])allowed.add(file);
   allowed.add('assets/catalog-labels.json');
   if(catalog.schema!==1||!(/^[0-9a-f]{40}$/).test(catalog.sourceRevision))throw new Error('Invalid cover catalog');
   for(const [id,cover]of Object.entries(catalog.covers)){
     const validChinaTextbook=cover.source.startsWith(`https://github.com/TapXWorld/ChinaTextbook/blob/${catalog.sourceRevision}/`);
     const validSmartEdu=/^https:\/\/basic\.smartedu\.cn\/tchMaterial\/detail\?contentType=assets_document&contentId=[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}&catalogType=tchMaterial&subCatalog=dzjc$/.test(cover.source);
-    if(!/^[0-9a-f]{16}$/.test(id)||cover.asset!==`assets/covers/${id}.jpg`||(!validChinaTextbook&&!validSmartEdu))throw new Error('Invalid cover asset or source');
+    if(!/^[0-9a-f]{16}$/.test(id)||cover.asset!==`assets/covers/${id}.webp`||(!validChinaTextbook&&!validSmartEdu))throw new Error('Invalid cover asset or source');
     const bytes=await readFile(path.join(root,cover.asset));
-    if(bytes[0]!==255||bytes[1]!==216||bytes.length>500000||createHash('sha256').update(bytes).digest('hex')!==cover.imageSha256)throw new Error('Invalid cover preview: '+id);
+    const isWebp=bytes.length>=12&&bytes[0]===0x52&&bytes[1]===0x49&&bytes[2]===0x46&&bytes[3]===0x46&&bytes[8]===0x57&&bytes[9]===0x45&&bytes[10]===0x42&&bytes[11]===0x50;
+    if(!isWebp||bytes.length>500000||createHash('sha256').update(bytes).digest('hex')!==cover.imageSha256)throw new Error('Invalid cover preview: '+id);
     allowed.add(cover.asset);
   }
   const chapterIds=new Set();

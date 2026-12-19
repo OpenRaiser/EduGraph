@@ -33,7 +33,7 @@ try {
   console.error('Built site not found in dist/. Run `npm run build` first.');
   process.exit(1);
 }
-const mime = { '.html': 'text/html; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.gz': 'application/gzip', '.sha256': 'text/plain; charset=utf-8' };
+const mime = { '.html': 'text/html; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.gz': 'application/gzip', '.sha256': 'text/plain; charset=utf-8' };
 
 async function readJsonBody(req, maxBytes = 32768) {
   const chunks = [];

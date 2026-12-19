@@ -1,9 +1,10 @@
 import {hydrateCatalog} from '../web/textbook-views.mjs';
-import test from 'node:test';import assert from 'node:assert/strict';import {readFile} from 'node:fs/promises';import {createHash} from 'node:crypto';
+import test from 'node:test';import assert from 'node:assert/strict';import {readFile} from 'node:fs/promises';import {createHash} from 'node:crypto';import path from 'node:path';import {ensureVerifiedRelease} from '../scripts/edugraph.mjs';
 const read=async p=>hydrateCatalog(JSON.parse(await readFile(new URL('../'+p,import.meta.url),'utf8')));
+const {sourceViewsDir}=await ensureVerifiedRelease();
 const manifest=await read('dist/data/manifest.json');
 const graph=await read('dist/data/graph.json');
-const sourceTeaches=(await readFile(new URL(`../data/source-views-v${manifest.version}/teaches.jsonl`,import.meta.url),'utf8')).trim().split('\n').map(JSON.parse);
+const sourceTeaches=(await readFile(path.join(sourceViewsDir,'teaches.jsonl'),'utf8')).trim().split('\n').map(JSON.parse);
 const edgeId=t=>JSON.stringify([t.from,t.to]);
 const expectedTeaches=new Map(sourceTeaches.map(t=>[edgeId(t),t]));
 test('Source catalogs are separate, bidirectionally linked, and retain uncertainty',async()=>{
@@ -35,18 +36,18 @@ test('Source catalogs are separate, bidirectionally linked, and retain uncertain
   }
   assert.equal(seen.size,expectedTeaches.size);
   assert.deepEqual(counts,manifest.sourceViews.counts);
-  const publicLinks=(await readFile(new URL(`../data/source-views-v${manifest.version}/source-links.jsonl`,import.meta.url),'utf8')).trim().split('\n').map(JSON.parse);
+  const publicLinks=(await readFile(path.join(sourceViewsDir,'source-links.jsonl'),'utf8')).trim().split('\n').map(JSON.parse);
   const externalBooks=JSON.parse(await readFile(new URL('../catalog-supplements/smartedu-textbooks.json',import.meta.url),'utf8')).books;
   assert.deepEqual([...ids].sort(),[...publicLinks.map(l=>l.source_id),...externalBooks.map(b=>b.source_id)].sort());
 });
 test('Public source files have intact checksums and contain only projected fields',async()=>{
-  const folder=`data/source-views-v${manifest.version}`,index=await read(`${folder}/index.json`);
+  const index=JSON.parse(await readFile(path.join(sourceViewsDir,'index.json'),'utf8'));
   const permitted={textbooks:new Set('type textbook_id publisher series variant edition subject stage grade volume volume_label source retrieved_at authored_by toc_completeness review_status graph_version'.split(' ')),
     chapters:new Set('type chapter_id textbook_id parent_id level order page_start uncertain note'.split(' ')),
     teaches:new Set('type from to role method authored_by review_status authored_at uncertain note graph_version review_meta standard_anchor'.split(' ')),
     'source-links':new Set('source_id source_textbook_id existing_textbook_ids preferred_textbook_id range_match_status catalog_status chapters teaches source_url source_revision'.split(' '))};
   for(const [name,checksum]of Object.entries(index.checksums)){
-    const raw=await readFile(new URL(`../${folder}/${name}`,import.meta.url));assert.equal(createHash('sha256').update(raw).digest('hex'),checksum);
+    const raw=await readFile(path.join(sourceViewsDir,name));assert.equal(createHash('sha256').update(raw).digest('hex'),checksum);
     for(const row of raw.toString('utf8').trim().split('\n').map(JSON.parse)){
       for(const field of Object.keys(row))assert(permitted[name.replace('.jsonl','')].has(field),`Unexpected public field ${field}`);
       if(name==='teaches.jsonl'){

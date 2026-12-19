@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
+import { gunzipSync } from 'node:zlib';
 import { createModel } from '../web/model.mjs';
 import { buildAdjacency } from '../web/student-engine.mjs';
 import { createRoster } from '../web/student-world-engine.mjs';
@@ -32,7 +33,7 @@ test('practice links resolve only a local profile and a fixed StudentWorld task'
 });
 
 test('all 18 stage selections, graph identifiers and practice stems agree with the immutable replay', async () => {
-  const bundle = await read('web/assets/student-world-closed-loop.json');
+  const bundle = JSON.parse(gunzipSync(await readFile(new URL('../web/assets/student-world-closed-loop.json.gz', import.meta.url))).toString('utf8'));
   for (const [world, { students }] of Object.entries(bundle.worlds)) {
     for (const record of students[0].stages) {
       const main = worldTask(world, record.stage);
