@@ -6,7 +6,7 @@ import {verifyPublicSite} from './verify-public-site.mjs';
 import {packCatalog} from '../web/textbook-views.mjs';
 import {alignChapters} from './chapter-alignment.mjs';
 import {indexSourceViews} from './source-view-shards.mjs';
-import {compileCatalogSupplements,restoreCatalogLabels} from './catalog-supplements.mjs';
+import {compileCatalogSupplements,compileExternalSupplements,restoreCatalogLabels} from './catalog-supplements.mjs';
 import {resolveVolumes} from './volume-index.mjs';
 import {ensureVerifiedRelease} from './edugraph.mjs';
 
@@ -54,16 +54,23 @@ await mkdir(path.join(out,'downloads'),{recursive:true});
 
 const coverCatalog=await readJson(path.join(root,'web/assets/covers/catalog.json'));
 const supplement=await readJson(path.join(root,'catalog-supplements/china-textbook.json'));
+const smarteduSupplement=await readJson(path.join(root,'catalog-supplements/smartedu-textbooks.json'));
 const labelAsset=await readJson(path.join(root,'web/assets/catalog-labels.json'));
 const labels=labelAsset.chapters;
 const extra=compileCatalogSupplements({supplement,sourceLinks,sourceChapters,covers:coverCatalog,existingLabels:labels});
+const external=compileExternalSupplements(smarteduSupplement);
+for(const [k,v] of external.provenance)extra.provenance.set(k,v);
+const combinedSourceBooks=[...sourceBooks,...external.sourceBooks];
+const combinedSourceLinks=[...sourceLinks,...external.sourceLinks];
 // Keep the pinned release's checksums and counts separate from derived counts.
 sourceIndex.releaseCounts=sourceIndex.counts;
 sourceIndex.counts={...sourceIndex.releaseCounts,
-  chapters:sourceIndex.releaseCounts.chapters+extra.chapters.length,
+  source_views:sourceIndex.releaseCounts.source_views+external.sourceLinks.length,
+  chapters:sourceIndex.releaseCounts.chapters+extra.chapters.length+external.chapters.length,
   with_catalog:sourceIndex.releaseCounts.with_catalog+extra.provenance.size-extra.additionalOutlines};
-sourceIndex.supplement={revision:supplement.revision,books:extra.provenance.size,chapters:extra.chapters.length,additionalOutlines:extra.additionalOutlines};
-console.log('Supplemental directories',sourceIndex.supplement);
+sourceIndex.supplement={revision:supplement.revision,books:extra.provenance.size-external.provenance.size,chapters:extra.chapters.length,additionalOutlines:extra.additionalOutlines};
+sourceIndex.externalSupplement={provider:smarteduSupplement.provider,books:external.provenance.size,chapters:external.chapters.length};
+console.log('Supplemental directories',sourceIndex.supplement,sourceIndex.externalSupplement);
 const publishedCovers=new Set(Object.values(coverCatalog.covers).map(c=>c.asset));
 await cp(path.join(root,'web'), out, {recursive:true,filter:sourcePath=>{
   const relative=path.relative(path.join(root,'web'),sourcePath).split(path.sep).join('/');
@@ -73,9 +80,9 @@ await cp(path.join(root,'LICENSE'),path.join(out,'LICENSE'));
 await cp(path.join(root,'LICENSE-DATA'),path.join(out,'LICENSE-DATA'));
 await writeFile(path.join(out,'.nojekyll'), '');
 const allTextbooks=(await Promise.all((await files(path.join(source,'textbook-alignment'),'textbooks.jsonl')).map(readLines))).flat();
-const resolved=resolveVolumes({textbooks:allTextbooks,sourceBooks,sourceLinks});
+const resolved=resolveVolumes({textbooks:allTextbooks,sourceBooks:combinedSourceBooks,sourceLinks:combinedSourceLinks});
 const restored=restoreCatalogLabels({records:supplement.restored_titles,revision:supplement.revision,
-  sourceLinks,volumes:resolved.volumes,covers:coverCatalog,labels});
+  sourceLinks:combinedSourceLinks,volumes:resolved.volumes,covers:coverCatalog,labels});
 sourceIndex.restoredTitles={books:restored.books,chapters:restored.count};
 
 const bookById=new Map([...allTextbooks,...resolved.sourceBooks].map(b=>[b.textbook_id,b]));
@@ -101,7 +108,7 @@ for(const [id,cover] of Object.entries(coverCatalog.covers)) {
 }
 await json('assets/covers/catalog.json',coverCatalog);
 
-for(const [id,label] of Object.entries(extra.labels)){
+for(const [id,label] of Object.entries({...extra.labels,...external.labels})){
   if(Object.hasOwn(labels,id))throw Error('Duplicate supplemental catalog label '+id);
   labels[id]=label;
 }
@@ -117,7 +124,7 @@ const [canonicalChapters,canonicalTeaches,definitions]=await Promise.all([
   loadRows('textbook-alignment','chapters.jsonl'),loadRows('textbook-alignment','teaches.jsonl'),
   loadRows('keypoints','keypoints.jsonl')
 ]);
-const sourceRows=sourceChapters.concat(extra.chapters);
+const sourceRows=sourceChapters.concat(extra.chapters,external.chapters);
 const allChapters=[...canonicalChapters,...sourceRows];
 const chapterIdsInCatalog=new Set(allChapters.map(c=>c.chapter_id));
 for(const id of Object.keys(supplement.recovered_titles??{})){

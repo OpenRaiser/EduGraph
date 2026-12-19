@@ -159,9 +159,25 @@ test('all published volumes have chapter rows and new outlines keep their own ev
     }
   }
   assert.equal(editions.size,volumeIndex.volumes);
-  assert.equal(supplemented.size,sourceViews.supplement.books);
-  assert.equal(titles.size,sourceViews.supplement.chapters);
+  const extBooks=sourceViews.externalSupplement?.books??0;
+  const extChapters=sourceViews.externalSupplement?.chapters??0;
+  assert.equal(supplemented.size,sourceViews.supplement.books+extBooks);
+  assert.equal(titles.size,sourceViews.supplement.chapters+extChapters);
+  assert.equal(sourceViews.counts.source_views,sourceViews.releaseCounts.source_views+extBooks);
   assert.equal(sourceViews.counts.teaches,sourceViews.releaseCounts.teaches+chapterAlignment.sourceEdges);
   assert.equal(sourceViews.counts.with_catalog,sourceViews.releaseCounts.with_catalog+supplemented.size-sourceViews.supplement.additionalOutlines);
   assert.equal(sourceViews.counts.chapters,sourceViews.releaseCounts.chapters+titles.size);
+
+  // Verify all 26 Shanghai Music Press (沪音版) compulsory-ed & senior-high volumes
+  const covers=await read('../assets/covers/catalog');
+  for(const [stage,expectedCount] of [['primary',7],['junior',7],['senior',12]]){
+    const shard=hydrateCatalog(await read('resources/music/'+stage));
+    const huyin=unifiedVolumes(shard).filter(v=>v.book.publisher==='上海音乐出版社');
+    assert.equal(huyin.length,expectedCount,'Expected '+expectedCount+' Shanghai Music Press volumes in music/'+stage);
+    for(const v of huyin){
+      assert.ok(v.chapters.length>0,v.book.textbook_id);
+      assert.ok(covers.byTextbook[v.book.textbook_id],v.book.textbook_id+' missing cover');
+      assert.ok(Object.keys(v.chapterConcepts).length>0,v.book.textbook_id+' missing concept alignments');
+    }
+  }
 });

@@ -566,7 +566,11 @@ function shelfTitle(book){
   return [vol,...[book.variant,system,series].filter(v=>v&&!vol.includes(v))].join(' ');
 }
 
-function shelfPublisher(book){return book.publisher||book.sourceEdition?.split('（')[0]||publisherLabel(book);}
+function shelfPublisher(book){
+  const pub=book.publisher||book.sourceEdition?.split('（')[0]||publisherLabel(book);
+  const brand=book.sourceEdition?.split('（')[0]?.trim();
+  return brand&&book.publisher&&!book.publisher.includes(brand)?`${pub} · ${brand}`:pub;
+}
 function shelfEdition(book){
   if(!book.edition)return '';
   return /^\d{4}$/.test(book.edition)?`${book.edition} 年版`:book.edition;

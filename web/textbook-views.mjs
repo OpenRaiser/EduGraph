@@ -63,7 +63,13 @@ export function volumeLabel(book){
   return [grade?`${grade} 年级`:null,book?.volume].filter(Boolean).join(' · ')||'册次待确认';
 }
 export function sourceUrl(view){
-  try{const url=new URL(view?.source_url);return url.protocol==='https:'&&url.hostname==='github.com'&&url.pathname.startsWith('/TapXWorld/ChinaTextbook/')?url.href:null;}catch{return null;}
+  try{
+    const url=new URL(view?.source_url);
+    if(url.protocol!=='https:')return null;
+    if(url.hostname==='github.com'&&url.pathname.startsWith('/TapXWorld/ChinaTextbook/'))return url.href;
+    if(url.hostname==='basic.smartedu.cn'&&url.pathname==='/tchMaterial/detail')return url.href;
+    return null;
+  }catch{return null;}
 }
 
 // These page numbers locate the evidence in the PDF, not the printed start

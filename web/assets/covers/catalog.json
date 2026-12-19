@@ -2363,6 +2363,27 @@
         }
       ]
     },
+    "0f9ab22baa81f948": {
+      "asset": "assets/covers/0f9ab22baa81f948.jpg",
+      "imageSha256": "9ab8911e28fbba86a0e1e70b29aad9e0e260d45579fe58fe790daf4609457253",
+      "source": "https://github.com/TapXWorld/ChinaTextbook/blob/e2b3f62213c77bb8c33c5be355f97625ea1b8b61/%E9%AB%98%E4%B8%AD/%E9%9F%B3%E4%B9%90/%E6%B2%AA%E9%9F%B3%E7%89%88-%E4%B8%8A%E6%B5%B7%E9%9F%B3%E4%B9%90%E5%87%BA%E7%89%88%E7%A4%BE/%E6%99%AE%E9%80%9A%E9%AB%98%E4%B8%AD%E6%95%99%E7%A7%91%E4%B9%A6%C2%B7%E9%9F%B3%E4%B9%90%E5%BF%85%E4%BF%AE6%20%E9%9F%B3%E4%B9%90%E4%B8%8E%E6%88%8F%E5%89%A7.pdf.1",
+      "sourcePath": "高中/音乐/沪音版-上海音乐出版社/普通高中教科书·音乐必修6 音乐与戏剧.pdf.1",
+      "sourceBlob": "0f9ab22baa81f948430d6668da14839b192efea6",
+      "page": 1,
+      "frontCoverCrop": false,
+      "editionVerified": false,
+      "matchBasis": "publisher-subject-series-grade-volume",
+      "books": [
+        {
+          "textbook_id": "ctsource-90a9d8ee2120cce48b30.music.senior.source",
+          "publisher": "上海音乐出版社",
+          "subject": "music",
+          "stage": "senior",
+          "grade": null,
+          "volume": "m6"
+        }
+      ]
+    },
     "0fa0d6343923859f": {
       "asset": "assets/covers/0fa0d6343923859f.jpg",
       "imageSha256": "ee4bbb8b488f155612ba1702d61247cf1fa6ae908d3cfb1897d65ceca5fbccf7",
@@ -3831,6 +3852,29 @@
         }
       ]
     },
+    "18903ac7d292e889": {
+      "asset": "assets/covers/18903ac7d292e889.jpg",
+      "imageSha256": "80b4c7d08fb4a2398aa5f470ecd53fff477035879f7987400276b2e2c1ac0b65",
+      "source": "https://basic.smartedu.cn/tchMaterial/detail?contentType=assets_document&contentId=75213d2a-f34c-f97c-6749-00f5ab7c649b&catalogType=tchMaterial&subCatalog=dzjc",
+      "sourcePath": "smartedu/tchMaterial/75213d2a-f34c-f97c-6749-00f5ab7c649b",
+      "sourceBlob": "75213d2a-f34c-f97c-6749-00f5ab7c649b",
+      "page": 1,
+      "frontCoverCrop": false,
+      "editionVerified": false,
+      "matchBasis": "publisher-subject-series-grade-volume",
+      "books": [
+        {
+          "textbook_id": "huyin-2024.music.junior.g7-vol1-ff",
+          "publisher": "上海音乐出版社",
+          "subject": "music",
+          "stage": "junior",
+          "grade": "grade7",
+          "volume": "vol1-ff",
+          "volume_label": "七年级上册",
+          "edition": "2024"
+        }
+      ]
+    },
     "1894308d12d1b6ff": {
       "asset": "assets/covers/1894308d12d1b6ff.jpg",
       "imageSha256": "2300b4d0bc14fff8e71c758cde0d0a9d55e174c78535dd817a868f0ab591adbc",
@@ -5003,6 +5047,29 @@
           "stage": "primary",
           "grade": null,
           "volume": "vol1"
+        }
+      ]
+    },
+    "2215ca0f16d3fec8": {
+      "asset": "assets/covers/2215ca0f16d3fec8.jpg",
+      "imageSha256": "4677e3b6ebb69ed5bfbb4eedd426d6641a08dfe5bcdb97fdfd48793e2e643a59",
+      "source": "https://basic.smartedu.cn/tchMaterial/detail?contentType=assets_document&contentId=9fac780e-7ff6-fdaa-d732-f0c9caf1c7c4&catalogType=tchMaterial&subCatalog=dzjc",
+      "sourcePath": "smartedu/tchMaterial/9fac780e-7ff6-fdaa-d732-f0c9caf1c7c4",
+      "sourceBlob": "9fac780e-7ff6-fdaa-d732-f0c9caf1c7c4",
+      "page": 1,
+      "frontCoverCrop": false,
+      "editionVerified": false,
+      "matchBasis": "publisher-subject-series-grade-volume",
+      "books": [
+        {
+          "textbook_id": "huyin-2026.music.primary.g3-vol1-ff",
+          "publisher": "上海音乐出版社",
+          "subject": "music",
+          "stage": "primary",
+          "grade": "grade3",
+          "volume": "vol1-ff",
+          "volume_label": "三年级上册",
+          "edition": "2026"
         }
       ]
     },
@@ -6989,6 +7056,29 @@
         }
       ]
     },
+    "305d3b8b6a7f4899": {
+      "asset": "assets/covers/305d3b8b6a7f4899.jpg",
+      "imageSha256": "0d1923d4c407f0d5b5c2aed857b7b75cc66d83e12c7e041d3157e5a1e4f2ff47",
+      "source": "https://basic.smartedu.cn/tchMaterial/detail?contentType=assets_document&contentId=ec5e7b89-4e5f-827c-d167-5ed045c1392f&catalogType=tchMaterial&subCatalog=dzjc",
+      "sourcePath": "smartedu/tchMaterial/ec5e7b89-4e5f-827c-d167-5ed045c1392f",
+      "sourceBlob": "ec5e7b89-4e5f-827c-d167-5ed045c1392f",
+      "page": 1,
+      "frontCoverCrop": false,
+      "editionVerified": false,
+      "matchBasis": "publisher-subject-series-grade-volume",
+      "books": [
+        {
+          "textbook_id": "huyin-2026.music.junior.g9-vol1-ff",
+          "publisher": "上海音乐出版社",
+          "subject": "music",
+          "stage": "junior",
+          "grade": "grade9",
+          "volume": "vol1-ff",
+          "volume_label": "九年级上册",
+          "edition": "2026"
+        }
+      ]
+    },
     "307caf1e3d277dca": {
       "asset": "assets/covers/307caf1e3d277dca.jpg",
       "imageSha256": "b54c115f4fa414908e24237b5fc1a6f0c29395137cf0a95718fc350fb5092f3d",
@@ -7899,6 +7989,29 @@
           "stage": "junior",
           "grade": "grade9",
           "volume": "vol2"
+        }
+      ]
+    },
+    "35fa31dc735715a1": {
+      "asset": "assets/covers/35fa31dc735715a1.jpg",
+      "imageSha256": "4a47ad6d80d33178229c888390379a095c1f0e3c40b144250a8d05bee3252f40",
+      "source": "https://basic.smartedu.cn/tchMaterial/detail?contentType=assets_document&contentId=e19e0540-a5ab-d85a-6397-aa652d8b1a8a&catalogType=tchMaterial&subCatalog=dzjc",
+      "sourcePath": "smartedu/tchMaterial/e19e0540-a5ab-d85a-6397-aa652d8b1a8a",
+      "sourceBlob": "e19e0540-a5ab-d85a-6397-aa652d8b1a8a",
+      "page": 1,
+      "frontCoverCrop": false,
+      "editionVerified": false,
+      "matchBasis": "publisher-subject-series-grade-volume",
+      "books": [
+        {
+          "textbook_id": "huyin-2024.music.junior.g6-vol1-ff",
+          "publisher": "上海音乐出版社",
+          "subject": "music",
+          "stage": "junior",
+          "grade": "grade6",
+          "volume": "vol1-ff",
+          "volume_label": "六年级上册",
+          "edition": "2024"
         }
       ]
     },
@@ -9031,6 +9144,29 @@
         }
       ]
     },
+    "3e403b091cf1589b": {
+      "asset": "assets/covers/3e403b091cf1589b.jpg",
+      "imageSha256": "c80f5d5617c4f4e01ac734af40cfd22bb553669d111f94caece6323dfa901efd",
+      "source": "https://basic.smartedu.cn/tchMaterial/detail?contentType=assets_document&contentId=44142530-6cd1-ccf4-4435-dcae81a4b0ae&catalogType=tchMaterial&subCatalog=dzjc",
+      "sourcePath": "smartedu/tchMaterial/44142530-6cd1-ccf4-4435-dcae81a4b0ae",
+      "sourceBlob": "44142530-6cd1-ccf4-4435-dcae81a4b0ae",
+      "page": 1,
+      "frontCoverCrop": true,
+      "editionVerified": false,
+      "matchBasis": "publisher-subject-series-grade-volume",
+      "books": [
+        {
+          "textbook_id": "huyin-2024.music.junior.g7-vol2-ff",
+          "publisher": "上海音乐出版社",
+          "subject": "music",
+          "stage": "junior",
+          "grade": "grade7",
+          "volume": "vol2-ff",
+          "volume_label": "七年级下册",
+          "edition": "2024"
+        }
+      ]
+    },
     "3e5fcaed548c1e8b": {
       "asset": "assets/covers/3e5fcaed548c1e8b.jpg",
       "imageSha256": "e605cc39ee9279e3a15572c8078d7ab88e0cc992fd420501442a32ef9fc1a710",
@@ -9065,6 +9201,29 @@
           "stage": "primary",
           "grade": "grade5",
           "volume": "vol1"
+        }
+      ]
+    },
+    "3ec2f9672aa4f938": {
+      "asset": "assets/covers/3ec2f9672aa4f938.jpg",
+      "imageSha256": "a3ea2d143a63c396d981ab98dd681877bac0b52f3120b8c75be1fefbc66e2bc4",
+      "source": "https://basic.smartedu.cn/tchMaterial/detail?contentType=assets_document&contentId=5fb5850d-fbad-37a8-e6fa-3eb79d1a0350&catalogType=tchMaterial&subCatalog=dzjc",
+      "sourcePath": "smartedu/tchMaterial/5fb5850d-fbad-37a8-e6fa-3eb79d1a0350",
+      "sourceBlob": "5fb5850d-fbad-37a8-e6fa-3eb79d1a0350",
+      "page": 1,
+      "frontCoverCrop": true,
+      "editionVerified": false,
+      "matchBasis": "publisher-subject-series-grade-volume",
+      "books": [
+        {
+          "textbook_id": "huyin-2026.music.junior.g8-vol2-ff",
+          "publisher": "上海音乐出版社",
+          "subject": "music",
+          "stage": "junior",
+          "grade": "grade8",
+          "volume": "vol2-ff",
+          "volume_label": "八年级下册",
+          "edition": "2026"
         }
       ]
     },
@@ -11661,6 +11820,27 @@
         }
       ]
     },
+    "51b28cdcfd8ea1f0": {
+      "asset": "assets/covers/51b28cdcfd8ea1f0.jpg",
+      "imageSha256": "a7796d3ca7c987eaea9e8c13c317a6565db7e10c1b4a2842f4a6459346fd508a",
+      "source": "https://github.com/TapXWorld/ChinaTextbook/blob/e2b3f62213c77bb8c33c5be355f97625ea1b8b61/%E9%AB%98%E4%B8%AD/%E9%9F%B3%E4%B9%90/%E6%B2%AA%E9%9F%B3%E7%89%88-%E4%B8%8A%E6%B5%B7%E9%9F%B3%E4%B9%90%E5%87%BA%E7%89%88%E7%A4%BE/%E6%99%AE%E9%80%9A%E9%AB%98%E4%B8%AD%E6%95%99%E7%A7%91%E4%B9%A6%C2%B7%E9%9F%B3%E4%B9%90%E5%BF%85%E4%BF%AE5%20%E9%9F%B3%E4%B9%90%E4%B8%8E%E8%88%9E%E8%B9%88.pdf.1",
+      "sourcePath": "高中/音乐/沪音版-上海音乐出版社/普通高中教科书·音乐必修5 音乐与舞蹈.pdf.1",
+      "sourceBlob": "51b28cdcfd8ea1f0b35d521f458fb0685399a2f1",
+      "page": 1,
+      "frontCoverCrop": false,
+      "editionVerified": false,
+      "matchBasis": "publisher-subject-series-grade-volume",
+      "books": [
+        {
+          "textbook_id": "ctsource-597b77e4a90bd5088571.music.senior.source",
+          "publisher": "上海音乐出版社",
+          "subject": "music",
+          "stage": "senior",
+          "grade": null,
+          "volume": "m5"
+        }
+      ]
+    },
     "51d2ac64f8f278d7": {
       "asset": "assets/covers/51d2ac64f8f278d7.jpg",
       "imageSha256": "92b31f6bad536492b90fed74279d44c28a9b1e1f52b0e21b47824fa36d842912",
@@ -12177,6 +12357,29 @@
           "stage": "senior",
           "grade": "grade10",
           "volume": "m4"
+        }
+      ]
+    },
+    "5560969b07d6c642": {
+      "asset": "assets/covers/5560969b07d6c642.jpg",
+      "imageSha256": "77ce5a9be067c86e3e9a56e61cd08222023c6634d88f0c6c28f33feeebcc207c",
+      "source": "https://basic.smartedu.cn/tchMaterial/detail?contentType=assets_document&contentId=e7c48f53-87a0-6d95-ad3f-2f8f722b2b68&catalogType=tchMaterial&subCatalog=dzjc",
+      "sourcePath": "smartedu/tchMaterial/e7c48f53-87a0-6d95-ad3f-2f8f722b2b68",
+      "sourceBlob": "e7c48f53-87a0-6d95-ad3f-2f8f722b2b68",
+      "page": 1,
+      "frontCoverCrop": true,
+      "editionVerified": false,
+      "matchBasis": "publisher-subject-series-grade-volume",
+      "books": [
+        {
+          "textbook_id": "huyin-2024.music.primary.g1-vol2-ff",
+          "publisher": "上海音乐出版社",
+          "subject": "music",
+          "stage": "primary",
+          "grade": "grade1",
+          "volume": "vol2-ff",
+          "volume_label": "一年级下册",
+          "edition": "2024"
         }
       ]
     },
@@ -13792,6 +13995,29 @@
         }
       ]
     },
+    "633df05164333d04": {
+      "asset": "assets/covers/633df05164333d04.jpg",
+      "imageSha256": "b04685eff605a519052b33afa5fcb6d83769d6d40956cf754cc58f6863e50320",
+      "source": "https://basic.smartedu.cn/tchMaterial/detail?contentType=assets_document&contentId=2c7532d3-063e-48b7-4567-8a11d05df982&catalogType=tchMaterial&subCatalog=dzjc",
+      "sourcePath": "smartedu/tchMaterial/2c7532d3-063e-48b7-4567-8a11d05df982",
+      "sourceBlob": "2c7532d3-063e-48b7-4567-8a11d05df982",
+      "page": 1,
+      "frontCoverCrop": true,
+      "editionVerified": false,
+      "matchBasis": "publisher-subject-series-grade-volume",
+      "books": [
+        {
+          "textbook_id": "huyin-2025.music.primary.g2-vol2-ff",
+          "publisher": "上海音乐出版社",
+          "subject": "music",
+          "stage": "primary",
+          "grade": "grade2",
+          "volume": "vol2-ff",
+          "volume_label": "二年级下册",
+          "edition": "2025"
+        }
+      ]
+    },
     "6385231aa87f117e": {
       "asset": "assets/covers/6385231aa87f117e.jpg",
       "imageSha256": "13340f18f42bc8f1824aea73be60795e45fc344c507d07ac8a6e7b347686410e",
@@ -15026,6 +15252,29 @@
           "stage": "senior",
           "grade": "grade10",
           "volume": "sm1"
+        }
+      ]
+    },
+    "6d80cbee63211669": {
+      "asset": "assets/covers/6d80cbee63211669.jpg",
+      "imageSha256": "c98c5521767b964149b6bfda263e6ec9813337b27aa8d2a30330553ad2c71c58",
+      "source": "https://basic.smartedu.cn/tchMaterial/detail?contentType=assets_document&contentId=eebf436e-6eb3-e087-2d6a-8893fa8c7fed&catalogType=tchMaterial&subCatalog=dzjc",
+      "sourcePath": "smartedu/tchMaterial/eebf436e-6eb3-e087-2d6a-8893fa8c7fed",
+      "sourceBlob": "eebf436e-6eb3-e087-2d6a-8893fa8c7fed",
+      "page": 1,
+      "frontCoverCrop": false,
+      "editionVerified": false,
+      "matchBasis": "publisher-subject-series-grade-volume",
+      "books": [
+        {
+          "textbook_id": "huyin-2026.music.primary.g4-vol1-ff",
+          "publisher": "上海音乐出版社",
+          "subject": "music",
+          "stage": "primary",
+          "grade": "grade4",
+          "volume": "vol1-ff",
+          "volume_label": "四年级上册",
+          "edition": "2026"
         }
       ]
     },
@@ -20609,6 +20858,29 @@
         }
       ]
     },
+    "941fcfd910342e18": {
+      "asset": "assets/covers/941fcfd910342e18.jpg",
+      "imageSha256": "ca6bb2723f344ffe159039fe801d70709b3960a4644a2729f5da1c136a268d42",
+      "source": "https://basic.smartedu.cn/tchMaterial/detail?contentType=assets_document&contentId=ed313485-a6bf-2ce4-3b48-58ddb01e58af&catalogType=tchMaterial&subCatalog=dzjc",
+      "sourcePath": "smartedu/tchMaterial/ed313485-a6bf-2ce4-3b48-58ddb01e58af",
+      "sourceBlob": "ed313485-a6bf-2ce4-3b48-58ddb01e58af",
+      "page": 1,
+      "frontCoverCrop": false,
+      "editionVerified": false,
+      "matchBasis": "publisher-subject-series-grade-volume",
+      "books": [
+        {
+          "textbook_id": "huyin-2024.music.primary.g1-vol1-ff",
+          "publisher": "上海音乐出版社",
+          "subject": "music",
+          "stage": "primary",
+          "grade": "grade1",
+          "volume": "vol1-ff",
+          "volume_label": "一年级上册",
+          "edition": "2024"
+        }
+      ]
+    },
     "944f7e8400a26b8f": {
       "asset": "assets/covers/944f7e8400a26b8f.jpg",
       "imageSha256": "1d2ae8fa4d6d9ebadaf85b0b2704de28984d443fb5ccd2407667c9248c355340",
@@ -23275,6 +23547,27 @@
         }
       ]
     },
+    "a849c8d7a25cd891": {
+      "asset": "assets/covers/a849c8d7a25cd891.jpg",
+      "imageSha256": "f1dbb82b8b89d9aade0f8037aafc54d66205b9356c551c2a29d242f4c611a799",
+      "source": "https://github.com/TapXWorld/ChinaTextbook/blob/e2b3f62213c77bb8c33c5be355f97625ea1b8b61/%E9%AB%98%E4%B8%AD/%E9%9F%B3%E4%B9%90/%E6%B2%AA%E9%9F%B3%E7%89%88-%E4%B8%8A%E6%B5%B7%E9%9F%B3%E4%B9%90%E5%87%BA%E7%89%88%E7%A4%BE/%E6%99%AE%E9%80%9A%E9%AB%98%E4%B8%AD%E6%95%99%E7%A7%91%E4%B9%A6%C2%B7%E9%9F%B3%E4%B9%90%E5%BF%85%E4%BF%AE1%20%E9%9F%B3%E4%B9%90%E9%89%B4%E8%B5%8F.pdf.1",
+      "sourcePath": "高中/音乐/沪音版-上海音乐出版社/普通高中教科书·音乐必修1 音乐鉴赏.pdf.1",
+      "sourceBlob": "a849c8d7a25cd8915639e3557d6f68549343c5c6",
+      "page": 1,
+      "frontCoverCrop": false,
+      "editionVerified": false,
+      "matchBasis": "publisher-subject-series-grade-volume",
+      "books": [
+        {
+          "textbook_id": "ctsource-39f35a382e90248ce8d5.music.senior.source",
+          "publisher": "上海音乐出版社",
+          "subject": "music",
+          "stage": "senior",
+          "grade": null,
+          "volume": "m1"
+        }
+      ]
+    },
     "a85257a257a3352a": {
       "asset": "assets/covers/a85257a257a3352a.jpg",
       "imageSha256": "0da55f6f4eccdf386fc3f6afcbec24123e70cf50a1e3e8f3526027c233158dfd",
@@ -23322,6 +23615,27 @@
           "stage": "primary",
           "grade": "grade4",
           "volume": "vol2"
+        }
+      ]
+    },
+    "a92413b57e8fb327": {
+      "asset": "assets/covers/a92413b57e8fb327.jpg",
+      "imageSha256": "703cfa886a51621211154efb815489f30b5a99361edfec00d0ec210be0890818",
+      "source": "https://github.com/TapXWorld/ChinaTextbook/blob/e2b3f62213c77bb8c33c5be355f97625ea1b8b61/%E9%AB%98%E4%B8%AD/%E9%9F%B3%E4%B9%90/%E6%B2%AA%E9%9F%B3%E7%89%88-%E4%B8%8A%E6%B5%B7%E9%9F%B3%E4%B9%90%E5%87%BA%E7%89%88%E7%A4%BE/%E6%99%AE%E9%80%9A%E9%AB%98%E4%B8%AD%E6%95%99%E7%A7%91%E4%B9%A6%C2%B7%E9%9F%B3%E4%B9%90%E5%BF%85%E4%BF%AE4%20%E9%9F%B3%E4%B9%90%E7%BC%96%E5%88%9B.pdf.1",
+      "sourcePath": "高中/音乐/沪音版-上海音乐出版社/普通高中教科书·音乐必修4 音乐编创.pdf.1",
+      "sourceBlob": "a92413b57e8fb327c36496e0b2885028a1fcec86",
+      "page": 1,
+      "frontCoverCrop": false,
+      "editionVerified": false,
+      "matchBasis": "publisher-subject-series-grade-volume",
+      "books": [
+        {
+          "textbook_id": "ctsource-1740158626df272f81f7.music.senior.source",
+          "publisher": "上海音乐出版社",
+          "subject": "music",
+          "stage": "senior",
+          "grade": null,
+          "volume": "m4"
         }
       ]
     },
@@ -23579,6 +23893,27 @@
           "stage": "junior",
           "grade": "grade6",
           "volume": "vol2-ff"
+        }
+      ]
+    },
+    "ab7e73778999e818": {
+      "asset": "assets/covers/ab7e73778999e818.jpg",
+      "imageSha256": "6cdf6158200a80bc668a746da01fec012236d392ef9c6725ed0286c861a446a9",
+      "source": "https://github.com/TapXWorld/ChinaTextbook/blob/e2b3f62213c77bb8c33c5be355f97625ea1b8b61/%E9%AB%98%E4%B8%AD/%E9%9F%B3%E4%B9%90/%E6%B2%AA%E9%9F%B3%E7%89%88-%E4%B8%8A%E6%B5%B7%E9%9F%B3%E4%B9%90%E5%87%BA%E7%89%88%E7%A4%BE/%E6%99%AE%E9%80%9A%E9%AB%98%E4%B8%AD%E6%95%99%E7%A7%91%E4%B9%A6%C2%B7%E9%9F%B3%E4%B9%90%E9%80%89%E6%8B%A9%E6%80%A7%E5%BF%85%E4%BF%AE6%20%E8%A7%86%E5%94%B1%E7%BB%83%E8%80%B3.pdf.1",
+      "sourcePath": "高中/音乐/沪音版-上海音乐出版社/普通高中教科书·音乐选择性必修6 视唱练耳.pdf.1",
+      "sourceBlob": "ab7e73778999e818930250109ddac70cf48c3be8",
+      "page": 1,
+      "frontCoverCrop": false,
+      "editionVerified": false,
+      "matchBasis": "publisher-subject-series-grade-volume",
+      "books": [
+        {
+          "textbook_id": "ctsource-5ef52c32cc685f27b7ba.music.senior.source",
+          "publisher": "上海音乐出版社",
+          "subject": "music",
+          "stage": "senior",
+          "grade": null,
+          "volume": "sm6"
         }
       ]
     },
@@ -25398,6 +25733,29 @@
           "stage": "primary",
           "grade": "grade3",
           "volume": "vol1"
+        }
+      ]
+    },
+    "ba1044a1686239aa": {
+      "asset": "assets/covers/ba1044a1686239aa.jpg",
+      "imageSha256": "aeca1e7687c9b195f1a2172dcb306f22b354ff12396caa1896bf842e9a1049ad",
+      "source": "https://basic.smartedu.cn/tchMaterial/detail?contentType=assets_document&contentId=bb70cdcf-ae95-4dfb-5fe7-59d983cbb417&catalogType=tchMaterial&subCatalog=dzjc",
+      "sourcePath": "smartedu/tchMaterial/bb70cdcf-ae95-4dfb-5fe7-59d983cbb417",
+      "sourceBlob": "bb70cdcf-ae95-4dfb-5fe7-59d983cbb417",
+      "page": 1,
+      "frontCoverCrop": false,
+      "editionVerified": false,
+      "matchBasis": "publisher-subject-series-grade-volume",
+      "books": [
+        {
+          "textbook_id": "huyin-2025.music.junior.g8-vol1-ff",
+          "publisher": "上海音乐出版社",
+          "subject": "music",
+          "stage": "junior",
+          "grade": "grade8",
+          "volume": "vol1-ff",
+          "volume_label": "八年级上册",
+          "edition": "2025"
         }
       ]
     },
@@ -27626,6 +27984,29 @@
         }
       ]
     },
+    "ca3f554795d835cb": {
+      "asset": "assets/covers/ca3f554795d835cb.jpg",
+      "imageSha256": "c64845523511f653ff75e4915ee6e65ff8e7b71bdd08692170f9b62fc2a9ac07",
+      "source": "https://basic.smartedu.cn/tchMaterial/detail?contentType=assets_document&contentId=f204d96b-3269-4b69-910c-11ca67fafcb2&catalogType=tchMaterial&subCatalog=dzjc",
+      "sourcePath": "smartedu/tchMaterial/f204d96b-3269-4b69-910c-11ca67fafcb2",
+      "sourceBlob": "f204d96b-3269-4b69-910c-11ca67fafcb2",
+      "page": 1,
+      "frontCoverCrop": false,
+      "editionVerified": false,
+      "matchBasis": "publisher-subject-series-grade-volume",
+      "books": [
+        {
+          "textbook_id": "huyin-2026.music.primary.g5-vol1-ff",
+          "publisher": "上海音乐出版社",
+          "subject": "music",
+          "stage": "primary",
+          "grade": "grade5",
+          "volume": "vol1-ff",
+          "volume_label": "五年级上册",
+          "edition": "2026"
+        }
+      ]
+    },
     "ca7e213e3dc4797e": {
       "asset": "assets/covers/ca7e213e3dc4797e.jpg",
       "imageSha256": "795789abf63e392413d3570cc5d41320748f20ae272c31990b2492d0889625b6",
@@ -27996,6 +28377,27 @@
           "stage": "junior",
           "grade": "grade9",
           "volume": "vol1"
+        }
+      ]
+    },
+    "cc09e3b388fc8ace": {
+      "asset": "assets/covers/cc09e3b388fc8ace.jpg",
+      "imageSha256": "f6edde73fb72aa4005c20ada9d56b885b296d8cf3046d7d7a66dcf068c7d22f6",
+      "source": "https://github.com/TapXWorld/ChinaTextbook/blob/e2b3f62213c77bb8c33c5be355f97625ea1b8b61/%E9%AB%98%E4%B8%AD/%E9%9F%B3%E4%B9%90/%E6%B2%AA%E9%9F%B3%E7%89%88-%E4%B8%8A%E6%B5%B7%E9%9F%B3%E4%B9%90%E5%87%BA%E7%89%88%E7%A4%BE/%E6%99%AE%E9%80%9A%E9%AB%98%E4%B8%AD%E6%95%99%E7%A7%91%E4%B9%A6%C2%B7%E9%9F%B3%E4%B9%90%E9%80%89%E6%8B%A9%E6%80%A7%E5%BF%85%E4%BF%AE5%20%E9%9F%B3%E4%B9%90%E5%9F%BA%E7%A1%80%E7%90%86%E8%AE%BA.pdf.1",
+      "sourcePath": "高中/音乐/沪音版-上海音乐出版社/普通高中教科书·音乐选择性必修5 音乐基础理论.pdf.1",
+      "sourceBlob": "cc09e3b388fc8ace5742d5c2eaa33896b2be3c5c",
+      "page": 1,
+      "frontCoverCrop": false,
+      "editionVerified": false,
+      "matchBasis": "publisher-subject-series-grade-volume",
+      "books": [
+        {
+          "textbook_id": "ctsource-dfe7574d39bbfdcc7f63.music.senior.source",
+          "publisher": "上海音乐出版社",
+          "subject": "music",
+          "stage": "senior",
+          "grade": null,
+          "volume": "sm5"
         }
       ]
     },
@@ -29343,6 +29745,29 @@
         }
       ]
     },
+    "d2c05cda35e213a4": {
+      "asset": "assets/covers/d2c05cda35e213a4.jpg",
+      "imageSha256": "ddcede4a36650f71a6c74679c76a00fcb2cecc63dee1ba9aa186cde06a76ae5c",
+      "source": "https://basic.smartedu.cn/tchMaterial/detail?contentType=assets_document&contentId=ad1beb95-bb2e-7734-ae4f-fa4efc87492f&catalogType=tchMaterial&subCatalog=dzjc",
+      "sourcePath": "smartedu/tchMaterial/ad1beb95-bb2e-7734-ae4f-fa4efc87492f",
+      "sourceBlob": "ad1beb95-bb2e-7734-ae4f-fa4efc87492f",
+      "page": 1,
+      "frontCoverCrop": true,
+      "editionVerified": false,
+      "matchBasis": "publisher-subject-series-grade-volume",
+      "books": [
+        {
+          "textbook_id": "huyin-2024.music.junior.g6-vol2-ff",
+          "publisher": "上海音乐出版社",
+          "subject": "music",
+          "stage": "junior",
+          "grade": "grade6",
+          "volume": "vol2-ff",
+          "volume_label": "六年级下册",
+          "edition": "2024"
+        }
+      ]
+    },
     "d2e3fb930ecfb4b1": {
       "asset": "assets/covers/d2e3fb930ecfb4b1.jpg",
       "imageSha256": "aa87b136c146f9802b700863eeff34ab5836a19a858a030492be444f08e59e1c",
@@ -29523,6 +29948,27 @@
           "stage": "primary",
           "grade": "grade3",
           "volume": "vol1"
+        }
+      ]
+    },
+    "d4277accbffc75bb": {
+      "asset": "assets/covers/d4277accbffc75bb.jpg",
+      "imageSha256": "5feda6b3056f23e8aea5531140a72293d9c5f5b7b039425cc0bff172692089b8",
+      "source": "https://github.com/TapXWorld/ChinaTextbook/blob/e2b3f62213c77bb8c33c5be355f97625ea1b8b61/%E9%AB%98%E4%B8%AD/%E9%9F%B3%E4%B9%90/%E6%B2%AA%E9%9F%B3%E7%89%88-%E4%B8%8A%E6%B5%B7%E9%9F%B3%E4%B9%90%E5%87%BA%E7%89%88%E7%A4%BE/%E6%99%AE%E9%80%9A%E9%AB%98%E4%B8%AD%E6%95%99%E7%A7%91%E4%B9%A6%C2%B7%E9%9F%B3%E4%B9%90%E5%BF%85%E4%BF%AE3%20%E6%BC%94%E5%A5%8F.pdf.1",
+      "sourcePath": "高中/音乐/沪音版-上海音乐出版社/普通高中教科书·音乐必修3 演奏.pdf.1",
+      "sourceBlob": "d4277accbffc75bb403528210a2038db4611ca3d",
+      "page": 1,
+      "frontCoverCrop": false,
+      "editionVerified": false,
+      "matchBasis": "publisher-subject-series-grade-volume",
+      "books": [
+        {
+          "textbook_id": "ctsource-7a4b7ea594e4ac233540.music.senior.source",
+          "publisher": "上海音乐出版社",
+          "subject": "music",
+          "stage": "senior",
+          "grade": null,
+          "volume": "m3"
         }
       ]
     },
@@ -31763,6 +32209,27 @@
         }
       ]
     },
+    "e51bfcfd053bd4ec": {
+      "asset": "assets/covers/e51bfcfd053bd4ec.jpg",
+      "imageSha256": "33d0bfe591e9c1bc50af26cf6dc86d6ccd53828b8beddbdb09ef45c0fda89fcc",
+      "source": "https://github.com/TapXWorld/ChinaTextbook/blob/e2b3f62213c77bb8c33c5be355f97625ea1b8b61/%E9%AB%98%E4%B8%AD/%E9%9F%B3%E4%B9%90/%E6%B2%AA%E9%9F%B3%E7%89%88-%E4%B8%8A%E6%B5%B7%E9%9F%B3%E4%B9%90%E5%87%BA%E7%89%88%E7%A4%BE/%E6%99%AE%E9%80%9A%E9%AB%98%E4%B8%AD%E6%95%99%E7%A7%91%E4%B9%A6%C2%B7%E9%9F%B3%E4%B9%90%E9%80%89%E6%8B%A9%E6%80%A7%E5%BF%85%E4%BF%AE3%20%E8%88%9E%E8%B9%88%E8%A1%A8%E6%BC%94.pdf.1",
+      "sourcePath": "高中/音乐/沪音版-上海音乐出版社/普通高中教科书·音乐选择性必修3 舞蹈表演.pdf.1",
+      "sourceBlob": "e51bfcfd053bd4ec9de5530854ca40b817ccb855",
+      "page": 1,
+      "frontCoverCrop": false,
+      "editionVerified": false,
+      "matchBasis": "publisher-subject-series-grade-volume",
+      "books": [
+        {
+          "textbook_id": "ctsource-29f2b3e47870c0d1c48c.music.senior.source",
+          "publisher": "上海音乐出版社",
+          "subject": "music",
+          "stage": "senior",
+          "grade": null,
+          "volume": "sm3"
+        }
+      ]
+    },
     "e5212fae4eb5093d": {
       "asset": "assets/covers/e5212fae4eb5093d.jpg",
       "imageSha256": "65fe829641a647d7737bd9ffb54ba4bd4f8170cecbba9b60755bdd8190c41039",
@@ -31974,6 +32441,27 @@
           "stage": "primary",
           "grade": "grade3",
           "volume": "vol1"
+        }
+      ]
+    },
+    "e6f626a3fb9c4246": {
+      "asset": "assets/covers/e6f626a3fb9c4246.jpg",
+      "imageSha256": "bce9ea01ed4ca8e16eba36b9383d69458fd630b3e00fce0f4a4f4ee771088ea8",
+      "source": "https://github.com/TapXWorld/ChinaTextbook/blob/e2b3f62213c77bb8c33c5be355f97625ea1b8b61/%E9%AB%98%E4%B8%AD/%E9%9F%B3%E4%B9%90/%E6%B2%AA%E9%9F%B3%E7%89%88-%E4%B8%8A%E6%B5%B7%E9%9F%B3%E4%B9%90%E5%87%BA%E7%89%88%E7%A4%BE/%E6%99%AE%E9%80%9A%E9%AB%98%E4%B8%AD%E6%95%99%E7%A7%91%E4%B9%A6%C2%B7%E9%9F%B3%E4%B9%90%E9%80%89%E6%8B%A9%E6%80%A7%E5%BF%85%E4%BF%AE2%20%E5%90%88%E5%A5%8F.pdf.1",
+      "sourcePath": "高中/音乐/沪音版-上海音乐出版社/普通高中教科书·音乐选择性必修2 合奏.pdf.1",
+      "sourceBlob": "e6f626a3fb9c4246c8766292eaa03d74d1dce5ad",
+      "page": 1,
+      "frontCoverCrop": false,
+      "editionVerified": false,
+      "matchBasis": "publisher-subject-series-grade-volume",
+      "books": [
+        {
+          "textbook_id": "ctsource-e41c0157304f4b023162.music.senior.source",
+          "publisher": "上海音乐出版社",
+          "subject": "music",
+          "stage": "senior",
+          "grade": null,
+          "volume": "sm2"
         }
       ]
     },
@@ -32600,6 +33088,29 @@
         }
       ]
     },
+    "eb51fe207f2a016d": {
+      "asset": "assets/covers/eb51fe207f2a016d.jpg",
+      "imageSha256": "ed1e7c0dc34d3dd76d141c52f5893a89c19beadef42d3c6a49b8267ff3353b28",
+      "source": "https://basic.smartedu.cn/tchMaterial/detail?contentType=assets_document&contentId=193ab567-a1d2-5ebd-b6b0-010ef945e044&catalogType=tchMaterial&subCatalog=dzjc",
+      "sourcePath": "smartedu/tchMaterial/193ab567-a1d2-5ebd-b6b0-010ef945e044",
+      "sourceBlob": "193ab567-a1d2-5ebd-b6b0-010ef945e044",
+      "page": 1,
+      "frontCoverCrop": false,
+      "editionVerified": false,
+      "matchBasis": "publisher-subject-series-grade-volume",
+      "books": [
+        {
+          "textbook_id": "huyin-2025.music.primary.g2-vol1-ff",
+          "publisher": "上海音乐出版社",
+          "subject": "music",
+          "stage": "primary",
+          "grade": "grade2",
+          "volume": "vol1-ff",
+          "volume_label": "二年级上册",
+          "edition": "2025"
+        }
+      ]
+    },
     "eb9caff59803d5f2": {
       "asset": "assets/covers/eb9caff59803d5f2.jpg",
       "imageSha256": "41df866eeae20180c14f1e9adbd3cf9f28fa13e7fe75c7d1417b7ea66800c662",
@@ -32618,6 +33129,27 @@
           "stage": "primary",
           "grade": "grade5",
           "volume": "vol1-ff"
+        }
+      ]
+    },
+    "eba2e3885b45a5f1": {
+      "asset": "assets/covers/eba2e3885b45a5f1.jpg",
+      "imageSha256": "5d2c4ba10574b88b806fd0b88e97413b050964acd51cbcdfd5e01f5b709bd2d2",
+      "source": "https://github.com/TapXWorld/ChinaTextbook/blob/e2b3f62213c77bb8c33c5be355f97625ea1b8b61/%E9%AB%98%E4%B8%AD/%E9%9F%B3%E4%B9%90/%E6%B2%AA%E9%9F%B3%E7%89%88-%E4%B8%8A%E6%B5%B7%E9%9F%B3%E4%B9%90%E5%87%BA%E7%89%88%E7%A4%BE/%E6%99%AE%E9%80%9A%E9%AB%98%E4%B8%AD%E6%95%99%E7%A7%91%E4%B9%A6%C2%B7%E9%9F%B3%E4%B9%90%E9%80%89%E6%8B%A9%E6%80%A7%E5%BF%85%E4%BF%AE4%20%E6%88%8F%E5%89%A7%E8%A1%A8%E6%BC%94.pdf.1",
+      "sourcePath": "高中/音乐/沪音版-上海音乐出版社/普通高中教科书·音乐选择性必修4 戏剧表演.pdf.1",
+      "sourceBlob": "eba2e3885b45a5f13ff06f385ee179be86f52868",
+      "page": 1,
+      "frontCoverCrop": false,
+      "editionVerified": false,
+      "matchBasis": "publisher-subject-series-grade-volume",
+      "books": [
+        {
+          "textbook_id": "ctsource-dcdd197e0a4daaa16dac.music.senior.source",
+          "publisher": "上海音乐出版社",
+          "subject": "music",
+          "stage": "senior",
+          "grade": null,
+          "volume": "sm4"
         }
       ]
     },
@@ -32940,6 +33472,27 @@
           "stage": "senior",
           "grade": null,
           "volume": "sm0"
+        }
+      ]
+    },
+    "edda8ef5f377bfd6": {
+      "asset": "assets/covers/edda8ef5f377bfd6.jpg",
+      "imageSha256": "5660a3bf75e480655e68eb18f3624c2d64a16d0d37d14dbafe9b99dae1c1efa9",
+      "source": "https://github.com/TapXWorld/ChinaTextbook/blob/e2b3f62213c77bb8c33c5be355f97625ea1b8b61/%E9%AB%98%E4%B8%AD/%E9%9F%B3%E4%B9%90/%E6%B2%AA%E9%9F%B3%E7%89%88-%E4%B8%8A%E6%B5%B7%E9%9F%B3%E4%B9%90%E5%87%BA%E7%89%88%E7%A4%BE/%E6%99%AE%E9%80%9A%E9%AB%98%E4%B8%AD%E6%95%99%E7%A7%91%E4%B9%A6%C2%B7%E9%9F%B3%E4%B9%90%E5%BF%85%E4%BF%AE2%20%E6%AD%8C%E5%94%B1.pdf.1",
+      "sourcePath": "高中/音乐/沪音版-上海音乐出版社/普通高中教科书·音乐必修2 歌唱.pdf.1",
+      "sourceBlob": "edda8ef5f377bfd677816ce4f54814518ed5ee0d",
+      "page": 1,
+      "frontCoverCrop": false,
+      "editionVerified": false,
+      "matchBasis": "publisher-subject-series-grade-volume",
+      "books": [
+        {
+          "textbook_id": "ctsource-281633e19477c296ae36.music.senior.source",
+          "publisher": "上海音乐出版社",
+          "subject": "music",
+          "stage": "senior",
+          "grade": null,
+          "volume": "m2"
         }
       ]
     },
@@ -33396,6 +33949,27 @@
           "stage": "junior",
           "grade": "grade7",
           "volume": "vol2"
+        }
+      ]
+    },
+    "f0c2ab9ef510433d": {
+      "asset": "assets/covers/f0c2ab9ef510433d.jpg",
+      "imageSha256": "954093487e670cff5d169d52f20a528248fb507998daebd0b874fa12ab61e9fd",
+      "source": "https://github.com/TapXWorld/ChinaTextbook/blob/e2b3f62213c77bb8c33c5be355f97625ea1b8b61/%E9%AB%98%E4%B8%AD/%E9%9F%B3%E4%B9%90/%E6%B2%AA%E9%9F%B3%E7%89%88-%E4%B8%8A%E6%B5%B7%E9%9F%B3%E4%B9%90%E5%87%BA%E7%89%88%E7%A4%BE/%E6%99%AE%E9%80%9A%E9%AB%98%E4%B8%AD%E6%95%99%E7%A7%91%E4%B9%A6%C2%B7%E9%9F%B3%E4%B9%90%E9%80%89%E6%8B%A9%E6%80%A7%E5%BF%85%E4%BF%AE1%20%E5%90%88%E5%94%B1.pdf.1",
+      "sourcePath": "高中/音乐/沪音版-上海音乐出版社/普通高中教科书·音乐选择性必修1 合唱.pdf.1",
+      "sourceBlob": "f0c2ab9ef510433d5a9b2026fd645eaf36abffe8",
+      "page": 1,
+      "frontCoverCrop": false,
+      "editionVerified": false,
+      "matchBasis": "publisher-subject-series-grade-volume",
+      "books": [
+        {
+          "textbook_id": "ctsource-173f831defe752f204c8.music.senior.source",
+          "publisher": "上海音乐出版社",
+          "subject": "music",
+          "stage": "senior",
+          "grade": null,
+          "volume": "sm1"
         }
       ]
     },
@@ -35594,6 +36168,8 @@
     "ctsource-1692209e9778f9573a8a.information-technology.senior.source": "12a2304b0bc67cd1",
     "ctsource-17105a291a936faed324.general-technology.senior.source": "1e3c9a60e0301cbd",
     "ctsource-1729da4a70d6b8defc3e.physics.senior.source": "fdfbbe312818ca41",
+    "ctsource-173f831defe752f204c8.music.senior.source": "f0c2ab9ef510433d",
+    "ctsource-1740158626df272f81f7.music.senior.source": "a92413b57e8fb327",
     "ctsource-176a803c3faa37f48255.english.junior.source": "20bcaf24c1ac160f",
     "ctsource-18316ea83e98bedd4b5b.general-technology.senior.source": "9a30bc0d5478fd16",
     "ctsource-187bdbe6438296d1f8c1.geography.junior.source": "de09b283e28b0705",
@@ -35643,10 +36219,12 @@
     "ctsource-2751b9509c6f07e25fb6.chemistry.senior.source": "13abbb2ab0c3ae5b",
     "ctsource-280c3466b1506cd4db0d.english.primary.source": "cfe9f42fc3490174",
     "ctsource-281219ce5e08b1555249.physics.junior.source": "1ba34f6336624996",
+    "ctsource-281633e19477c296ae36.music.senior.source": "edda8ef5f377bfd6",
     "ctsource-28f9ae06329a6b8e765b.science.primary.source": "a9b01feae0accbfa",
     "ctsource-295c24a3e7705fc38c1e.japanese.junior.source": "ae8b2c01b9a71e4f",
     "ctsource-29c8e02230008a698f8e.chinese.primary.source": "cc906a3bec4725e8",
     "ctsource-29e48851acc219fcb987.chemistry.senior.source": "262a44e815ba297c",
+    "ctsource-29f2b3e47870c0d1c48c.music.senior.source": "e51bfcfd053bd4ec",
     "ctsource-29f6eb77ea2d653a8ca7.geography.junior.source": "2ea32d065e6f2db0",
     "ctsource-2a68d5cd1dac3c58653a.english.primary.source": "f20cb97e5646d5d1",
     "ctsource-2ac145b115fa6527a9b2.biology.senior.source": "6b1f7d22b0db2a7d",
@@ -35687,6 +36265,7 @@
     "ctsource-37cdce8f5ff4bc765372.general-technology.senior.source": "380e63cf8a13335d",
     "ctsource-38c3dc104909338f2d03.english.primary.source": "d41082d98e402ba7",
     "ctsource-3945acc64ea697f76365.politics.senior.source": "56e7c1e06d8523d9",
+    "ctsource-39f35a382e90248ce8d5.music.senior.source": "a849c8d7a25cd891",
     "ctsource-3a813f9e50a629e400d8.mathematics.junior.source": "6641c3561f516de7",
     "ctsource-3b501fcca679132fcd43.science.primary.source": "85b5e4faa27b2f80",
     "ctsource-3b7ba9dc6b5db0eddd21.english.senior.source": "12e86de172adbe2b",
@@ -35771,6 +36350,7 @@
     "ctsource-58fee8a1183835ffccc3.chinese.primary.source": "a41362c0a1202dd3",
     "ctsource-5949ec94d186968a89a7.science.primary.source": "058ef342d452e16a",
     "ctsource-596220510d7c4fe1cb44.english.primary.source": "a526f70999cfe7bb",
+    "ctsource-597b77e4a90bd5088571.music.senior.source": "51b28cdcfd8ea1f0",
     "ctsource-59e32c5644f07e57ba45.biology.senior.source": "6385231aa87f117e",
     "ctsource-59ff27cd1551b932efdf.science.primary.source": "e4da8e49f011c13f",
     "ctsource-5aa5c261a110c60c88b7.geography.senior.source": "ebcb6352ba03fa92",
@@ -35782,6 +36362,7 @@
     "ctsource-5d549be15a1cc934f18b.chemistry.senior.source": "3adcea836a029252",
     "ctsource-5e1f1d44398b5ad5ab60.science.primary.source": "874f418daf8a9b7b",
     "ctsource-5e9a065f78065096b759.mathematics.primary.source": "6038d9e29c6d92ff",
+    "ctsource-5ef52c32cc685f27b7ba.music.senior.source": "ab7e73778999e818",
     "ctsource-5f919593f58bd6d5fb31.chinese.primary.source": "60ddec83824aa9b1",
     "ctsource-5fb80d2712d0725671df.general-technology.senior.source": "d78279bad466ef56",
     "ctsource-5fcbbe5c2b1e5fc098da.general-technology.senior.source": "6b84509eb75f0e0a",
@@ -35846,6 +36427,7 @@
     "ctsource-79f18527e46b3f99350f.science.primary.source": "c84521891abd7349",
     "ctsource-7a3632be9ae77b120217.geography.senior.source": "3d63656add0087db",
     "ctsource-7a451787d56a5f9d0dce.chemistry.senior.source": "93a05910dc24c5b6",
+    "ctsource-7a4b7ea594e4ac233540.music.senior.source": "d4277accbffc75bb",
     "ctsource-7a6c2915fd624acd7791.mathematics.junior.source": "c28994ba0d23c825",
     "ctsource-7b543614c4ad7cccf24f.science.primary.source": "e93262ea83061a2b",
     "ctsource-7b72cd80c48c00f92201.mathematics.primary.source": "4978a6514ad1304a",
@@ -35905,6 +36487,7 @@
     "ctsource-900df0a70d2f501b0e39.chinese.primary.source": "393512601bd8475d",
     "ctsource-9029ca02c1ac3fe832c4.information-technology.senior.source": "8edfabf2a36e2155",
     "ctsource-90a7f8503e627ffb5ce5.english.primary.source": "7caee24c3039174d",
+    "ctsource-90a9d8ee2120cce48b30.music.senior.source": "0f9ab22baa81f948",
     "ctsource-919022732fb39082d579.chinese.primary.source": "20187ea3c81b57f8",
     "ctsource-91b531a34f546a8ecef6.physics.senior.source": "e8fff812fa262e09",
     "ctsource-91ff815ab87009d681af.physics.junior.source": "99191c99c5d75491",
@@ -36101,11 +36684,13 @@
     "ctsource-dadb1286f813266a9a15.general-technology.senior.source": "a25c9bd4ffeb4efd",
     "ctsource-dba80a68e64dac0d43fd.science.primary.source": "6172718928953e26",
     "ctsource-dc1c8fc654d1c0205c36.chinese.primary.source": "0e9d073b20e32984",
+    "ctsource-dcdd197e0a4daaa16dac.music.senior.source": "eba2e3885b45a5f1",
     "ctsource-dd9542ef11c5bf1d41ef.english.junior.source": "bd9f5f0acfcf3677",
     "ctsource-ddaba9e8ffa12f5beee1.science.primary.source": "43e2ed98624dea22",
     "ctsource-de00ed591d1a7846ed9b.science.primary.source": "f4991c555bc01f16",
     "ctsource-de8d5763d1651d34e832.mathematics.primary.source": "57046b4ab3de2a12",
     "ctsource-dec18d60eb7ca6ec31a8.chinese.primary.source": "1ab4c95d34c1b2f5",
+    "ctsource-dfe7574d39bbfdcc7f63.music.senior.source": "cc09e3b388fc8ace",
     "ctsource-e008a5fffa730f69c2f4.english.primary.source": "f701e59c59ff83f5",
     "ctsource-e01b64a09d207d185a4c.general-technology.senior.source": "249e2f83ca5e2c7e",
     "ctsource-e1309563a296b6860492.japanese.junior.source": "074df59049a630bc",
@@ -36118,6 +36703,7 @@
     "ctsource-e2fa9392a844ee1567a4.english.primary.source": "846e601337b4884e",
     "ctsource-e33c3232440df585f0f5.physics.senior.source": "f4db07fd815ef873",
     "ctsource-e355d64a878e2681e1bb.geography.senior.source": "01e8b8a1defba0b6",
+    "ctsource-e41c0157304f4b023162.music.senior.source": "e6f626a3fb9c4246",
     "ctsource-e4f39f7e0dbe3c7866f3.physics.junior.source": "df1362c723f03ee1",
     "ctsource-e4fb3075e80972e6e349.mathematics.primary.source": "4b1c23b613ba31a9",
     "ctsource-e5dd0c7510908b365599.english.primary.source": "5d27a0f5359a7632",
@@ -36369,6 +36955,20 @@
     "huwaijiao-ctdcc6b90d.english.senior.g11-sm1": "232ee36ba5583a0a",
     "huwaijiao-cte92a8fcc.english.junior.g7-vol2": "082292c812de717d",
     "huwaijiao-ctf143ec85.english.junior.g9-vol2": "12c005363c9f57bb",
+    "huyin-2024.music.junior.g6-vol1-ff": "35fa31dc735715a1",
+    "huyin-2024.music.junior.g6-vol2-ff": "d2c05cda35e213a4",
+    "huyin-2024.music.junior.g7-vol1-ff": "18903ac7d292e889",
+    "huyin-2024.music.junior.g7-vol2-ff": "3e403b091cf1589b",
+    "huyin-2024.music.primary.g1-vol1-ff": "941fcfd910342e18",
+    "huyin-2024.music.primary.g1-vol2-ff": "5560969b07d6c642",
+    "huyin-2025.music.junior.g8-vol1-ff": "ba1044a1686239aa",
+    "huyin-2025.music.primary.g2-vol1-ff": "eb51fe207f2a016d",
+    "huyin-2025.music.primary.g2-vol2-ff": "633df05164333d04",
+    "huyin-2026.music.junior.g8-vol2-ff": "3ec2f9672aa4f938",
+    "huyin-2026.music.junior.g9-vol1-ff": "305d3b8b6a7f4899",
+    "huyin-2026.music.primary.g3-vol1-ff": "2215ca0f16d3fec8",
+    "huyin-2026.music.primary.g4-vol1-ff": "6d80cbee63211669",
+    "huyin-2026.music.primary.g5-vol1-ff": "ca3f554795d835cb",
     "jiaoke-ct04485927.science.primary.g1-vol1": "5f8e2d5509c2ab78",
     "jiaoke-ct0cc5688f.physics.junior.g8-vol1": "4594de38be7aec18",
     "jiaoke-ct22125230.physics.senior.g10-m1": "2ac5da9949d44b4f",

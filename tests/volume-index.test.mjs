@@ -36,12 +36,14 @@ test('high school module numbers are local to compulsory and selective series',(
 
 test('all canonical IDs and original files survive once, with a single default per edition group', async()=>{
   const original=await lines('source-links');
+  const external=JSON.parse(await readFile(new URL('../catalog-supplements/smartedu-textbooks.json',import.meta.url),'utf8')).books;
+  const expectedIds=[...original.map(s=>s.source_id),...external.map(b=>b.source_id)].sort();
   assert.equal(books.length,manifest.counts.textbooks);
-  assert.deepEqual(sources.map(s=>s.source_id).sort(),original.map(s=>s.source_id).sort());
+  assert.deepEqual(sources.map(s=>s.source_id).sort(),expectedIds);
   assert.ok(books.every(b=>byId.has(b.textbook_id)));
   assert.equal(byId.size,rows.length);
   assert.equal(rows.length,manifest.volumeIndex.volumes);
-  assert.deepEqual(rows.flatMap(r=>r.sources.map(s=>s.source_id)).sort(),original.map(s=>s.source_id).sort());
+  assert.deepEqual(rows.flatMap(r=>r.sources.map(s=>s.source_id)).sort(),expectedIds);
   assert.equal(new Set(rows.map(r=>r.groupId)).size,manifest.volumeIndex.groups);
   for(const r of rows){
     const latest=byId.get(r.groupId);
@@ -70,7 +72,8 @@ test('printed grades, different English series and human geography take preceden
   const changes={};
   for(const s of sources){
     const b=s.textbook,path=pathOf(s);
-    if(b.grade!==old.get(b.textbook_id).grade){
+    const prev=old.get(b.textbook_id);
+    if(prev && b.grade!==prev.grade){
       changes[b.subject]=(changes[b.subject]??0)+1;
       const grade='一二三四五六七八九'[Number(b.grade.slice(5))-1];
       assert.ok(path.split('/').at(-1).includes(grade+'年级'));

@@ -26,13 +26,18 @@ test('Source catalogs are separate, bidirectionally linked, and retain uncertain
           assert.equal(t.uncertain,t.review_status==='candidate');
         }
         const indexed=view.chapterConcepts[t.from].find(m=>{const n=graph.nodes[m.id];return n.key===t.to&&shards.get(`${n.subject}/${n.stage}`).concepts[m.id]?.sourceTeaches.some(x=>x.source_id===view.source_id&&x.from===t.from&&x.review_status===t.review_status&&x.uncertain===t.uncertain);});assert(indexed);}
-      assert.match(view.source_url,/^https:\/\/github\.com\/TapXWorld\/ChinaTextbook\/(blob|tree)\/[a-f0-9]{40}\//);
+      if(view.source_id.startsWith('smartedu-source-')){
+        assert.match(view.source_url,/^https:\/\/basic\.smartedu\.cn\/tchMaterial\/detail\?contentType=assets_document&contentId=[0-9a-f-]{36}&catalogType=tchMaterial&subCatalog=dzjc$/);
+      }else{
+        assert.match(view.source_url,/^https:\/\/github\.com\/TapXWorld\/ChinaTextbook\/(blob|tree)\/[a-f0-9]{40}\//);
+      }
     }
   }
   assert.equal(seen.size,expectedTeaches.size);
   assert.deepEqual(counts,manifest.sourceViews.counts);
   const publicLinks=(await readFile(new URL(`../data/source-views-v${manifest.version}/source-links.jsonl`,import.meta.url),'utf8')).trim().split('\n').map(JSON.parse);
-  assert.deepEqual([...ids].sort(),publicLinks.map(l=>l.source_id).sort());
+  const externalBooks=JSON.parse(await readFile(new URL('../catalog-supplements/smartedu-textbooks.json',import.meta.url),'utf8')).books;
+  assert.deepEqual([...ids].sort(),[...publicLinks.map(l=>l.source_id),...externalBooks.map(b=>b.source_id)].sort());
 });
 test('Public source files have intact checksums and contain only projected fields',async()=>{
   const folder=`data/source-views-v${manifest.version}`,index=await read(`${folder}/index.json`);

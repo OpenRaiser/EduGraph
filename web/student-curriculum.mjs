@@ -10,10 +10,12 @@ const byVolume = (a, b) => String(a.volume ?? '').localeCompare(b.volume ?? '', 
 export const supportsGrade = (book, grade) => book.grades?.includes(grade) ?? book.grade === grade;
 const bookTitle = book => {
   const series = editionKey(book.textbook_id);
+  const brand = book.sourceEdition?.split('（')[0]?.trim();
+  const basePub = book.publisher || brand || '出版社未标注';
   const publisher = isPep(book)
     ? (series.startsWith('tongbian') ? '统编（人教）' : '人教版') +
       (series.startsWith('renjiaoa-') ? ' A' : series.startsWith('renjiaob-') ? ' B' : '')
-    : book.publisher || book.sourceEdition?.split('（')[0] || '出版社未标注';
+    : book.publisher === '上海音乐出版社' && brand ? `${basePub}（${brand}）` : basePub;
   const suffix = isFiveFour(book) && !/五[·・•]?四/.test(book.volume_label) ? '（五四制）' : '';
   const variant = /^（[AB]版）$/.test(book.variant) && / [AB]$/.test(publisher) ? '' : book.variant;
   return [publisher, book.edition, variant, book.volume_label || book.volume].filter(Boolean).join(' ') + suffix;
@@ -184,6 +186,7 @@ const starterNames = {
   'information-technology': {3:'信息',4:'数字化学习',5:'数据采集',6:'数据保护',7:'网络资源类型',8:'算法',10:'数据',11:'计算机网络',12:'人工智能'},
   'physical-education': {10:'健康促进',11:'体能发展原理',12:'体能锻炼计划制订'},
   'general-technology': {10:'设计图样',11:'结构与功能',12:'工程设计'},
+  music: {10:'音乐欣赏方法',11:'合唱',12:'音乐作品分析'},
   arts: {10:'艺术起源',11:'艺术与时代',12:'艺术与科学的相互作用'},
   mathematics: {11:'空间向量',12:'分类加法计数原理',13:'函数',14:'行列式',15:'随机事件',16:'命题'},
 };

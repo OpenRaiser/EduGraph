@@ -1,6 +1,8 @@
 Textbook cover previews
 
-Source repository: https://github.com/TapXWorld/ChinaTextbook
+Sources:
+- https://github.com/TapXWorld/ChinaTextbook
+- https://basic.smartedu.cn/tchMaterial
 See catalog.json for source revisions, paths, and volume mappings.
 
 Cover artwork and textbook content remain the property of their respective

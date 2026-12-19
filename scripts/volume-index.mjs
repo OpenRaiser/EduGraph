@@ -46,6 +46,12 @@ function normalize(book, path) {
       if (/下册/.test(file)) b.volume='vol2';
     }
   }
+  if (b.subject === 'music' && b.stage === 'senior' && file) {
+    const mod = file.match(/普通高中教科书·音乐(选择性必修|必修)([1-6])\s+([^.]+)\.pdf/i);
+    if (mod && !b.volume_label?.includes(mod[3].trim())) {
+      b.volume_label = `${mod[1]} 第${mod[2]}册 ${mod[3].trim()}`;
+    }
+  }
   return b;
 }
 

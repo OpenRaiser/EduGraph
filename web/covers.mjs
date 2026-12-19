@@ -30,7 +30,8 @@ export function resolveCover(book,catalog,fallbackIds){
   if(!book||!catalog)return null;
   const tryMatch=(id,allowLinked)=>{
     const coverId=catalog?.byTextbook?.[id],cover=catalog?.covers?.[coverId];
-    if(!cover||!/^assets\/covers\/[0-9a-f]{16}\.jpg$/.test(cover.asset)||!cover.source?.startsWith('https://github.com/TapXWorld/ChinaTextbook/blob/'))return null;
+    const validSrc=cover?.source?.startsWith('https://github.com/TapXWorld/ChinaTextbook/blob/')||cover?.source?.startsWith('https://basic.smartedu.cn/tchMaterial/detail?');
+    if(!cover||!/^assets\/covers\/[0-9a-f]{16}\.jpg$/.test(cover.asset)||!validSrc)return null;
     const matched=cover.books?.find(b=>b.textbook_id===id);
     if(!matched)return null;
     if(!allowLinked&&['publisher','subject','stage','grade','volume'].some(k=>(matched[k]??null)!==(book[k]??null)))return null;

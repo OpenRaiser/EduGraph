@@ -1,0 +1,3135 @@
+{
+  "schema": 1,
+  "provider": "smartedu",
+  "provider_name": "国家中小学智慧教育平台",
+  "provider_url": "https://basic.smartedu.cn/tchMaterial",
+  "books": [
+    {
+      "source_id": "smartedu-source-941fcfd910342e180042",
+      "textbook_id": "huyin-2024.music.primary.g1-vol1-ff",
+      "content_id": "ed313485-a6bf-2ce4-3b48-58ddb01e58af",
+      "source_url": "https://basic.smartedu.cn/tchMaterial/detail?contentType=assets_document&contentId=ed313485-a6bf-2ce4-3b48-58ddb01e58af&catalogType=tchMaterial&subCatalog=dzjc",
+      "subject": "music",
+      "stage": "primary",
+      "publisher": "上海音乐出版社",
+      "series": "义务教育教科书（五·四学制）·艺术·唱游·音乐",
+      "source_edition": "沪音版",
+      "edition": "2024",
+      "grade": "grade1",
+      "volume": "vol1-ff",
+      "volume_label": "一年级上册",
+      "isbn": "978-7-5523-2853-0",
+      "method": "printed-toc",
+      "pdf_pages": [
+        7,
+        8
+      ],
+      "items": [
+        {
+          "title": "第一单元 上学啦",
+          "level": 1
+        },
+        {
+          "title": "上学路上",
+          "level": 2
+        },
+        {
+          "title": "探索 发现身边的声音",
+          "level": 3,
+          "page_start": 2
+        },
+        {
+          "title": "表演唱 《上学歌》",
+          "level": 3,
+          "page_start": 3
+        },
+        {
+          "title": "国歌嘹亮",
+          "level": 2
+        },
+        {
+          "title": "欣赏 《中华人民共和国国歌》",
+          "level": 3,
+          "page_start": 4
+        },
+        {
+          "title": "歌唱 《中华人民共和国国歌》",
+          "level": 3,
+          "page_start": 6
+        },
+        {
+          "title": "音乐课堂",
+          "level": 2
+        },
+        {
+          "title": "歌唱 《我们上课啦》",
+          "level": 3,
+          "page_start": 7
+        },
+        {
+          "title": "表演唱 《你好！你好！》",
+          "level": 3,
+          "page_start": 8
+        },
+        {
+          "title": "音乐园地",
+          "level": 2,
+          "page_start": 9
+        },
+        {
+          "title": "第二单元 月儿圆",
+          "level": 1
+        },
+        {
+          "title": "中秋月圆",
+          "level": 2
+        },
+        {
+          "title": "欣赏 《中秋月圆》",
+          "level": 3,
+          "page_start": 14
+        },
+        {
+          "title": "歌唱 《月饼歌》",
+          "level": 3,
+          "page_start": 15
+        },
+        {
+          "title": "古老传说",
+          "level": 2
+        },
+        {
+          "title": "节奏念诵 《嫦娥》",
+          "level": 3,
+          "page_start": 17
+        },
+        {
+          "title": "音乐故事 《吴刚与桂花树》",
+          "level": 3,
+          "page_start": 18
+        },
+        {
+          "title": "表演唱 《兔儿爷》",
+          "level": 3,
+          "page_start": 20
+        },
+        {
+          "title": "音乐园地",
+          "level": 2,
+          "page_start": 22
+        },
+        {
+          "title": "第三单元 好朋友",
+          "level": 1
+        },
+        {
+          "title": "金色童年",
+          "level": 2
+        },
+        {
+          "title": "表演唱 《找朋友》",
+          "level": 3,
+          "page_start": 26
+        },
+        {
+          "title": "节奏念诵 《友谊歌》",
+          "level": 3,
+          "page_start": 27
+        },
+        {
+          "title": "欣赏 《小狗与口哨》",
+          "level": 3,
+          "page_start": 28
+        },
+        {
+          "title": "情深谊长",
+          "level": 2
+        },
+        {
+          "title": "歌唱 《拉勾勾》",
+          "level": 3,
+          "page_start": 29
+        },
+        {
+          "title": "表演唱 《好朋友来啦》",
+          "level": 3,
+          "page_start": 30
+        },
+        {
+          "title": "朋友遍天下",
+          "level": 2
+        },
+        {
+          "title": "歌唱 《各族小朋友在一起》",
+          "level": 3,
+          "page_start": 31
+        },
+        {
+          "title": "表演唱 《朋友之歌》",
+          "level": 3,
+          "page_start": 32
+        },
+        {
+          "title": "音乐园地",
+          "level": 2,
+          "page_start": 34
+        },
+        {
+          "title": "第四单元 雪花飞",
+          "level": 1
+        },
+        {
+          "title": "雪花世界",
+          "level": 2
+        },
+        {
+          "title": "探索 雪花飘落",
+          "level": 3,
+          "page_start": 38
+        },
+        {
+          "title": "欣赏 《雪花》",
+          "level": 3,
+          "page_start": 39
+        },
+        {
+          "title": "歌唱 《小雪花》",
+          "level": 3,
+          "page_start": 40
+        },
+        {
+          "title": "纯洁的心",
+          "level": 2
+        },
+        {
+          "title": "欣赏 《滑雪歌》",
+          "level": 3,
+          "page_start": 41
+        },
+        {
+          "title": "配乐朗诵 《如果我是一片雪花》",
+          "level": 3,
+          "page_start": 42
+        },
+        {
+          "title": "冰雪游戏",
+          "level": 2
+        },
+        {
+          "title": "欣赏 《溜冰圆舞曲》",
+          "level": 3,
+          "page_start": 43
+        },
+        {
+          "title": "歌唱 《小雪橇》",
+          "level": 3,
+          "page_start": 44
+        },
+        {
+          "title": "音乐园地",
+          "level": 2,
+          "page_start": 46
+        }
+      ]
+    },
+    {
+      "source_id": "smartedu-source-5560969b07d6c6427414",
+      "textbook_id": "huyin-2024.music.primary.g1-vol2-ff",
+      "content_id": "e7c48f53-87a0-6d95-ad3f-2f8f722b2b68",
+      "source_url": "https://basic.smartedu.cn/tchMaterial/detail?contentType=assets_document&contentId=e7c48f53-87a0-6d95-ad3f-2f8f722b2b68&catalogType=tchMaterial&subCatalog=dzjc",
+      "subject": "music",
+      "stage": "primary",
+      "publisher": "上海音乐出版社",
+      "series": "义务教育教科书（五·四学制）·艺术·唱游·音乐",
+      "source_edition": "沪音版",
+      "edition": "2024",
+      "grade": "grade1",
+      "volume": "vol2-ff",
+      "volume_label": "一年级下册",
+      "isbn": "978-7-5523-2854-7",
+      "method": "printed-toc",
+      "pdf_pages": [
+        6,
+        7
+      ],
+      "items": [
+        {
+          "title": "第一单元 闹元宵",
+          "level": 1
+        },
+        {
+          "title": "元宵舞狮",
+          "level": 2
+        },
+        {
+          "title": "探索 元宵舞狮的打击乐器",
+          "level": 3,
+          "page_start": 2
+        },
+        {
+          "title": "欣赏 《舞狮锣鼓》",
+          "level": 3,
+          "page_start": 3
+        },
+        {
+          "title": "歌唱 《元宵舞狮》",
+          "level": 3,
+          "page_start": 4
+        },
+        {
+          "title": "灯谜·汤圆",
+          "level": 2
+        },
+        {
+          "title": "节奏念诵 元宵灯会",
+          "level": 3,
+          "page_start": 5
+        },
+        {
+          "title": "表演唱 《正月十五猜灯谜》",
+          "level": 3,
+          "page_start": 6
+        },
+        {
+          "title": "歌唱 《卖汤圆》",
+          "level": 3,
+          "page_start": 7
+        },
+        {
+          "title": "音乐园地",
+          "level": 2,
+          "page_start": 8
+        },
+        {
+          "title": "第二单元 春来到",
+          "level": 1
+        },
+        {
+          "title": "春天讯息",
+          "level": 2
+        },
+        {
+          "title": "探索 春之声",
+          "level": 3,
+          "page_start": 14
+        },
+        {
+          "title": "表演唱 《小燕子》",
+          "level": 3,
+          "page_start": 15
+        },
+        {
+          "title": "歌唱 《歌唱春天》",
+          "level": 3,
+          "page_start": 16
+        },
+        {
+          "title": "春之旋律",
+          "level": 2
+        },
+        {
+          "title": "探索 钢琴的形状和音色",
+          "level": 3,
+          "page_start": 18
+        },
+        {
+          "title": "欣赏 《春之歌》",
+          "level": 3,
+          "page_start": 19
+        },
+        {
+          "title": "表演唱 《嘀哩嘀哩》",
+          "level": 3,
+          "page_start": 20
+        },
+        {
+          "title": "快乐春游",
+          "level": 2
+        },
+        {
+          "title": "欣赏 《让我们荡起双桨》",
+          "level": 3,
+          "page_start": 22
+        },
+        {
+          "title": "歌表演 《采茶扑蝶》",
+          "level": 3,
+          "page_start": 23
+        },
+        {
+          "title": "音乐园地",
+          "level": 2,
+          "page_start": 24
+        },
+        {
+          "title": "第三单元 种葫芦",
+          "level": 1
+        },
+        {
+          "title": "葫芦娃娃",
+          "level": 2
+        },
+        {
+          "title": "探索 葫芦的形状和声音",
+          "level": 3,
+          "page_start": 28
+        },
+        {
+          "title": "欣赏 《小小葫芦娃》",
+          "level": 3,
+          "page_start": 29
+        },
+        {
+          "title": "节奏念诵 《葫芦娃》",
+          "level": 3,
+          "page_start": 30
+        },
+        {
+          "title": "葫芦之歌",
+          "level": 2
+        },
+        {
+          "title": "探索 葫芦丝和葫芦笙",
+          "level": 3,
+          "page_start": 31
+        },
+        {
+          "title": "欣赏 《彩云之南》",
+          "level": 3,
+          "page_start": 32
+        },
+        {
+          "title": "表演唱 《金孔雀轻轻跳》",
+          "level": 3,
+          "page_start": 33
+        },
+        {
+          "title": "播种收获",
+          "level": 2
+        },
+        {
+          "title": "表演唱 《宝葫芦》",
+          "level": 3,
+          "page_start": 34
+        },
+        {
+          "title": "歌唱 《种葫芦》",
+          "level": 3,
+          "page_start": 36
+        },
+        {
+          "title": "音乐园地",
+          "level": 2,
+          "page_start": 37
+        },
+        {
+          "title": "第四单元 放学啦",
+          "level": 1
+        },
+        {
+          "title": "放学路上",
+          "level": 2
+        },
+        {
+          "title": "探索 汽车鸣笛声",
+          "level": 3,
+          "page_start": 44
+        },
+        {
+          "title": "歌唱 《十字路口》",
+          "level": 3,
+          "page_start": 45
+        },
+        {
+          "title": "歌表演 《啊哈！黑猫警长》",
+          "level": 3,
+          "page_start": 46
+        },
+        {
+          "title": "行为规范",
+          "level": 2
+        },
+        {
+          "title": "节奏念诵 《好学生》",
+          "level": 3,
+          "page_start": 47
+        },
+        {
+          "title": "表演唱 《一分钱》",
+          "level": 3,
+          "page_start": 48
+        },
+        {
+          "title": "生活常识",
+          "level": 2
+        },
+        {
+          "title": "歌唱 《洗手歌》",
+          "level": 3,
+          "page_start": 49
+        },
+        {
+          "title": "表演唱 《电话号码歌》",
+          "level": 3,
+          "page_start": 50
+        },
+        {
+          "title": "音乐园地",
+          "level": 2,
+          "page_start": 52
+        }
+      ]
+    },
+    {
+      "source_id": "smartedu-source-eb51fe207f2a016d30e0",
+      "textbook_id": "huyin-2025.music.primary.g2-vol1-ff",
+      "content_id": "193ab567-a1d2-5ebd-b6b0-010ef945e044",
+      "source_url": "https://basic.smartedu.cn/tchMaterial/detail?contentType=assets_document&contentId=193ab567-a1d2-5ebd-b6b0-010ef945e044&catalogType=tchMaterial&subCatalog=dzjc",
+      "subject": "music",
+      "stage": "primary",
+      "publisher": "上海音乐出版社",
+      "series": "义务教育教科书（五·四学制）·艺术·唱游·音乐",
+      "source_edition": "沪音版",
+      "edition": "2025",
+      "grade": "grade2",
+      "volume": "vol1-ff",
+      "volume_label": "二年级上册",
+      "isbn": "978-7-5523-2855-4",
+      "method": "printed-toc",
+      "pdf_pages": [
+        7,
+        8
+      ],
+      "items": [
+        {
+          "title": "第一单元 做运动",
+          "level": 1
+        },
+        {
+          "title": "在操场上",
+          "level": 2
+        },
+        {
+          "title": "探索 运动中的节奏",
+          "level": 3,
+          "page_start": 2
+        },
+        {
+          "title": "欣赏 《早操歌》",
+          "level": 3,
+          "page_start": 3
+        },
+        {
+          "title": "歌唱 《拍皮球》",
+          "level": 3,
+          "page_start": 4
+        },
+        {
+          "title": "快乐运动",
+          "level": 2
+        },
+        {
+          "title": "欣赏 《乒乓变奏曲》",
+          "level": 3,
+          "page_start": 5
+        },
+        {
+          "title": "歌唱 《运动歌》",
+          "level": 3,
+          "page_start": 6
+        },
+        {
+          "title": "健康运动",
+          "level": 2
+        },
+        {
+          "title": "歌表演 《新健康歌》",
+          "level": 3,
+          "page_start": 7
+        },
+        {
+          "title": "节奏念诵 《你拍一，我拍一》",
+          "level": 3,
+          "page_start": 8
+        },
+        {
+          "title": "音乐园地",
+          "level": 2,
+          "page_start": 10
+        },
+        {
+          "title": "第二单元 下雨天",
+          "level": 1
+        },
+        {
+          "title": "雨滴歌唱",
+          "level": 2
+        },
+        {
+          "title": "探索 变化的雨声",
+          "level": 3,
+          "page_start": 16
+        },
+        {
+          "title": "欣赏 《降D大调前奏曲“雨滴”》",
+          "level": 3,
+          "page_start": 17
+        },
+        {
+          "title": "歌唱 《小小雨点》",
+          "level": 3,
+          "page_start": 18
+        },
+        {
+          "title": "暴风骤雨",
+          "level": 2
+        },
+        {
+          "title": "欣赏 《暴风雨》",
+          "level": 3,
+          "page_start": 20
+        },
+        {
+          "title": "歌唱 《春晓》",
+          "level": 3,
+          "page_start": 21
+        },
+        {
+          "title": "雨后初晴",
+          "level": 2
+        },
+        {
+          "title": "欣赏 《跟彩虹一起成长》",
+          "level": 3,
+          "page_start": 23
+        },
+        {
+          "title": "歌唱 《彩虹多美丽》",
+          "level": 3,
+          "page_start": 24
+        },
+        {
+          "title": "音乐园地",
+          "level": 2,
+          "page_start": 25
+        },
+        {
+          "title": "第三单元 大农场",
+          "level": 1
+        },
+        {
+          "title": "热闹农场",
+          "level": 2
+        },
+        {
+          "title": "探索 农场里的声音",
+          "level": 3,
+          "page_start": 30
+        },
+        {
+          "title": "欣赏 《鸭子拌嘴》",
+          "level": 3,
+          "page_start": 31
+        },
+        {
+          "title": "歌唱 《保尔的母鸡》",
+          "level": 3,
+          "page_start": 32
+        },
+        {
+          "title": "农场生活",
+          "level": 2
+        },
+        {
+          "title": "表演唱 《种玉米》",
+          "level": 3,
+          "page_start": 34
+        },
+        {
+          "title": "歌唱 《小毛驴》",
+          "level": 3,
+          "page_start": 36
+        },
+        {
+          "title": "丰收之歌",
+          "level": 2
+        },
+        {
+          "title": "欣赏 《丰收之歌》",
+          "level": 3,
+          "page_start": 37
+        },
+        {
+          "title": "表演唱 《庆丰收》",
+          "level": 3,
+          "page_start": 38
+        },
+        {
+          "title": "音乐园地",
+          "level": 2,
+          "page_start": 39
+        },
+        {
+          "title": "第四单元 迎新年",
+          "level": 1
+        },
+        {
+          "title": "喜迎新年",
+          "level": 2
+        },
+        {
+          "title": "探索 厨房里的交响",
+          "level": 3,
+          "page_start": 46
+        },
+        {
+          "title": "表演唱 《过新年》",
+          "level": 3,
+          "page_start": 47
+        },
+        {
+          "title": "歌唱 《元日》",
+          "level": 3,
+          "page_start": 48
+        },
+        {
+          "title": "新年快乐",
+          "level": 2
+        },
+        {
+          "title": "欣赏 《新春乐》",
+          "level": 3,
+          "page_start": 50
+        },
+        {
+          "title": "歌唱 《新年好》",
+          "level": 3,
+          "page_start": 52
+        },
+        {
+          "title": "歌表演 《欢乐中国年》",
+          "level": 3,
+          "page_start": 53
+        },
+        {
+          "title": "音乐园地",
+          "level": 2,
+          "page_start": 55
+        }
+      ]
+    },
+    {
+      "source_id": "smartedu-source-633df05164333d04c23d",
+      "textbook_id": "huyin-2025.music.primary.g2-vol2-ff",
+      "content_id": "2c7532d3-063e-48b7-4567-8a11d05df982",
+      "source_url": "https://basic.smartedu.cn/tchMaterial/detail?contentType=assets_document&contentId=2c7532d3-063e-48b7-4567-8a11d05df982&catalogType=tchMaterial&subCatalog=dzjc",
+      "subject": "music",
+      "stage": "primary",
+      "publisher": "上海音乐出版社",
+      "series": "义务教育教科书（五·四学制）·艺术·唱游·音乐",
+      "source_edition": "沪音版",
+      "edition": "2025",
+      "grade": "grade2",
+      "volume": "vol2-ff",
+      "volume_label": "二年级下册",
+      "isbn": "978-7-5523-2856-1",
+      "method": "printed-toc",
+      "pdf_pages": [
+        6,
+        7
+      ],
+      "items": [
+        {
+          "title": "第一单元 先锋队",
+          "level": 1
+        },
+        {
+          "title": "时刻准备着",
+          "level": 2
+        },
+        {
+          "title": "探索 鼓号声声",
+          "level": 3,
+          "page_start": 2
+        },
+        {
+          "title": "歌唱 《中国少年先锋队队歌》",
+          "level": 3,
+          "page_start": 3
+        },
+        {
+          "title": "歌表演 《雏鹰之歌》",
+          "level": 3,
+          "page_start": 5
+        },
+        {
+          "title": "团结奋进",
+          "level": 2
+        },
+        {
+          "title": "歌唱 《共产主义儿童团团歌》",
+          "level": 3,
+          "page_start": 6
+        },
+        {
+          "title": "表演唱 《团结就是力量》",
+          "level": 3,
+          "page_start": 8
+        },
+        {
+          "title": "音乐园地",
+          "level": 2,
+          "page_start": 9
+        },
+        {
+          "title": "第二单元 百花园",
+          "level": 1
+        },
+        {
+          "title": "鲜花朵朵",
+          "level": 2
+        },
+        {
+          "title": "探索 花的姿态",
+          "level": 3,
+          "page_start": 16
+        },
+        {
+          "title": "欣赏 《祖国的花朵》",
+          "level": 3,
+          "page_start": 17
+        },
+        {
+          "title": "歌唱 《春天的花园里花儿多美丽》",
+          "level": 3,
+          "page_start": 18
+        },
+        {
+          "title": "寄情花语",
+          "level": 2
+        },
+        {
+          "title": "表演唱 《采花》",
+          "level": 3,
+          "page_start": 20
+        },
+        {
+          "title": "欣赏 《编花篮》",
+          "level": 3,
+          "page_start": 22
+        },
+        {
+          "title": "花之精灵",
+          "level": 2
+        },
+        {
+          "title": "歌唱 《花仙子之歌》",
+          "level": 3,
+          "page_start": 23
+        },
+        {
+          "title": "表演唱 《对十》",
+          "level": 3,
+          "page_start": 25
+        },
+        {
+          "title": "音乐园地",
+          "level": 2,
+          "page_start": 26
+        },
+        {
+          "title": "第三单元 爱劳动",
+          "level": 1
+        },
+        {
+          "title": "劳动最光荣",
+          "level": 2
+        },
+        {
+          "title": "探索 劳动号子",
+          "level": 3,
+          "page_start": 32
+        },
+        {
+          "title": "欣赏 《小司机》",
+          "level": 3,
+          "page_start": 33
+        },
+        {
+          "title": "表演唱 《劳动最光荣》",
+          "level": 3,
+          "page_start": 34
+        },
+        {
+          "title": "快乐生活",
+          "level": 2
+        },
+        {
+          "title": "欣赏 《铁匠波尔卡》",
+          "level": 3,
+          "page_start": 36
+        },
+        {
+          "title": "表演唱 《理发师》",
+          "level": 3,
+          "page_start": 38
+        },
+        {
+          "title": "劳动收获",
+          "level": 2
+        },
+        {
+          "title": "表演唱 《粉刷匠》",
+          "level": 3,
+          "page_start": 39
+        },
+        {
+          "title": "欣赏 《打麦号子》",
+          "level": 3,
+          "page_start": 40
+        },
+        {
+          "title": "音乐园地",
+          "level": 2,
+          "page_start": 42
+        },
+        {
+          "title": "第四单元 博物馆",
+          "level": 1
+        },
+        {
+          "title": "穿越时空",
+          "level": 2
+        },
+        {
+          "title": "探索 博物馆里的古老乐器",
+          "level": 3,
+          "page_start": 46
+        },
+        {
+          "title": "欣赏 《东方红》",
+          "level": 3,
+          "page_start": 47
+        },
+        {
+          "title": "歌唱 《东方红》",
+          "level": 3,
+          "page_start": 48
+        },
+        {
+          "title": "图画展览会",
+          "level": 2
+        },
+        {
+          "title": "探索 名画中的乐器世界",
+          "level": 3,
+          "page_start": 49
+        },
+        {
+          "title": "欣赏 《图画展览会》",
+          "level": 3,
+          "page_start": 50
+        },
+        {
+          "title": "远古回声",
+          "level": 2
+        },
+        {
+          "title": "欣赏 《化石》",
+          "level": 3,
+          "page_start": 52
+        },
+        {
+          "title": "歌唱 《恐龙的歌》",
+          "level": 3,
+          "page_start": 53
+        },
+        {
+          "title": "音乐园地",
+          "level": 2,
+          "page_start": 54
+        }
+      ]
+    },
+    {
+      "source_id": "smartedu-source-2215ca0f16d3fec86a2c",
+      "textbook_id": "huyin-2026.music.primary.g3-vol1-ff",
+      "content_id": "9fac780e-7ff6-fdaa-d732-f0c9caf1c7c4",
+      "source_url": "https://basic.smartedu.cn/tchMaterial/detail?contentType=assets_document&contentId=9fac780e-7ff6-fdaa-d732-f0c9caf1c7c4&catalogType=tchMaterial&subCatalog=dzjc",
+      "subject": "music",
+      "stage": "primary",
+      "publisher": "上海音乐出版社",
+      "series": "义务教育教科书（五·四学制）·艺术·音乐",
+      "source_edition": "沪音版",
+      "edition": "2026",
+      "grade": "grade3",
+      "volume": "vol1-ff",
+      "volume_label": "三年级上册",
+      "isbn": "978-7-5523-2857-8",
+      "method": "printed-toc",
+      "pdf_pages": [
+        7,
+        8
+      ],
+      "items": [
+        {
+          "title": "第一单元 小小战士",
+          "level": 1
+        },
+        {
+          "title": "我是一个兵",
+          "level": 2
+        },
+        {
+          "title": "探索 队列训练",
+          "level": 3,
+          "page_start": 2
+        },
+        {
+          "title": "欣赏 《我是一个兵》",
+          "level": 3,
+          "page_start": 3
+        },
+        {
+          "title": "歌唱 《士兵小唱》",
+          "level": 3,
+          "page_start": 4
+        },
+        {
+          "title": "年少志高",
+          "level": 2
+        },
+        {
+          "title": "表演唱 《只怕不抵抗》",
+          "level": 3,
+          "page_start": 5
+        },
+        {
+          "title": "表演唱 《小海军》",
+          "level": 3,
+          "page_start": 7
+        },
+        {
+          "title": "保家卫国",
+          "level": 2
+        },
+        {
+          "title": "欣赏 《我是人民小骑兵》",
+          "level": 3,
+          "page_start": 8
+        },
+        {
+          "title": "表演唱 《小小兵》",
+          "level": 3,
+          "page_start": 10
+        },
+        {
+          "title": "音乐园地",
+          "level": 2,
+          "page_start": 11
+        },
+        {
+          "title": "第二单元 展翅飞翔",
+          "level": 1
+        },
+        {
+          "title": "天高任我飞",
+          "level": 2
+        },
+        {
+          "title": "探索 鸟的“歌唱”",
+          "level": 3,
+          "page_start": 16
+        },
+        {
+          "title": "欣赏 《凤凰展翅》",
+          "level": 3,
+          "page_start": 17
+        },
+        {
+          "title": "歌表演 《小鸟，小鸟》",
+          "level": 3,
+          "page_start": 18
+        },
+        {
+          "title": "歌声飞翔",
+          "level": 2
+        },
+        {
+          "title": "欣赏 《乘着歌声的翅膀》",
+          "level": 3,
+          "page_start": 20
+        },
+        {
+          "title": "表演唱 《顽皮的小杜鹃》",
+          "level": 3,
+          "page_start": 21
+        },
+        {
+          "title": "飞鸟世界",
+          "level": 2
+        },
+        {
+          "title": "欣赏 《荫中鸟》",
+          "level": 3,
+          "page_start": 22
+        },
+        {
+          "title": "表演唱 《绝句·两个黄鹂鸣翠柳》",
+          "level": 3,
+          "page_start": 23
+        },
+        {
+          "title": "音乐园地",
+          "level": 2,
+          "page_start": 24
+        },
+        {
+          "title": "第三单元 可爱的家",
+          "level": 1
+        },
+        {
+          "title": "美丽家园",
+          "level": 2
+        },
+        {
+          "title": "探索 家乡的声音",
+          "level": 3,
+          "page_start": 30
+        },
+        {
+          "title": "欣赏 《美丽的夏牧场》",
+          "level": 3,
+          "page_start": 31
+        },
+        {
+          "title": "欣赏 《大海啊，故乡》",
+          "level": 3,
+          "page_start": 32
+        },
+        {
+          "title": "我爱我家",
+          "level": 2
+        },
+        {
+          "title": "歌唱 《可爱的家》",
+          "level": 3,
+          "page_start": 33
+        },
+        {
+          "title": "表演唱 《外婆的澎湖湾》",
+          "level": 3,
+          "page_start": 34
+        },
+        {
+          "title": "歌表演 《听我说谢谢你》",
+          "level": 3,
+          "page_start": 36
+        },
+        {
+          "title": "音乐园地",
+          "level": 2,
+          "page_start": 37
+        },
+        {
+          "title": "第四单元 幻想世界",
+          "level": 1
+        },
+        {
+          "title": "精灵天地",
+          "level": 2
+        },
+        {
+          "title": "探索 神秘的乐器",
+          "level": 3,
+          "page_start": 42
+        },
+        {
+          "title": "欣赏 《“海德维格”主题》",
+          "level": 3,
+          "page_start": 43
+        },
+        {
+          "title": "表演唱 《蓝精灵之歌》",
+          "level": 3,
+          "page_start": 44
+        },
+        {
+          "title": "奇幻故事",
+          "level": 2
+        },
+        {
+          "title": "歌表演 《一个师傅仨徒弟》",
+          "level": 3,
+          "page_start": 46
+        },
+        {
+          "title": "表演唱 《小红帽》",
+          "level": 3,
+          "page_start": 48
+        },
+        {
+          "title": "音乐园地",
+          "level": 2,
+          "page_start": 49
+        }
+      ]
+    },
+    {
+      "source_id": "smartedu-source-6d80cbee63211669c48a",
+      "textbook_id": "huyin-2026.music.primary.g4-vol1-ff",
+      "content_id": "eebf436e-6eb3-e087-2d6a-8893fa8c7fed",
+      "source_url": "https://basic.smartedu.cn/tchMaterial/detail?contentType=assets_document&contentId=eebf436e-6eb3-e087-2d6a-8893fa8c7fed&catalogType=tchMaterial&subCatalog=dzjc",
+      "subject": "music",
+      "stage": "primary",
+      "publisher": "上海音乐出版社",
+      "series": "义务教育教科书（五·四学制）·艺术·音乐",
+      "source_edition": "沪音版",
+      "edition": "2026",
+      "grade": "grade4",
+      "volume": "vol1-ff",
+      "volume_label": "四年级上册",
+      "isbn": "978-7-5523-2859-2",
+      "method": "printed-toc",
+      "pdf_pages": [
+        7,
+        8
+      ],
+      "items": [
+        {
+          "title": "第一单元 祖国您好",
+          "level": 1
+        },
+        {
+          "title": "家国情怀",
+          "level": 2
+        },
+        {
+          "title": "探索 历史寻踪",
+          "level": 3,
+          "page_start": 2
+        },
+        {
+          "title": "歌唱 《中华人民共和国国歌》",
+          "level": 3,
+          "page_start": 3
+        },
+        {
+          "title": "歌表演 《国家》",
+          "level": 3,
+          "page_start": 5
+        },
+        {
+          "title": "我爱祖国",
+          "level": 2
+        },
+        {
+          "title": "欣赏 《我和我的祖国》",
+          "level": 3,
+          "page_start": 7
+        },
+        {
+          "title": "歌唱 《歌唱祖国》",
+          "level": 3,
+          "page_start": 8
+        },
+        {
+          "title": "表演唱 《爱我中华》",
+          "level": 3,
+          "page_start": 11
+        },
+        {
+          "title": "音乐园地",
+          "level": 2,
+          "page_start": 14
+        },
+        {
+          "title": "第二单元 戏曲传韵",
+          "level": 1
+        },
+        {
+          "title": "戏曲文脉",
+          "level": 2
+        },
+        {
+          "title": "探索 脸谱颜色与人物性格",
+          "level": 3,
+          "page_start": 20
+        },
+        {
+          "title": "欣赏 《都有一颗红亮的心》",
+          "level": 3,
+          "page_start": 21
+        },
+        {
+          "title": "歌唱 《看大戏》",
+          "level": 3,
+          "page_start": 22
+        },
+        {
+          "title": "南腔北调",
+          "level": 2
+        },
+        {
+          "title": "欣赏 《清早起来什么镜子照》",
+          "level": 3,
+          "page_start": 24
+        },
+        {
+          "title": "歌唱 《唱京戏》",
+          "level": 3,
+          "page_start": 26
+        },
+        {
+          "title": "歌唱 《西湖美》",
+          "level": 3,
+          "page_start": 28
+        },
+        {
+          "title": "音乐园地",
+          "level": 2,
+          "page_start": 29
+        },
+        {
+          "title": "第三单元 田园诗意",
+          "level": 1
+        },
+        {
+          "title": "牧童之歌",
+          "level": 2
+        },
+        {
+          "title": "探索 吟诵——田园诗的意境",
+          "level": 3,
+          "page_start": 36
+        },
+        {
+          "title": "欣赏 《牧童短笛》",
+          "level": 3,
+          "page_start": 37
+        },
+        {
+          "title": "欣赏 《小放牛》",
+          "level": 3,
+          "page_start": 39
+        },
+        {
+          "title": "表演唱 《放牛山歌》",
+          "level": 3,
+          "page_start": 40
+        },
+        {
+          "title": "田园风光",
+          "level": 2
+        },
+        {
+          "title": "欣赏 《第六交响曲（田园）》第一乐章",
+          "level": 3,
+          "page_start": 41
+        },
+        {
+          "title": "歌唱 《田园之歌》",
+          "level": 3,
+          "page_start": 43
+        },
+        {
+          "title": "歌唱 《我们的田野》",
+          "level": 3,
+          "page_start": 45
+        },
+        {
+          "title": "音乐园地",
+          "level": 2,
+          "page_start": 46
+        },
+        {
+          "title": "第四单元 冬日故事",
+          "level": 1
+        },
+        {
+          "title": "冬之景象",
+          "level": 2
+        },
+        {
+          "title": "欣赏 《四季——冬》第一乐章",
+          "level": 3,
+          "page_start": 54
+        },
+        {
+          "title": "欣赏 《冬日的篝火——行军、返回》",
+          "level": 3,
+          "page_start": 56
+        },
+        {
+          "title": "歌唱 《雪花带来冬天的梦》",
+          "level": 3,
+          "page_start": 57
+        },
+        {
+          "title": "凌寒独放",
+          "level": 2
+        },
+        {
+          "title": "欣赏 《梅花三弄》",
+          "level": 3,
+          "page_start": 59
+        },
+        {
+          "title": "歌唱 《梅花》",
+          "level": 3,
+          "page_start": 60
+        },
+        {
+          "title": "音乐园地",
+          "level": 2,
+          "page_start": 61
+        }
+      ]
+    },
+    {
+      "source_id": "smartedu-source-ca3f554795d835cb5fd8",
+      "textbook_id": "huyin-2026.music.primary.g5-vol1-ff",
+      "content_id": "f204d96b-3269-4b69-910c-11ca67fafcb2",
+      "source_url": "https://basic.smartedu.cn/tchMaterial/detail?contentType=assets_document&contentId=f204d96b-3269-4b69-910c-11ca67fafcb2&catalogType=tchMaterial&subCatalog=dzjc",
+      "subject": "music",
+      "stage": "primary",
+      "publisher": "上海音乐出版社",
+      "series": "义务教育教科书（五·四学制）·艺术·音乐",
+      "source_edition": "沪音版",
+      "edition": "2026",
+      "grade": "grade5",
+      "volume": "vol1-ff",
+      "volume_label": "五年级上册",
+      "isbn": "978-7-5523-2861-5",
+      "method": "printed-toc",
+      "pdf_pages": [
+        7,
+        8
+      ],
+      "items": [
+        {
+          "title": "第一单元 壮丽河山",
+          "level": 1
+        },
+        {
+          "title": "山河壮阔",
+          "level": 2
+        },
+        {
+          "title": "探索 人文·地理·音乐",
+          "level": 3,
+          "page_start": 2
+        },
+        {
+          "title": "欣赏 《我们是黄河泰山》",
+          "level": 3,
+          "page_start": 3
+        },
+        {
+          "title": "歌唱 《长江之歌》",
+          "level": 3,
+          "page_start": 4
+        },
+        {
+          "title": "歌表演 《黄河涛声》",
+          "level": 3,
+          "page_start": 6
+        },
+        {
+          "title": "千古江山",
+          "level": 2
+        },
+        {
+          "title": "欣赏 《珠穆朗玛》",
+          "level": 3,
+          "page_start": 9
+        },
+        {
+          "title": "欣赏 《江山无限》",
+          "level": 3,
+          "page_start": 11
+        },
+        {
+          "title": "歌唱 《南乡子·登京口北固亭有怀》",
+          "level": 3,
+          "page_start": 12
+        },
+        {
+          "title": "音乐园地",
+          "level": 2,
+          "page_start": 13
+        },
+        {
+          "title": "第二单元 秋色迷人",
+          "level": 1
+        },
+        {
+          "title": "古韵秋景",
+          "level": 2
+        },
+        {
+          "title": "探索 秋声图",
+          "level": 3,
+          "page_start": 18
+        },
+        {
+          "title": "欣赏 《秋江夜泊》",
+          "level": 3,
+          "page_start": 19
+        },
+        {
+          "title": "表演唱 《天净沙·秋思》",
+          "level": 3,
+          "page_start": 20
+        },
+        {
+          "title": "秋日感怀",
+          "level": 2
+        },
+        {
+          "title": "欣赏 《秋日的私语》",
+          "level": 3,
+          "page_start": 21
+        },
+        {
+          "title": "歌唱 《秋之歌》",
+          "level": 3,
+          "page_start": 22
+        },
+        {
+          "title": "歌唱 《苹果丰收》",
+          "level": 3,
+          "page_start": 23
+        },
+        {
+          "title": "音乐园地",
+          "level": 2,
+          "page_start": 24
+        },
+        {
+          "title": "第三单元 红星照耀",
+          "level": 1
+        },
+        {
+          "title": "革命信仰",
+          "level": 2
+        },
+        {
+          "title": "探索 追寻之路",
+          "level": 3,
+          "page_start": 30
+        },
+        {
+          "title": "欣赏 《延安》",
+          "level": 3,
+          "page_start": 31
+        },
+        {
+          "title": "欣赏 《长征组歌》",
+          "level": 3,
+          "page_start": 33
+        },
+        {
+          "title": "闪闪红星",
+          "level": 2
+        },
+        {
+          "title": "欣赏 《水乡的红星》",
+          "level": 3,
+          "page_start": 36
+        },
+        {
+          "title": "歌唱 《绒花》",
+          "level": 3,
+          "page_start": 38
+        },
+        {
+          "title": "歌唱 《红星歌》",
+          "level": 3,
+          "page_start": 39
+        },
+        {
+          "title": "音乐园地",
+          "level": 2,
+          "page_start": 41
+        },
+        {
+          "title": "第四单元 书声音韵",
+          "level": 1
+        },
+        {
+          "title": "诗情画意",
+          "level": 2
+        },
+        {
+          "title": "探索 声律之美",
+          "level": 3,
+          "page_start": 48
+        },
+        {
+          "title": "欣赏 《诗画中国》",
+          "level": 3,
+          "page_start": 49
+        },
+        {
+          "title": "歌唱 《踏雪寻梅》",
+          "level": 3,
+          "page_start": 50
+        },
+        {
+          "title": "国学雅韵",
+          "level": 2
+        },
+        {
+          "title": "歌唱 《春游》",
+          "level": 3,
+          "page_start": 52
+        },
+        {
+          "title": "表演唱 《声律启蒙》",
+          "level": 3,
+          "page_start": 54
+        },
+        {
+          "title": "歌唱 《读唐诗》",
+          "level": 3,
+          "page_start": 56
+        },
+        {
+          "title": "音乐园地",
+          "level": 2,
+          "page_start": 58
+        }
+      ]
+    },
+    {
+      "source_id": "smartedu-source-35fa31dc735715a10b8d",
+      "textbook_id": "huyin-2024.music.junior.g6-vol1-ff",
+      "content_id": "e19e0540-a5ab-d85a-6397-aa652d8b1a8a",
+      "source_url": "https://basic.smartedu.cn/tchMaterial/detail?contentType=assets_document&contentId=e19e0540-a5ab-d85a-6397-aa652d8b1a8a&catalogType=tchMaterial&subCatalog=dzjc",
+      "subject": "music",
+      "stage": "junior",
+      "publisher": "上海音乐出版社",
+      "series": "义务教育教科书（五·四学制）·艺术·音乐",
+      "source_edition": "沪音版",
+      "edition": "2024",
+      "grade": "grade6",
+      "volume": "vol1-ff",
+      "volume_label": "六年级上册",
+      "isbn": "978-7-5523-2863-9",
+      "method": "printed-toc",
+      "pdf_pages": [
+        7,
+        8
+      ],
+      "items": [
+        {
+          "title": "第一单元 蔚蓝之海",
+          "level": 1
+        },
+        {
+          "title": "南海之爱",
+          "level": 2
+        },
+        {
+          "title": "欣赏 《西沙，我可爱的家乡》",
+          "level": 3,
+          "page_start": 2
+        },
+        {
+          "title": "表演唱 《请到天涯海角来》",
+          "level": 3,
+          "page_start": 3
+        },
+        {
+          "title": "诗意之海",
+          "level": 2
+        },
+        {
+          "title": "欣赏 《海上的黎明到中午》",
+          "level": 3,
+          "page_start": 5
+        },
+        {
+          "title": "歌唱 《军港之夜》",
+          "level": 3,
+          "page_start": 6
+        },
+        {
+          "title": "力量之源",
+          "level": 2
+        },
+        {
+          "title": "欣赏 《“漂泊的荷兰人”序曲》",
+          "level": 3,
+          "page_start": 8
+        },
+        {
+          "title": "欣赏 《c小调练习曲“大海”》",
+          "level": 3,
+          "page_start": 10
+        },
+        {
+          "title": "音乐园地",
+          "level": 2,
+          "page_start": 12
+        },
+        {
+          "title": "第二单元 茱萸重阳",
+          "level": 1
+        },
+        {
+          "title": "重阳情思",
+          "level": 2
+        },
+        {
+          "title": "欣赏 《采桑子·重阳》",
+          "level": 3,
+          "page_start": 20
+        },
+        {
+          "title": "歌唱 《夕阳红》",
+          "level": 3,
+          "page_start": 22
+        },
+        {
+          "title": "与子偕老",
+          "level": 2
+        },
+        {
+          "title": "欣赏 《当你老了》",
+          "level": 3,
+          "page_start": 24
+        },
+        {
+          "title": "歌唱 《牵手》",
+          "level": 3,
+          "page_start": 25
+        },
+        {
+          "title": "音乐园地",
+          "level": 2,
+          "page_start": 27
+        },
+        {
+          "title": "第三单元 一路繁花",
+          "level": 1
+        },
+        {
+          "title": "千年梦回",
+          "level": 2
+        },
+        {
+          "title": "欣赏 《飞天》",
+          "level": 3,
+          "page_start": 32
+        },
+        {
+          "title": "欣赏 《丝绸之路》",
+          "level": 3,
+          "page_start": 34
+        },
+        {
+          "title": "表演唱 《作画》",
+          "level": 3,
+          "page_start": 35
+        },
+        {
+          "title": "丝路音韵",
+          "level": 2
+        },
+        {
+          "title": "欣赏 《查尔达什舞曲》",
+          "level": 3,
+          "page_start": 37
+        },
+        {
+          "title": "歌唱 《丝路新绿》",
+          "level": 3,
+          "page_start": 39
+        },
+        {
+          "title": "音乐园地",
+          "level": 2,
+          "page_start": 40
+        },
+        {
+          "title": "第四单元 歌之舞之",
+          "level": 1
+        },
+        {
+          "title": "魅力律动",
+          "level": 2
+        },
+        {
+          "title": "欣赏 《化装舞会》",
+          "level": 3,
+          "page_start": 46
+        },
+        {
+          "title": "欣赏 《木偶的步态舞》",
+          "level": 3,
+          "page_start": 48
+        },
+        {
+          "title": "踏歌起舞",
+          "level": 2
+        },
+        {
+          "title": "欣赏 《哈巴涅拉》",
+          "level": 3,
+          "page_start": 50
+        },
+        {
+          "title": "歌唱 《万水千山总是情》",
+          "level": 3,
+          "page_start": 52
+        },
+        {
+          "title": "音乐园地",
+          "level": 2,
+          "page_start": 54
+        }
+      ]
+    },
+    {
+      "source_id": "smartedu-source-d2c05cda35e213a4a61b",
+      "textbook_id": "huyin-2024.music.junior.g6-vol2-ff",
+      "content_id": "ad1beb95-bb2e-7734-ae4f-fa4efc87492f",
+      "source_url": "https://basic.smartedu.cn/tchMaterial/detail?contentType=assets_document&contentId=ad1beb95-bb2e-7734-ae4f-fa4efc87492f&catalogType=tchMaterial&subCatalog=dzjc",
+      "subject": "music",
+      "stage": "junior",
+      "publisher": "上海音乐出版社",
+      "series": "义务教育教科书（五·四学制）·艺术·音乐",
+      "source_edition": "沪音版",
+      "edition": "2024",
+      "grade": "grade6",
+      "volume": "vol2-ff",
+      "volume_label": "六年级下册",
+      "isbn": "978-7-5523-2864-6",
+      "method": "printed-toc",
+      "pdf_pages": [
+        6,
+        7
+      ],
+      "items": [
+        {
+          "title": "第一单元 历史长卷",
+          "level": 1
+        },
+        {
+          "title": "思古幽情",
+          "level": 2
+        },
+        {
+          "title": "欣赏 《原始狩猎图》",
+          "level": 3,
+          "page_start": 2
+        },
+        {
+          "title": "歌唱 《关山月》",
+          "level": 3,
+          "page_start": 3
+        },
+        {
+          "title": "历史传奇",
+          "level": 2
+        },
+        {
+          "title": "欣赏 《渔阳鼙鼓动地来》",
+          "level": 3,
+          "page_start": 5
+        },
+        {
+          "title": "歌唱 《木兰辞》",
+          "level": 3,
+          "page_start": 8
+        },
+        {
+          "title": "音乐园地",
+          "level": 2,
+          "page_start": 9
+        },
+        {
+          "title": "第二单元 神秘花园",
+          "level": 1
+        },
+        {
+          "title": "悠远音诗",
+          "level": 2
+        },
+        {
+          "title": "欣赏 《夜曲》",
+          "level": 3,
+          "page_start": 14
+        },
+        {
+          "title": "歌唱 《大鱼》",
+          "level": 3,
+          "page_start": 15
+        },
+        {
+          "title": "天籁回响",
+          "level": 2
+        },
+        {
+          "title": "欣赏 《夜莺》",
+          "level": 3,
+          "page_start": 17
+        },
+        {
+          "title": "歌唱 《独上西楼》",
+          "level": 3,
+          "page_start": 18
+        },
+        {
+          "title": "音乐园地",
+          "level": 2,
+          "page_start": 20
+        },
+        {
+          "title": "第三单元 群山之巅",
+          "level": 1
+        },
+        {
+          "title": "勇敢者游戏",
+          "level": 2
+        },
+        {
+          "title": "欣赏 《登山谣》",
+          "level": 3,
+          "page_start": 26
+        },
+        {
+          "title": "欣赏 《征服天堂》",
+          "level": 3,
+          "page_start": 27
+        },
+        {
+          "title": "山巅胜景",
+          "level": 2
+        },
+        {
+          "title": "歌唱 《在那东山顶上》",
+          "level": 3,
+          "page_start": 28
+        },
+        {
+          "title": "表演唱 《过雪山草地》",
+          "level": 3,
+          "page_start": 30
+        },
+        {
+          "title": "音乐园地",
+          "level": 2,
+          "page_start": 31
+        },
+        {
+          "title": "第四单元 夏日时光",
+          "level": 1
+        },
+        {
+          "title": "立夏·夏梦",
+          "level": 2
+        },
+        {
+          "title": "欣赏 《仲夏夜之梦》",
+          "level": 3,
+          "page_start": 38
+        },
+        {
+          "title": "歌唱 《立夏》",
+          "level": 3,
+          "page_start": 40
+        },
+        {
+          "title": "夏日情怀",
+          "level": 2
+        },
+        {
+          "title": "欣赏 《夏天》",
+          "level": 3,
+          "page_start": 42
+        },
+        {
+          "title": "歌唱 《小池》",
+          "level": 3,
+          "page_start": 44
+        },
+        {
+          "title": "音乐园地",
+          "level": 2,
+          "page_start": 46
+        }
+      ]
+    },
+    {
+      "source_id": "smartedu-source-18903ac7d292e889c4cf",
+      "textbook_id": "huyin-2024.music.junior.g7-vol1-ff",
+      "content_id": "75213d2a-f34c-f97c-6749-00f5ab7c649b",
+      "source_url": "https://basic.smartedu.cn/tchMaterial/detail?contentType=assets_document&contentId=75213d2a-f34c-f97c-6749-00f5ab7c649b&catalogType=tchMaterial&subCatalog=dzjc",
+      "subject": "music",
+      "stage": "junior",
+      "publisher": "上海音乐出版社",
+      "series": "义务教育教科书（五·四学制）·艺术·音乐",
+      "source_edition": "沪音版",
+      "edition": "2024",
+      "grade": "grade7",
+      "volume": "vol1-ff",
+      "volume_label": "七年级上册",
+      "isbn": "978-7-5523-2865-3",
+      "method": "printed-toc",
+      "pdf_pages": [
+        7,
+        8
+      ],
+      "items": [
+        {
+          "title": "第一单元 盛世华章",
+          "level": 1
+        },
+        {
+          "title": "红色激情",
+          "level": 2
+        },
+        {
+          "title": "欣赏 《红旗颂》",
+          "level": 3,
+          "page_start": 2
+        },
+        {
+          "title": "歌唱 《中国，中国，鲜红的太阳永不落》",
+          "level": 3,
+          "page_start": 3
+        },
+        {
+          "title": "深沉之爱",
+          "level": 2
+        },
+        {
+          "title": "欣赏 《序曲：天地人和》",
+          "level": 3,
+          "page_start": 4
+        },
+        {
+          "title": "歌唱 《共和国之恋》",
+          "level": 3,
+          "page_start": 5
+        },
+        {
+          "title": "音乐园地",
+          "level": 2,
+          "page_start": 6
+        },
+        {
+          "title": "拓展思考",
+          "level": 2,
+          "page_start": 10
+        },
+        {
+          "title": "第二单元 声影真情",
+          "level": 1
+        },
+        {
+          "title": "情景交融",
+          "level": 2
+        },
+        {
+          "title": "表演唱 《甘洒热血写春秋》",
+          "level": 3,
+          "page_start": 12
+        },
+        {
+          "title": "欣赏 《搏斗》",
+          "level": 3,
+          "page_start": 14
+        },
+        {
+          "title": "欣赏 《D大调小提琴协奏曲》第三乐章",
+          "level": 3,
+          "page_start": 16
+        },
+        {
+          "title": "升华之声",
+          "level": 2
+        },
+        {
+          "title": "欣赏 《如愿》",
+          "level": 3,
+          "page_start": 18
+        },
+        {
+          "title": "歌唱 《中国军魂》",
+          "level": 3,
+          "page_start": 20
+        },
+        {
+          "title": "音乐园地",
+          "level": 2,
+          "page_start": 22
+        },
+        {
+          "title": "拓展思考",
+          "level": 2,
+          "page_start": 26
+        },
+        {
+          "title": "第三单元 故园回声",
+          "level": 1
+        },
+        {
+          "title": "长亭古道",
+          "level": 2
+        },
+        {
+          "title": "欣赏 《城南送别》",
+          "level": 3,
+          "page_start": 28
+        },
+        {
+          "title": "歌唱 《送别》",
+          "level": 3,
+          "page_start": 30
+        },
+        {
+          "title": "乡愁绵绵",
+          "level": 2
+        },
+        {
+          "title": "欣赏 《斯拉夫舞曲》",
+          "level": 3,
+          "page_start": 31
+        },
+        {
+          "title": "歌唱 《记住乡愁》",
+          "level": 3,
+          "page_start": 32
+        },
+        {
+          "title": "音乐园地",
+          "level": 2,
+          "page_start": 34
+        },
+        {
+          "title": "拓展思考",
+          "level": 2,
+          "page_start": 38
+        },
+        {
+          "title": "第四单元 万家灯火",
+          "level": 1
+        },
+        {
+          "title": "情暖人间",
+          "level": 2
+        },
+        {
+          "title": "欣赏 《灯火里的中国》",
+          "level": 3,
+          "page_start": 40
+        },
+        {
+          "title": "歌唱 《你是我的家》",
+          "level": 3,
+          "page_start": 42
+        },
+        {
+          "title": "灯火璀璨",
+          "level": 2
+        },
+        {
+          "title": "欣赏 《焰火音乐》",
+          "level": 3,
+          "page_start": 44
+        },
+        {
+          "title": "歌唱 《灯光》",
+          "level": 3,
+          "page_start": 46
+        },
+        {
+          "title": "音乐园地",
+          "level": 2,
+          "page_start": 47
+        },
+        {
+          "title": "拓展思考",
+          "level": 2,
+          "page_start": 50
+        }
+      ]
+    },
+    {
+      "source_id": "smartedu-source-3e403b091cf1589b8dbd",
+      "textbook_id": "huyin-2024.music.junior.g7-vol2-ff",
+      "content_id": "44142530-6cd1-ccf4-4435-dcae81a4b0ae",
+      "source_url": "https://basic.smartedu.cn/tchMaterial/detail?contentType=assets_document&contentId=44142530-6cd1-ccf4-4435-dcae81a4b0ae&catalogType=tchMaterial&subCatalog=dzjc",
+      "subject": "music",
+      "stage": "junior",
+      "publisher": "上海音乐出版社",
+      "series": "义务教育教科书（五·四学制）·艺术·音乐",
+      "source_edition": "沪音版",
+      "edition": "2024",
+      "grade": "grade7",
+      "volume": "vol2-ff",
+      "volume_label": "七年级下册",
+      "isbn": "978-7-5523-2866-0",
+      "method": "printed-toc",
+      "pdf_pages": [
+        6,
+        7
+      ],
+      "items": [
+        {
+          "title": "第一单元 星汉璀璨",
+          "level": 1
+        },
+        {
+          "title": "浩瀚宇宙",
+          "level": 2
+        },
+        {
+          "title": "欣赏 《行星组曲》",
+          "level": 3,
+          "page_start": 2
+        },
+        {
+          "title": "欣赏 《火星神话》第一乐章",
+          "level": 3,
+          "page_start": 5
+        },
+        {
+          "title": "歌唱 《繁星璀璨的天空》",
+          "level": 3,
+          "page_start": 6
+        },
+        {
+          "title": "星空遐想",
+          "level": 2
+        },
+        {
+          "title": "欣赏 《星空的旋律》",
+          "level": 3,
+          "page_start": 8
+        },
+        {
+          "title": "欣赏 《夏夜星空》",
+          "level": 3,
+          "page_start": 9
+        },
+        {
+          "title": "歌唱 《星辰大海》",
+          "level": 3,
+          "page_start": 10
+        },
+        {
+          "title": "音乐园地",
+          "level": 2,
+          "page_start": 11
+        },
+        {
+          "title": "拓展思考",
+          "level": 2,
+          "page_start": 14
+        },
+        {
+          "title": "第二单元 千古知音",
+          "level": 1
+        },
+        {
+          "title": "高山流水",
+          "level": 2
+        },
+        {
+          "title": "欣赏 《高山》",
+          "level": 3,
+          "page_start": 16
+        },
+        {
+          "title": "欣赏 《高山流水》",
+          "level": 3,
+          "page_start": 18
+        },
+        {
+          "title": "情深谊长",
+          "level": 2
+        },
+        {
+          "title": "歌唱 《沧海一声笑》",
+          "level": 3,
+          "page_start": 20
+        },
+        {
+          "title": "歌唱 《友谊地久天长》",
+          "level": 3,
+          "page_start": 21
+        },
+        {
+          "title": "音乐园地",
+          "level": 2,
+          "page_start": 23
+        },
+        {
+          "title": "拓展思考",
+          "level": 2,
+          "page_start": 28
+        },
+        {
+          "title": "第三单元 乐舞未央",
+          "level": 1
+        },
+        {
+          "title": "东方英姿",
+          "level": 2
+        },
+        {
+          "title": "欣赏 《娘子军操练》",
+          "level": 3,
+          "page_start": 30
+        },
+        {
+          "title": "歌唱 《万泉河水清又清》",
+          "level": 3,
+          "page_start": 32
+        },
+        {
+          "title": "足尖诗意",
+          "level": 2
+        },
+        {
+          "title": "欣赏 《天鹅湖》",
+          "level": 3,
+          "page_start": 34
+        },
+        {
+          "title": "欣赏 《仙女们》",
+          "level": 3,
+          "page_start": 36
+        },
+        {
+          "title": "音乐园地",
+          "level": 2,
+          "page_start": 38
+        },
+        {
+          "title": "拓展思考",
+          "level": 2,
+          "page_start": 42
+        },
+        {
+          "title": "第四单元 节庆欢歌",
+          "level": 1
+        },
+        {
+          "title": "庆典颂歌",
+          "level": 2
+        },
+        {
+          "title": "欣赏 《祖国颂》",
+          "level": 3,
+          "page_start": 44
+        },
+        {
+          "title": "歌唱 《祝愿歌》",
+          "level": 3,
+          "page_start": 46
+        },
+        {
+          "title": "欢庆佳节",
+          "level": 2
+        },
+        {
+          "title": "欣赏 《节日的天山》",
+          "level": 3,
+          "page_start": 47
+        },
+        {
+          "title": "欣赏 《花好月圆》",
+          "level": 3,
+          "page_start": 48
+        },
+        {
+          "title": "歌唱 《节日欢歌》",
+          "level": 3,
+          "page_start": 50
+        },
+        {
+          "title": "音乐园地",
+          "level": 2,
+          "page_start": 52
+        },
+        {
+          "title": "拓展思考",
+          "level": 2,
+          "page_start": 54
+        }
+      ]
+    },
+    {
+      "source_id": "smartedu-source-ba1044a1686239aa2a09",
+      "textbook_id": "huyin-2025.music.junior.g8-vol1-ff",
+      "content_id": "bb70cdcf-ae95-4dfb-5fe7-59d983cbb417",
+      "source_url": "https://basic.smartedu.cn/tchMaterial/detail?contentType=assets_document&contentId=bb70cdcf-ae95-4dfb-5fe7-59d983cbb417&catalogType=tchMaterial&subCatalog=dzjc",
+      "subject": "music",
+      "stage": "junior",
+      "publisher": "上海音乐出版社",
+      "series": "义务教育教科书（五·四学制）·艺术·音乐",
+      "source_edition": "沪音版",
+      "edition": "2025",
+      "grade": "grade8",
+      "volume": "vol1-ff",
+      "volume_label": "八年级上册",
+      "isbn": "978-7-5523-2867-7",
+      "method": "printed-toc",
+      "pdf_pages": [
+        7,
+        8
+      ],
+      "items": [
+        {
+          "title": "第一单元 英雄宣言",
+          "level": 1
+        },
+        {
+          "title": "作品鉴赏",
+          "level": 2
+        },
+        {
+          "title": "《中国人民解放军进行曲》",
+          "level": 3,
+          "page_start": 2
+        },
+        {
+          "title": "《钢铁洪流进行曲》",
+          "level": 3,
+          "page_start": 3
+        },
+        {
+          "title": "《降E大调第三交响曲（英雄）》第一乐章",
+          "level": 3,
+          "page_start": 4
+        },
+        {
+          "title": "《拉德茨基进行曲》",
+          "level": 3,
+          "page_start": 6
+        },
+        {
+          "title": "艺术实践",
+          "level": 2
+        },
+        {
+          "title": "歌唱园地",
+          "level": 3,
+          "page_start": 7
+        },
+        {
+          "title": "演唱与队列",
+          "level": 3,
+          "page_start": 8
+        },
+        {
+          "title": "编创",
+          "level": 3,
+          "page_start": 10
+        },
+        {
+          "title": "记谱练习",
+          "level": 3,
+          "page_start": 10
+        },
+        {
+          "title": "表演唱",
+          "level": 3,
+          "page_start": 11
+        },
+        {
+          "title": "拓展思考",
+          "level": 2
+        },
+        {
+          "title": "第二单元 华彩梨园",
+          "level": 1
+        },
+        {
+          "title": "作品鉴赏",
+          "level": 2
+        },
+        {
+          "title": "《海岛冰轮初转腾》",
+          "level": 3,
+          "page_start": 14
+        },
+        {
+          "title": "《我正在城楼观山景》",
+          "level": 3,
+          "page_start": 15
+        },
+        {
+          "title": "《葬花》",
+          "level": 3,
+          "page_start": 17
+        },
+        {
+          "title": "《谁料皇榜中状元》",
+          "level": 3,
+          "page_start": 18
+        },
+        {
+          "title": "艺术实践",
+          "level": 2
+        },
+        {
+          "title": "歌唱园地",
+          "level": 3,
+          "page_start": 19
+        },
+        {
+          "title": "记谱练习",
+          "level": 3,
+          "page_start": 20
+        },
+        {
+          "title": "戏曲身段模仿",
+          "level": 3,
+          "page_start": 20
+        },
+        {
+          "title": "戏歌表演唱",
+          "level": 3,
+          "page_start": 21
+        },
+        {
+          "title": "编创",
+          "level": 3,
+          "page_start": 22
+        },
+        {
+          "title": "戏曲演唱",
+          "level": 3,
+          "page_start": 23
+        },
+        {
+          "title": "拓展思考",
+          "level": 2
+        },
+        {
+          "title": "第三单元 爱的献辞",
+          "level": 1
+        },
+        {
+          "title": "作品鉴赏",
+          "level": 2
+        },
+        {
+          "title": "《长相知》",
+          "level": 3,
+          "page_start": 26
+        },
+        {
+          "title": "《化蝶》",
+          "level": 3,
+          "page_start": 28
+        },
+        {
+          "title": "《爱的礼赞》",
+          "level": 3,
+          "page_start": 29
+        },
+        {
+          "title": "《绿叶对根的情意》",
+          "level": 3,
+          "page_start": 31
+        },
+        {
+          "title": "艺术实践",
+          "level": 2
+        },
+        {
+          "title": "歌唱园地",
+          "level": 3,
+          "page_start": 32
+        },
+        {
+          "title": "记谱练习",
+          "level": 3,
+          "page_start": 32
+        },
+        {
+          "title": "演唱",
+          "level": 3,
+          "page_start": 33
+        },
+        {
+          "title": "微短片制作",
+          "level": 3,
+          "page_start": 35
+        },
+        {
+          "title": "拓展思考",
+          "level": 2
+        },
+        {
+          "title": "第四单元 岁月芳华",
+          "level": 1
+        },
+        {
+          "title": "作品鉴赏",
+          "level": 2
+        },
+        {
+          "title": "《往日时光》",
+          "level": 3,
+          "page_start": 38
+        },
+        {
+          "title": "《梦幻曲》",
+          "level": 3,
+          "page_start": 39
+        },
+        {
+          "title": "《被遗忘的时光》",
+          "level": 3,
+          "page_start": 41
+        },
+        {
+          "title": "《咏叹调》",
+          "level": 3,
+          "page_start": 42
+        },
+        {
+          "title": "艺术实践",
+          "level": 2
+        },
+        {
+          "title": "歌唱园地",
+          "level": 3,
+          "page_start": 43
+        },
+        {
+          "title": "记谱练习",
+          "level": 3,
+          "page_start": 43
+        },
+        {
+          "title": "演唱",
+          "level": 3,
+          "page_start": 44
+        },
+        {
+          "title": "音乐信笺",
+          "level": 3,
+          "page_start": 45
+        },
+        {
+          "title": "拓展思考",
+          "level": 2
+        }
+      ]
+    },
+    {
+      "source_id": "smartedu-source-3ec2f9672aa4f938f3fd",
+      "textbook_id": "huyin-2026.music.junior.g8-vol2-ff",
+      "content_id": "5fb5850d-fbad-37a8-e6fa-3eb79d1a0350",
+      "source_url": "https://basic.smartedu.cn/tchMaterial/detail?contentType=assets_document&contentId=5fb5850d-fbad-37a8-e6fa-3eb79d1a0350&catalogType=tchMaterial&subCatalog=dzjc",
+      "subject": "music",
+      "stage": "junior",
+      "publisher": "上海音乐出版社",
+      "series": "义务教育教科书（五·四学制）·艺术·音乐",
+      "source_edition": "沪音版",
+      "edition": "2026",
+      "grade": "grade8",
+      "volume": "vol2-ff",
+      "volume_label": "八年级下册",
+      "isbn": "978-7-5523-2868-4",
+      "method": "printed-toc",
+      "pdf_pages": [
+        6,
+        7
+      ],
+      "items": [
+        {
+          "title": "第一单元 时代风云",
+          "level": 1
+        },
+        {
+          "title": "作品鉴赏",
+          "level": 2
+        },
+        {
+          "title": "《黄河大合唱》选曲三首",
+          "level": 3,
+          "page_start": 2
+        },
+        {
+          "title": "《七律·人民解放军占领南京》",
+          "level": 3,
+          "page_start": 7
+        },
+        {
+          "title": "《人民万岁》",
+          "level": 3,
+          "page_start": 9
+        },
+        {
+          "title": "艺术实践",
+          "level": 2
+        },
+        {
+          "title": "歌唱园地",
+          "level": 3,
+          "page_start": 10
+        },
+        {
+          "title": "分析与评价",
+          "level": 3,
+          "page_start": 10
+        },
+        {
+          "title": "记谱练习",
+          "level": 3,
+          "page_start": 14
+        },
+        {
+          "title": "指挥练习",
+          "level": 3,
+          "page_start": 14
+        },
+        {
+          "title": "演唱",
+          "level": 3,
+          "page_start": 15
+        },
+        {
+          "title": "拓展思考",
+          "level": 2
+        },
+        {
+          "title": "第二单元 心灵之光",
+          "level": 1
+        },
+        {
+          "title": "作品鉴赏",
+          "level": 2
+        },
+        {
+          "title": "《行路难》",
+          "level": 3,
+          "page_start": 18
+        },
+        {
+          "title": "《爱可以成就》",
+          "level": 3,
+          "page_start": 19
+        },
+        {
+          "title": "《闪耀的名字》",
+          "level": 3,
+          "page_start": 20
+        },
+        {
+          "title": "艺术实践",
+          "level": 2
+        },
+        {
+          "title": "配乐朗诵",
+          "level": 3,
+          "page_start": 22
+        },
+        {
+          "title": "演唱",
+          "level": 3,
+          "page_start": 24
+        },
+        {
+          "title": "记谱练习",
+          "level": 3,
+          "page_start": 25
+        },
+        {
+          "title": "设计“太空音乐计划”",
+          "level": 3,
+          "page_start": 26
+        },
+        {
+          "title": "研究探索",
+          "level": 3,
+          "page_start": 27
+        },
+        {
+          "title": "拓展思考",
+          "level": 2
+        },
+        {
+          "title": "第三单元 天地人和",
+          "level": 1
+        },
+        {
+          "title": "作品鉴赏",
+          "level": 2
+        },
+        {
+          "title": "《和光同春》",
+          "level": 3,
+          "page_start": 30
+        },
+        {
+          "title": "《牧歌》",
+          "level": 3,
+          "page_start": 31
+        },
+        {
+          "title": "《河西走廊之梦》",
+          "level": 3,
+          "page_start": 32
+        },
+        {
+          "title": "《回声》",
+          "level": 3,
+          "page_start": 34
+        },
+        {
+          "title": "艺术实践",
+          "level": 2
+        },
+        {
+          "title": "歌唱园地",
+          "level": 3,
+          "page_start": 36
+        },
+        {
+          "title": "演唱",
+          "level": 3,
+          "page_start": 36
+        },
+        {
+          "title": "记谱练习",
+          "level": 3,
+          "page_start": 37
+        },
+        {
+          "title": "研究探索",
+          "level": 3,
+          "page_start": 37
+        },
+        {
+          "title": "拓展思考",
+          "level": 2
+        },
+        {
+          "title": "第四单元 庄严仪式",
+          "level": 1
+        },
+        {
+          "title": "作品鉴赏",
+          "level": 2
+        },
+        {
+          "title": "《欢乐颂》",
+          "level": 3,
+          "page_start": 40
+        },
+        {
+          "title": "《婚礼进行曲》两首",
+          "level": 3,
+          "page_start": 41
+        },
+        {
+          "title": "《雪神颂》",
+          "level": 3,
+          "page_start": 43
+        },
+        {
+          "title": "《金声玉振》",
+          "level": 3,
+          "page_start": 44
+        },
+        {
+          "title": "艺术实践",
+          "level": 2
+        },
+        {
+          "title": "演奏",
+          "level": 3,
+          "page_start": 46
+        },
+        {
+          "title": "编创",
+          "level": 3,
+          "page_start": 48
+        },
+        {
+          "title": "演唱",
+          "level": 3,
+          "page_start": 48
+        },
+        {
+          "title": "记谱练习",
+          "level": 3,
+          "page_start": 50
+        },
+        {
+          "title": "研究探索",
+          "level": 3,
+          "page_start": 50
+        },
+        {
+          "title": "拓展思考",
+          "level": 2
+        }
+      ]
+    },
+    {
+      "source_id": "smartedu-source-305d3b8b6a7f489905a2",
+      "textbook_id": "huyin-2026.music.junior.g9-vol1-ff",
+      "content_id": "ec5e7b89-4e5f-827c-d167-5ed045c1392f",
+      "source_url": "https://basic.smartedu.cn/tchMaterial/detail?contentType=assets_document&contentId=ec5e7b89-4e5f-827c-d167-5ed045c1392f&catalogType=tchMaterial&subCatalog=dzjc",
+      "subject": "music",
+      "stage": "junior",
+      "publisher": "上海音乐出版社",
+      "series": "义务教育教科书（五·四学制）·艺术·音乐",
+      "source_edition": "沪音版",
+      "edition": "2026",
+      "grade": "grade9",
+      "volume": "vol1-ff",
+      "volume_label": "九年级上册",
+      "isbn": "978-7-5523-2869-1",
+      "method": "printed-toc",
+      "pdf_pages": [
+        7,
+        8
+      ],
+      "items": [
+        {
+          "title": "第一单元 龙马精神",
+          "level": 1
+        },
+        {
+          "title": "作品鉴赏",
+          "level": 2
+        },
+        {
+          "title": "《赛马》",
+          "level": 3,
+          "page_start": 2
+        },
+        {
+          "title": "《鲁斯兰与柳德米拉》序曲",
+          "level": 3,
+          "page_start": 3
+        },
+        {
+          "title": "《第二十三奏鸣曲（热情）》第三乐章",
+          "level": 3,
+          "page_start": 4
+        },
+        {
+          "title": "《e小调第九交响曲（自新大陆）》第四乐章",
+          "level": 3,
+          "page_start": 6
+        },
+        {
+          "title": "艺术实践",
+          "level": 2
+        },
+        {
+          "title": "歌唱园地",
+          "level": 3,
+          "page_start": 7
+        },
+        {
+          "title": "演唱",
+          "level": 3,
+          "page_start": 8
+        },
+        {
+          "title": "盛情之舞",
+          "level": 3,
+          "page_start": 10
+        },
+        {
+          "title": "记谱练习",
+          "level": 3,
+          "page_start": 10
+        },
+        {
+          "title": "理论与应用",
+          "level": 3,
+          "page_start": 11
+        },
+        {
+          "title": "拓展思考",
+          "level": 2
+        },
+        {
+          "title": "第二单元 青春之歌",
+          "level": 1
+        },
+        {
+          "title": "作品鉴赏",
+          "level": 2
+        },
+        {
+          "title": "《共青团员之歌》",
+          "level": 3,
+          "page_start": 18
+        },
+        {
+          "title": "《少年》",
+          "level": 3,
+          "page_start": 19
+        },
+        {
+          "title": "《给我专心比赛》",
+          "level": 3,
+          "page_start": 20
+        },
+        {
+          "title": "《放心去飞》",
+          "level": 3,
+          "page_start": 22
+        },
+        {
+          "title": "艺术实践",
+          "level": 2
+        },
+        {
+          "title": "歌唱园地",
+          "level": 3,
+          "page_start": 24
+        },
+        {
+          "title": "演唱",
+          "level": 3,
+          "page_start": 25
+        },
+        {
+          "title": "表演唱",
+          "level": 3,
+          "page_start": 27
+        },
+        {
+          "title": "记谱练习",
+          "level": 3,
+          "page_start": 29
+        },
+        {
+          "title": "拓展思考",
+          "level": 2
+        },
+        {
+          "title": "第三单元 说唱乾坤",
+          "level": 1
+        },
+        {
+          "title": "作品鉴赏",
+          "level": 2
+        },
+        {
+          "title": "《风雨归舟》",
+          "level": 3,
+          "page_start": 32
+        },
+        {
+          "title": "《红叶题诗》",
+          "level": 3,
+          "page_start": 34
+        },
+        {
+          "title": "《哥妹俩》",
+          "level": 3,
+          "page_start": 36
+        },
+        {
+          "title": "《爱之歌》",
+          "level": 3,
+          "page_start": 37
+        },
+        {
+          "title": "艺术实践",
+          "level": 2
+        },
+        {
+          "title": "上海说唱",
+          "level": 3,
+          "page_start": 38
+        },
+        {
+          "title": "节奏说唱",
+          "level": 3,
+          "page_start": 40
+        },
+        {
+          "title": "记谱练习",
+          "level": 3,
+          "page_start": 41
+        },
+        {
+          "title": "盘索里节奏拍击",
+          "level": 3,
+          "page_start": 41
+        },
+        {
+          "title": "拓展思考",
+          "level": 2
+        },
+        {
+          "title": "第四单元 域外风光",
+          "level": 1
+        },
+        {
+          "title": "作品鉴赏",
+          "level": 2
+        },
+        {
+          "title": "《威尼斯狂欢节》",
+          "level": 3,
+          "page_start": 44
+        },
+        {
+          "title": "《满月》",
+          "level": 3,
+          "page_start": 46
+        },
+        {
+          "title": "《在中亚细亚草原上》",
+          "level": 3,
+          "page_start": 48
+        },
+        {
+          "title": "《沃尔塔瓦河》",
+          "level": 3,
+          "page_start": 49
+        },
+        {
+          "title": "艺术实践",
+          "level": 2
+        },
+        {
+          "title": "歌唱园地",
+          "level": 3,
+          "page_start": 50
+        },
+        {
+          "title": "世界各地的乐器",
+          "level": 3,
+          "page_start": 51
+        },
+        {
+          "title": "研究探索",
+          "level": 3,
+          "page_start": 52
+        },
+        {
+          "title": "记谱练习",
+          "level": 3,
+          "page_start": 52
+        },
+        {
+          "title": "拓展思考",
+          "level": 2
+        }
+      ]
+    }
+  ]
+}

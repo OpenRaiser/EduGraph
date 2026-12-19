@@ -31,6 +31,7 @@ import {
 } from '../web/student-engine.mjs';
 import { verifyReleaseArchive } from './verify-public-site.mjs';
 import { resolveVolumes } from './volume-index.mjs';
+import { compileExternalSupplements } from './catalog-supplements.mjs';
 
 const DEFAULT_ROOT = path.resolve(fileURLToPath(new URL('../', import.meta.url)));
 const ACTIVE_TEMP_DIRS = new Set();
@@ -568,19 +569,26 @@ export async function openRelease(options = {}) {
   async function loadSourceViews() {
     if (!sourceViewsCache) {
       const bookFiles = verifiedRelPaths.filter(rel => rel.startsWith('textbook-alignment/') && rel.endsWith('/textbooks.jsonl'));
-      const [books, chapters, teaches, links, batches] = await Promise.all([
+      const [books, chapters, teaches, links, batches, externalRaw] = await Promise.all([
         ...['textbooks', 'chapters', 'teaches', 'source-links'].map(f => readJsonl(path.join(sourceViewsDir, `${f}.jsonl`))),
         Promise.all(bookFiles.map(rel => readJsonl(path.join(sourceDir, rel)))),
+        readJson(path.join(root, 'catalog-supplements/smartedu-textbooks.json')).catch(() => null),
       ]);
+      const external = externalRaw ? compileExternalSupplements(externalRaw) : { sourceBooks: [], sourceLinks: [], chapters: [] };
       const textbooks = batches.flat();
-      const { sourceBooks, sourceLinks, volumes } = resolveVolumes({ textbooks, sourceBooks: books, sourceLinks: links });
+      const allSourceChapters = [...chapters, ...external.chapters];
+      const { sourceBooks, sourceLinks, volumes } = resolveVolumes({
+        textbooks,
+        sourceBooks: [...books, ...external.sourceBooks],
+        sourceLinks: [...links, ...external.sourceLinks],
+      });
       const bookById = new Map([...textbooks, ...sourceBooks].map(b => [b.textbook_id, b]));
       const volumeById = new Map(volumes.map(v => [v.bookId, v]));
       const volumeBySource = new Map();
       for (const v of volumes) {
         for (const sourceId of v.sourceIds) volumeBySource.set(sourceId, v);
       }
-      const chapterById = new Map(chapters.map(c => [c.chapter_id, c]));
+      const chapterById = new Map(allSourceChapters.map(c => [c.chapter_id, c]));
       const linkByBook = new Map(sourceLinks.map(l => [l.source_textbook_id, l]));
       const teachesByConcept = new Map();
       for (const t of teaches) {

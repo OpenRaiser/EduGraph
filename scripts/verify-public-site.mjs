@@ -69,7 +69,9 @@ export async function verifyPublicSite(root=fileURLToPath(new URL('../dist/',imp
   allowed.add('assets/catalog-labels.json');
   if(catalog.schema!==1||!(/^[0-9a-f]{40}$/).test(catalog.sourceRevision))throw new Error('Invalid cover catalog');
   for(const [id,cover]of Object.entries(catalog.covers)){
-    if(!/^[0-9a-f]{16}$/.test(id)||cover.asset!==`assets/covers/${id}.jpg`||!cover.source.startsWith(`https://github.com/TapXWorld/ChinaTextbook/blob/${catalog.sourceRevision}/`))throw new Error('Invalid cover asset or source');
+    const validChinaTextbook=cover.source.startsWith(`https://github.com/TapXWorld/ChinaTextbook/blob/${catalog.sourceRevision}/`);
+    const validSmartEdu=/^https:\/\/basic\.smartedu\.cn\/tchMaterial\/detail\?contentType=assets_document&contentId=[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}&catalogType=tchMaterial&subCatalog=dzjc$/.test(cover.source);
+    if(!/^[0-9a-f]{16}$/.test(id)||cover.asset!==`assets/covers/${id}.jpg`||(!validChinaTextbook&&!validSmartEdu))throw new Error('Invalid cover asset or source');
     const bytes=await readFile(path.join(root,cover.asset));
     if(bytes[0]!==255||bytes[1]!==216||bytes.length>500000||createHash('sha256').update(bytes).digest('hex')!==cover.imageSha256)throw new Error('Invalid cover preview: '+id);
     allowed.add(cover.asset);
