@@ -18,7 +18,7 @@ Open Chinese K-12 & university curriculum knowledge graph, interactive atlas, dy
   <a href="LICENSE-DATA"><img src="https://img.shields.io/badge/Data-CC_BY--SA_4.0-34507d?style=for-the-badge" alt="Data License: CC BY-SA 4.0"></a>
 </p>
 
-[Live Web Apps](#live-web-apps) · [Claude Code / Codex](#connect-to-claude-code--codex) · [Live A/B Tests](#live-ab-pure-llm-vs--edugraph) · [StudentWorld Loop](#studentworld-simulate-teach-evaluate) · [CLI & Dev](#cli-evaluators--local-dev) · [Scale & Credits](#scale-benchmark--acknowledgements)
+[Live Web Apps](#live-web-apps) · [AI Agents](#use-in-your-ai-agent-claude-code--codex--dsh--agy--workbuddy) · [Live A/B Tests](#live-ab-pure-llm-vs--edugraph) · [StudentWorld Loop](#studentworld-simulate-teach-evaluate) · [CLI & Dev](#cli-evaluators--local-dev) · [Citation](#citation)
 
 </div>
 
@@ -36,7 +36,7 @@ Open directly in any browser — nothing to install:
     </td>
     <td width="50%" valign="top">
       <a href="https://openraiser.github.io/EduGraph/#/subject/mathematics/junior/books"><img src="docs/assets/textbooks-gallery-preview.png" alt="Multi-publisher real-cover Chinese textbook gallery" /></a>
-      <p align="center"><sub><b><a href="https://openraiser.github.io/EduGraph/#/subject/mathematics/junior/books">2. Multi-Publisher Textbook Gallery (1,279 Real Covers) ↗</a></b><br>Browse PEP, BNU, Beijing, Hebei, Hunan, Jiangsu &amp; Shanghai editions with parsed TOCs and concept mappings.</sub></p>
+      <p align="center"><sub><b><a href="https://openraiser.github.io/EduGraph/#/subject/mathematics/junior/books">2. Multi-Publisher Textbook Gallery (1,349 Real Covers) ↗</a></b><br>Browse PEP, BNU, Beijing, Hebei, Hunan, Jiangsu &amp; Shanghai editions with parsed TOCs and concept mappings.</sub></p>
     </td>
   </tr>
   <tr>
@@ -83,9 +83,13 @@ Open directly in any browser — nothing to install:
 
 ---
 
-## Connect to Claude Code & Codex
+## Use in Your AI Agent (Claude Code / Codex / DSH / AGY / WorkBuddy)
 
-Requires Node.js `≥ 20.11` and `tar`. No `npm install` and no API key needed:
+Just send this prompt to your agent (requires Node.js `≥ 20.11`, no `npm install` or API key):
+
+> Clone `https://github.com/OpenRaiser/EduGraph`, set up its MCP server and skills following the repo instructions, and verify it works.
+
+Or install manually via CLI:
 
 ```bash
 git clone --depth 1 https://github.com/OpenRaiser/EduGraph.git
@@ -200,4 +204,17 @@ EduGraph/
 - **[Learning Commons](https://github.com/learning-commons-org)** — Inspiration for pairing an open educational knowledge graph with MCP, Agent Skills, and evaluators.
 - **MOE Standards & Syllabi** — 2022 Compulsory / 2017–2020 Senior High standards and university syllabi attributed in [docs/SOURCES.md](docs/SOURCES.md).
 
-**License & Citation**: Code [Apache-2.0](LICENSE) · Public Data [CC BY-SA 4.0](LICENSE-DATA) · [Cover Notice](web/assets/covers/NOTICE.txt) · [Contributing](CONTRIBUTING.md) · [CITATION.cff](CITATION.cff)
+## Citation
+
+If you find EduGraph useful in your research or engineering, please cite:
+
+```bibtex
+@article{jin2026edugraph,
+  title={EduGraph: A Data Infrastructure Connecting Curriculum Knowledge and Learner Evidence for Teaching Agents},
+  author={Jin, Hexuan and Xu, Xinglong and Zhu, Yuxia and Jia, Caijun and Yu, Bihui and Qin, Asher and Tan, Cheng},
+  journal={arXiv preprint arXiv:2611.37200},
+  year={2026}
+}
+```
+
+**License & Links**: Code [Apache-2.0](LICENSE) · Public Data [CC BY-SA 4.0](LICENSE-DATA) · [Cover Notice](web/assets/covers/NOTICE.txt) · [Contributing](CONTRIBUTING.md) · [CITATION.cff](CITATION.cff)

@@ -18,7 +18,7 @@
   <a href="LICENSE-DATA"><img src="https://img.shields.io/badge/数据许可-CC_BY--SA_4.0-34507d?style=for-the-badge" alt="数据许可 CC BY-SA 4.0"></a>
 </p>
 
-[在线体验](#在线体验) · [接入 Agent](#接入-claude-code--codex) · [单轮实测对比](#接入前后的实测对比) · [StudentWorld 闭环](#studentworld模拟学生辅助教学与教学评估) · [CLI 与开发](#cli评测与本地运行) · [数据规模与致谢](#数据规模基准与致谢)
+[在线体验](#在线体验) · [AI 助手接入](#在你的-ai-助手中使用claude-code--codex--dsh--agy--workbuddy) · [单轮实测对比](#接入前后的实测对比) · [StudentWorld 闭环](#studentworld模拟学生辅助教学与教学评估) · [CLI 与开发](#cli评测与本地运行) · [引用](#引用)
 
 </div>
 
@@ -36,7 +36,7 @@
     </td>
     <td width="50%" valign="top">
       <a href="https://openraiser.github.io/EduGraph/#/subject/mathematics/junior/books"><img src="docs/assets/textbooks-gallery-preview.png" alt="多出版社实拍封面教材书架" /></a>
-      <p align="center"><sub><b><a href="https://openraiser.github.io/EduGraph/#/subject/mathematics/junior/books">2. 多版本实拍教材书架（1,279 张实拍封面）↗</a></b><br>同屏浏览人教、北师大、京版、冀教、湘教、苏科、沪科等版本，展开真实目录与知识点映射。</sub></p>
+      <p align="center"><sub><b><a href="https://openraiser.github.io/EduGraph/#/subject/mathematics/junior/books">2. 多版本实拍教材书架（1,349 张实拍封面）↗</a></b><br>同屏浏览人教、北师大、京版、冀教、湘教、苏科、沪科等版本，展开真实目录与知识点映射。</sub></p>
     </td>
   </tr>
   <tr>
@@ -83,9 +83,13 @@
 
 ---
 
-## 接入 Claude Code / Codex
+## 在你的 AI 助手中使用（Claude Code / Codex / DSH / AGY / WorkBuddy）
 
-仅需 Node.js `≥ 20.11` 与 `tar`，无需 `npm install`、免 API Key：
+直接把下面这句话发给你的 Agent 即可自动接入（仅需 Node.js `≥ 20.11`，无需 `npm install`、免 API Key）：
+
+> 帮我把 `https://github.com/OpenRaiser/EduGraph` 克隆到本地，按仓库说明配好 MCP 和 Skills，测通后告诉我。
+
+也可以手动命令行安装：
 
 ```bash
 git clone --depth 1 https://github.com/OpenRaiser/EduGraph.git
@@ -200,4 +204,17 @@ EduGraph/
 - **[Learning Commons](https://github.com/learning-commons-org)** — 提供了「开放教育知识图谱 + MCP + Agent Skills + Evaluators」基础设施范式参考。
 - **官方课标与高校大纲** — 教育部 2022 义教 / 2017–2020 高中课标及公开高校大纲，出处见 [docs/SOURCES.md](docs/SOURCES.md)。
 
-**许可与引用**：代码 [Apache-2.0](LICENSE) · 公开数据 [CC BY-SA 4.0](LICENSE-DATA) · [封面声明](web/assets/covers/NOTICE.txt) · [贡献指南](CONTRIBUTING.md) · [CITATION.cff](CITATION.cff)
+## 引用
+
+如果 EduGraph 对你的研究或工程有帮助，欢迎引用：
+
+```bibtex
+@article{jin2026edugraph,
+  title={EduGraph: A Data Infrastructure Connecting Curriculum Knowledge and Learner Evidence for Teaching Agents},
+  author={Jin, Hexuan and Xu, Xinglong and Zhu, Yuxia and Jia, Caijun and Yu, Bihui and Qin, Asher and Tan, Cheng},
+  journal={arXiv preprint arXiv:2611.37200},
+  year={2026}
+}
+```
+
+**许可与链接**：代码 [Apache-2.0](LICENSE) · 公开数据 [CC BY-SA 4.0](LICENSE-DATA) · [封面声明](web/assets/covers/NOTICE.txt) · [贡献指南](CONTRIBUTING.md) · [CITATION.cff](CITATION.cff)
