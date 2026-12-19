@@ -83,7 +83,15 @@
 
 ---
 
-## 在你的 AI 助手中使用（Claude Code / Codex / DSH / AGY / WorkBuddy）
+## 在你的 AI 助手中使用
+
+<p>
+  <img src="docs/assets/icons/claudecode-color.svg" width="18" height="18" alt="Claude Code" /> <b>Claude Code</b> &nbsp;·&nbsp;
+  <img src="docs/assets/icons/codex-color.svg" width="18" height="18" alt="Codex" /> <b>Codex</b> &nbsp;·&nbsp;
+  <img src="docs/assets/icons/deepseek-color.svg" width="18" height="18" alt="DSH" /> <b>DSH</b> &nbsp;·&nbsp;
+  <img src="docs/assets/icons/antigravity-color.svg" width="18" height="18" alt="AGY" /> <b>AGY</b> &nbsp;·&nbsp;
+  <img src="docs/assets/icons/workbuddy-color.svg" width="18" height="18" alt="WorkBuddy" /> <b>WorkBuddy</b>
+</p>
 
 直接把下面这句话发给你的 Agent 即可自动接入（仅需 Node.js `≥ 20.11`，无需 `npm install`、免 API Key）：
 

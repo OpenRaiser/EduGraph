@@ -83,7 +83,15 @@ Open directly in any browser — nothing to install:
 
 ---
 
-## Use in Your AI Agent (Claude Code / Codex / DSH / AGY / WorkBuddy)
+## Use in Your AI Agent
+
+<p>
+  <img src="docs/assets/icons/claudecode-color.svg" width="18" height="18" alt="Claude Code" /> <b>Claude Code</b> &nbsp;·&nbsp;
+  <img src="docs/assets/icons/codex-color.svg" width="18" height="18" alt="Codex" /> <b>Codex</b> &nbsp;·&nbsp;
+  <img src="docs/assets/icons/deepseek-color.svg" width="18" height="18" alt="DSH" /> <b>DSH</b> &nbsp;·&nbsp;
+  <img src="docs/assets/icons/antigravity-color.svg" width="18" height="18" alt="AGY" /> <b>AGY</b> &nbsp;·&nbsp;
+  <img src="docs/assets/icons/workbuddy-color.svg" width="18" height="18" alt="WorkBuddy" /> <b>WorkBuddy</b>
+</p>
 
 Just send this prompt to your agent (requires Node.js `≥ 20.11`, no `npm install` or API key):
 
