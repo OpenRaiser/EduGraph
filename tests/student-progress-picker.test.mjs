@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {createModel} from '../web/model.mjs';
 import {
-  catalog, defaultCourse, progressSearch, progressSummary, restoreCourses,
+  bookCourse, catalog, defaultCourse, progressSearch, progressSummary, restoreCourses,
   serializeCourses, filterPlacements, nodeCourse,
 } from '../web/student-curriculum.mjs';
 
@@ -19,8 +19,10 @@ async function forSubject(subject,stage,grade) {
 }
 
 test('multiple placements stay within the selected edition, persist and favor the chosen chapter',async()=>{
-  const {books,start,find,restore}=await forSubject('mathematics','primary','grade1');
-  const [result]=find('减法');
+  const {books,find,restore}=await forSubject('mathematics','primary','grade1');
+  const legacyBook=books.find(b=>b.textbook_id==='renjiao-2022.mathematics.primary.g1-vol1');
+  const start=bookCourse(legacyBook,null,'auto');
+  const [result]=find('减法',start);
   assert.equal(result.node.name,'减法');
   assert.ok(result.options.every(o=>o.course.textbookId===start.textbookId));
   const first=result.options.find(o=>/5以内数/.test(o.label));
@@ -36,8 +38,10 @@ test('multiple placements stay within the selected edition, persist and favor th
 });
 
 test('a selected suggestion anchors a point but does not authorize edition order inference',async()=>{
-  const {books,start,find,restore}=await forSubject('mathematics','primary','grade1');
-  const [result]=find('数的大小比较');
+  const {books,find,restore}=await forSubject('mathematics','primary','grade1');
+  const legacyBook=books.find(b=>b.textbook_id==='renjiao-2022.mathematics.primary.g1-vol1');
+  const start=bookCourse(legacyBook,null,'auto');
+  const [result]=find('数的大小比较',start);
   assert.equal(start.key,null);
   const saved=restore(result.options[0].course);
   assert.equal(saved.candidate,true);

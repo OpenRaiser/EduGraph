@@ -119,30 +119,50 @@ export function restoreCatalogLabels({records,revision,sourceLinks,volumes,cover
 }
 
 export function compileExternalSupplements(external = {}) {
-  const {schema,provider,books=[]}=external??{};
-  if(schema!==1 || provider!=='smartedu' || !Array.isArray(books))throw Error('Invalid external catalog supplement');
+  const {schema,provider,books=[],restored_labels=[]}=external??{};
+  if(schema!==1 || provider!=='smartedu' || !Array.isArray(books) || !Array.isArray(restored_labels))throw Error('Invalid external catalog supplement');
   const seenSources=new Set(),seenBooks=new Set();
   const sourceBooks=[],sourceLinks=[],chapters=[],labels=Object.create(null),provenance=new Map();
+  for(const item of restored_labels){
+    const {chapter_id,title,content_id,pdf_page}=item??{};
+    if(typeof chapter_id!=='string' || !chapter_id.includes('.') || Object.hasOwn(labels,chapter_id) ||
+       typeof title!=='string' || !title.trim() || title.length>240 ||
+       !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(content_id) ||
+       !positive(pdf_page))
+      throw Error('Invalid external restored label '+chapter_id);
+    labels[chapter_id]={title:title.trim()};
+  }
   for(const entry of books){
-    const {source_id,textbook_id,content_id,source_url,subject,stage,publisher,series,
-      source_edition,edition,grade,volume,volume_label,isbn,method,pdf_pages,items}=entry;
+    const {source_id,textbook_id,content_id,all_content_ids,source_url,subject,stage,publisher,series,
+      variant=null,source_edition,edition,curriculum_standard_year,edition_year,printing_year,
+      school_system,grade,volume,volume_label,isbn,existing_textbook_ids=[],method,pdf_pages,items}=entry;
     const expectedUrl='https://basic.smartedu.cn/tchMaterial/detail?contentType=assets_document&contentId='+content_id+'&catalogType=tchMaterial&subCatalog=dzjc';
     if(!/^smartedu-source-[0-9a-f]{20}$/.test(source_id) || seenSources.has(source_id) ||
        !/^[a-z0-9-]+-\d{4}\.[a-z-]+\.(?:primary|junior|senior)\.[a-z0-9-]+$/.test(textbook_id) || seenBooks.has(textbook_id) ||
        !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(content_id) ||
        source_url!==expectedUrl || !methods.has(method) || !Array.isArray(pdf_pages) ||
-       !pdf_pages.length || !pdf_pages.every(positive) || !Array.isArray(items) || !items.length)
+       !pdf_pages.length || !pdf_pages.every(positive) || !Array.isArray(items) || !items.length ||
+       !Array.isArray(existing_textbook_ids))
       throw Error('Invalid external supplement record '+source_id);
     seenSources.add(source_id);
     seenBooks.add(textbook_id);
     sourceBooks.push({
-      type:'Textbook',textbook_id,publisher,series,variant:null,edition,subject,stage,grade,volume,volume_label,
-      ...(source_edition?{sourceEdition:source_edition}:{}),...(isbn?{isbn}:{}),
+      type:'Textbook',textbook_id,publisher,series,variant:variant??null,edition,subject,stage,grade,volume,volume_label,
+      ...(source_edition?{sourceEdition:source_edition}:{}),
+      ...(isbn?{isbn}:{}),
+      ...(Number.isInteger(curriculum_standard_year)?{curriculum_standard_year}:{}),
+      ...(Number.isInteger(edition_year)?{edition_year}:{}),
+      ...(Number.isInteger(printing_year)?{printing_year}:{}),
+      ...(school_system==='6-3'||school_system==='5-4'?{school_system}:{}),
+      smartedu_content_id:content_id,
+      ...(Array.isArray(all_content_ids)&&all_content_ids.length?{all_smartedu_ids:all_content_ids}:{}),
+      toc_verification:'verified',
       source:'smartedu_supplement',toc_completeness:'supplemented_outline',review_status:'supplemented'
     });
     sourceLinks.push({
-      source_id,source_textbook_id:textbook_id,existing_textbook_ids:[],preferred_textbook_id:null,
-      range_match_status:'source_only',catalog_status:'supplemented',chapters:items.length,teaches:0,
+      source_id,source_textbook_id:textbook_id,existing_textbook_ids,preferred_textbook_id:existing_textbook_ids[0]??null,
+      range_match_status:existing_textbook_ids.length?'edition_sibling':'source_only',
+      catalog_status:'supplemented',chapters:items.length,teaches:0,
       source_url,source_revision:content_id
     });
     provenance.set(source_id,{provider:'smartedu',source_url,method,pdf_pages:[...new Set(pdf_pages)].sort((a,b)=>a-b)});

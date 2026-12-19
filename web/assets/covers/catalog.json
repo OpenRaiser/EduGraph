@@ -35950,6 +35950,930 @@
           "volume": "vol1"
         }
       ]
+    },
+    "699613ba97c6da00": {
+      "asset": "assets/covers/699613ba97c6da00.jpg",
+      "width": 320,
+      "height": 452,
+      "bytes": 23753,
+      "imageSha256": "699613ba97c6da00e87307574a50ccf43d247bfb61a184d265849c72746fd8d4",
+      "source": "https://basic.smartedu.cn/tchMaterial/detail?contentType=assets_document&contentId=72499ca7-27a7-4b91-b20b-ff42b9f2631d&catalogType=tchMaterial&subCatalog=dzjc",
+      "books": [
+        {
+          "textbook_id": "tongbian54-2024.history.junior.g7-vol1-ff",
+          "publisher": "人民教育出版社",
+          "subject": "history",
+          "stage": "junior",
+          "grade": "grade7",
+          "volume": "vol1-ff",
+          "volume_label": "中国历史第一册（五·四学制）",
+          "edition": "2024"
+        }
+      ],
+      "editionVerified": false
+    },
+    "264cb241d5f4e387": {
+      "asset": "assets/covers/264cb241d5f4e387.jpg",
+      "width": 320,
+      "height": 452,
+      "bytes": 23770,
+      "imageSha256": "264cb241d5f4e3873d409eaffa0e80f735074a99971024194cc2a2538f5b4ad7",
+      "source": "https://basic.smartedu.cn/tchMaterial/detail?contentType=assets_document&contentId=8fc851b4-28df-4eaa-8e55-08d63dc1fe38&catalogType=tchMaterial&subCatalog=dzjc",
+      "books": [
+        {
+          "textbook_id": "tongbian-2024.history.junior.g7-vol1",
+          "publisher": "人民教育出版社",
+          "subject": "history",
+          "stage": "junior",
+          "grade": "grade7",
+          "volume": "vol1",
+          "volume_label": "七年级上册",
+          "edition": "2024"
+        }
+      ],
+      "editionVerified": false
+    },
+    "9c893cb1c6b0dee1": {
+      "asset": "assets/covers/9c893cb1c6b0dee1.jpg",
+      "width": 320,
+      "height": 452,
+      "bytes": 21626,
+      "imageSha256": "9c893cb1c6b0dee10e5150e837b1acaf81e2dbe7f3d27d98b90a545ddc908b7d",
+      "source": "https://basic.smartedu.cn/tchMaterial/detail?contentType=assets_document&contentId=35542837-2e8b-58a9-ed6f-b678bf81135a&catalogType=tchMaterial&subCatalog=dzjc",
+      "books": [
+        {
+          "textbook_id": "hujiao54-2024.mathematics.junior.g7-vol1-ff",
+          "publisher": "上海教育出版社",
+          "subject": "mathematics",
+          "stage": "junior",
+          "grade": "grade7",
+          "volume": "vol1-ff",
+          "volume_label": "七年级上册（五·四学制）",
+          "edition": "2024"
+        }
+      ],
+      "editionVerified": false
+    },
+    "a3619e3129e50640": {
+      "asset": "assets/covers/a3619e3129e50640.jpg",
+      "width": 320,
+      "height": 443,
+      "bytes": 30229,
+      "imageSha256": "a3619e3129e506402d9519bf92b032feb286cb3b6f75f49147b8dbc757e29694",
+      "source": "https://basic.smartedu.cn/tchMaterial/detail?contentType=assets_document&contentId=5b9ea73f-308c-4157-849d-beaa6bb48a6d&catalogType=tchMaterial&subCatalog=dzjc",
+      "books": [
+        {
+          "textbook_id": "lujiao54-2025.mathematics.junior.g7-vol1-ff",
+          "publisher": "山东教育出版社",
+          "subject": "mathematics",
+          "stage": "junior",
+          "grade": "grade7",
+          "volume": "vol1-ff",
+          "volume_label": "七年级上册（五·四学制）",
+          "edition": "2025"
+        }
+      ],
+      "editionVerified": false
+    },
+    "c6fca3b25f3d20cd": {
+      "asset": "assets/covers/c6fca3b25f3d20cd.jpg",
+      "width": 320,
+      "height": 452,
+      "bytes": 31040,
+      "imageSha256": "c6fca3b25f3d20cdd8460746513ecb77159ba88d117c02aa571c6a91eb8f8b30",
+      "source": "https://basic.smartedu.cn/tchMaterial/detail?contentType=assets_document&contentId=84695cf7-446d-1d28-3285-6b42d31003e6&catalogType=tchMaterial&subCatalog=dzjc",
+      "books": [
+        {
+          "textbook_id": "hujiao54-2024.mathematics.junior.g6-vol1-ff",
+          "publisher": "上海教育出版社",
+          "subject": "mathematics",
+          "stage": "junior",
+          "grade": "grade6",
+          "volume": "vol1-ff",
+          "volume_label": "六年级上册（五·四学制）",
+          "edition": "2024"
+        }
+      ],
+      "editionVerified": false
+    },
+    "55622f95ff545dd4": {
+      "asset": "assets/covers/55622f95ff545dd4.jpg",
+      "width": 320,
+      "height": 444,
+      "bytes": 22322,
+      "imageSha256": "55622f95ff545dd4b60447a65493a2507f0572a736ee17e928f28e5556b3834d",
+      "source": "https://basic.smartedu.cn/tchMaterial/detail?contentType=assets_document&contentId=1f51a3db-2364-4187-be51-fa8d65377ecb&catalogType=tchMaterial&subCatalog=dzjc",
+      "books": [
+        {
+          "textbook_id": "lujiao54-2024.mathematics.junior.g6-vol1-ff",
+          "publisher": "山东教育出版社",
+          "subject": "mathematics",
+          "stage": "junior",
+          "grade": "grade6",
+          "volume": "vol1-ff",
+          "volume_label": "六年级上册（五·四学制）",
+          "edition": "2024"
+        }
+      ],
+      "editionVerified": false
+    },
+    "704f2cf02534bf2a": {
+      "asset": "assets/covers/704f2cf02534bf2a.jpg",
+      "width": 320,
+      "height": 452,
+      "bytes": 28046,
+      "imageSha256": "704f2cf02534bf2a199c1196c67cb87cc5adbe8b806dc463d7a87ecda68b5860",
+      "source": "https://basic.smartedu.cn/tchMaterial/detail?contentType=assets_document&contentId=18deb512-b4c0-54cf-6fc1-6974f55fa02e&catalogType=tchMaterial&subCatalog=dzjc",
+      "books": [
+        {
+          "textbook_id": "hujiao54-2024.mathematics.primary.g1-vol1-ff",
+          "publisher": "上海教育出版社",
+          "subject": "mathematics",
+          "stage": "primary",
+          "grade": "grade1",
+          "volume": "vol1-ff",
+          "volume_label": "一年级上册（五·四学制）",
+          "edition": "2024"
+        }
+      ],
+      "editionVerified": false
+    },
+    "8175ea2b6a26d765": {
+      "asset": "assets/covers/8175ea2b6a26d765.jpg",
+      "width": 320,
+      "height": 453,
+      "bytes": 34067,
+      "imageSha256": "8175ea2b6a26d7653ac490669077f48f8120c5ec4b77691fb543d2ab29026fbd",
+      "source": "https://basic.smartedu.cn/tchMaterial/detail?contentType=assets_document&contentId=1553984b-b9c5-4687-80c2-6dc8333c55f2&catalogType=tchMaterial&subCatalog=dzjc",
+      "books": [
+        {
+          "textbook_id": "qingdao54-2026.mathematics.primary.g1-vol1-ff",
+          "publisher": "青岛出版社",
+          "subject": "mathematics",
+          "stage": "primary",
+          "grade": "grade1",
+          "volume": "vol1-ff",
+          "volume_label": "一年级上册（五·四学制）",
+          "edition": "2026"
+        }
+      ],
+      "editionVerified": false
+    },
+    "ad2383475a8dd2da": {
+      "asset": "assets/covers/ad2383475a8dd2da.jpg",
+      "width": 320,
+      "height": 452,
+      "bytes": 24369,
+      "imageSha256": "ad2383475a8dd2dadb109063c0cc77742c994ec5a075b0d1081a9e988b420118",
+      "source": "https://basic.smartedu.cn/tchMaterial/detail?contentType=assets_document&contentId=540ac93d-67fc-4353-9e49-1ef20d02b5a4&catalogType=tchMaterial&subCatalog=dzjc",
+      "books": [
+        {
+          "textbook_id": "renjiao-2024.mathematics.junior.g7-vol1",
+          "publisher": "人民教育出版社",
+          "subject": "mathematics",
+          "stage": "junior",
+          "grade": "grade7",
+          "volume": "vol1",
+          "volume_label": "七年级上册",
+          "edition": "2024"
+        }
+      ],
+      "editionVerified": false
+    },
+    "05fd25a81b5b563b": {
+      "asset": "assets/covers/05fd25a81b5b563b.jpg",
+      "width": 320,
+      "height": 452,
+      "bytes": 22825,
+      "imageSha256": "05fd25a81b5b563b9eeda540c56ccbc770e3f08bbb8a10b74a851bd575198227",
+      "source": "https://basic.smartedu.cn/tchMaterial/detail?contentType=assets_document&contentId=8376191d-2d32-4c68-aba9-2f6c9dbfdf4a&catalogType=tchMaterial&subCatalog=dzjc",
+      "books": [
+        {
+          "textbook_id": "beishida-2024.mathematics.junior.g7-vol1",
+          "publisher": "北京师范大学出版社",
+          "subject": "mathematics",
+          "stage": "junior",
+          "grade": "grade7",
+          "volume": "vol1",
+          "volume_label": "七年级上册",
+          "edition": "2024"
+        }
+      ],
+      "editionVerified": false
+    },
+    "19bec1b327ad939f": {
+      "asset": "assets/covers/19bec1b327ad939f.jpg",
+      "width": 320,
+      "height": 452,
+      "bytes": 26596,
+      "imageSha256": "19bec1b327ad939ff1892c9951b4b5dfb1d2e92ad7c7b5c5aa011ec677f24cdd",
+      "source": "https://basic.smartedu.cn/tchMaterial/detail?contentType=assets_document&contentId=c3e06fe4-c6b3-49cb-8727-4f8ff69bbfbc&catalogType=tchMaterial&subCatalog=dzjc",
+      "books": [
+        {
+          "textbook_id": "renjiao-2024.mathematics.primary.g1-vol1",
+          "publisher": "人民教育出版社",
+          "subject": "mathematics",
+          "stage": "primary",
+          "grade": "grade1",
+          "volume": "vol1",
+          "volume_label": "一年级上册",
+          "edition": "2024"
+        }
+      ],
+      "editionVerified": false
+    },
+    "c90db57209887148": {
+      "asset": "assets/covers/c90db57209887148.jpg",
+      "width": 320,
+      "height": 452,
+      "bytes": 22121,
+      "imageSha256": "c90db57209887148a9cc36dd3d1bf9fe2f3e268c17db1c46d8b5c3d239698e41",
+      "source": "https://basic.smartedu.cn/tchMaterial/detail?contentType=assets_document&contentId=e9a3cef0-a95c-4ad6-93c2-eb0aaadc8891&catalogType=tchMaterial&subCatalog=dzjc",
+      "books": [
+        {
+          "textbook_id": "beishida-2024.mathematics.primary.g1-vol1",
+          "publisher": "北京师范大学出版社",
+          "subject": "mathematics",
+          "stage": "primary",
+          "grade": "grade1",
+          "volume": "vol1",
+          "volume_label": "一年级上册",
+          "edition": "2024"
+        }
+      ],
+      "editionVerified": false
+    },
+    "4efe42bcaba58cb7": {
+      "asset": "assets/covers/4efe42bcaba58cb7.jpg",
+      "width": 320,
+      "height": 452,
+      "bytes": 29934,
+      "imageSha256": "4efe42bcaba58cb7894e6bd38c6aa19f1b0d71f889138352f66e1ae6cdabf998",
+      "source": "https://basic.smartedu.cn/tchMaterial/detail?contentType=assets_document&contentId=405270eb-9f00-4bba-b0f6-da863340625f&catalogType=tchMaterial&subCatalog=dzjc",
+      "books": [
+        {
+          "textbook_id": "renjiao-2024.biology.junior.g7-vol1",
+          "publisher": "人民教育出版社",
+          "subject": "biology",
+          "stage": "junior",
+          "grade": "grade7",
+          "volume": "vol1",
+          "volume_label": "七年级上册",
+          "edition": "2024"
+        }
+      ],
+      "editionVerified": false
+    },
+    "06bab7cfb55f11b5": {
+      "asset": "assets/covers/06bab7cfb55f11b5.jpg",
+      "width": 320,
+      "height": 452,
+      "bytes": 34423,
+      "imageSha256": "06bab7cfb55f11b549c2949538440d5df77d499bbd8936a4fe720d802dc0ebad",
+      "source": "https://basic.smartedu.cn/tchMaterial/detail?contentType=assets_document&contentId=5a29010d-b2f0-4bf0-9e05-e311168cd929&catalogType=tchMaterial&subCatalog=dzjc",
+      "books": [
+        {
+          "textbook_id": "renjiao-2024.biology.junior.g8-vol1",
+          "publisher": "人民教育出版社",
+          "subject": "biology",
+          "stage": "junior",
+          "grade": "grade8",
+          "volume": "vol1",
+          "volume_label": "八年级上册",
+          "edition": "2024"
+        }
+      ],
+      "editionVerified": false
+    },
+    "7ca0bfe138e1e670": {
+      "asset": "assets/covers/7ca0bfe138e1e670.jpg",
+      "width": 320,
+      "height": 447,
+      "bytes": 22396,
+      "imageSha256": "7ca0bfe138e1e670d1523071a1a1db40dfe00c1849a922b1b093982b4ed9c5ef",
+      "source": "https://basic.smartedu.cn/tchMaterial/detail?contentType=assets_document&contentId=033a4870-04a1-44ae-9046-653019cef3fb&catalogType=tchMaterial&subCatalog=dzjc",
+      "books": [
+        {
+          "textbook_id": "jiaoke-waiyan-2024.english.junior.g7-vol1-ff",
+          "publisher": "外语教学与研究出版社",
+          "subject": "english",
+          "stage": "junior",
+          "grade": "grade7",
+          "volume": "vol1-ff",
+          "volume_label": "七年级上册（五·四学制）",
+          "edition": "2024"
+        }
+      ],
+      "editionVerified": false
+    },
+    "b7d037e52fd86067": {
+      "asset": "assets/covers/b7d037e52fd86067.jpg",
+      "width": 320,
+      "height": 452,
+      "bytes": 26743,
+      "imageSha256": "b7d037e52fd8606732c95dabf4c0373947593717935e1787e5eb747aea997dd3",
+      "source": "https://basic.smartedu.cn/tchMaterial/detail?contentType=assets_document&contentId=9dafb61c-5293-2faf-f0a1-59e20b43eaed&catalogType=tchMaterial&subCatalog=dzjc",
+      "books": [
+        {
+          "textbook_id": "hujiao54-2026.english.junior.g7-vol1-ff",
+          "publisher": "上海教育出版社",
+          "subject": "english",
+          "stage": "junior",
+          "grade": "grade7",
+          "volume": "vol1-ff",
+          "volume_label": "七年级上册（五·四学制）",
+          "edition": "2026"
+        }
+      ],
+      "editionVerified": false
+    },
+    "eb0769350b18464f": {
+      "asset": "assets/covers/eb0769350b18464f.jpg",
+      "width": 320,
+      "height": 450,
+      "bytes": 23874,
+      "imageSha256": "eb0769350b18464fd69a9aae7676f8cad8627f260252e29de404bdeb605af76a",
+      "source": "https://basic.smartedu.cn/tchMaterial/detail?contentType=assets_document&contentId=58bb2298-740a-d9b2-20b1-439bf7afc7c8&catalogType=tchMaterial&subCatalog=dzjc",
+      "books": [
+        {
+          "textbook_id": "jiaoke-waiyan-2025.english.junior.g6-vol1-ff",
+          "publisher": "外语教学与研究出版社",
+          "subject": "english",
+          "stage": "junior",
+          "grade": "grade6",
+          "volume": "vol1-ff",
+          "volume_label": "六年级上册（五·四学制）",
+          "edition": "2025"
+        }
+      ],
+      "editionVerified": false
+    },
+    "a61752a6c42b6442": {
+      "asset": "assets/covers/a61752a6c42b6442.jpg",
+      "width": 320,
+      "height": 452,
+      "bytes": 25563,
+      "imageSha256": "a61752a6c42b6442d8bf07fdd014781fad09f9b7d70ef0c43f05fd4836f704a6",
+      "source": "https://basic.smartedu.cn/tchMaterial/detail?contentType=assets_document&contentId=060066ae-cd3b-d133-02c2-e34685671790&catalogType=tchMaterial&subCatalog=dzjc",
+      "books": [
+        {
+          "textbook_id": "hujiao54-2026.english.junior.g6-vol1-ff",
+          "publisher": "上海教育出版社",
+          "subject": "english",
+          "stage": "junior",
+          "grade": "grade6",
+          "volume": "vol1-ff",
+          "volume_label": "六年级上册（五·四学制）",
+          "edition": "2026"
+        }
+      ],
+      "editionVerified": false
+    },
+    "8be13a1e33f77ce6": {
+      "asset": "assets/covers/8be13a1e33f77ce6.jpg",
+      "width": 320,
+      "height": 452,
+      "bytes": 34407,
+      "imageSha256": "8be13a1e33f77ce6b3c591cd2233e0de6d402dee4bae9ddf570231ed11bc6bde",
+      "source": "https://basic.smartedu.cn/tchMaterial/detail?contentType=assets_document&contentId=319f0cb8-03af-70e7-7c8e-5a2241688ade&catalogType=tchMaterial&subCatalog=dzjc",
+      "books": [
+        {
+          "textbook_id": "hujiao54-2024.english.primary.g3-vol1-ff",
+          "publisher": "上海教育出版社",
+          "subject": "english",
+          "stage": "primary",
+          "grade": "grade3",
+          "volume": "vol1-ff",
+          "volume_label": "三年级上册（五·四学制）",
+          "edition": "2024"
+        }
+      ],
+      "editionVerified": false
+    },
+    "d6849a82a6db055c": {
+      "asset": "assets/covers/d6849a82a6db055c.jpg",
+      "width": 320,
+      "height": 452,
+      "bytes": 32340,
+      "imageSha256": "d6849a82a6db055ceaddcc90967f3bf045ea287d9b98e3c4c39573633371f73a",
+      "source": "https://basic.smartedu.cn/tchMaterial/detail?contentType=assets_document&contentId=33f98190-ed21-f303-9657-d29d792f27a9&catalogType=tchMaterial&subCatalog=dzjc",
+      "books": [
+        {
+          "textbook_id": "renjiao-2026.english.junior.g7-vol1",
+          "publisher": "人民教育出版社",
+          "subject": "english",
+          "stage": "junior",
+          "grade": "grade7",
+          "volume": "vol1",
+          "volume_label": "七年级上册",
+          "edition": "2026"
+        }
+      ],
+      "editionVerified": false
+    },
+    "9aefcfd9c4183b88": {
+      "asset": "assets/covers/9aefcfd9c4183b88.jpg",
+      "width": 320,
+      "height": 450,
+      "bytes": 22341,
+      "imageSha256": "9aefcfd9c4183b8849c242631bdbf881b3da0e8a32efe3af9080087137acccdd",
+      "source": "https://basic.smartedu.cn/tchMaterial/detail?contentType=assets_document&contentId=adb3ff3e-323b-5895-30b3-b4aab73ebffd&catalogType=tchMaterial&subCatalog=dzjc",
+      "books": [
+        {
+          "textbook_id": "waiyan-sun-2026.english.junior.g7-vol1",
+          "publisher": "外语教学与研究出版社",
+          "subject": "english",
+          "stage": "junior",
+          "grade": "grade7",
+          "volume": "vol1",
+          "volume_label": "七年级上册",
+          "edition": "2026"
+        }
+      ],
+      "editionVerified": false
+    },
+    "58c425fec68f2f8d": {
+      "asset": "assets/covers/58c425fec68f2f8d.jpg",
+      "width": 320,
+      "height": 452,
+      "bytes": 33334,
+      "imageSha256": "58c425fec68f2f8debfbb65765b2368bc2a31fbb3e4ad68fb42af420e2518fcc",
+      "source": "https://basic.smartedu.cn/tchMaterial/detail?contentType=assets_document&contentId=fc01119a-7b2b-d5fb-74c8-415bd8e00f4a&catalogType=tchMaterial&subCatalog=dzjc",
+      "books": [
+        {
+          "textbook_id": "hujiao-2026.english.junior.g7-vol1",
+          "publisher": "上海教育出版社",
+          "subject": "english",
+          "stage": "junior",
+          "grade": "grade7",
+          "volume": "vol1",
+          "volume_label": "七年级上册",
+          "edition": "2026"
+        }
+      ],
+      "editionVerified": false
+    },
+    "a10db79739958ec3": {
+      "asset": "assets/covers/a10db79739958ec3.jpg",
+      "width": 320,
+      "height": 452,
+      "bytes": 30535,
+      "imageSha256": "a10db79739958ec394cddfa7dc18c7d5cb2a726a1cc9db3a15aa1e5ff4dae17c",
+      "source": "https://basic.smartedu.cn/tchMaterial/detail?contentType=assets_document&contentId=dd6173ba-579a-356e-900c-cb53e152229c&catalogType=tchMaterial&subCatalog=dzjc",
+      "books": [
+        {
+          "textbook_id": "renjiao-2026.english.primary.g3-vol1",
+          "publisher": "人民教育出版社",
+          "subject": "english",
+          "stage": "primary",
+          "grade": "grade3",
+          "volume": "vol1",
+          "volume_label": "三年级上册",
+          "edition": "2026"
+        }
+      ],
+      "editionVerified": false
+    },
+    "812188db855e9a0e": {
+      "asset": "assets/covers/812188db855e9a0e.jpg",
+      "width": 320,
+      "height": 452,
+      "bytes": 32772,
+      "imageSha256": "812188db855e9a0e4dd39334b115f9f59f5dd9166fac31c9487bc36a0eb62ce0",
+      "source": "https://basic.smartedu.cn/tchMaterial/detail?contentType=assets_document&contentId=ac983965-a1a1-3393-e994-85c4a5e317b7&catalogType=tchMaterial&subCatalog=dzjc",
+      "books": [
+        {
+          "textbook_id": "renjiao-2026.english.primary.g3-vol1-ac9839",
+          "publisher": "人民教育出版社",
+          "subject": "english",
+          "stage": "primary",
+          "grade": "grade3",
+          "volume": "vol1",
+          "volume_label": "三年级上册",
+          "edition": "2026"
+        }
+      ],
+      "editionVerified": false
+    },
+    "e8e105731be076e9": {
+      "asset": "assets/covers/e8e105731be076e9.jpg",
+      "width": 320,
+      "height": 450,
+      "bytes": 21533,
+      "imageSha256": "e8e105731be076e9174dec4916cfa5034869fb9227d55862f975e0a807d38319",
+      "source": "https://basic.smartedu.cn/tchMaterial/detail?contentType=assets_document&contentId=a77ccfa5-bd84-9ed2-05e1-21ca37b41443&catalogType=tchMaterial&subCatalog=dzjc",
+      "books": [
+        {
+          "textbook_id": "waiyan-2025.english.primary.g3-vol1",
+          "publisher": "外语教学与研究出版社",
+          "subject": "english",
+          "stage": "primary",
+          "grade": "grade3",
+          "volume": "vol1",
+          "volume_label": "三年级上册",
+          "edition": "2025"
+        }
+      ],
+      "editionVerified": false
+    },
+    "bf4f17cd40babe16": {
+      "asset": "assets/covers/bf4f17cd40babe16.jpg",
+      "width": 320,
+      "height": 450,
+      "bytes": 31360,
+      "imageSha256": "bf4f17cd40babe168b5560e9782111ac2e0e4b7f0705264ae76436ea735d1ec2",
+      "source": "https://basic.smartedu.cn/tchMaterial/detail?contentType=assets_document&contentId=2147a86f-ff8b-dcdb-e1f7-386dd70e66bf&catalogType=tchMaterial&subCatalog=dzjc",
+      "books": [
+        {
+          "textbook_id": "waiyan-2026.english.primary.g3-vol1",
+          "publisher": "外语教学与研究出版社",
+          "subject": "english",
+          "stage": "primary",
+          "grade": "grade3",
+          "volume": "vol1",
+          "volume_label": "三年级上册",
+          "edition": "2026"
+        }
+      ],
+      "editionVerified": false
+    },
+    "7f45af637d7b2888": {
+      "asset": "assets/covers/7f45af637d7b2888.jpg",
+      "width": 320,
+      "height": 450,
+      "bytes": 33596,
+      "imageSha256": "7f45af637d7b2888a6e3d87540e8a51997bfdc059976480a5cdc344af4998153",
+      "source": "https://basic.smartedu.cn/tchMaterial/detail?contentType=assets_document&contentId=edb32f67-1cf7-94d6-0626-e14dc08b377a&catalogType=tchMaterial&subCatalog=dzjc",
+      "books": [
+        {
+          "textbook_id": "waiyan-sun-2024.english.primary.g3-vol1",
+          "publisher": "外语教学与研究出版社",
+          "subject": "english",
+          "stage": "primary",
+          "grade": "grade3",
+          "volume": "vol1",
+          "volume_label": "三年级上册",
+          "edition": "2024"
+        }
+      ],
+      "editionVerified": false
+    },
+    "4e1db58fb1319ef9": {
+      "asset": "assets/covers/4e1db58fb1319ef9.jpg",
+      "width": 320,
+      "height": 452,
+      "bytes": 32911,
+      "imageSha256": "4e1db58fb1319ef9681f05c42ac56fcf4200fd182f56a86aefb2ef20106fbe8d",
+      "source": "https://basic.smartedu.cn/tchMaterial/detail?contentType=assets_document&contentId=6ee46e5b-cba2-6fce-e824-afcc197a1788&catalogType=tchMaterial&subCatalog=dzjc",
+      "books": [
+        {
+          "textbook_id": "hujiao-2026.english.primary.g3-vol1",
+          "publisher": "上海教育出版社",
+          "subject": "english",
+          "stage": "primary",
+          "grade": "grade3",
+          "volume": "vol1",
+          "volume_label": "三年级上册",
+          "edition": "2026"
+        }
+      ],
+      "editionVerified": false
+    },
+    "c3f3dbfdda56c6b2": {
+      "asset": "assets/covers/c3f3dbfdda56c6b2.jpg",
+      "width": 320,
+      "height": 452,
+      "bytes": 33864,
+      "imageSha256": "c3f3dbfdda56c6b290c7451499d583e744e150d80fc28a2b8497f6c4d9be4136",
+      "source": "https://basic.smartedu.cn/tchMaterial/detail?contentType=assets_document&contentId=df82f043-281e-48ef-931a-34b951ae8c26&catalogType=tchMaterial&subCatalog=dzjc",
+      "books": [
+        {
+          "textbook_id": "tongbian54-2024.chinese.junior.g7-vol1-ff",
+          "publisher": "人民教育出版社",
+          "subject": "chinese",
+          "stage": "junior",
+          "grade": "grade7",
+          "volume": "vol1-ff",
+          "volume_label": "七年级上册（五·四学制）",
+          "edition": "2024"
+        }
+      ],
+      "editionVerified": false
+    },
+    "105ac67c26957b5c": {
+      "asset": "assets/covers/105ac67c26957b5c.jpg",
+      "width": 320,
+      "height": 452,
+      "bytes": 29376,
+      "imageSha256": "105ac67c26957b5c185e4dd5d5c82a01e0d82f46e81b270c49d36e77692e0a47",
+      "source": "https://basic.smartedu.cn/tchMaterial/detail?contentType=assets_document&contentId=2ca4002f-cb3d-4a21-bcfe-ebb94032a400&catalogType=tchMaterial&subCatalog=dzjc",
+      "books": [
+        {
+          "textbook_id": "tongbian54-2024.chinese.junior.g6-vol1-ff",
+          "publisher": "人民教育出版社",
+          "subject": "chinese",
+          "stage": "junior",
+          "grade": "grade6",
+          "volume": "vol1-ff",
+          "volume_label": "六年级上册（五·四学制）",
+          "edition": "2024"
+        }
+      ],
+      "editionVerified": false
+    },
+    "ec5343dba0fc37b0": {
+      "asset": "assets/covers/ec5343dba0fc37b0.jpg",
+      "width": 320,
+      "height": 452,
+      "bytes": 33978,
+      "imageSha256": "ec5343dba0fc37b0e0f31f8fb73e5989675b81cf32b14cbcdb79c10140ce0fe7",
+      "source": "https://basic.smartedu.cn/tchMaterial/detail?contentType=assets_document&contentId=7775818d-f3ac-4f53-b43d-af3918a8634a&catalogType=tchMaterial&subCatalog=dzjc",
+      "books": [
+        {
+          "textbook_id": "tongbian54-2024.chinese.primary.g1-vol1-ff",
+          "publisher": "人民教育出版社",
+          "subject": "chinese",
+          "stage": "primary",
+          "grade": "grade1",
+          "volume": "vol1-ff",
+          "volume_label": "一年级上册（五·四学制）",
+          "edition": "2024"
+        }
+      ],
+      "editionVerified": false
+    },
+    "6faff22287ee3945": {
+      "asset": "assets/covers/6faff22287ee3945.jpg",
+      "width": 320,
+      "height": 452,
+      "bytes": 33595,
+      "imageSha256": "6faff22287ee3945353cecbef5eb82b87fe93cf4810db1d54d1e5785cf180036",
+      "source": "https://basic.smartedu.cn/tchMaterial/detail?contentType=assets_document&contentId=8b9c7052-add4-4744-ab04-69d6c180d5d9&catalogType=tchMaterial&subCatalog=dzjc",
+      "books": [
+        {
+          "textbook_id": "tongbian-2024.chinese.junior.g7-vol1",
+          "publisher": "人民教育出版社",
+          "subject": "chinese",
+          "stage": "junior",
+          "grade": "grade7",
+          "volume": "vol1",
+          "volume_label": "七年级上册",
+          "edition": "2024"
+        }
+      ],
+      "editionVerified": false
+    },
+    "a345f574c9fad1ad": {
+      "asset": "assets/covers/a345f574c9fad1ad.jpg",
+      "width": 320,
+      "height": 452,
+      "bytes": 33695,
+      "imageSha256": "a345f574c9fad1ad3a6092ec80d118ab94fcd98ccd6df89a8ae594e4362c465f",
+      "source": "https://basic.smartedu.cn/tchMaterial/detail?contentType=assets_document&contentId=1c73b348-e8b6-47d6-84b0-6dbacbe28268&catalogType=tchMaterial&subCatalog=dzjc",
+      "books": [
+        {
+          "textbook_id": "tongbian-2024.chinese.primary.g1-vol1",
+          "publisher": "人民教育出版社",
+          "subject": "chinese",
+          "stage": "primary",
+          "grade": "grade1",
+          "volume": "vol1",
+          "volume_label": "一年级上册",
+          "edition": "2024"
+        }
+      ],
+      "editionVerified": false
+    },
+    "87d859cc3d146ae5": {
+      "asset": "assets/covers/87d859cc3d146ae5.jpg",
+      "width": 320,
+      "height": 452,
+      "bytes": 29697,
+      "imageSha256": "87d859cc3d146ae55e2ad2622bc83941af0c8f6f32ccf58d54f72693feaf7183",
+      "source": "https://basic.smartedu.cn/tchMaterial/detail?contentType=assets_document&contentId=9be0610d-9353-b4b1-ac5b-13c27fba8c8e&catalogType=tchMaterial&subCatalog=dzjc",
+      "books": [
+        {
+          "textbook_id": "tongbian54-2024.politics.junior.g7-vol1-ff",
+          "publisher": "人民教育出版社",
+          "subject": "politics",
+          "stage": "junior",
+          "grade": "grade7",
+          "volume": "vol1-ff",
+          "volume_label": "七年级上册（五·四学制）",
+          "edition": "2024"
+        }
+      ],
+      "editionVerified": false
+    },
+    "63ac3c36e3962177": {
+      "asset": "assets/covers/63ac3c36e3962177.jpg",
+      "width": 320,
+      "height": 452,
+      "bytes": 33921,
+      "imageSha256": "63ac3c36e396217721a4c7600ab78fb45af7d53053d756106029e81ba74e43c0",
+      "source": "https://basic.smartedu.cn/tchMaterial/detail?contentType=assets_document&contentId=0b612a58-cb04-0079-06ca-3fa0f245327f&catalogType=tchMaterial&subCatalog=dzjc",
+      "books": [
+        {
+          "textbook_id": "tongbian54-2024.politics.junior.g6-vol1-ff",
+          "publisher": "人民教育出版社",
+          "subject": "politics",
+          "stage": "junior",
+          "grade": "grade6",
+          "volume": "vol1-ff",
+          "volume_label": "六年级上册（五·四学制）",
+          "edition": "2024"
+        }
+      ],
+      "editionVerified": false
+    },
+    "d8df49a491e0ea89": {
+      "asset": "assets/covers/d8df49a491e0ea89.jpg",
+      "width": 320,
+      "height": 452,
+      "bytes": 33443,
+      "imageSha256": "d8df49a491e0ea89203bef4bfc5e4431616ed295341a20454d1cebe19fa83a67",
+      "source": "https://basic.smartedu.cn/tchMaterial/detail?contentType=assets_document&contentId=f3aae044-a6fe-4141-a778-7f57df62673f&catalogType=tchMaterial&subCatalog=dzjc",
+      "books": [
+        {
+          "textbook_id": "tongbian54-2024.politics.primary.g1-vol1-ff",
+          "publisher": "人民教育出版社",
+          "subject": "politics",
+          "stage": "primary",
+          "grade": "grade1",
+          "volume": "vol1-ff",
+          "volume_label": "一年级上册（五·四学制）",
+          "edition": "2024"
+        }
+      ],
+      "editionVerified": false
+    },
+    "1f2e20453fa88da4": {
+      "asset": "assets/covers/1f2e20453fa88da4.jpg",
+      "width": 320,
+      "height": 452,
+      "bytes": 29300,
+      "imageSha256": "1f2e20453fa88da4d5ded5218c6a5a496ba39f58ff92f73392bec399fc319a3d",
+      "source": "https://basic.smartedu.cn/tchMaterial/detail?contentType=assets_document&contentId=11446212-4b7b-4094-afe3-bd5b4f2b3f0c&catalogType=tchMaterial&subCatalog=dzjc",
+      "books": [
+        {
+          "textbook_id": "tongbian-2024.politics.junior.g7-vol1",
+          "publisher": "人民教育出版社",
+          "subject": "politics",
+          "stage": "junior",
+          "grade": "grade7",
+          "volume": "vol1",
+          "volume_label": "七年级上册",
+          "edition": "2024"
+        }
+      ],
+      "editionVerified": false
+    },
+    "06ca74d0cc2e2867": {
+      "asset": "assets/covers/06ca74d0cc2e2867.jpg",
+      "width": 320,
+      "height": 452,
+      "bytes": 32852,
+      "imageSha256": "06ca74d0cc2e2867892b5df1328137aa8ef98bf49edab0b7035ebe6462d882f3",
+      "source": "https://basic.smartedu.cn/tchMaterial/detail?contentType=assets_document&contentId=bdc00134-465d-454b-a541-dcd0cec4d86e&catalogType=tchMaterial&subCatalog=dzjc",
+      "books": [
+        {
+          "textbook_id": "tongbian-2024.politics.primary.g1-vol1",
+          "publisher": "人民教育出版社",
+          "subject": "politics",
+          "stage": "primary",
+          "grade": "grade1",
+          "volume": "vol1",
+          "volume_label": "一年级上册",
+          "edition": "2024"
+        }
+      ],
+      "editionVerified": false
+    },
+    "4fb244b998c9f9cf": {
+      "asset": "assets/covers/4fb244b998c9f9cf.jpg",
+      "width": 320,
+      "height": 452,
+      "bytes": 27518,
+      "imageSha256": "4fb244b998c9f9cfb36d602121f83f592523dac5b0236208b525f3ee9082c7f7",
+      "source": "https://basic.smartedu.cn/tchMaterial/detail?contentType=assets_document&contentId=31dc29ef-e02f-4cf7-0837-40b8ceab2304&catalogType=tchMaterial&subCatalog=dzjc",
+      "books": [
+        {
+          "textbook_id": "hujiao54-2024.biology.junior.g7-vol1-ff",
+          "publisher": "上海教育出版社",
+          "subject": "biology",
+          "stage": "junior",
+          "grade": "grade7",
+          "volume": "vol1-ff",
+          "volume_label": "七年级上册（五·四学制）",
+          "edition": "2024"
+        }
+      ],
+      "editionVerified": false
+    },
+    "2e884ae56e6ecc1c": {
+      "asset": "assets/covers/2e884ae56e6ecc1c.jpg",
+      "width": 320,
+      "height": 452,
+      "bytes": 33716,
+      "imageSha256": "2e884ae56e6ecc1c36effe252715d1b116b44f2f33153a1dc57bfa0eabf2762f",
+      "source": "https://basic.smartedu.cn/tchMaterial/detail?contentType=assets_document&contentId=4a112e52-8305-9bac-341a-6fc0c1dc8784&catalogType=tchMaterial&subCatalog=dzjc",
+      "books": [
+        {
+          "textbook_id": "hujiao54-2024.biology.junior.g8-vol1-ff",
+          "publisher": "上海教育出版社",
+          "subject": "biology",
+          "stage": "junior",
+          "grade": "grade8",
+          "volume": "vol1-ff",
+          "volume_label": "八年级上册（五·四学制）",
+          "edition": "2024"
+        }
+      ],
+      "editionVerified": false
+    },
+    "6be82ca62d36529c": {
+      "asset": "assets/covers/6be82ca62d36529c.jpg",
+      "width": 320,
+      "height": 455,
+      "bytes": 30269,
+      "imageSha256": "6be82ca62d36529c817e8ec7ba99a8d393fb29777705aafb2de5bbb7aac939ab",
+      "source": "https://basic.smartedu.cn/tchMaterial/detail?contentType=assets_document&contentId=be006a8b-9219-af51-5af4-659a04a2baae&catalogType=tchMaterial&subCatalog=dzjc",
+      "books": [
+        {
+          "textbook_id": "renjiao-datong-2024.english.primary.g3-vol1",
+          "publisher": "人民教育出版社",
+          "subject": "english",
+          "stage": "primary",
+          "grade": "grade3",
+          "volume": "vol1",
+          "volume_label": "三年级上册",
+          "edition": "2024"
+        }
+      ],
+      "editionVerified": false
+    },
+    "eba96fad4a3dfbd4": {
+      "asset": "assets/covers/eba96fad4a3dfbd4.jpg",
+      "width": 320,
+      "height": 453,
+      "bytes": 32112,
+      "imageSha256": "eba96fad4a3dfbd49aa1ce972c544c87c6bac9d113eb099f57d466bd743a40e7",
+      "source": "https://basic.smartedu.cn/tchMaterial/detail?contentType=assets_document&contentId=d3e7b9fb-b389-24a9-cbf1-6354d955195e&catalogType=tchMaterial&subCatalog=dzjc",
+      "books": [
+        {
+          "textbook_id": "yuejiao-huwaijiao-2024.english.primary.g3-vol1",
+          "publisher": "上海外语教育出版社",
+          "subject": "english",
+          "stage": "primary",
+          "grade": "grade3",
+          "volume": "vol1",
+          "volume_label": "三年级上册",
+          "edition": "2024"
+        }
+      ],
+      "editionVerified": false
+    },
+    "8191048461fc68a4": {
+      "asset": "assets/covers/8191048461fc68a4.jpg",
+      "width": 320,
+      "height": 452,
+      "bytes": 20197,
+      "imageSha256": "8191048461fc68a4ec8310d9b84692bf2353b72516e07bc8dfbcb4b62fee563e",
+      "source": "https://basic.smartedu.cn/tchMaterial/detail?contentType=assets_document&contentId=4ec9242d-af24-4907-bb8c-750f8a03e9cd&catalogType=tchMaterial&subCatalog=dzjc",
+      "books": [
+        {
+          "textbook_id": "beishida-guo-2024.physics.junior.g8-vol1",
+          "publisher": "北京师范大学出版社",
+          "subject": "physics",
+          "stage": "junior",
+          "grade": "grade8",
+          "volume": "vol1",
+          "volume_label": "八年级上册",
+          "edition": "2024"
+        }
+      ],
+      "editionVerified": false
+    },
+    "176e9c7b88483b66": {
+      "asset": "assets/covers/176e9c7b88483b66.jpg",
+      "width": 320,
+      "height": 452,
+      "bytes": 23111,
+      "imageSha256": "176e9c7b88483b666eda6bc634e98438605d10ce9d444bd1454b30584b38cb41",
+      "source": "https://basic.smartedu.cn/tchMaterial/detail?contentType=assets_document&contentId=29506744-bc5b-4bc0-2670-d8140ff6d0ad&catalogType=tchMaterial&subCatalog=dzjc",
+      "books": [
+        {
+          "textbook_id": "beishida-li-2024.physics.junior.g8-volall",
+          "publisher": "北京师范大学出版社",
+          "subject": "physics",
+          "stage": "junior",
+          "grade": "grade8",
+          "volume": "volall",
+          "volume_label": "八年级全一册",
+          "edition": "2024"
+        }
+      ],
+      "editionVerified": false
     }
   },
   "byTextbook": {
@@ -38236,7 +39160,51 @@
     "zhongtu-zhonghua-ct5259f281.geography.senior.g11-sm1": "de786cdc9dbff17e",
     "zhongtu-zhonghua-ct6a7450ba.geography.senior.g12-sm3": "17afee5c2cd4c527",
     "zhongtu-zhonghua-ct909b2476.geography.senior.g10-m2": "bef0e7c56de663ab",
-    "zhongtu-zhonghua-cta5e14114.geography.senior.g10-m1": "4bfc73f5d652f58b"
+    "zhongtu-zhonghua-cta5e14114.geography.senior.g10-m1": "4bfc73f5d652f58b",
+    "tongbian54-2024.history.junior.g7-vol1-ff": "699613ba97c6da00",
+    "tongbian-2024.history.junior.g7-vol1": "264cb241d5f4e387",
+    "hujiao54-2024.mathematics.junior.g7-vol1-ff": "9c893cb1c6b0dee1",
+    "lujiao54-2025.mathematics.junior.g7-vol1-ff": "a3619e3129e50640",
+    "hujiao54-2024.mathematics.junior.g6-vol1-ff": "c6fca3b25f3d20cd",
+    "lujiao54-2024.mathematics.junior.g6-vol1-ff": "55622f95ff545dd4",
+    "hujiao54-2024.mathematics.primary.g1-vol1-ff": "704f2cf02534bf2a",
+    "qingdao54-2026.mathematics.primary.g1-vol1-ff": "8175ea2b6a26d765",
+    "renjiao-2024.mathematics.junior.g7-vol1": "ad2383475a8dd2da",
+    "beishida-2024.mathematics.junior.g7-vol1": "05fd25a81b5b563b",
+    "renjiao-2024.mathematics.primary.g1-vol1": "19bec1b327ad939f",
+    "beishida-2024.mathematics.primary.g1-vol1": "c90db57209887148",
+    "renjiao-2024.biology.junior.g7-vol1": "4efe42bcaba58cb7",
+    "renjiao-2024.biology.junior.g8-vol1": "06bab7cfb55f11b5",
+    "jiaoke-waiyan-2024.english.junior.g7-vol1-ff": "7ca0bfe138e1e670",
+    "hujiao54-2026.english.junior.g7-vol1-ff": "b7d037e52fd86067",
+    "jiaoke-waiyan-2025.english.junior.g6-vol1-ff": "eb0769350b18464f",
+    "hujiao54-2026.english.junior.g6-vol1-ff": "a61752a6c42b6442",
+    "hujiao54-2024.english.primary.g3-vol1-ff": "8be13a1e33f77ce6",
+    "renjiao-2026.english.junior.g7-vol1": "d6849a82a6db055c",
+    "waiyan-sun-2026.english.junior.g7-vol1": "9aefcfd9c4183b88",
+    "hujiao-2026.english.junior.g7-vol1": "58c425fec68f2f8d",
+    "renjiao-2026.english.primary.g3-vol1": "a10db79739958ec3",
+    "renjiao-2026.english.primary.g3-vol1-ac9839": "812188db855e9a0e",
+    "waiyan-2025.english.primary.g3-vol1": "e8e105731be076e9",
+    "waiyan-2026.english.primary.g3-vol1": "bf4f17cd40babe16",
+    "waiyan-sun-2024.english.primary.g3-vol1": "7f45af637d7b2888",
+    "hujiao-2026.english.primary.g3-vol1": "4e1db58fb1319ef9",
+    "tongbian54-2024.chinese.junior.g7-vol1-ff": "c3f3dbfdda56c6b2",
+    "tongbian54-2024.chinese.junior.g6-vol1-ff": "105ac67c26957b5c",
+    "tongbian54-2024.chinese.primary.g1-vol1-ff": "ec5343dba0fc37b0",
+    "tongbian-2024.chinese.junior.g7-vol1": "6faff22287ee3945",
+    "tongbian-2024.chinese.primary.g1-vol1": "a345f574c9fad1ad",
+    "tongbian54-2024.politics.junior.g7-vol1-ff": "87d859cc3d146ae5",
+    "tongbian54-2024.politics.junior.g6-vol1-ff": "63ac3c36e3962177",
+    "tongbian54-2024.politics.primary.g1-vol1-ff": "d8df49a491e0ea89",
+    "tongbian-2024.politics.junior.g7-vol1": "1f2e20453fa88da4",
+    "tongbian-2024.politics.primary.g1-vol1": "06ca74d0cc2e2867",
+    "hujiao54-2024.biology.junior.g7-vol1-ff": "4fb244b998c9f9cf",
+    "hujiao54-2024.biology.junior.g8-vol1-ff": "2e884ae56e6ecc1c",
+    "renjiao-datong-2024.english.primary.g3-vol1": "6be82ca62d36529c",
+    "yuejiao-huwaijiao-2024.english.primary.g3-vol1": "eba96fad4a3dfbd4",
+    "beishida-guo-2024.physics.junior.g8-vol1": "8191048461fc68a4",
+    "beishida-li-2024.physics.junior.g8-volall": "176e9c7b88483b66"
   },
   "generatedAt": "2026-12-09T11:25:00.000Z"
 }

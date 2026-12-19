@@ -20,6 +20,13 @@ const weak=/^(?:附录|目录|复习|整理和复习|复习与整理|综合复�
 const meaningful=s=>s.length>=2 && !weak.test(s) && !/义务教育教科书|普通高中教科书|出版社|网页下载|\.pdf|^未掌握/.test(s);
 const nonLesson=s=>/(?:^|[-· ])(?:扉页|人名页|前言|后记|目录P?\d*|封面|版权页|编写说明|封底)$|四封-|扉页目录|带条码|^附页[\s.,，。0-9]*$|目录-CS\d|^序言$/i.test(s);
 const reviewTitle=s=>/复习|回顾|整理与提高|review|revision|回眸|综合练习|归纳总结/i.test(s);
+const projectOrThemeTitle=(book,title,method)=>{
+  const raw=String(title??'').trim();
+  const stripped=raw.replace(/^\s*(?:第\s*[一二三四五六七八九十百零〇\d ]+\s*(?:单元|课时|章节|章|节|课|篇|部分|讲)|(?:\d+[.．])+\d+[\s、.．]+|[一二三四五六七八九十百\d]+[\s、.．]+)\s*/i,'');
+  if(/^(?:综合与实践|跨学科实践|项目学习|项目式学习|数学活动|探究与实践|学习与探究|活动课|project\b)(?:[：:·\s]|$)/i.test(stripped))return true;
+  if(book?.subject==='english' && method!=='subject' && /^(?:unit\s*\d+\b|starter\s*unit\s*\d+\b)/i.test(raw) && !/grammar|pronunciation|phonics|tense|clause|verb|noun|pronoun|语音|语法|时态|从句|词/i.test(raw))return true;
+  return false;
+};
 const gradeOK=(book,node)=>{
   const year=Number(book.grade?.replace('grade',''));
   const range=String(node.grade_band??'').match(/^(\d+)(?:[-~–](\d+))?$/);
@@ -223,7 +230,8 @@ export function alignChapters({nodes,books,chapters,teaches,labels,owners=new Ma
     let automatic=false;
     for(const h of r.choices){
       const point=r.valid.get(h.key);
-      const accept=h.method!=='semantic'&&h.score>=.85&&gradeOK(r.book,point)&&point.subject===r.book.subject&&!reviewTitle(r.title);
+      const guarded=projectOrThemeTitle(r.book,r.title,h.method)&&h.method!=='exact'&&h.method!=='evidence';
+      const accept=h.method!=='semantic'&&!guarded&&h.score>=.85&&gradeOK(r.book,point)&&point.subject===r.book.subject&&!reviewTitle(r.title);
       const edge={type:h.score<.35?'RELATED':'TEACHES',from:r.id,to:h.key,role:h.score<.35?'related':reviewTitle(r.title)?'review':'primary',
         confidence:Math.round(h.score*100)/100,method:'chapter-'+h.method,
         review_status:accept?'auto_matched':'candidate',uncertain:!accept,reason:h.reason};

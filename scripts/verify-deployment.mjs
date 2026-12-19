@@ -65,7 +65,7 @@ for(const scope of manifest.scopes){
   const sample=scopedConcepts[0];
   if(sample)assert.ok(findNodes(model,sample.name,{subject:scope.subject,stage:scope.stage}).some(n=>n.key===sample.key));
   else assert.ok(shard.sourceViews.some(v=>v.textbook.subject===scope.subject&&v.textbook.stage===scope.stage),'A source-only partition must preserve its catalogs');
-  if(scope.subject==='information-technology'){
+  if(scope.subject==='information-technology'&&scope.stage==='senior'){
     const found=findNodes(model,'数据编码',{subject:scope.subject,stage:scope.stage})[0],entry=shard.concepts[found.id];
     assert.equal(found.name,'数据编码');assert.ok(entry.keypoints.length>0);assert.ok(entry.exercises.length>0);assert.ok(entry.teaches.length>0);
     assert.ok(shard.textbooks.every(b=>b.grade===null&&b.volume_label));
@@ -77,16 +77,35 @@ assert.deepEqual(coverSignatures(deployedCovers),coverSignatures(sourceCovers),'
 // The build restores chapter titles and remaps covers to the unified volumes.
 // Compare both catalogs to a clean build of this commit, not the raw inputs.
 const generatedCatalogs=new Set(['assets/catalog-labels.json','assets/covers/catalog.json']);
-for(const file of ['app.mjs','model.mjs','network.mjs','edge-routes.mjs','covers.mjs','hero.mjs','math.mjs','overview.mjs','textbook-views.mjs','student-demo.html','student-demo.mjs','student-analysis.mjs','student-curriculum.mjs','student-enrollment.mjs','student-engine.mjs','student-graph.mjs','student-world.html','student-world.mjs','student-world-engine.mjs','styles.css','learning.css','core/graph.mjs','core/bm25.mjs','core/tokenize.mjs','assets/favicon.svg',...generatedCatalogs,'assets/student-world-closed-loop.json','assets/covers/NOTICE.txt']){
+for(const file of ['app.mjs','model.mjs','network.mjs','edge-routes.mjs','covers.mjs','hero.mjs','math.mjs','overview.mjs','textbook-views.mjs','student-demo.html','student-demo.mjs','student-analysis.mjs','student-curriculum.mjs','student-enrollment.mjs','student-engine.mjs','student-graph.mjs','student-notebook.mjs','student-notebook-editor.mjs','student-world.html','student-world.mjs','student-world-engine.mjs','student-world-notebook.mjs','styles.css','learning.css','core/graph.mjs','core/bm25.mjs','core/tokenize.mjs','assets/favicon.svg',...generatedCatalogs,'assets/student-world-closed-loop.json','assets/covers/NOTICE.txt']){
   const directory=generatedCatalogs.has(file)?'../dist/':'../web/';
-  const deployed=await get(file),source=await readFile(new URL(directory+file,import.meta.url));
-  assert.equal(createHash('sha256').update(deployed).digest('hex'),createHash('sha256').update(source).digest('hex'),`${file}: deployed content differs from the expected release`);
+  const source=await readFile(new URL(directory+file,import.meta.url));
+  const expected=createHash('sha256').update(source).digest('hex');
+  let actual='';
+  for(let attempt=0;attempt<3;attempt++){
+    const deployed=await get(file);
+    actual=createHash('sha256').update(deployed).digest('hex');
+    if(actual===expected)break;
+    if(attempt<2)await delay(4000);
+  }
+  assert.equal(actual,expected,`${file}: deployed content differs from the expected release`);
 }
 const covers=JSON.parse(await readFile(new URL('../dist/assets/covers/catalog.json',import.meta.url),'utf8'));
 const coverList=Object.values(covers.covers);
-for(let offset=0;offset<coverList.length;offset+=8){
- await Promise.all(coverList.slice(offset,offset+8).map(async cover=>{const image=await get(cover.asset);assert.equal(createHash('sha256').update(image).digest('hex'),cover.imageSha256);}));
-}
+let nextCover=0;
+await Promise.all(Array.from({length:Math.min(32,coverList.length)},async()=>{
+  while(nextCover<coverList.length){
+    const cover=coverList[nextCover++];
+    let actual='';
+    for(let attempt=0;attempt<3;attempt++){
+      const image=await get(cover.asset);
+      actual=createHash('sha256').update(image).digest('hex');
+      if(actual===cover.imageSha256)break;
+      if(attempt<2)await delay(3000);
+    }
+    assert.equal(actual,cover.imageSha256,`${cover.asset}: deployed cover differs from catalog digest`);
+  }
+}));
 const release=await json('data/download.json');
 assert.match(release.file,/^downloads\/edugraph-v\d+\.\d+\.\d+\.tar\.gz$/);
 const pinnedSha=(await readFile(new URL(`../data/edugraph-v${configured.version}.tar.gz.sha256`,import.meta.url),'utf8')).trim().split(/\s+/)[0];

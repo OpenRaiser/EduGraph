@@ -3,18 +3,19 @@
 // assertion about the timetable of any particular school or student.
 import { SUBJECTS } from './model.mjs';
 
-export function gradeSubjects(grade) {
+export function gradeSubjects(grade, schoolSystem = '6-3') {
   const n = Number(String(grade).replace(/^grade/, ''));
   if (!Number.isInteger(n) || n < 1 || n > 16) return [];
   if (n > 12) return ['mathematics']; // the only university subject in this release
+  const is54 = schoolSystem === '5-4';
   const subjects = ['mathematics', 'chinese', 'politics', 'physical-education'];
   if (n >= 3) subjects.push('english');
   if ((n >= 3 && n <= 8) || n >= 10) subjects.push('information-technology');
-  if (n <= 6) subjects.push('science');
-  if (n >= 7) subjects.push('history');
-  if (n === 7 || n === 8 || n >= 10) subjects.push('geography', 'biology');
+  if (n <= (is54 ? 5 : 6)) subjects.push('science');
+  if (n >= (is54 ? 6 : 7)) subjects.push('history');
+  if ((n >= (is54 ? 6 : 7) && n <= 8) || n >= 10) subjects.push('geography', 'biology');
   if (n >= 8) subjects.push('physics');
-  if (n >= 9) subjects.push('chemistry');
+  if (n >= (is54 ? 8 : 9)) subjects.push('chemistry');
   if (n <= 7) subjects.push('music', 'fine-arts');
   else subjects.push('arts');
   if (n >= 10) subjects.push('general-technology');
@@ -25,11 +26,12 @@ export function gradeSubjects(grade) {
 // list, including a browser cursor selected from it, is not a course selection.
 export function enrollmentFor(grade, profile = {}, model, order = Object.keys(SUBJECTS)) {
   const n = Number(String(grade).replace(/^grade/, ''));
-  const defaults = new Set(gradeSubjects(n));
+  const schoolSystem = profile?.schoolSystem === '5-4' || profile?.school_system === '5-4' ? '5-4' : '6-3';
+  const defaults = new Set(gradeSubjects(n, schoolSystem));
   const active = new Set(defaults);
   const prior = new Set();
   for (let g = 1; g < n && g <= 12; g++) {
-    for (const s of gradeSubjects(g)) prior.add(s);
+    for (const s of gradeSubjects(g, schoolSystem)) prior.add(s);
   }
   if (profile.selection) {
     for (const s of Array.isArray(profile.selection.add) ? profile.selection.add : []) active.add(s);
@@ -47,11 +49,12 @@ export function enrollmentFor(grade, profile = {}, model, order = Object.keys(SU
     active: order.filter(s => active.has(s)),
     prior: order.filter(s => prior.has(s) && !active.has(s)),
     defaults: order.filter(s => defaults.has(s)),
+    schoolSystem,
   };
 }
 
-export function selectionOf(grade, active) {
-  const defaults = gradeSubjects(grade);
+export function selectionOf(grade, active, schoolSystem = '6-3') {
+  const defaults = gradeSubjects(grade, schoolSystem);
   return { add:active.filter(s => !defaults.includes(s)), remove:defaults.filter(s => !active.includes(s)) };
 }
 

@@ -1116,9 +1116,9 @@ export async function mountStudentDemo() {
   const editStuBtn = document.getElementById('live-edit-student');
   const catalogsByStage = new Map();
   const gradeCode = label => `grade${GRADE_LABELS.indexOf(label) + 1}`;
-  function loadCatalogs(gradeLabel) {
+  function loadCatalogs(gradeLabel, schoolSystem = '6-3') {
     const grade = GRADE_LABELS.indexOf(gradeLabel) + 1;
-    const stage = grade <= 6 ? 'primary' : grade <= 9 ? 'junior' : grade <= 12 ? 'senior' : 'university';
+    const stage = grade <= (schoolSystem === '5-4' ? 5 : 6) ? 'primary' : grade <= 9 ? 'junior' : grade <= 12 ? 'senior' : 'university';
     if (!catalogsByStage.has(stage)) {
       const available = new Set(model.nodes.filter(n => n.stage === stage).map(n => n.subject));
       const entries = subjects.filter(s => available.has(s)).map(async subject => {
@@ -1300,11 +1300,12 @@ export async function mountStudentDemo() {
   async function renderStudentPanel() {
     const panelSeq = state.profileSeq;
     if (!state.catalogs) {
-      const catalogs = await loadCatalogs(state.gradeLabel);
-      if (panelSeq !== state.profileSeq) return;
       const profile = findProfile(state.presetId);
+      const schoolSystem = profile?.schoolSystem === '5-4' || profile?.school_system === '5-4' ? '5-4' : '6-3';
+      const catalogs = await loadCatalogs(state.gradeLabel, schoolSystem);
+      if (panelSeq !== state.profileSeq) return;
       state.catalogs = catalogs;
-      const saved = { courses: profile?.courses, selection: profile?.selection,
+      const saved = { courses: profile?.courses, selection: profile?.selection, schoolSystem,
         curKey: state.curKey, bookmarks: state.subjectBookmarks };
       const grade = gradeCode(state.gradeLabel);
       state.enrollment = enrollmentFor(grade, saved, model, subjects);
@@ -2236,25 +2237,28 @@ export async function mountStudentDemo() {
       dlgErr.textContent = '请至少保留一门在修学科。';
       return;
     }
-    const selection = selectionOf(gradeCode(dlgGrade.value), selected);
-    updateEnrollment({ selection, courses: { ...dlgDraft.stash, ...dlgDraft.courses } });
+    const schoolSystem = dlgDraft.enrollment?.schoolSystem || '6-3';
+    const selection = selectionOf(gradeCode(dlgGrade.value), selected, schoolSystem);
+    updateEnrollment({ selection, schoolSystem, courses: { ...dlgDraft.stash, ...dlgDraft.courses } });
   });
   document.getElementById('dlg-grade-reset').addEventListener('click', () =>
-    updateEnrollment({ selection: {}, courses: { ...dlgDraft.stash, ...dlgDraft.courses } }));
+    updateEnrollment({ selection: {}, schoolSystem: dlgDraft.enrollment?.schoolSystem || '6-3', courses: { ...dlgDraft.stash, ...dlgDraft.courses } }));
 
   document.getElementById('dlg-progress-reset').addEventListener('click', () => {
     dlgDraft.viewKey = null;
-    updateEnrollment({selection:selectionOf(gradeCode(dlgGrade.value),dlgDraft.enrollment.active)});
+    const schoolSystem = dlgDraft.enrollment?.schoolSystem || '6-3';
+    updateEnrollment({selection:selectionOf(gradeCode(dlgGrade.value),dlgDraft.enrollment.active,schoolSystem),schoolSystem});
   });
   async function prepareCourses(data) {
     const version = ++dlgDraft.version;
     const gradeLabel = dlgGrade.value;
+    const schoolSystem = data?.schoolSystem === '5-4' || data?.school_system === '5-4' ? '5-4' : '6-3';
     dlgCourseCount.textContent = '正在匹配教材…';
     dlgCourses.replaceChildren();
     dlgChoice.open = false;
     dlgChoice.hidden = true;
     dlgSave.disabled = true;
-    const catalogs = await loadCatalogs(gradeLabel);
+    const catalogs = await loadCatalogs(gradeLabel, schoolSystem);
     if (version !== dlgDraft.version) return;
     dlgDraft.catalogs = catalogs;
     dlgChoice.hidden = false;
@@ -2438,7 +2442,8 @@ export async function mountStudentDemo() {
       label: name.slice(0, 12),
       tag: gradeLabel,
       courses: curriculum.serializeCourses(dlgDraft.courses),
-      selection: selectionOf(gradeCode(gradeLabel), dlgDraft.enrollment.active),
+      ...(dlgDraft.enrollment?.schoolSystem === '5-4' ? { schoolSystem: '5-4' } : {}),
+      selection: selectionOf(gradeCode(gradeLabel), dlgDraft.enrollment.active, dlgDraft.enrollment?.schoolSystem || '6-3'),
       bookmarks: cleanBookmarks,
       range: [rawMin / 100, rawMax / 100],
       mood: moodKey,

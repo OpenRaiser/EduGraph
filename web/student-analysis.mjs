@@ -330,5 +330,5 @@ export function checkCourseScope({model,adj,state,targetKey,getPlacements}) {
     if (!anchor) return {...noPath, status:'ambiguous', relation:'missing',
       reason:(course?.label ? course.label + '。' : '') + '没有可核对的进度，请先确认教材或知识点。'};
   }
-  return compareNodeToStudent({model,adj,curKey:anchor || state.curKey,targetKey,extraLearned:state.extraLearned,getPlacements});
+  return compareNodeToStudent({model,adj,curKey:anchor || state.curKey,targetKey,extraLearned:state.extraLearned,getPlacements,schoolSystem:state.enrollment?.schoolSystem});
 }

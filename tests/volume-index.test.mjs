@@ -92,8 +92,8 @@ test('one known identical outline is collapsed, other editions and supplemental 
   assert.equal(b.chapters.length,11);
   assert.equal(b.sources.length,1);
   assert.equal(b.alternatives.length,0);
-  const latest='renjiao-2022.mathematics.junior.g7-vol1';
-  for(const id of ['renjiao-2013.mathematics.junior.g7-vol1','renjiao-ct20c5dfd0.mathematics.junior.g7-vol1']){
+  const latest='renjiao-2024.mathematics.junior.g7-vol1';
+  for(const id of ['renjiao-2022.mathematics.junior.g7-vol1','renjiao-2013.mathematics.junior.g7-vol1','renjiao-ct20c5dfd0.mathematics.junior.g7-vol1']){
     assert.equal(byId.get(id).groupId,latest);
     assert.equal(byId.get(id).preferred,false);
     assert.ok(byId.get(id).chapters.every(ch=>ch.textbook_id===id));

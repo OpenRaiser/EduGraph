@@ -134,7 +134,9 @@ export function bookOrderScore(book) {
 }
 
 export function isFiveFourBook(book) {
-  return String(book?.textbook_id ?? '').includes('-ff')
+  return book?.school_system === '5-4'
+    || String(book?.textbook_id ?? '').includes('-ff')
+    || String(book?.textbook_id ?? '').includes('54-')
     || String(book?.volume ?? '').includes('-ff')
     || String(book?.volume_label ?? '').includes('五·四')
     || String(book?.volume_label ?? '').includes('五四');
@@ -144,57 +146,91 @@ export function extractPlacements(shard, orderChapters) {
   const map = new Map();
   if (!shard) return map;
   shard = hydrateCatalog(shard);
+  const seriesKeyOf = id => String(id ?? '').split('.')[0].replace(/-(?:\d{4}|ctg?[a-f\d]+)$/, '');
+  const makeChapterMeta = (b, ch, idx, total) => {
+    const bScore = bookOrderScore(b);
+    const ff = isFiveFourBook(b);
+    const pct = Math.round(((idx + 1) / total) * 100);
+    return {
+      textbookId: b.textbook_id,
+      seriesKey: seriesKeyOf(b.textbook_id),
+      stage: b.stage || '',
+      publisher: typeof b.publisher === 'string' ? b.publisher.trim() : '',
+      edition: b.edition || '',
+      grade: b.grade ?? null,
+      volume: b.volume || '',
+      volumeLabel: b.volume_label || b.volume || '',
+      isFiveFour: ff,
+      bookScore: bScore,
+      chapterIndex: idx,
+      chapterTotal: total,
+      chapterPct: pct,
+      normScore: bScore + (idx / total) * 0.9,
+      chapterLabel: `第 ${idx + 1}/${total} 节 (${pct}%)`,
+    };
+  };
+  const validPrimaryEdge = t => {
+    if (t.uncertain || ['candidate', 'rejected'].includes(t.review_status) ||
+        (t.role && t.role !== 'primary')) return false;
+    if (t.method?.startsWith('chapter-') &&
+        !['auto_matched', 'verified', 'human_reviewed', 'accepted'].includes(t.review_status)) return false;
+    return true;
+  };
+  const pushPlacement = (nodeId, cm, t) => {
+    let list = map.get(nodeId);
+    if (!list) { list = []; map.set(nodeId, list); }
+    list.push({
+      ...cm,
+      role: t.role || 'primary',
+      isPrimary: (t.role || 'primary') === 'primary',
+    });
+  };
   const chapterMeta = new Map();
   for (const b of shard.textbooks ?? []) {
     const ordered = orderChapters(shard.chapters ?? [], b.textbook_id);
     const total = Math.max(1, ordered.length);
-    const bScore = bookOrderScore(b);
-    const ff = isFiveFourBook(b);
-    ordered.forEach((ch, idx) => {
-      const pct = Math.round(((idx + 1) / total) * 100);
-      chapterMeta.set(ch.chapter_id, {
-        textbookId: b.textbook_id,
-        publisher: b.publisher || '未知出版社',
-        edition: b.edition || '',
-        grade: b.grade ?? null,
-        volume: b.volume || '',
-        volumeLabel: b.volume_label || b.volume || '',
-        isFiveFour: ff,
-        bookScore: bScore,
-        chapterIndex: idx,
-        chapterTotal: total,
-        chapterPct: pct,
-        normScore: bScore + (idx / total) * 0.9,
-        chapterLabel: `第 ${idx + 1}/${total} 节 (${pct}%)`,
-      });
-    });
+    ordered.forEach((ch, idx) => chapterMeta.set(ch.chapter_id, makeChapterMeta(b, ch, idx, total)));
   }
   for (const [idStr, entry] of Object.entries(shard.concepts ?? {})) {
     const nodeId = Number(idStr);
-    const list = [];
     for (const t of entry?.teaches ?? []) {
-      // Chapter order is evidence of instruction only for a main teaching
-      // link. A suggested match, review or passing mention cannot mark it learned.
-      if (t.uncertain || ['candidate', 'rejected'].includes(t.review_status) ||
-          (t.role && t.role !== 'primary')) continue;
-      if (t.method?.startsWith('chapter-') &&
-          !['auto_matched', 'verified', 'human_reviewed', 'accepted'].includes(t.review_status)) continue;
+      if (!validPrimaryEdge(t)) continue;
       const cm = chapterMeta.get(t.from);
+      if (cm) pushPlacement(nodeId, cm, t);
+    }
+  }
+  // Include verified/auto-matched primary placements from sourceViews (e.g. SmartEdu 2024-2026 editions)
+  for (const view of shard.sourceViews ?? []) {
+    const b = view?.textbook;
+    if (!b || b.teacherGuide || !Array.isArray(view.chapters) || !view.chapters.length) continue;
+    const ordered = orderChapters(view.chapters, b.textbook_id);
+    const total = Math.max(1, ordered.length);
+    const viewMeta = new Map();
+    ordered.forEach((ch, idx) => viewMeta.set(ch.chapter_id, makeChapterMeta(b, ch, idx, total)));
+    for (const [chId, links] of Object.entries(view.chapterConcepts ?? {})) {
+      const cm = viewMeta.get(chId);
       if (!cm) continue;
-      list.push({
-        ...cm,
-        role: t.role || 'primary',
-        isPrimary: (t.role || 'primary') === 'primary',
-      });
+      for (const link of links ?? []) {
+        if (!Number.isInteger(link?.id) || !validPrimaryEdge(link)) continue;
+        pushPlacement(link.id, cm, link);
+      }
     }
-    if (list.length) {
-      list.sort((a, b) =>
-        (a.isFiveFour ? 1 : 0) - (b.isFiveFour ? 1 : 0)
-        || (b.isPrimary ? 1 : 0) - (a.isPrimary ? 1 : 0)
-        || a.normScore - b.normScore
-      );
-      map.set(nodeId, list);
+  }
+  for (const [nodeId, list] of map.entries()) {
+    const seen = new Set();
+    const deduped = [];
+    for (const p of list) {
+      const key = `${p.textbookId}:${p.chapterIndex}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      deduped.push(p);
     }
+    deduped.sort((a, b) =>
+      (a.isFiveFour ? 1 : 0) - (b.isFiveFour ? 1 : 0)
+      || (b.isPrimary ? 1 : 0) - (a.isPrimary ? 1 : 0)
+      || a.normScore - b.normScore
+    );
+    map.set(nodeId, deduped);
   }
   return map;
 }
@@ -205,46 +241,103 @@ export function pickDisplayPlacement(placements, preferPublisher = '人民教育
   const pool = sixThree.length ? sixThree : placements;
   const primary = pool.filter(p => p.isPrimary);
   const pPool = primary.length ? primary : pool;
-  return pPool.find(p => p.publisher.includes(preferPublisher)) ?? pPool[0];
+  return pPool.find(p => String(p.publisher ?? '').includes(preferPublisher)) ?? pPool[0];
 }
 
-export function comparePlacements(curList, tgtList) {
+export function comparePlacements(curList, tgtList, options = {}) {
   if (!curList?.length || !tgtList?.length) return null;
+  const prefer54 = options?.schoolSystem === '5-4';
+  const isCompulsory = p => p.stage === 'primary' || p.stage === 'junior' || (!p.stage && (p.bookScore ?? 0) < 30000);
   const filterPool = list => {
-    const s = list.filter(p => !p.isFiveFour);
-    const base = s.length ? s : list;
-    const pri = base.filter(p => p.isPrimary);
-    return pri.length ? pri : base;
+    // Strictly isolate 6-3 vs 5-4 within compulsory education; senior/university textbooks are universal.
+    const sys = list.filter(p => !isCompulsory(p) || Boolean(p.isFiveFour) === prefer54);
+    if (!sys.length) return [];
+    const pri = sys.filter(p => p.isPrimary);
+    return pri.length ? pri : sys;
   };
   const cPool = filterPool(curList);
   const tPool = filterPool(tgtList);
-  const earliestByPub = pool => {
+  if (!cPool.length || !tPool.length) return null;
+
+  const pubOf = p => String(p.publisher ?? '').trim();
+  const seriesOf = p => p.seriesKey || String(p.textbookId ?? '').split('.')[0].replace(/-(?:\d{4}|ctg?[a-f\d]+)$/, '');
+  const editionRank = ed => (/^\d{4}$/.test(String(ed ?? '')) ? Number(ed) : 0);
+  const earliestByKey = (pool, keyFn) => {
     const m = new Map();
     for (const p of pool) {
-      const prev = m.get(p.publisher);
-      if (!prev || p.normScore < prev.normScore) m.set(p.publisher, p);
+      const k = keyFn(p);
+      if (!k) continue;
+      const prev = m.get(k);
+      if (!prev || p.normScore < prev.normScore) m.set(k, p);
     }
     return m;
   };
-  const cMap = earliestByPub(cPool);
-  const tMap = earliestByPub(tPool);
-  const sharedPubs = [...cMap.keys()].filter(pub => tMap.has(pub));
-  sharedPubs.sort((a, b) => (b.includes('人民教育') ? 1 : 0) - (a.includes('人民教育') ? 1 : 0) || a.localeCompare(b, 'zh'));
-  if (sharedPubs.length) {
-    const pub = sharedPubs[0];
-    const cp = cMap.get(pub);
-    const tp = tMap.get(pub);
+
+  // 1. Match strictly within the exact same (publisher, seriesKey, edition, isFiveFour).
+  const exactKey = p => {
+    const pub = pubOf(p);
+    return pub ? `${pub}\0${seriesOf(p)}\0${p.edition || ''}\0${p.isFiveFour ? '54' : '63'}` : '';
+  };
+  const cExact = earliestByKey(cPool, exactKey);
+  const tExact = earliestByKey(tPool, exactKey);
+  const sharedExact = [...cExact.keys()].filter(k => tExact.has(k));
+  if (sharedExact.length) {
+    sharedExact.sort((ka, kb) => {
+      const pa = cExact.get(ka), pb = cExact.get(kb);
+      return (pubOf(pb).includes('人民教育') ? 1 : 0) - (pubOf(pa).includes('人民教育') ? 1 : 0)
+        || editionRank(pb.edition) - editionRank(pa.edition)
+        || pubOf(pa).localeCompare(pubOf(pb), 'zh');
+    });
+    const cp = cExact.get(sharedExact[0]);
+    const tp = tExact.get(sharedExact[0]);
     const diff = tp.normScore - cp.normScore;
-    return { mode: 'same_publisher', publisher: pub, cur: cp, tgt: tp, earlierOrSame: diff <= 1e-6, sameChapter: Math.abs(diff) <= 1e-6 };
+    return { mode: 'same_publisher', publisher: pubOf(cp), edition: cp.edition || null, cur: cp, tgt: tp, earlierOrSame: diff <= 1e-6, sameChapter: Math.abs(diff) <= 1e-6 };
   }
+
+  // 2. Match same (publisher, seriesKey, isFiveFour) only when editions do not conflict (e.g. one side undated).
+  const seriesOnlyKey = p => {
+    const pub = pubOf(p);
+    return pub ? `${pub}\0${seriesOf(p)}\0${p.isFiveFour ? '54' : '63'}` : '';
+  };
+  const cSer = earliestByKey(cPool, seriesOnlyKey);
+  const tSer = earliestByKey(tPool, seriesOnlyKey);
+  const sharedSer = [...cSer.keys()].filter(k => tSer.has(k));
+  if (sharedSer.length) {
+    const compat = sharedSer.filter(k => {
+      const cp = cSer.get(k), tp = tSer.get(k);
+      return !cp.edition || !tp.edition || cp.edition === tp.edition;
+    });
+    if (compat.length) {
+      compat.sort((ka, kb) => {
+        const pa = cSer.get(ka), pb = cSer.get(kb);
+        return (pubOf(pb).includes('人民教育') ? 1 : 0) - (pubOf(pa).includes('人民教育') ? 1 : 0)
+          || pubOf(pa).localeCompare(pubOf(pb), 'zh');
+      });
+      const cp = cSer.get(compat[0]);
+      const tp = tSer.get(compat[0]);
+      const diff = tp.normScore - cp.normScore;
+      return { mode: 'same_publisher', publisher: pubOf(cp), edition: cp.edition || tp.edition || null, cur: cp, tgt: tp, earlierOrSame: diff <= 1e-6, sameChapter: Math.abs(diff) <= 1e-6 };
+    }
+    return null;
+  }
+
+  // 3. If the same publisher appears on both sides with incompatible series (e.g. PEP A vs PEP B) or editions, do not guess.
+  const cPubs = new Set(cPool.map(pubOf).filter(Boolean));
+  const tPubs = new Set(tPool.map(pubOf).filter(Boolean));
+  if ([...cPubs].some(pub => tPubs.has(pub))) return null;
+
+  // 4. Cross-publisher median only when both sides have named publishers and compatible editions.
+  const namedC = cPool.filter(p => pubOf(p));
+  const namedT = tPool.filter(p => pubOf(p));
+  if (!namedC.length || !namedT.length) return null;
   const med = arr => {
     const s = [...arr].sort((a, b) => a.normScore - b.normScore);
     return s[Math.floor(s.length / 2)];
   };
-  const cp = med(cPool);
-  const tp = med(tPool);
+  const cp = med(namedC);
+  const tp = med(namedT);
   const diff = tp.normScore - cp.normScore;
-  return { mode: 'cross_publisher_median', publisher: `${cp.publisher} vs ${tp.publisher}`, cur: cp, tgt: tp, earlierOrSame: diff <= 1e-6, sameChapter: Math.abs(diff) <= 1e-6 };
+  return { mode: 'cross_publisher_median', publisher: `${pubOf(cp)} vs ${pubOf(tp)}`, cur: cp, tgt: tp, earlierOrSame: diff <= 1e-6, sameChapter: Math.abs(diff) <= 1e-6 };
 }
 
 export function classifyIntent(rawQuery, hasLastGate = false) {
@@ -357,7 +450,7 @@ export function smartRetrieve(model, query, deps, options = {}) {
 }
 
 export function compareNodeToStudent(params = {}) {
-  const { model, adj, curKey, targetKey, extraLearned = new Set(), getPlacements, subjectBookmarks = null } = params ?? {};
+  const { model, adj, curKey, targetKey, extraLearned = new Set(), getPlacements, subjectBookmarks = null, schoolSystem = '6-3' } = params ?? {};
   const cur = model?.byKey?.get(curKey);
   const tgt = model?.byKey?.get(targetKey);
   if (!cur || !tgt) {
@@ -398,7 +491,7 @@ export function compareNodeToStudent(params = {}) {
     const earlier = tOrd < aOrd;
     return { status: earlier ? 'learned' : 'out_of_scope', relation: earlier ? 'parallel_earlier_stage' : 'parallel_later_stage', anchorKey: anchor.key, usedCrossSubjectBookmark, reason: earlier ? `图里没有先修连线（平行分支），按学段兜底：${STAGE_LABELS[tgt.stage]} 早于当前 ${STAGE_LABELS[anchor.stage]} → 已学。` : `图里没有先修连线（平行分支），按学段兜底：${STAGE_LABELS[tgt.stage]} 晚于当前 ${STAGE_LABELS[anchor.stage]} → 超纲。`, path: null, bookCompare: null, distance: null };
   }
-  const cmp = comparePlacements(getPlacements?.(anchor) ?? null, getPlacements?.(tgt) ?? null);
+  const cmp = comparePlacements(getPlacements?.(anchor) ?? null, getPlacements?.(tgt) ?? null, { schoolSystem });
   if (cmp) {
     const tag = cmp.mode === 'same_publisher' ? `同出版社（${cmp.publisher}）` : `跨出版社中位章次（${cmp.publisher}）`;
     return { status: cmp.earlierOrSame ? 'learned' : 'out_of_scope', relation: cmp.earlierOrSame ? 'parallel_earlier_chapter' : 'parallel_later_chapter', anchorKey: anchor.key, usedCrossSubjectBookmark, reason: cmp.earlierOrSame ? `图里没有先修连线（平行分支），翻课本目录兜底（${tag}）：「${tgt.name}」在 ${cmp.tgt.volumeLabel} ${cmp.tgt.chapterLabel}，不晚于当前 ${cmp.cur.volumeLabel} ${cmp.cur.chapterLabel} → 已学。` : `图里没有先修连线（平行分支），翻课本目录兜底（${tag}）：「${tgt.name}」在 ${cmp.tgt.volumeLabel} ${cmp.tgt.chapterLabel}，晚于当前 ${cmp.cur.volumeLabel} ${cmp.cur.chapterLabel} → 超纲。`, path: null, bookCompare: cmp, distance: null };

@@ -43,7 +43,10 @@ test('normalized and source catalogs do not duplicate volumes or promote unverif
   const foreign = hydrateCatalog(await read('resources/japanese/junior'));
   const scoped = catalog({ ...sh, sourceViews: [...sh.sourceViews, ...foreign.sourceViews] }, model,
     { subject: 'english', stage: 'junior' });
-  assert.equal(scoped.filter(book => book.preferred).length, sh.textbooks.length);
+  assert.deepEqual(
+    scoped.filter(book => book.preferred).map(b => b.textbook_id).sort(),
+    sh.volumes.filter(v => v.preferred).map(v => v.bookId).sort(),
+  );
   assert.equal(scoped.length, sh.volumes.length);
   assert.ok(scoped.filter(b => b.sourceOnly).every(b => b.points.every(p => p.primary && p.auto)));
   assert.equal(new Set(scoped.map(b => b.textbook_id)).size, scoped.length);
@@ -111,15 +114,17 @@ test('different source editions are distinguishable and series starting grades d
 test('the interface distinguishes reference outlines, missing grade and publisher from missing books', async () => {
   const english = await books('english/junior');
   const c = defaultCourse(english, 'grade8');
-  assert.equal(c.textbookId, 'renjiao-2022.english.junior.g8-vol1');
-  assert.equal(model.byKey.get(c.key).subject,'english');
+  assert.equal(c.textbookId, 'renjiao-2026.english.junior.g8-vol1');
+  assert.equal(model.byKey.get(c.key).subject, 'english');
   assert.doesNotMatch(c.label, /参考目录/);
-  assert.match(c.label, /Where did you go on vacation.*一般过去时/i);
   const grade8 = english.find(b => b.textbook_id === c.textbookId);
-  assert.ok(grade8.chapters.some(ch => ch.id===c.chapterId && !ch.name.includes('参考目录') && /Where did you go/i.test(ch.name)));
-  assert.ok(grade8.chapters.some(ch => ch.id.startsWith(c.textbookId + '.') && ch.name.includes('参考目录')));
-  assert.equal(grade8.chapters.filter(ch => ch.id.startsWith(c.textbookId + '.')).length, 8);
+  assert.ok(grade8.chapters.some(ch => ch.id === c.chapterId && !ch.name.includes('参考目录')));
   assert.ok(grade8.points.some(p => p.auto && p.chapterId === c.chapterId && p.node.key === c.key));
+  const legacyG8 = english.find(b => b.textbook_id === 'renjiao-2022.english.junior.g8-vol1');
+  assert.ok(legacyG8, '2022 edition should remain selectable alongside 2026 revised edition');
+  assert.ok(legacyG8.chapters.some(ch => !ch.name.includes('参考目录') && /Where did you go/i.test(ch.name)));
+  assert.ok(legacyG8.chapters.some(ch => ch.id.startsWith(legacyG8.textbook_id + '.') && ch.name.includes('参考目录')));
+  assert.equal(legacyG8.chapters.filter(ch => ch.id.startsWith(legacyG8.textbook_id + '.')).length, 8);
   const math = defaultCourse(await books('mathematics/senior'), 'grade11');
   assert.equal(math.textbookId, null);
   assert.match(math.status, /本学段有教材/);
@@ -194,7 +199,7 @@ test('manual graph progress never borrows a different volume or moves when a boo
 });
 
 test('the first chapter remains selectable without accepting a weak subject prediction',async()=>{
-  for(const [scope,title] of [['mathematics/primary',/准备课/],['fine-arts/primary',/美术工具/]]){
+  for(const [scope,title] of [['mathematics/primary',/数学游戏/],['fine-arts/primary',/美术工具/]]){
     const list=await books(scope);
     const course=defaultCourse(list,'grade1');
     const book=list.find(b=>b.textbook_id===course.textbookId);
@@ -203,6 +208,10 @@ test('the first chapter remains selectable without accepting a weak subject pred
     assert.equal(course.key,null);
     const names=book.chapters[0].points.map(p=>p.node.name);
     assert.ok(!names.includes('美术评述')&&!names.includes('位置与方向'));
-    assert.ok(names.includes(scope==='mathematics/primary'?'数的大小比较':'材料质感'));
+    if(scope==='fine-arts/primary')assert.ok(names.includes('材料质感'));
   }
+  const mathList=await books('mathematics/primary');
+  const math2022=mathList.find(b=>b.textbook_id==='renjiao-2022.mathematics.primary.g1-vol1');
+  assert.ok(math2022);
+  assert.ok(math2022.chapters[0].points.map(p=>p.node.name).includes('数的大小比较'));
 });

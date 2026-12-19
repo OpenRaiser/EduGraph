@@ -7,7 +7,7 @@ const numbers = 'mathematics.primary.number-and-algebra.number-and-operations.wh
 const coordinates = 'mathematics.junior.geometry.shapes-and-coordinates.one-to-one-point-coordinate-correspondence';
 const equation = 'mathematics.junior.number-and-algebra.equations-and-inequalities.linear-equation-in-one-variable';
 const older = 'renjiao-2013.mathematics.junior.g7-vol1';
-const latest = 'renjiao-2022.mathematics.junior.g7-vol1';
+const latest = 'renjiao-2024.mathematics.junior.g7-vol1';
 const release = await openRelease();
 
 test('resources merges repeated matches for a volume without rewriting chapter evidence', async () => {

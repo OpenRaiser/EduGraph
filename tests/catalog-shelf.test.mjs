@@ -55,10 +55,13 @@ test('the published shelf separates five-four books and uses the corrected sourc
   const covers=await load('assets/covers/catalog');
   const junior=unifiedVolumes(await load('data/resources/mathematics/junior'));
   const cards=shelfEntries(junior,'mathematics','junior',covers);
-  const seventh=cards.find(e=>e.book.textbook_id==='renjiao-2022.mathematics.junior.g7-vol1');
+  const seventh=cards.find(e=>e.book.textbook_id==='renjiao-2024.mathematics.junior.g7-vol1');
+  assert.ok(seventh,'2024 revised edition should be preferred for PEP Grade 7 Math');
+  assert.ok(seventh.editions.some(e=>e.book.edition==='2022'));
   assert.ok(seventh.editions.some(e=>e.book.edition==='2013'));
   assert.ok(!seventh.editions.some(e=>e.book.textbook_id.endsWith('-ff')));
   const other=cards.find(e=>e.book.textbook_id==='renjiao-2022.mathematics.junior.g7-vol1-ff');
+  assert.ok(other,'five-four volume group must remain an independent default shelf card');
   assert.match(shelfDialogHtml(other,null,[]),/五四制/);
   const english=unifiedVolumes(await load('data/resources/english/primary'));
   const fifth=shelfEntries(english,'english','primary',covers)

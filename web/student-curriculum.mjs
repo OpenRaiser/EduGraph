@@ -151,12 +151,16 @@ function titledOpening(book) {
   return Boolean(name && !/^(?:目录\s*[\d.]+|第[一二三四五六七八九十百\d]+(?:章|课|节|单元|部分)|\[?(?:unit|module|lesson|chapter)\s*[一二三四五六七八九十\d]+\]?|[\d.\s]+)$|^\s*参考目录|\d+dpi\b/i.test(name));
 }
 
-export function defaultCourse(books, grade) {
+export function defaultCourse(books, grade, schoolSystem = '6-3') {
   const year = Number(String(grade).replace(/^grade/, ''));
-  const stage = year <= 6 ? 'primary' : year <= 9 ? 'junior' : year <= 12 ? 'senior' : 'university';
+  const is54System = schoolSystem === '5-4';
+  const stage = year <= (is54System ? 5 : 6) ? 'primary' : year <= 9 ? 'junior' : year <= 12 ? 'senior' : 'university';
   const eligible = books.filter(b => (!b.stage || b.stage === stage) && defaultStudentBook(b));
   const matching = eligible.filter(b => supportsGrade(b, grade));
-  const choices = matching.filter(b => !isFiveFour(b) && !/五[·・•]?四|5[·・•-]4/.test([b.variant,b.sourceEdition,b.title].join(' ')));
+  const is54Book = b => isFiveFour(b) || b.school_system === '5-4' || /五[·・•]?四|5[·・•-]4/.test([b.variant,b.sourceEdition,b.title].join(' '));
+  const choices = is54System
+    ? (matching.some(is54Book) ? matching.filter(is54Book) : matching)
+    : matching.filter(b => !is54Book(b));
   const sciencePress = b => b.subject === 'science' && b.publisher === '教育科学出版社';
   // Volume codes are publisher-specific. A senior vol4 and sm1 may both
   // denote the first elective volume, so compare the PEP series first.
@@ -191,9 +195,9 @@ const starterNames = {
   mathematics: {11:'空间向量',12:'分类加法计数原理',13:'函数',14:'行列式',15:'随机事件',16:'命题'},
 };
 
-function graphStart(subject, grade, model, book) {
+function graphStart(subject, grade, model, book, schoolSystem = '6-3') {
   const year = Number(grade.replace('grade',''));
-  const stage = year<=6 ? 'primary' : year<=9 ? 'junior' : year<=12 ? 'senior' : 'university';
+  const stage = year <= (schoolSystem === '5-4' ? 5 : 6) ? 'primary' : year<=9 ? 'junior' : year<=12 ? 'senior' : 'university';
   const nodes = model.nodes.filter(n => n.node_kind==='knowledge_point' && n.subject===subject);
   const same = nodes.filter(n => n.stage===stage);
   const pool = same.length ? same : nodes;
@@ -209,8 +213,8 @@ function graphStart(subject, grade, model, book) {
 
 // Select concrete progress for the simulator, without changing the catalog's
 // distinction between verified links, suggestions and search-only matches.
-export function profileStart(subject, books, grade, model, selectedBook) {
-  const base = selectedBook ? bookCourse(selectedBook,undefined,'auto') : defaultCourse(books, grade);
+export function profileStart(subject, books, grade, model, selectedBook, schoolSystem = '6-3') {
+  const base = selectedBook ? bookCourse(selectedBook,undefined,'auto') : defaultCourse(books, grade, schoolSystem);
   const book = selectedBook ?? books.find(b=>b.textbook_id===base.textbookId);
   if (book) {
     const own = p => !p.lookup && p.node.subject===subject;
@@ -228,7 +232,7 @@ export function profileStart(subject, books, grade, model, selectedBook) {
       ?? rows.flatMap(c=>c.points).find(own);
     if (point) return bookCourse(book,point,'auto');
   }
-  return graphStart(subject,grade,model,book) ?? base;
+  return graphStart(subject,grade,model,book,schoolSystem) ?? base;
 }
 
 export function profileChapter(book, chapterId) {
@@ -239,6 +243,7 @@ export function profileChapter(book, chapterId) {
 }
 
 export function profileCourses(subjects, catalogs, grade, profile, model) {
+  const schoolSystem = profile?.schoolSystem === '5-4' || profile?.school_system === '5-4' ? '5-4' : '6-3';
   const courses = restoreCourses(subjects,catalogs,grade,profile,model);
   for (const subject of subjects) {
     const books = catalogs[subject] ?? [];
@@ -247,12 +252,16 @@ export function profileCourses(subjects, catalogs, grade, profile, model) {
     if (course.mode==='manual' && course.textbookId) {
       const book = books.find(b=>b.textbook_id===course.textbookId);
       if (book) {
-        const chosen = course.chapterId && profileChapter(book,course.chapterId);
-        courses[subject] = chosen?.key ? chosen : {...profileStart(subject,books,grade,model,book),mode:'manual'};
+        if (course.chapterId) {
+          const chosen = profileChapter(book,course.chapterId);
+          courses[subject] = chosen?.key ? chosen : {...course,mode:'manual'};
+          continue;
+        }
+        courses[subject] = {...profileStart(subject,books,grade,model,book,schoolSystem),mode:'manual'};
         continue;
       }
     }
-    courses[subject] = profileStart(subject,books,grade,model);
+    courses[subject] = profileStart(subject,books,grade,model,undefined,schoolSystem);
   }
   return courses;
 }
@@ -337,7 +346,7 @@ export function progressSearch(model, subject, books, course, grade, query) {
       (places.some(p=>p.book===active) ? 12 : places.length ? 6 : 0);
     matches.push({node:n, places, rank});
   }
-  return matches.sort((a,b)=>b.rank-a.rank || a.node.name.length-b.node.name.length).slice(0,12).map(({node,places})=>{
+  const results = matches.sort((a,b)=>b.rank-a.rank || a.node.name.length-b.node.name.length).slice(0,12).map(({node,places})=>{
     // Avoid mixing the same concept from dozens of publishers. The selected
     // volume takes precedence. If it has no match, offer the closest volumes
     // explicitly; changing the book above also allows unrestricted browsing.
@@ -359,11 +368,42 @@ export function progressSearch(model, subject, books, course, grade, query) {
     }
     return {node,options};
   });
+  // Also allow students to search by printed chapter/unit titles (e.g. "You and Me", "第五章 一元一次方程", "机械运动").
+  const chapterHits = [];
+  const seenChapters = new Set(results.flatMap(r => r.options.map(o => o.course?.chapterId).filter(Boolean)));
+  for (const book of books) {
+    if (book.subject !== subject || book.teacherGuide) continue;
+    for (const chapter of book.chapters) {
+      if (seenChapters.has(chapter.id)) continue;
+      const rawTitle = (chapter.shortName ?? chapter.name ?? '').split('（原书目录')[0];
+      const normTitle = normalize(rawTitle);
+      if (!normTitle || !normTitle.includes(q)) continue;
+      const exact = normTitle === q ? 40 : normTitle.startsWith(q) ? 20 : 0;
+      const score = exact + (book === active ? 100 : 0) + (supportsGrade(book, grade) ? 24 : 0) +
+        (book.preferred ? 10 : 0) + (!book.supplementary ? 4 : 0) + (chapter.points?.some(p => p.primary) ? 8 : 0);
+      chapterHits.push({ book, chapter, rawTitle, score });
+    }
+  }
+  if (chapterHits.length) {
+    chapterHits.sort((a, b) => b.score - a.score || a.rawTitle.length - b.rawTitle.length);
+    for (const hit of chapterHits.slice(0, Math.max(0, 12 - results.length))) {
+      const primary = hit.chapter.points?.find(p => p.primary && !p.lookup) ?? hit.chapter.points?.find(p => !p.lookup) ?? null;
+      results.push({
+        node: primary?.node ?? { key: null, name: hit.rawTitle, subject: hit.book.subject, stage: hit.book.stage, node_kind: 'chapter' },
+        options: [{
+          label: [hit.book.title, hit.rawTitle].join(' · ') + (primary ? (primary.primary ? '' : '（建议位置）') : '（仅记录章节）'),
+          course: primary ? bookCourse(hit.book, primary) : chapterCourse(hit.book, hit.chapter.id),
+        }],
+      });
+    }
+  }
+  return results;
 }
 
 // Compatibility with the original profile format and preset examples. The
 // original cursor is just one more explicit override, never a subject priority.
 export function restoreCourses(subjects, catalogs, grade, profile, model) {
+  const schoolSystem = profile?.schoolSystem === '5-4' || profile?.school_system === '5-4' ? '5-4' : '6-3';
   const legacy = { ...profile.bookmarks };
   const viewed = model.byKey.get(profile.curKey);
   if (viewed) legacy[viewed.subject] = viewed.key;
@@ -391,7 +431,7 @@ export function restoreCourses(subjects, catalogs, grade, profile, model) {
         return [subject, nodeCourse(node, books, saved?.textbookId, grade)];
       }
     }
-    return [subject, defaultCourse(books, grade)];
+    return [subject, defaultCourse(books, grade, schoolSystem)];
   }));
 }
 

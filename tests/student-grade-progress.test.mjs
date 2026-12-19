@@ -57,7 +57,7 @@ test('a new grade uses its own course starts, while a saved manual choice within
   assert.equal(old.mathematics.key,algebra);
   const third=start(3);
   assert.equal(Object.keys(third).length,9);
-  assert.equal(nameOf(third.mathematics),'时、分、秒');
+  assert.equal(nameOf(third.mathematics),'从不同角度观察物体');
   assert.match(third.mathematics.volumeLabel,/三年级上册/);
   assert.equal(nameOf(third.science),'水的沸腾');
   assert.notEqual(start(4).mathematics.key,third.mathematics.key);
@@ -66,16 +66,15 @@ test('a new grade uses its own course starts, while a saved manual choice within
   const again=start(3,{courses:serializeCourses({...third,mathematics:manual})});
   assert.equal(again.mathematics.key,manual.key);
   assert.equal(again.mathematics.chapterId,manual.chapterId);
-  assert.equal(nameOf(profileStart('mathematics',math,'grade3',model)),'时、分、秒');
+  assert.equal(nameOf(profileStart('mathematics',math,'grade3',model)),'从不同角度观察物体');
 });
 
 test('book, chapter and profile start agree on a suggested concept without promoting it to a teaching edge',()=>{
   const books=catalogs.primary.mathematics;
-  const initial=start(1).mathematics;
-  const book=books.find(b=>b.textbook_id===initial.textbookId);
+  const book=books.find(b=>b.textbook_id==='renjiao-2022.mathematics.primary.g1-vol1');
+  const initial=profileStart('mathematics',books,'grade1',model,book);
   assert.equal(nameOf(initial),'数的大小比较');
   assert.match(initial.label,/准备课/);
-  assert.equal(profileStart('mathematics',books,'grade1',model,book).key,initial.key);
   const chapter=profileChapter(book,initial.chapterId);
   assert.equal(chapter.key,initial.key);
   assert.equal(chapter.candidate,true);

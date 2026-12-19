@@ -425,7 +425,7 @@ export async function openRelease(options = {}) {
           source.get(t.to).push(t);
         }
       }
-      return {canonical, source, sourceChapters, labels: data.catalogLabels};
+      return {canonical, source, sourceChapters, labels: data.catalogLabels, rawShard: data};
     } catch (err) {
       // A fresh checkout or an in-progress build has no complete overlay.
       if (err.code === 'ENOENT') return null;
@@ -1157,6 +1157,23 @@ export async function openRelease(options = {}) {
         chapters: [...scopeData.chapterById.values()],
         concepts,
       }, orderChapters);
+      // Merge verified/auto-matched placements from the built resource shard so
+      // CLI/MCP checkScope shares the same edition-verified evidence as Web.
+      const built = await builtScope(subject, stage);
+      if (built?.rawShard) {
+        const extraPlacements = extractPlacements(built.rawShard, orderChapters);
+        for (const [nodeId, extraList] of extraPlacements.entries()) {
+          const existing = placements.get(nodeId) ?? [];
+          const seen = new Set(existing.map(p => `${p.textbookId}:${p.chapterIndex}`));
+          for (const p of extraList) {
+            if (!seen.has(`${p.textbookId}:${p.chapterIndex}`)) {
+              existing.push(p);
+              seen.add(`${p.textbookId}:${p.chapterIndex}`);
+            }
+          }
+          if (existing.length) placements.set(nodeId, existing);
+        }
+      }
       const kpSnippetByKey = new Map();
       for (const kp of scopeData.keypoints) {
         if (!kpSnippetByKey.has(kp.kp_key)) {
@@ -1293,7 +1310,24 @@ export async function openRelease(options = {}) {
       const [s, st] = pair.split('/');
       return ensurePlacements(s, st);
     }));
-    const getPlacementsSync = node => node ? (placementCache.get(`${node.subject}/${node.stage}`)?.placements?.get(node.id) ?? null) : null;
+    const rawSys = sOpts.schoolSystem ?? sOpts.school_system;
+    const textbookFilter = typeof (sOpts.textbookId ?? sOpts.textbook_id) === 'string' && (sOpts.textbookId ?? sOpts.textbook_id).trim()
+      ? (sOpts.textbookId ?? sOpts.textbook_id).trim() : null;
+    const inferred54 = !rawSys && textbookFilter && /(?:-ff\b|54-|五[·•・]?四)/.test(textbookFilter);
+    const schoolSystem = rawSys === '5-4' || inferred54 ? '5-4' : '6-3';
+    const getPlacementsSync = node => {
+      const list = node ? (placementCache.get(`${node.subject}/${node.stage}`)?.placements?.get(node.id) ?? null) : null;
+      if (!list || !textbookFilter) return list;
+      // Match exact textbook_id or same (publisher, series, edition, isFiveFour) family across semesters
+      const exact = list.filter(p => p.textbookId === textbookFilter);
+      if (exact.length) return exact;
+      const curList = placementCache.get(`${curNode.subject}/${curNode.stage}`)?.placements?.get(curNode.id) ?? [];
+      const anchorBook = curList.find(p => p.textbookId === textbookFilter);
+      if (!anchorBook) return null;
+      const family = list.filter(p => p.publisher === anchorBook.publisher && p.seriesKey === anchorBook.seriesKey
+        && p.edition === anchorBook.edition && Boolean(p.isFiveFour) === Boolean(anchorBook.isFiveFour));
+      return family.length ? family : null;
+    };
 
     const evaluated = pickedSteps.map(ps => {
       const cmp = compareNodeToStudent({
@@ -1304,6 +1338,7 @@ export async function openRelease(options = {}) {
         extraLearned,
         getPlacements: getPlacementsSync,
         subjectBookmarks,
+        schoolSystem,
       });
       return { ...ps, cmp };
     });
@@ -1330,6 +1365,8 @@ export async function openRelease(options = {}) {
       injection_stripped: injectionStripped,
       cleaned_question: cleanedQuestion || null,
       current: summarizeNode(curNode),
+      school_system: schoolSystem,
+      ...(textbookFilter ? { textbook_id: textbookFilter } : {}),
       subject_bookmarks: subjectBookmarks,
       allow,
       stop_before: stopBefore,

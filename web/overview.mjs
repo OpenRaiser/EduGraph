@@ -1,6 +1,6 @@
 import {findNodes,degree,SUBJECTS,STAGES} from './model.mjs';
 import {SUBJECT_PALETTES,DEFAULT_PALETTE,resolveCover,renderBookFallback} from './covers.mjs';
-import {publisherLabel,volumeLabel,sourceUrl,supplementLabel,unifiedVolumes} from './textbook-views.mjs';
+import {hydrateCatalog,publisherLabel,volumeLabel,sourceUrl,supplementLabel,unifiedVolumes} from './textbook-views.mjs';
 
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num=n=>Number(n??0).toLocaleString('en-US');
@@ -627,7 +627,7 @@ export function shelfDialogHtml(card,labels,nodes,version=0,directory=0){
   const counts=shelfLinkSummary(directories[directory]);
   const choose=(key,name,choices,current)=>choices.length<2?'':`<label>${name}<select data-toc-${key} aria-label="${name}">${choices.map((text,i)=>`<option value="${i}"${i===current?' selected':''}>${esc(text)}</option>`).join('')}</select></label>`;
   const versions=choose('version','教材版本',card.editions.map((e,i)=>(shelfEdition(e.book)||'版本 '+(i+1))+(i===0?'（默认）':'')),version);
-  const hasTitles=d=>d.chapters.some(c=>labels?.chapters?.[c.chapter_id]?.title || c.display_title);
+  const hasTitles=d=>d.chapters.some(c=>labels?.chapters?.[c.chapter_id]?.title || c.display_title || c.title || c.name);
   function outlineName(d,i){
     if(labels && d.chapters.length && !hasTitles(d))return '章节序号';
     if(d.source?.catalog_supplement)return book.edition && !d.source.textbook?.edition?'原书参考目录':'原书目录';
@@ -641,13 +641,14 @@ export function shelfDialogHtml(card,labels,nodes,version=0,directory=0){
   const notice=[supplementLabel(evidence),missingTitles && otherEdition?'切换教材版本可查看其他版次的章节标题。':''].filter(Boolean)
     .map(line=>`<p class="meso-dlg-meta">${esc(line)}</p>`).join('');
   const chHtml=chapters.length?`<ol class="meso-toc-list">${chapters.map((ch,i)=>{
-    const title=labels?.chapters?.[ch.chapter_id]?.title||ch.display_title||`目录第 ${i+1} 项`;
+    const title=labels?.chapters?.[ch.chapter_id]?.title||ch.display_title||ch.title||ch.name||`目录第 ${i+1} 项`;
     const mapped=(chapterConcepts?.[ch.chapter_id]??[]).map(m=>shelfLinkHtml(m,nodes[m.id],source)).join('');
     const tags=mapped?`<div class="meso-toc-kps">${mapped}</div>`:'';
     return`<li class="lvl${Math.min(3,ch.level||1)}"><div class="meso-toc-row"><span>${esc(title)}</span>${ch.page_start?`<small>P.${ch.page_start}</small>`:''}</div>${tags}</li>`;
   }).join('')}</ol>`:'<p class="empty-state">暂未收录本版目录。</p>';
+  const stdInfo=[book.curriculum_standard_year && `${book.curriculum_standard_year} 新课标`,book.isbn && `ISBN ${book.isbn}`].filter(Boolean).join(' · ');
   return `<div class="dialog-header"><div class="meso-dlg-book"><span class="meso-book-cover sm">${fb}${img}</span>
-    <div><div class="eyebrow">${esc([pub,STAGES[book.stage],shelfEdition(book)].filter(Boolean).join(' · '))}</div>
+    <div><div class="eyebrow">${esc([pub,STAGES[book.stage],shelfEdition(book),stdInfo].filter(Boolean).join(' · '))}</div>
     <h2>${esc(subj)} · ${esc(vol)}</h2>
     <p class="meso-dlg-meta">${chapters.length} 条目录 · ${counts}${link?` · <a href="${esc(link)}" target="_blank" rel="noopener noreferrer">查看来源 ↗</a>`:''}</p></div></div>
     <button type="button" class="icon-button" data-close-toc aria-label="关闭">×</button></div><div class="meso-dlg-body">${controls}${notice}${chHtml}</div>`;
@@ -936,8 +937,11 @@ export function createOverviewController(options={}){
     stageEl.innerHTML=`<div class="books-panel"><div class="loading-inline">正在加载「${esc(SUBJECTS[subject]??subject)}·${esc(STAGES[stage]??stage)}」多版本教材与实拍封面…</div></div><dialog id="meso-toc-dialog" class="meso-toc-dialog"></dialog>`;
     const token=`${subject}/${stage}`;
     try{
-      const [res,coverCatalog,labels]=await Promise.all([getResources(subject,stage),getCoverCatalog(),getCatalogLabels()]);
+      const [rawRes,coverCatalog]=await Promise.all([getResources(subject,stage),getCoverCatalog()]);
       if((state.mode!=='stage'&&state.mode!=='topic')||state.mesoView!=='books'||`${state.subject}/${state.stage}`!==token)return;
+      const res=hydrateCatalog(rawRes);
+      const hasEmbedded=Array.isArray(rawRes?.directories)||Boolean(res.catalogLabels&&Object.keys(res.catalogLabels).length);
+      const labels=hasEmbedded?{chapters:res.catalogLabels??{}}:(typeof getCatalogLabels==='function'?await getCatalogLabels():{chapters:{}});
       const entries=shelfEntries(unifiedVolumes(res),subject,stage,coverCatalog);
       const volRank=b=>{
         const g=Number((String(b.grade||'').match(/\d+/)||[])[0]||0),v=String(b.volume||'');

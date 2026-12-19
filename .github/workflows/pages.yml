@@ -60,6 +60,7 @@ jobs:
     needs: publish
     runs-on: ubuntu-latest
     permissions:
+      contents: read
       pages: write
       id-token: write
     environment:
@@ -77,5 +78,5 @@ jobs:
       - name: Rebuild the expected site from the deployed commit
         run: npm run build
       - name: Verify the live public site and full dataset download
-        timeout-minutes: 8
+        timeout-minutes: 12
         run: node scripts/verify-deployment.mjs

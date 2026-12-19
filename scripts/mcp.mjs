@@ -185,6 +185,8 @@ const TOOLS = [
         },
         restrict_subject: { type: 'boolean', description: 'Whether retrieval prefers the current concept subject (defaults to true unless subject_bookmarks are provided).' },
         split_compound: { type: 'boolean', description: 'Whether to split compound multi-step questions into steps (default true).' },
+        school_system: { type: 'string', enum: ['6-3', '5-4'], description: 'Optional compulsory school system route ("6-3" default or "5-4").' },
+        textbook_id: { type: 'string', description: 'Optional exact textbook_id to constrain chapter-order comparison to that verified edition.' },
       },
       required: ['current_concept_key'],
     },
@@ -455,6 +457,12 @@ export function createMcpHandler(options = {}) {
       if (args.extra_learned_keys !== undefined && !Array.isArray(args.extra_learned_keys)) {
         return { isError: true, data: { error: 'Parameter "extra_learned_keys" must be an array of ConceptKeys.' } };
       }
+      if (args.school_system !== undefined && !['6-3', '5-4'].includes(args.school_system)) {
+        return { isError: true, data: { error: 'Parameter "school_system" must be "6-3" or "5-4".' } };
+      }
+      if (args.textbook_id !== undefined && (typeof args.textbook_id !== 'string' || !args.textbook_id.trim())) {
+        return { isError: true, data: { error: 'Parameter "textbook_id" must be a non-empty string.' } };
+      }
       const data = await eg.checkScope({
         currentKey: args.current_concept_key,
         question: hasQuestion ? args.question.trim() : undefined,
@@ -463,6 +471,8 @@ export function createMcpHandler(options = {}) {
         extraLearned: args.extra_learned_keys,
         restrictSubject: args.restrict_subject,
         splitCompound: args.split_compound,
+        schoolSystem: args.school_system,
+        textbookId: args.textbook_id?.trim(),
       });
       return { isError: data.status !== 'ok', data };
     }

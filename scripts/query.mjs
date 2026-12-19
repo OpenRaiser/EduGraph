@@ -12,7 +12,7 @@ Usage:
   npm run query -- path <concept_key> [--known <k1,k2,...>] [--limit <n>]
   npm run query -- resources <concept_key>
   npm run query -- gaps <k1,k2,...> [--known <k1,k2,...>] [--depth <n>] [--limit <n>]
-  npm run query -- scope <current_concept_key> --question <text> [--target <concept_key>]
+  npm run query -- scope <current_concept_key> --question <text> [--target <concept_key>] [--system <6-3|5-4>] [--textbook <textbook_id>]
   npm run query -- standards <query> [--family <name>] [--subject <name>] [--stage <stage>] [--alignable <true|false|all>] [--limit <n>]
   npm run query -- std-progression <standard_id> [--direction <both|upstream|downstream>] [--depth <n>] [--limit <n>]
 `;
@@ -39,6 +39,7 @@ async function main() {
       publisher: { type: 'string' },
       system: { type: 'string' },
       'school-system': { type: 'string' },
+      textbook: { type: 'string' },
       depth: { type: 'string' },
       limit: { type: 'string' },
       known: { type: 'string' },
@@ -100,10 +101,16 @@ async function main() {
     const cleanQ = typeof values.question === 'string' ? values.question.trim() : '';
     const cleanT = typeof values.target === 'string' ? values.target.trim() : '';
     if (!cleanQ && !cleanT) throw new Error('scope requires a non-empty --question <text> or --target <concept_key>');
+    const sysFlag = values.system ?? values['school-system'];
+    if (sysFlag !== undefined && !['6-3', '5-4'].includes(sysFlag)) {
+      throw new Error(`Flag --system must be "6-3" or "5-4" (got "${sysFlag}").`);
+    }
     output = await eg.checkScope({
       currentKey: rest[0],
       question: cleanQ || undefined,
-      targetKey: cleanT || undefined
+      targetKey: cleanT || undefined,
+      schoolSystem: sysFlag,
+      textbookId: typeof values.textbook === 'string' && values.textbook.trim() ? values.textbook.trim() : undefined,
     });
   } else if (cmd === 'standards') {
     let alignOpt = true;
