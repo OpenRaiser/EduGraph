@@ -221,6 +221,7 @@ EduGraph/
 **致谢**
 - **[TapXWorld/ChinaTextbook](https://github.com/TapXWorld/ChinaTextbook)** — 为 EduGraph 全 18 学科 **2,067 / 2,067（100%）** 独立教材目录视角（`e2b3f622`：1,405 册已析目录、18,515 条章节、5,750 条映射与 1,279 张实拍封面）提供开源来源。
 - **[国家中小学智慧教育平台（SmartEdu）](https://basic.smartedu.cn/tchMaterial)** — 为 [catalog-supplements/smartedu-textbooks.json](catalog-supplements/smartedu-textbooks.json) 提供 310 册新版电子教材（含 309 册 2022 课标修订 2024–2026 义教新版与 1 册高中英语）元数据、官方详情页与原书印刷目录依据。
+- **[NBrangerF/China-Textbook-New](https://github.com/NBrangerF/China-Textbook-New)** — 为本次补录的 80 册 2022 课标义务教育新版电子教材（覆盖物理、化学、地理、生物、科学、小学数学及音体美 14 套系列）提供开源整理索引与原书印刷目录核验参考（条目来源链接均统一指向国家中小学智慧教育平台官方详情页）。
 - **[Learning Commons](https://github.com/learning-commons-org)** — 提供了「开放教育知识图谱 + MCP + Agent Skills + Evaluators」基础设施范式参考。
 - **官方课标与高校大纲** — 教育部 2022 义教 / 2017–2020 高中课标及公开高校大纲，出处见 [docs/SOURCES.md](docs/SOURCES.md)。
 

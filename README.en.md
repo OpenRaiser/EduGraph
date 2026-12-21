@@ -221,6 +221,7 @@ EduGraph/
 **Acknowledgements**
 - **[TapXWorld/ChinaTextbook](https://github.com/TapXWorld/ChinaTextbook)** — Powers EduGraph's **2,067 / 2,067 (100%)** independent textbook views (`e2b3f622`: 1,405 parsed TOCs, 18,515 chapters, 5,750 mappings, 1,279 attributed covers).
 - **[SmartEdu National Platform](https://basic.smartedu.cn/tchMaterial)** — Provides official metadata, detail links, and printed TOC evidence for 310 newer textbooks (309 2022-standard 2024–2026 compulsory editions + 1 senior English) in [catalog-supplements/smartedu-textbooks.json](catalog-supplements/smartedu-textbooks.json).
+- **[NBrangerF/China-Textbook-New](https://github.com/NBrangerF/China-Textbook-New)** — Provided open-source indexing and printed TOC verification references for the 80 newly added 2022-standard compulsory textbooks across 14 series (with all catalog links pointing directly to official SmartEdu detail pages).
 - **[Learning Commons](https://github.com/learning-commons-org)** — Inspiration for pairing an open educational knowledge graph with MCP, Agent Skills, and evaluators.
 - **MOE Standards & Syllabi** — 2022 Compulsory / 2017–2020 Senior High standards and university syllabi attributed in [docs/SOURCES.md](docs/SOURCES.md).
 
