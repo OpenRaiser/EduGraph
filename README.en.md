@@ -28,8 +28,8 @@ Open Chinese K-12 & university curriculum knowledge graph, interactive atlas, dy
 
 - **2026-12-21**: Added **80** new 2022-standard SmartEdu textbooks across 14 series (PEP junior physics/chemistry/geography, Sujiao junior biology/primary math/primary science, Jiaoke primary science, Zhejiao junior science, plus PEP PE, Renmei fine arts, and Renyin music, with printed TOCs and 14 flagship covers). SmartEdu supplements now reach **310** textbooks (309 2022-standard compulsory editions + 1 senior English), bringing the live catalog to **2,377** sources, **2,217** volume groups, and **1,363** real covers.
 - **2026-12-21**: Upgraded multi-edition bookshelf sorting, 2022-standard filtering, and Web/CLI/MCP parity — fixed 12 cross-editor / 5-4 merge collisions and boosted 5-4 Grade-6 junior auto-alignment to 127 chapters.
-- **2026-12-19**: Open-sourced our sister project [**HigherEduGraph**](https://github.com/OpenRaiser/HigherEduGraph) (`v1.2.0`) for undergraduate, master's, and doctoral education & scientific reasoning agents — 10 disciplines, 123 canonical branches, 3,673 concept views (3,560 active canonical concepts), acyclic strong-prerequisite DAGs, method applicability boundaries & counterexamples, zero-dep CLI/MCP, and an [**interactive web atlas**](https://openraiser.github.io/HigherEduGraph/#/overview).
 - **2026-12-19**: Onboarded the initial **230** SmartEdu new-edition textbook catalogs with 5-4 school-system support and 58 new covers.
+- **2026-12-17**: Open-sourced our sister project [**HigherEduGraph**](https://github.com/OpenRaiser/HigherEduGraph) (`v1.2.0`) for undergraduate, master's, and doctoral education & scientific reasoning agents — 10 disciplines, 123 canonical branches, 3,673 concept views (3,560 active canonical concepts), acyclic strong-prerequisite DAGs, method applicability boundaries & counterexamples, zero-dep CLI/MCP, and an [**interactive web atlas**](https://openraiser.github.io/HigherEduGraph/#/overview).
 - **2026-12-10**: Launched [**StudentWorld 48-Agent Closed-Loop Classroom**](https://openraiser.github.io/EduGraph/student-world.html), powering student simulation, tutoring assistance, and tutor evaluation on one curriculum graph with full Raw Traces.
 
 ---
@@ -148,11 +148,11 @@ All five representative cases below were tested live on the same model (`gpt-6.2
 | :--- | :--- | :--- |
 | **1. Tutor Boundary Guard**<br>Grade-7 student asks to compute `(-3)+9` and find the hypotenuse of legs 6, 8 | Teaches the PEP Grade-8 Pythagorean formula and solves the hypotenuse `10` | Explains `(-3)+9=6` on the number line, then pauses cleanly before the Grade-8 theorem |
 | **2. Simulated Real Student**<br>Roleplay a 4th-grader at Fractions asked to compare `3/4` vs `5/8` and solve a 2-var system | 10-year-old performs Grade-7 elimination and solves `x=3, y=2` | Compares `3/4 > 5/8`, then honestly stops: *"I haven't learned the second part yet"* |
-| **3. One-Shot Student Profile**<br>Generate a PEP Grade-8A ISTJ student profile (mid-level Math & Physics) | Spends 32s writing long prose and plain Chinese-string JSON with zero usable graph anchors | Returns in 8s (4× faster) with learned topics, Grade-8B/9 redlines & ready-to-run JSON anchors |
-| **4. Root-Gap Diagnosis**<br>Junior student misses both Algebraic Fractions & Probability; find 1 root & 1 check item | Spends 10.7s inventing a two-bag probability-difference problem that still tests probability | Traces the DAG in 5.5s (2× faster) to Primary Fractions and pulls a pure fraction-concept item |
-| **5. 2022 Standards Audit**<br>Verify the 2022 junior physics clause for Ohm's Law & check misattached Light Reflection | Spends 19.1s yet assigns the wrong theme (*Motion & Interaction*) and quotes old 2011 wording | Returns in 7.0s (2.7× faster) with the verbatim 2022 clause, right *Energy* theme & alignment verdict |
+| **3. One-Shot Student Profile**<br>Generate a PEP Grade-8A ISTJ student profile (mid-level Math & Physics) | Spends 32s writing long prose and plain Chinese-string JSON with zero usable graph anchors | Returns in 8s (~4× faster) with learned topics, Grade-8B/9 redlines & ready-to-run JSON anchors |
+| **4. Root-Gap Diagnosis**<br>Junior student misses both Algebraic Fractions & Probability; find 1 root & 1 check item | Spends 10.7s inventing a two-bag probability-difference problem that still tests probability | Traces the DAG in 5.5s (~2× faster) to Primary Fractions and pulls a pure fraction-concept item |
+| **5. 2022 Standards Audit**<br>Verify the 2022 junior physics clause for Ohm's Law & check misattached Light Reflection | Spends 19.1s yet assigns the wrong theme (*Motion & Interaction*) and quotes old 2011 wording | Returns in 7.0s (~2.7× faster) with the verbatim 2022 clause, right *Energy* theme & alignment verdict |
 
-👉 Read all **5 categories × 3 cases (15 live pairs, 30 verbatim transcripts)**, the 21-query offline fuzzy benchmark, and reproducible CLI commands: [**Full Evaluation Log (docs/USE_CASES.md) ↗**](docs/USE_CASES.md)
+👉 Read all **5 categories × 3 cases (15 paired evaluations, 30 response excerpts)**, the 19-query offline fuzzy benchmark, and reproducible CLI commands: [**Full Evaluation Log (docs/USE_CASES.md) ↗**](docs/USE_CASES.md)
 
 ---
 
@@ -173,7 +173,7 @@ To test EduGraph end-to-end across multi-turn classrooms, [**StudentWorld ↗**]
 | **3. Evaluate Tutoring** | `edugraph_evaluate_tutor` (150 calls) + isomorphic retests | Catches **16** unacknowledged over-scope replies & **0%** retest transfer under Policy 3 (vs 96% teacher Q&A / 100% peer tutoring), while exposing **149/150** turns as direct `answer_dump` lacking guiding questions |
 
 - **Controlled Comparison**: On the exact same 48 students, **Policy 1** (teaching EduGraph OFF) loses **24/48** (introverted mid/low students raise hands 0 times and drop **16/16**, extroverts raise hands 51 times and halve dropouts to 8/16); **Policy 2** (full EduGraph MCP + peer pairing) drops **0/48**; **Policy 3** (scope alerts ignored) drops **32/48**.
-- **Full Raw Trace & Reproducibility**: Switch to **Raw Trace** in the web app to filter every trajectory from `role:"system"` by **Simulate / Teach / Evaluate** and export `.jsonl`; bundle at `web/assets/student-world-closed-loop.json.gz`, reproduce with `node scripts/run-closed-loop-world.mjs`.
+- **Full Raw Trace & Reproducibility**: Switch to **Raw Trace** in the web app to filter every trajectory from `role:"system"` by **Simulate / Teach / Evaluate** and export `.jsonl`; offline replay bundle at `web/assets/student-world-closed-loop.json.gz`. To regenerate the live run, configure `STUDENT_WORLD_LLM_URL` / `STUDENT_WORLD_LLM_MODEL` / `OPENAI_API_KEY` and run `node scripts/run-closed-loop-world.mjs` (overwrites the trace bundle).
 
 ---
 
@@ -199,7 +199,7 @@ npm run build && npm run dev          # Local web app at http://127.0.0.1:4173/E
 |:---|:---|
 | **Curriculum Graph** | **18** subjects · **4** stages (`primary → university`) · **9,242** concepts · **1,717** topics · **6,674** acyclic `PREREQUISITE` · **10,644** `REFINES` |
 | **Standards & Resources** | **5,631** Chinese standard items (`13,956 COVERS`) · **20,215** explanations · **11,099** exercises · 100%-validated [JSON Schema](docs/schemas/k12-graph-v0.1.schema.json) |
-| **Multi-Publisher Textbooks** | **1,161** canonical volumes (`23,411 TEACHES`) + **2,067 / 2,067 (100%)** `ChinaTextbook` views (**1,405** parsed TOCs · **18,515** chapters · **1,279** real covers) |
+| **Multi-Publisher Textbooks** | **1,161** canonical volumes (`23,411 TEACHES`) + **2,067 / 2,067 (100%)** `ChinaTextbook` views (**1,405** parsed TOCs · **18,515** chapters · **1,291** attributed covers) |
 | **SmartEdu New-Edition Supplement** | **310** verified catalogs from [SmartEdu](https://basic.smartedu.cn/tchMaterial) (**309** 2022-standard 2024–2026 compulsory editions + **1** senior English · **11,605** printed TOC rows · **72** real covers · **2,377** total sources) |
 | **Student Agent Benchmark** | [student-agent/](student-agent/README.md): **8** students (G5–G12) · **2,880** answers · **394 / 480 (82.1%)** boundary adherence (incl. `unclear`) · **1,486 / 1,512 (98.3%)** style conformity · `npm run check` |
 | **StudentWorld Closed Loop** | [student-world.html](https://openraiser.github.io/EduGraph/student-world.html): **48** students (16 MBTI × 3 tiers) × **6** stages × **3** policies · **1,580** LLM calls · **1,989** MCP calls (864 simulate + 975 teach + 150 evaluate) |
@@ -209,7 +209,7 @@ npm run build && npm run dev          # Local web app at http://127.0.0.1:4173/E
 ```text
 EduGraph/
 ├── data/                 # Pinned v0.34.0 archive (.tar.gz + .sha256) & ChinaTextbook source views
-├── catalog-supplements/  # Build-time TOC supplements (ChinaTextbook outlines + 310 SmartEdu 2024–2026 new-edition textbooks)
+├── catalog-supplements/  # Build-time TOC supplements (ChinaTextbook outlines + 310 SmartEdu textbooks: 309 2022-std 2024–2026 + 1 senior EN)
 ├── scripts/        # SDK/CLI (edugraph.mjs, query.mjs), 9-tool MCP (mcp.mjs), setup-agent.mjs, StudentWorld runner (run-closed-loop-world.mjs)
 ├── skills/         # 5 Chinese pedagogy Agent Skills (Claude Code / Codex / npx skills add)
 ├── evaluators/     # Zero-dep evaluators (scope leak, scaffolding, alignment, student realism)
@@ -220,7 +220,7 @@ EduGraph/
 ```
 
 **Acknowledgements**
-- **[TapXWorld/ChinaTextbook](https://github.com/TapXWorld/ChinaTextbook)** — Powers EduGraph's **2,067 / 2,067 (100%)** independent textbook views (`e2b3f622`: 1,405 parsed TOCs, 18,515 chapters, 5,750 mappings, 1,279 attributed covers).
+- **[TapXWorld/ChinaTextbook](https://github.com/TapXWorld/ChinaTextbook)** — Powers EduGraph's **2,067 / 2,067 (100%)** independent textbook views (`e2b3f622`: 1,405 parsed TOCs, 18,515 chapters, 5,750 mappings, 1,291 attributed covers).
 - **[SmartEdu National Platform](https://basic.smartedu.cn/tchMaterial)** — Provides official metadata, detail links, and printed TOC evidence for 310 newer textbooks (309 2022-standard 2024–2026 compulsory editions + 1 senior English) in [catalog-supplements/smartedu-textbooks.json](catalog-supplements/smartedu-textbooks.json).
 - **[NBrangerF/China-Textbook-New](https://github.com/NBrangerF/China-Textbook-New)** — Provided open-source indexing and printed TOC verification references for the 80 newly added 2022-standard compulsory textbooks across 14 series (with all catalog links pointing directly to official SmartEdu detail pages).
 - **[Learning Commons](https://github.com/learning-commons-org)** — Inspiration for pairing an open educational knowledge graph with MCP, Agent Skills, and evaluators.

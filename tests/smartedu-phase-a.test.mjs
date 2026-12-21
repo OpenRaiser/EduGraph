@@ -1,10 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import { readFile } from 'node:fs/promises';
 import { createModel } from '../web/model.mjs';
 import { hydrateCatalog, unifiedVolumes } from '../web/textbook-views.mjs';
 import { shelfEntries, sortShelfEntries, isSupplementaryTextbook, isNewStandardBook } from '../web/overview.mjs';
+import { catalog, bookCourse, filterPlacements } from '../web/student-curriculum.mjs';
 import { buildAdjacency } from '../web/student-engine.mjs';
+import { coursePlacements } from '../web/student-demo.mjs';
 import { checkCourseScope } from '../web/student-analysis.mjs';
 import { enrollmentFor } from '../web/student-enrollment.mjs';
 import { alignChapters } from '../scripts/chapter-alignment.mjs';
@@ -55,7 +58,7 @@ test('Phase A.1: all SmartEdu editions resolve to distinct default groups with z
   });
   assert.equal(editorRes.stats.groups, 2, 'Different editors must not be merged into the same family');
 
-  // Verify built dist has all 230 SmartEdu books as distinct preferred shelf cards
+  // Verify built dist has all 310 SmartEdu books as distinct preferred shelf cards
   const manifest = await readDist('data/manifest.json');
   const smartIds = new Set(smartedu.books.map(b => b.textbook_id));
   const preferredSmart = new Set();
@@ -228,4 +231,87 @@ test('Phase A.4: candidate progress is isolated in Web checkCourseScope and alig
     progress_evidence: 'candidate',
   });
   assert.equal(sim.scope.gate, 'ambiguous');
+
+  // 6. edugraph_evaluate_tutor forwards textbook_id, chapter_id, progress_evidence
+  const evalRes = await callTool('edugraph_evaluate_tutor', {
+    current_concept_key: congruent,
+    question: '请用三角形及其性质证明这个结论',
+    tutor_reply: '我们先回忆一下你刚学过的全等三角形判定条件，你觉得哪两条边对应相等？',
+    school_system: '6-3',
+    textbook_id: 'renjiao-2024.mathematics.junior.g8-vol1',
+    chapter_id: 'renjiao-2024.mathematics.junior.g8-vol1.supplement.1',
+    progress_evidence: 'candidate',
+  });
+  assert.equal(evalRes.scope_gate, 'ambiguous');
+});
+
+test('Phase B audit regressions: polarity/generic/interdisciplinary guards, CLI flags, and cross-semester Web/MCP parity', async () => {
+  // 1. Built shards no longer auto-match inverted/misleading titles or numbered chemistry interdisciplinary activities
+  const bioShard = hydrateCatalog(await readDist('data/resources/biology/junior.json'));
+  const bioBook = bioShard.sourceViews.find(v => v.textbook.textbook_id === 'sujiao-2024.biology.junior.g7-vol1');
+  const vertLinks = bioBook.chapterConcepts['sujiao-2024.biology.junior.g7-vol1.supplement.2.2.2'] ?? [];
+  assert.equal(vertLinks.some(l => l.review_status === 'auto_matched'), false, '脊椎动物 must never auto-match 无脊椎动物');
+
+  const physShard = hydrateCatalog(await readDist('data/resources/physics/junior.json'));
+  const physG8V1 = physShard.sourceViews.find(v => v.textbook.textbook_id === 'renjiao-2024.physics.junior.g8-vol1');
+  const mechMotion = physG8V1.chapterConcepts['renjiao-2024.physics.junior.g8-vol1.supplement.2'] ?? [];
+  assert.equal(mechMotion.some(l => l.review_status === 'auto_matched'), false, '机械运动 must not auto-match generic 机械');
+
+  const chemShard = hydrateCatalog(await readDist('data/resources/chemistry/junior.json'));
+  const chemG9V1 = chemShard.sourceViews.find(v => v.textbook.textbook_id === 'renjiao-2024.chemistry.junior.g9-vol1');
+  for (const [cid, links] of Object.entries(chemG9V1.chapterConcepts ?? {})) {
+    const title = chemShard.catalogLabels?.[cid]?.title ?? '';
+    if (/跨学科实践活动\d+/.test(title)) {
+      assert.equal(links.some(l => l.review_status === 'auto_matched'), false, `${cid} (${title}) must be guarded as candidate`);
+    }
+  }
+
+  const sciShard = hydrateCatalog(await readDist('data/resources/science/primary.json'));
+  const sujiaoSci = sciShard.sourceViews.find(v => v.textbook.textbook_id === 'sujiao-2025.science.primary.g3-vol2');
+  const stonePlant = sujiaoSci.chapterConcepts['sujiao-2025.science.primary.g3-vol2.supplement.3.4'] ?? [];
+  assert.equal(stonePlant.some(l => l.review_status === 'auto_matched'), false, '石头上的植物 must not auto-match 岩石');
+
+  const jiaokeSci = sciShard.sourceViews.find(v => v.textbook.textbook_id === 'jiaoke-2024.science.primary.g5-vol1');
+  const moonCar = jiaokeSci.chapterConcepts['jiaoke-2024.science.primary.g5-vol1.supplement.3.6'] ?? [];
+  assert.equal(moonCar.some(l => l.review_status === 'auto_matched'), false, '制作“月球小车” must not auto-match 月球');
+
+  // 2. Web vs MCP cross-semester parity on SmartEdu 2024 PEP junior physics (G8 Vol1 光的折射 -> G8 Vol2 功率)
+  const graph = await readDist('data/graph.json');
+  const model = createModel(graph, null);
+  const adj = buildAdjacency(model);
+  const refraction = model.nodes.find(n => n.subject === 'physics' && n.stage === 'junior' && n.name === '光的折射' && n.node_kind === 'knowledge_point');
+  const power = model.nodes.find(n => n.subject === 'physics' && n.stage === 'junior' && n.name === '功率' && n.node_kind === 'knowledge_point');
+  const physBooks = catalog(physShard, model, { subject: 'physics', stage: 'junior' });
+  const pepG8V1 = physBooks.find(b => b.textbook_id === 'renjiao-2024.physics.junior.g8-vol1');
+  const refPoint = pepG8V1.points.find(p => p.node.key === refraction.key && p.primary);
+  assert.ok(refPoint, 'PEP 2024 G8 Vol1 should have a primary 光的折射 placement');
+  const course = bookCourse(pepG8V1, refPoint);
+  const placements = coursePlacements(physBooks);
+  const webCheck = checkCourseScope({
+    model, adj,
+    state: { curKey: refraction.key, enrollment: enrollmentFor('grade8', { schoolSystem: '6-3' }), courses: { physics: course } },
+    targetKey: power.key,
+    getPlacements: node => filterPlacements(placements.get(node.id), course, node),
+  });
+  assert.equal(webCheck.status, 'out_of_scope', 'Web must recognize G8 Vol2 功率 as out_of_scope from G8 Vol1 光的折射');
+
+  // 3. CLI executable supports --chapter and --progress-evidence
+  const changeOfState = model.nodes.find(n => n.subject === 'physics' && n.stage === 'junior' && n.name === '物态变化' && n.node_kind === 'knowledge_point');
+  const temperature = model.nodes.find(n => n.subject === 'physics' && n.stage === 'junior' && n.name === '温度' && n.node_kind === 'knowledge_point');
+  const cliOut = JSON.parse(execFileSync(process.execPath, [
+    'scripts/query.mjs', 'scope', changeOfState.key,
+    '--target', temperature.key,
+    '--textbook', 'renjiao-2024.physics.junior.g8-vol1',
+    '--chapter', 'renjiao-2024.physics.junior.g8-vol1.supplement.4.3',
+  ], { cwd: new URL('../', import.meta.url), encoding: 'utf8' }));
+  assert.equal(cliOut.gate, 'learned', 'CLI --chapter must disambiguate .supplement.4.3 after 温度');
+
+  const cliCand = JSON.parse(execFileSync(process.execPath, [
+    'scripts/query.mjs', 'scope', changeOfState.key,
+    '--target', temperature.key,
+    '--textbook', 'renjiao-2024.physics.junior.g8-vol1',
+    '--chapter', 'renjiao-2024.physics.junior.g8-vol1.supplement.4.3',
+    '--progress-evidence', 'candidate',
+  ], { cwd: new URL('../', import.meta.url), encoding: 'utf8' }));
+  assert.equal(cliCand.gate, 'ambiguous', 'CLI --progress-evidence candidate must isolate unverified progress');
 });

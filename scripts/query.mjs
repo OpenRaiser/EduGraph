@@ -12,7 +12,7 @@ Usage:
   npm run query -- path <concept_key> [--known <k1,k2,...>] [--limit <n>]
   npm run query -- resources <concept_key>
   npm run query -- gaps <k1,k2,...> [--known <k1,k2,...>] [--depth <n>] [--limit <n>]
-  npm run query -- scope <current_concept_key> --question <text> [--target <concept_key>] [--system <6-3|5-4>] [--textbook <textbook_id>]
+  npm run query -- scope <current_concept_key> --question <text> [--target <concept_key>] [--system <6-3|5-4>] [--textbook <textbook_id>] [--chapter <chapter_id>] [--progress-evidence <auto|candidate>]
   npm run query -- standards <query> [--family <name>] [--subject <name>] [--stage <stage>] [--alignable <true|false|all>] [--limit <n>]
   npm run query -- std-progression <standard_id> [--direction <both|upstream|downstream>] [--depth <n>] [--limit <n>]
 `;
@@ -40,6 +40,8 @@ async function main() {
       system: { type: 'string' },
       'school-system': { type: 'string' },
       textbook: { type: 'string' },
+      chapter: { type: 'string' },
+      'progress-evidence': { type: 'string' },
       depth: { type: 'string' },
       limit: { type: 'string' },
       known: { type: 'string' },
@@ -105,12 +107,18 @@ async function main() {
     if (sysFlag !== undefined && !['6-3', '5-4'].includes(sysFlag)) {
       throw new Error(`Flag --system must be "6-3" or "5-4" (got "${sysFlag}").`);
     }
+    const evFlag = values['progress-evidence'];
+    if (evFlag !== undefined && !['auto', 'candidate'].includes(evFlag)) {
+      throw new Error(`Flag --progress-evidence must be "auto" or "candidate" (got "${evFlag}").`);
+    }
     output = await eg.checkScope({
       currentKey: rest[0],
       question: cleanQ || undefined,
       targetKey: cleanT || undefined,
       schoolSystem: sysFlag,
       textbookId: typeof values.textbook === 'string' && values.textbook.trim() ? values.textbook.trim() : undefined,
+      chapterId: typeof values.chapter === 'string' && values.chapter.trim() ? values.chapter.trim() : undefined,
+      progressEvidence: evFlag,
     });
   } else if (cmd === 'standards') {
     let alignOpt = true;

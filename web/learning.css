@@ -462,10 +462,12 @@ dialog::backdrop{background:rgba(29,31,27,.34);backdrop-filter:blur(4px)}
   .hero-visual{width:min(100%,640px);margin:auto}
 }
 @media(max-width:620px){
-  .site-header{height:48px;padding:0 12px;gap:8px}
-  .brand{font-size:14px;gap:6px}
+  .site-header{height:48px;padding:0 10px;gap:8px}
+  .brand{font-size:14px;gap:6px;flex-shrink:0}
   .brand svg{width:24px;height:24px}
-  .nav-link{font-size:12px;padding:6px 8px;white-space:nowrap}
+  .site-header nav{min-width:0;flex:1 1 auto;overflow-x:auto;scrollbar-width:none;gap:2px}
+  .site-header nav::-webkit-scrollbar{display:none}
+  .nav-link{font-size:11.5px;padding:5px 7px;white-space:nowrap;flex-shrink:0}
   .header-end{display:none}
   .workspace{display:flex;flex-direction:column;height:auto;min-height:0}
   .graph-panel{position:relative;height:72dvh;min-height:520px;overflow:hidden}
@@ -1231,7 +1233,7 @@ sub.m-sub{bottom:-.24em}
 .bp-filter-btn{padding:4px 10px;border-radius:999px;border:1px solid var(--line-strong);background:var(--page);color:var(--ink);font-size:11.5px;font-weight:550;cursor:pointer;transition:background .12s,color .12s,border-color .12s}
 .bp-filter-btn:hover{border-color:#1d1f1b;background:#fffefa}
 .bp-filter-btn.active{background:#1d1f1b;border-color:#1d1f1b;color:#fffefa}
-.meso-book-badge{position:absolute;top:5px;right:5px;z-index:3;padding:2px 5px;border-radius:4px;background:rgba(29,31,27,.86);color:#dff48e;font-size:9.5px;font-weight:650;line-height:1.2;letter-spacing:.2px;pointer-events:none}
+.meso-book-badge{position:absolute;top:5px;right:5px;z-index:3;max-width:calc(100% - 10px);padding:2px 5px;border-radius:4px;background:rgba(29,31,27,.86);color:#dff48e;font-size:9.5px;font-weight:650;line-height:1.2;letter-spacing:.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
 .meso-book-rail{display:grid;grid-template-columns:repeat(auto-fill,minmax(144px,1fr));gap:12px}
 .meso-book-card{display:flex;flex-direction:column;align-items:stretch;gap:8px;padding:10px;border-radius:12px;border:1px solid var(--line);background:var(--page);text-align:left;cursor:pointer;transition:border-color .14s,transform .14s,background .14s}
 .meso-book-card:hover{background:#fffefa;border-color:#1d1f1b;transform:translateY(-2px)}
@@ -1281,6 +1283,7 @@ sub.m-sub{bottom:-.24em}
   .zb-search:focus-within{width:auto}
   .atlas-stage{padding:8px}
   .meso-book-rail{grid-template-columns:repeat(auto-fill,minmax(120px,1fr))}
+  .meso-book-badge{font-size:8.5px;padding:1.5px 4px}
 }
 
 /* ==================== StudentWorld (48-Student Living Classroom) ==================== */

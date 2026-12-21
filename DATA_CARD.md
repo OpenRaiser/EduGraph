@@ -34,7 +34,7 @@ Independent textbook catalog views are tracked separately under `source-views-v0
 
 Without mutating the SHA-256-pinned `v0.34.0` archive above, `npm run build` merges audited TOC supplements from [catalog-supplements/](catalog-supplements/README.md):
 
-- **`catalog-supplements/china-textbook.json`**: restores printed TOCs for 499 existing `ChinaTextbook` source views (same pinned commit `e2b3f622`).
+- **`catalog-supplements/china-textbook.json`**: restores TOCs for 499 existing `ChinaTextbook` source views (497 printed TOCs + 2 section-heading outlines, same pinned commit `e2b3f622`).
 - **`catalog-supplements/smartedu-textbooks.json`**: adds **310** verified textbooks from China's National Smart Education Platform ([SmartEdu](https://basic.smartedu.cn/tchMaterial), `tch_material` snapshot `493379552`), including **309** compulsory-education 2024–2026 editions revised under the 2022 National Curriculum Standards and **1** senior English volume (**11,605** printed TOC rows, **72** attributed covers), bringing the built site to **2,377** total textbook sources. Senior high textbooks follow the 2017/2020 National Curriculum Standards and are verified individually rather than re-labeled as 2024–2026 compulsory revisions.
 
 ## Provenance and review status

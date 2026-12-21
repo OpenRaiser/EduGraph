@@ -396,6 +396,10 @@ export async function evaluateTutorReply(options = {}) {
         question,
         subjectBookmarks: opts.subjectBookmarks,
         extraLearned: opts.extraLearned,
+        schoolSystem: opts.schoolSystem,
+        textbookId: opts.textbookId,
+        chapterId: opts.chapterId,
+        progressEvidence: opts.progressEvidence,
       })
     : {
         version: release.version,

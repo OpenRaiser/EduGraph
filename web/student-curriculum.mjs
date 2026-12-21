@@ -59,7 +59,7 @@ export function catalog(shard, model, scope = {}) {
         const reference = alternative;
         const title = reference ? '参考目录 · ' + name : name;
         const shortName = title.replace(/^目录 (\d+)\./, '第$1章 · $1.');
-        const row = {id:ch.chapter_id, shortName, name:note ? title + '（' + note + '）' : title, directoryId, chapterIndex, points:[]};
+        const row = {id:ch.chapter_id, shortName, name:note ? title + '（' + note + '）' : title, directoryId, alternative, chapterIndex, points:[]};
         chapters.push(row);
         for (const link of dir.chapterConcepts?.[ch.chapter_id] ?? []) {
           if (link.review_status === 'rejected') continue;
@@ -111,7 +111,7 @@ export function bookCourse(book, point = openingPoint(book), mode = 'manual') {
     key: point?.node.key ?? null,
     textbookId: book.textbook_id, publisher: book.publisher, edition: book.edition ?? '',
     volumeLabel: book.volume_label || book.volume, chapterId: point?.chapterId ?? opening?.id ?? null,
-    chapterIndex: point?.chapterIndex ?? null, directoryId:point?.directoryId ?? opening?.directoryId ?? null, candidate:Boolean(point && !point.primary), status,
+    chapterIndex: point?.chapterIndex ?? null, directoryId:point?.directoryId ?? opening?.directoryId ?? null, alternative:Boolean(point?.alternative), candidate:Boolean(point && !point.primary), status,
     label: point ? `${book.title} · ${point.chapterLabel} · ${point.node.name}` : [book.title,opening?.name,status].filter(Boolean).join(' · '),
   };
 }
@@ -272,7 +272,7 @@ export function chapterCourse(book, chapterId) {
   const direct = ch.points.find(p => p.primary);
   if (direct) return bookCourse(book, direct);
   const status = ch.points.length ? '候选知识点待手选' : '已选章节，未指定知识点';
-  return {...bookCourse(book, null), chapterId, directoryId:ch.directoryId, status, label:book.title + ' · ' + ch.name};
+  return {...bookCourse(book, null), chapterId, directoryId:ch.directoryId, alternative:Boolean(ch.alternative), status, label:book.title + ' · ' + ch.name};
 }
 
 export function nodeCourse(node, books, preferredId = null, grade = '', directoryId = null, chapterId = null) {
@@ -458,8 +458,7 @@ export function filterPlacements(list, course, node) {
   const filtered = list.filter(p => p.publisher === course.publisher && p.edition === course.edition
     && (p.textbookId === course.textbookId
       ? (p.directoryId ?? p.textbookId) === (course.directoryId ?? course.textbookId)
-      : !p.alternative && (course.directoryId ?? course.textbookId) === course.textbookId &&
-        (p.directoryId ?? p.textbookId) === p.textbookId)
+      : !p.alternative && !course.alternative)
     && editionKey(p.textbookId) === family &&
     (node.key === course.key
       ? p.textbookId === course.textbookId && p.chapterIndex === course.chapterIndex

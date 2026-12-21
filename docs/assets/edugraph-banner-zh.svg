@@ -26,7 +26,7 @@
 
     <text x="50" y="128" fill="#1d1f1b" font-size="66" font-weight="700" letter-spacing="-2">EduGraph<tspan fill="#228260" letter-spacing="0">.</tspan></text>
     <text x="54" y="168" fill="#1d1f1b" font-size="21" font-weight="700">面向中国课程体系的开源教育知识图谱</text>
-    <text x="54" y="196" fill="#5f6359" font-size="13.5">18 个学科 · 小学 → 初中 → 高中 → 大学 · 国家平台 310 册 2022 课标新版</text>
+    <text x="54" y="196" fill="#5f6359" font-size="13.5">18 个学科 · 小学 → 初中 → 高中 → 大学 · 国家平台补录 310 册教材</text>
     <text x="54" y="217" fill="#5f6359" font-size="13.5">全学科图谱浏览器 · 动态学生模拟器 · 9 工具 MCP · 5 个教学 Skills</text>
 
     <!-- 4 Exact v0.34.0 Stat Cards -->
@@ -37,7 +37,7 @@
 
       <rect x="136" y="0" width="126" height="68" rx="11" fill="#fffefa" stroke="#e4e1d7"/>
       <text x="151" y="31" fill="#1d1f1b" font-size="23" font-weight="700">5,631</text>
-      <text x="151" y="51" fill="#5f6359" font-size="12" font-weight="500">国家课标条文</text>
+      <text x="151" y="51" fill="#5f6359" font-size="12" font-weight="500">课标与大纲条目</text>
 
       <rect x="272" y="0" width="126" height="68" rx="11" fill="#fffefa" stroke="#e4e1d7"/>
       <text x="287" y="31" fill="#1d1f1b" font-size="23" font-weight="700">2,377</text>

@@ -674,6 +674,18 @@ export function createMcpHandler(options = {}) {
       if (args.extra_learned_keys !== undefined && !Array.isArray(args.extra_learned_keys)) {
         return { isError: true, data: { error: 'Parameter "extra_learned_keys" must be an array.' } };
       }
+      if (args.school_system !== undefined && !['6-3', '5-4'].includes(args.school_system)) {
+        return { isError: true, data: { error: 'Parameter "school_system" must be "6-3" or "5-4".' } };
+      }
+      if (args.textbook_id !== undefined && typeof args.textbook_id !== 'string') {
+        return { isError: true, data: { error: 'Parameter "textbook_id" must be a string.' } };
+      }
+      if (args.chapter_id !== undefined && typeof args.chapter_id !== 'string') {
+        return { isError: true, data: { error: 'Parameter "chapter_id" must be a string.' } };
+      }
+      if (args.progress_evidence !== undefined && !['auto', 'candidate'].includes(args.progress_evidence)) {
+        return { isError: true, data: { error: 'Parameter "progress_evidence" must be "auto" or "candidate".' } };
+      }
       const data = await evaluateTutorReply({
         release: eg,
         currentKey: args.current_concept_key,
@@ -681,6 +693,10 @@ export function createMcpHandler(options = {}) {
         tutorReply: args.tutor_reply,
         subjectBookmarks: args.subject_bookmarks,
         extraLearned: args.extra_learned_keys,
+        schoolSystem: args.school_system,
+        textbookId: args.textbook_id,
+        chapterId: args.chapter_id,
+        progressEvidence: args.progress_evidence,
       });
       return { isError: data.status === 'invalid_current_key', data };
     }

@@ -229,7 +229,7 @@ npm run query -- search --subject 数学 --grade 七下 --publisher 鲁教 --sys
 
 ---
 
-## 附：离线模糊检索实测表（21 条真实查询，热查询 ~6.6ms）
+## 附：离线模糊检索实测表（19 条真实查询，热查询 ~6.6ms）
 
 执行 `npm run query -- search "<query>" --kind knowledge_point --limit 3`（或 MCP `edugraph_search`），零外部依赖本地运行：
 

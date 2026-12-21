@@ -510,8 +510,8 @@ function populateAbout(){
       <div class="about-lib-head">
         <div>
           <div class="eyebrow">在线增强教材库 · BUILD-TIME SUPPLEMENT</div>
-          <h2>多版本教材与 2022 新课标实时看板</h2>
-          <p>下载区提供 SHA-256 校验的 <code>v${esc(manifest.version??'')}</code> 不可变核心数据包；在线站点在构建期持续叠加国家中小学智慧教育平台核验的新版教材目录与实拍封面。</p>
+          <h2>多版本教材与 2022 新课标数据看板</h2>
+          <p>下载区提供 SHA-256 校验的 <code>v${esc(manifest.version??'')}</code> 不可变核心数据包；在线站点在构建期持续叠加国家中小学智慧教育平台核验的新版教材目录与封面预览。</p>
         </div>
       </div>
       <div class="about-lib-grid">
@@ -527,7 +527,7 @@ function populateAbout(){
         </div>
         <div class="about-lib-card">
           <strong>${num(ca.chapters??0)}</strong>
-          <span>对齐目录条目</span>
+          <span>教材目录条目</span>
           <small>含国家平台 ${num(extChapters)} 条原书目录${ext2022?`（${num(ext2022)} 册 2022 课标）`:''}</small>
         </div>
         <div class="about-lib-card">
@@ -674,8 +674,8 @@ try{
   $('#loading-text').textContent='正在准备知识网络…';model=createModel(data,null);manifest=meta;download=dl;
   const availableSubjects=new Set(manifest.scopes.map(s=>s.subject));
   for(const [key,label]of Object.entries(SUBJECTS))if(availableSubjects.has(key))$('#subject').insertAdjacentHTML('beforeend',`<option value="${key}">${label}</option>`);
-  if(window.innerWidth<=900)$('#atlas-shell').classList.add('spine-collapsed');
-  const closeSpineOnMobile=()=>{if(window.innerWidth<=900)$('#atlas-shell').classList.add('spine-collapsed');};
+  if(window.innerWidth<=950)$('#atlas-shell').classList.add('spine-collapsed');
+  const closeSpineOnMobile=()=>{if(window.innerWidth<=950)$('#atlas-shell').classList.add('spine-collapsed');};
   overview=createOverviewController({
     spineEl:$('#atlas-spine'),
     zoomBarEl:$('#atlas-zoom-bar'),

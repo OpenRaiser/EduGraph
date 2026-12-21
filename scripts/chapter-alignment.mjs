@@ -23,7 +23,7 @@ const reviewTitle=s=>/复习|回顾|整理与提高|review|revision|回眸|综�
 const projectOrThemeTitle=(book,title,method)=>{
   const raw=String(title??'').trim();
   const stripped=raw.replace(/^\s*(?:第\s*[一二三四五六七八九十百零〇\d ]+\s*(?:单元|课时|章节|章|节|课|篇|部分|讲)|(?:\d+[.．])+\d+[\s、.．]+|[一二三四五六七八九十百\d]+[\s、.．]+)\s*/i,'');
-  if(/^(?:综合与实践|跨学科实践|项目学习|项目式学习|数学活动|探究与实践|学习与探究|活动课|project\b)(?:[：:·\s]|$)/i.test(stripped))return true;
+  if(/^(?:综合与实践|跨学科实践(?:活动\s*\d*)?|项目学习|项目式学习|数学活动|探究与实践|学习与探究|活动课|project\b)(?:[：:·\s\d]|$)/i.test(stripped))return true;
   if(book?.subject==='english' && method!=='subject' && /^(?:unit\s*\d+\b|starter\s*unit\s*\d+\b)/i.test(raw) && !/grammar|pronunciation|phonics|tense|clause|verb|noun|pronoun|语音|语法|时态|从句|词/i.test(raw))return true;
   return false;
 };
@@ -48,7 +48,13 @@ function terms(s) {
   return set;
 }
 const baseWords=new Set('学习 方法 探究 课题 认识 理解 了解 运用 实验 综合 活动 单元 复习 实践 内容 知识 练习 案例 生活 研究 发展 设计 设计与 制作 常见 概念 问题 的作用 作用 探索 应用 的应用 关系 的关系 性质 形成 情境 训练 教育 指导 中国 世界 我们 我的 什么 怎么 不同 一种 我们的 基本 技术 主要 特点'.split(' '));
-const avoidSingle=/^(?:圆|角|边|线|面|点|光|力|根|水|声|数|和|积|倍|差|花|云|风|电|心|字|物|比|量|分|温度|时间|方向|位置|形状|观察|模型|数据|信息|知识|结构|形态|材料|比例|自然|语言|社会|环境|变化|运动|安全|空间|文化|历史|艺术|音乐|体育|数学|生命|地球|人类|图像|图形|表达|语文|文学|现象|能量|植物|动物|物质|细胞|单位|系统|学校|家庭|国家)$/;
+const avoidSingle=/^(?:圆|角|边|线|面|点|光|力|根|水|声|数|和|积|倍|差|花|云|风|电|心|字|物|比|量|分|温度|时间|方向|位置|形状|观察|模型|数据|信息|知识|结构|形态|材料|比例|自然|语言|社会|环境|变化|运动|机械|安全|空间|文化|历史|艺术|音乐|体育|数学|生命|地球|人类|图像|图形|表达|语文|文学|现象|能量|植物|动物|物质|细胞|单位|系统|学校|家庭|国家)$/;
+const polarityInverted=(haystack,needle)=>{
+  const idx=haystack.indexOf(needle);
+  if(idx<=0)return false;
+  const prev=haystack[idx-1];
+  return prev==='无'||prev==='非'||prev==='不'||prev==='未';
+};
 const byScore=(a,b)=>b.score-a.score||a.key.localeCompare(b.key,'en');
 function makeRanker(nodes,bodies) {
   const df=new Map(),docs=[],postings=new Map();
@@ -81,8 +87,8 @@ function makeRanker(nodes,bodies) {
       for(const w of q)if(weights.has(w)){strength+=idf(w)*weights.get(w);hit+=idf(w)}
       for(const w of p)context=Math.max(context,weights.get(w)??0);
       const eq=names.includes(title);
-      const inside=names.find(w=>w.length>=2 && title.includes(w)&&!baseWords.has(w)&&!avoidSingle.test(w));
-      const outer=names.find(w=>title.length>=2 && w.includes(title)&&!baseWords.has(title));
+      const inside=names.find(w=>w.length>=2 && title.includes(w)&&!polarityInverted(title,w)&&!baseWords.has(w)&&!avoidSingle.test(w));
+      const outer=names.find(w=>title.length>=2 && w.includes(title)&&!polarityInverted(w,title)&&!baseWords.has(title));
       const common=inside||outer;
       let score=eq?.99:inside?Math.min(.96,.76+.035*inside.length+.05*inside.length/title.length)
         :outer?.73+.12*title.length/outer.length:Math.min(.81,.20+.47*strength/(total||1)+.16*hit/(total||1));
@@ -92,6 +98,7 @@ function makeRanker(nodes,bodies) {
       if(!gradeOK(book,n))score-=.14;
       if(!eq)score+=.035*context;
       if(inside&&inside.length===2&&title.length>=7)score-=.09;
+      if(inside&&inside.length===2&&/^(?:制作|评价|设计|改进)/.test(title))score-=.12;
       if(eq&&exact.get(title)?.length>1)score-=.15;
       if(score>=.36)ranks.push({key:n.key,score,reason:eq?'标题与知识点名称或别名一致':inside?'标题含知识点名称':outer?'知识点名称包含章标题':'标题与知识点释义或主题相关',method:eq?'exact':inside?'name':outer?'phrase':'text'});
     }

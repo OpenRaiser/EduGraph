@@ -6,8 +6,6 @@ import { getApiStatus, generateStudentReply, analyzeStudentQuestion } from './st
 
 const repoRoot = path.resolve(fileURLToPath(new URL('../', import.meta.url)));
 const root = path.join(repoRoot, 'dist');
-const port = Number(process.env.PORT || 4173);
-const host = process.env.HOST || '127.0.0.1';
 
 async function loadLocalEnv() {
   try {
@@ -28,6 +26,11 @@ async function loadLocalEnv() {
 }
 
 await loadLocalEnv();
+const port = Number(process.env.PORT || 4173);
+const host = process.env.HOST || '127.0.0.1';
+const isLoopback = host === '127.0.0.1' || host === 'localhost' || host === '::1';
+const allowRemoteProxy = process.env.ALLOW_REMOTE_LLM_PROXY === '1';
+const proxyEnabled = isLoopback || allowRemoteProxy;
 try {
   await stat(path.join(root, 'data/manifest.json'));
 } catch {
@@ -61,11 +64,14 @@ http.createServer(async (req, res) => {
     if (pathname.startsWith('/EduGraph/')) pathname = pathname.slice('/EduGraph'.length);
 
     if (pathname === '/api/models' && (req.method === 'GET' || req.method === 'HEAD')) {
-      const info = getApiStatus();
+      const info = proxyEnabled ? getApiStatus() : { ready: false, model: null, disabledReason: 'remote_bind_disabled' };
       if (req.method === 'HEAD') { res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' }); return res.end(); }
       return sendJson(res, 200, info);
     }
     if ((pathname === '/api/student-reply' || pathname === '/api/student-analyze') && req.method === 'POST') {
+      if (!proxyEnabled) {
+        return sendJson(res, 403, { ok: false, error: 'Model proxy is disabled on non-loopback hosts unless ALLOW_REMOTE_LLM_PROXY=1 is set.' });
+      }
       try {
         const analyze = pathname === '/api/student-analyze';
         const body = await readJsonBody(req, analyze ? 65536 : 32768);
@@ -74,6 +80,10 @@ http.createServer(async (req, res) => {
       } catch (err) {
         return sendJson(res, 400, { ok: false, error: err?.message ?? 'Student request failed' });
       }
+    }
+    if (req.method !== 'GET' && req.method !== 'HEAD') {
+      res.writeHead(405, { Allow: 'GET, HEAD' });
+      return res.end('Method Not Allowed');
     }
 
     const target = path.resolve(root, `.${pathname.endsWith('/') ? pathname + 'index.html' : pathname}`);
@@ -90,6 +100,7 @@ http.createServer(async (req, res) => {
   }
 }).listen(port, host, () => {
   const displayHost = host === '0.0.0.0' ? '127.0.0.1' : host;
+  console.log(`Listening on    : ${host}:${port} (model proxy: ${proxyEnabled ? 'enabled' : 'disabled'})`);
   console.log(`EduGraph preview: http://${displayHost}:${port}/EduGraph/`);
   console.log(`Student Demo    : http://${displayHost}:${port}/EduGraph/student-demo.html`);
 });

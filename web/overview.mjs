@@ -121,6 +121,7 @@ function buildHierarchyIndex(model,manifest){
   const kpCountByKey=new Map(); // topic/node key -> total descendant knowledge_point count
   const stageTotals={primary:0,junior:0,senior:0,university:0};
   const crossScopeEdges=new Map();
+  const subjectPrereqCounts=new Map();
 
   for(const n of model.nodes){
     const k=`${n.subject}/${n.stage}`;
@@ -132,6 +133,8 @@ function buildHierarchyIndex(model,manifest){
     if(e.type!=='PREREQUISITE')continue;
     const a=model.nodes[e.from],b=model.nodes[e.to];
     if(!a||!b)continue;
+    subjectPrereqCounts.set(a.subject,(subjectPrereqCounts.get(a.subject)??0)+1);
+    if(b.subject!==a.subject)subjectPrereqCounts.set(b.subject,(subjectPrereqCounts.get(b.subject)??0)+1);
     const ka=`${a.subject}/${a.stage}`,kb=`${b.subject}/${b.stage}`;
     if(ka!==kb)crossScopeEdges.set(`${ka}->${kb}`,(crossScopeEdges.get(`${ka}->${kb}`)??0)+1);
   }
@@ -231,7 +234,7 @@ function buildHierarchyIndex(model,manifest){
       palette:paletteOf(subject),
       stages,
       concepts:stages.reduce((s,x)=>s+x.concepts,0),
-      prerequisites:stages.reduce((s,x)=>s+x.prerequisites,0),
+      prerequisites:subjectPrereqCounts.get(subject)??0,
       textbooks:stages.reduce((s,x)=>s+x.textbooks,0)
     };
   }).filter(Boolean);
@@ -243,7 +246,7 @@ function buildHierarchyIndex(model,manifest){
   });
 
   return{
-    groups,subjects,subjectById,stageTotals,crossScopeEdges,
+    groups,subjects,subjectById,scopeMap,stageTotals,crossScopeEdges,
     nodesByScope,childrenInScope,scopeRoots,kpCountByKey,
     getDisplayRoots,collectLeafKps,
     totalConcepts:subjects.reduce((s,x)=>s+x.concepts,0)
@@ -837,10 +840,11 @@ export function createOverviewController(options={}){
         <button type="button" class="${state.macroView==='constellation'?'active':''}" data-macro-view="constellation">跨学段脉络</button>
       </div>`;
     }else if(state.mode==='stage'||state.mode==='topic'){
-      modeSwitch=`<div class="zb-switch" role="tablist">
+      const hasGraphInStage=(idx.nodesByScope.get(`${state.subject}/${state.stage}`)??[]).some(n=>n.node_kind!=='topic');
+      modeSwitch=hasGraphInStage?`<div class="zb-switch" role="tablist">
         <button type="button" class="${state.mesoView==='treemap'?'active':''}" data-meso-view="treemap">知识结构</button>
         <button type="button" class="${state.mesoView==='books'?'active':''}" data-meso-view="books">多版本教材</button>
-      </div>`;
+      </div>`:`<div class="zb-switch" role="tablist"><button type="button" class="active" data-meso-view="books">多版本教材</button></div>`;
     }else if(state.mode==='subject'){
       const sObj=idx.subjectById.get(state.subject);
       modeSwitch=`<div class="zb-stage-pills">${(sObj?.stages??[]).map(st=>`<button type="button" class="zb-st-pill" data-open-subject="${esc(state.subject)}" data-open-stage="${esc(st.stage)}">${esc(STAGES[st.stage])} ${st.concepts}</button>`).join('')}</div>`;
@@ -988,17 +992,19 @@ export function createOverviewController(options={}){
       const entries=sortShelfEntries(shelfEntries(unifiedVolumes(res),subject,stage,coverCatalog));
       const is54Entry=e=>e.book.school_system==='5-4'||/-ff\b|五[·•・]?四/.test([e.book.textbook_id,e.book.series,e.book.volume_label].join(' '));
       const isSmartEduEntry=e=>e.book.source==='smartedu_supplement';
-      const isStd2022Entry=e=>Number(e.book.curriculum_standard_year)>=2022;
+      const isStd2022Entry=e=>Number(e.book.curriculum_standard_year)===2022;
       const mainCount=entries.filter(e=>!isSupplementaryTextbook(e.book)).length;
       const smartEduCount=entries.filter(isSmartEduEntry).length;
       const std2022Count=entries.filter(isStd2022Entry).length;
+      const sameSmartEdu2022=smartEduCount>0&&entries.every(e=>isSmartEduEntry(e)===isStd2022Entry(e));
+      const smartEdu2022Count=entries.filter(e=>isSmartEduEntry(e)&&isStd2022Entry(e)).length;
       const has54=entries.some(is54Entry);
       const has63=entries.some(e=>!is54Entry(e));
       const withCover=entries.filter(e=>e.cover).length,withCh=entries.filter(e=>e.chapters.length>0).length;
       const filterDefs=[
         {id:'all',label:`全部 (${entries.length})`,test:()=>true},
         ...(mainCount<entries.length?[{id:'main',label:`学生主教材 (${mainCount})`,test:e=>!isSupplementaryTextbook(e.book)}]:[]),
-        ...(smartEduCount>0&&std2022Count===smartEduCount
+        ...(sameSmartEdu2022
           ?[{id:'smartedu',label:`国家平台 · 2022 课标 (${smartEduCount})`,test:isSmartEduEntry}]
           :[
             ...(smartEduCount>0?[{id:'smartedu',label:`国家平台 (${smartEduCount})`,test:isSmartEduEntry}]:[]),
@@ -1016,10 +1022,10 @@ export function createOverviewController(options={}){
           const fb=renderBookFallback(e.book,subj,vol,pub);
           const img=e.cover?`<img class="textbook-cover" src="${esc(e.cover.asset)}" alt="${esc(pub)} ${esc(vol)}" loading="lazy" decoding="async">`:'';
           const badge=e.book.source==='smartedu_supplement'
-            ?(Number(e.book.curriculum_standard_year)>=2022
+            ?(Number(e.book.curriculum_standard_year)===2022
               ?'<span class="meso-book-badge">国家平台 · 2022课标</span>'
               :`<span class="meso-book-badge">国家平台 · ${e.book.curriculum_standard_year?`${e.book.curriculum_standard_year}课标`:'核验'}</span>`)
-            :(Number(e.book.curriculum_standard_year)>=2022?'<span class="meso-book-badge">2022 课标</span>':'');
+            :(Number(e.book.curriculum_standard_year)===2022?'<span class="meso-book-badge">2022 课标</span>':'');
           const versions=[shelfEdition(e.book),e.editions.length>1 && `${e.editions.length} 个版本`].filter(Boolean).join(' · ');
           const counts=shelfLinkSummary(e);
           return`<button type="button" class="meso-book-card" data-meso-book="${idxInAll}" title="${esc(pub)} ${esc(vol)} · ${counts}"><span class="meso-book-cover">${fb}${img}${badge}</span><span class="meso-book-info"><strong>${esc(vol)}</strong><small>${esc(pub)}</small>${versions?`<small>${esc(versions)}</small>`:''}<em>${e.chapters.length?`${e.chapters.length} 条目录`:'暂无目录'}</em></span></button>`;
@@ -1034,11 +1040,11 @@ export function createOverviewController(options={}){
       };
       const filtersHtml=filterDefs.length>1?`<div class="bp-filters" role="group" aria-label="教材筛选">${filterDefs.map(f=>`<button type="button" class="bp-filter-btn${f.id===activeFilter?' active':''}" data-book-filter="${esc(f.id)}">${esc(f.label)}</button>`).join('')}</div>`:'';
       const newSummary=smartEduCount
-        ?` · 含 ${num(smartEduCount)} 册国家中小学智慧教育平台新版${std2022Count?`（其中 ${num(std2022Count)} 册 2022 课标）`:''}`
+        ?` · 含 ${num(smartEduCount)} 册国家中小学智慧教育平台新版${smartEdu2022Count?`（其中 ${num(smartEdu2022Count)} 册 2022 课标）`:''}`
         :(std2022Count?` · 含 ${num(std2022Count)} 册 2022 课标新版`:'');
       stageEl.innerHTML=`<div class="books-panel">
         <div class="bp-head">
-          <div><h3>${esc(SUBJECTS[subject]??subject)} · ${esc(STAGES[stage]??stage)} 多版本教材书架</h3><p>共 ${num(entries.length)} 个卷册组 · ${num(withCover)} 册实拍封面 · ${num(withCh)} 册有目录${newSummary} · 主教材与最新已核验版本置顶，点击可查看目录与切换历史版本</p></div>
+          <div><h3>${esc(SUBJECTS[subject]??subject)} · ${esc(STAGES[stage]??stage)} 多版本教材书架</h3><p>共 ${num(entries.length)} 个卷册组 · ${num(withCover)} 册实拍封面 · ${num(withCh)} 册有目录${newSummary} · 主教材与最新官方版本置顶，点击可查看目录与切换历史版本</p></div>
           ${filtersHtml}
         </div>
         <div class="meso-book-rail"></div>
@@ -1167,9 +1173,13 @@ export function createOverviewController(options={}){
   }
   function renderStageView(subject,stage,view='treemap'){
     const sObj=idx.subjectById.get(subject);
-    if(!sObj){renderMacro();return;}
-    const validStage=sObj.stages.some(x=>x.stage===stage)?stage:sObj.stages[0].stage;
-    state={...state,mode:'stage',mesoView:view==='books'?'books':'treemap',subject:sObj.subject,stage:validStage,topicKey:null,conceptKey:null};
+    const hasScope=idx.scopeMap.has(`${subject}/${stage}`);
+    if(!sObj&&!hasScope){renderMacro();return;}
+    const hasGraphStage=Boolean(sObj?.stages.some(x=>x.stage===stage));
+    const catalogOnlyStage=!hasGraphStage&&hasScope;
+    const validStage=hasGraphStage||catalogOnlyStage?stage:sObj.stages[0].stage;
+    const resolvedView=catalogOnlyStage?'books':(view==='books'?'books':'treemap');
+    state={...state,mode:'stage',mesoView:resolvedView,subject,stage:validStage,topicKey:null,conceptKey:null};
     renderSpine();renderZoomBar();renderStage();
   }
   function renderTopicView(topicKey){

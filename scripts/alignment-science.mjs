@@ -3,7 +3,7 @@
 // OCR spellings are accepted only in recognisable phrases. Do not rewrite the source title.
 const rules = new Map([
   ['science/primary', [
-    [/^石头|石头与泥土/, '岩石'],
+    [/^石头(?!上的(?:植物|动物|生物))|石头与泥土/, '岩石'],
     [/雾和云|多样的天[气飞乁]|各种各样的天[气飞乁]|变幻的天气|天气和气候/, '常见天气现象'],
     [/天气与生活/, '天气对动植物和人类生活的影响'],
     [/叶的蒸腾作用|叶会蒸腾|根对水分|根还吸收|水分在茎|根的奥秘|茎的奇妙|叶的神奇/, '植物器官的功能'],
