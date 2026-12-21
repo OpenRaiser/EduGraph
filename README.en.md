@@ -18,9 +18,18 @@ Open Chinese K-12 & university curriculum knowledge graph, interactive atlas, dy
   <a href="LICENSE-DATA"><img src="https://img.shields.io/badge/Data-CC_BY--SA_4.0-34507d?style=for-the-badge" alt="Data License: CC BY-SA 4.0"></a>
 </p>
 
-[Live Web Apps](#live-web-apps) · [AI Agents](#use-in-your-ai-agent-claude-code--codex--dsh--agy--workbuddy) · [Live A/B Tests](#live-ab-pure-llm-vs--edugraph) · [StudentWorld Loop](#studentworld-simulate-teach-evaluate) · [CLI & Dev](#cli-evaluators--local-dev) · [Citation](#citation)
+[News](#news) · [Live Web Apps](#live-web-apps) · [AI Agents](#use-in-your-ai-agent) · [Live A/B Tests](#live-ab-pure-llm-vs--edugraph) · [StudentWorld Loop](#studentworld-simulate-teach-evaluate) · [CLI & Dev](#cli-evaluators--local-dev) · [Citation](#citation)
 
 </div>
+
+---
+
+## News
+
+- **2026-12-21**: Added **80** new 2022-standard SmartEdu textbooks across 14 series (PEP junior physics/chemistry/geography, Sujiao junior biology/primary math/primary science, Jiaoke primary science, Zhejiao junior science, plus PEP PE, Renmei fine arts, and Renyin music, with printed TOCs and 14 flagship covers). SmartEdu supplements now reach **310** textbooks (309 2022-standard compulsory editions + 1 senior English), bringing the live catalog to **2,377** sources, **2,217** volume groups, and **1,363** real covers.
+- **2026-12-21**: Upgraded multi-edition bookshelf sorting, 2022-standard filtering, and Web/CLI/MCP parity — fixed 12 cross-editor / 5-4 merge collisions and boosted 5-4 Grade-6 junior auto-alignment to 127 chapters.
+- **2026-12-19**: Onboarded the initial **230** SmartEdu new-edition textbook catalogs with 5-4 school-system support and 58 new covers.
+- **2026-12-10**: Launched [**StudentWorld 48-Agent Closed-Loop Classroom**](https://openraiser.github.io/EduGraph/student-world.html), powering student simulation, tutoring assistance, and tutor evaluation on one curriculum graph with full Raw Traces.
 
 ---
 
@@ -36,7 +45,7 @@ Open directly in any browser — nothing to install:
     </td>
     <td width="50%" valign="top">
       <a href="https://openraiser.github.io/EduGraph/#/subject/mathematics/junior/books"><img src="docs/assets/textbooks-gallery-preview.webp" alt="Multi-publisher real-cover Chinese textbook gallery" /></a>
-      <p align="center"><sub><b><a href="https://openraiser.github.io/EduGraph/#/subject/mathematics/junior/books">2. Multi-Publisher Textbook Gallery (1,349 Real Covers) ↗</a></b><br>Browse PEP, BNU, Beijing, Hebei, Hunan, Jiangsu &amp; Shanghai editions with parsed TOCs and concept mappings.</sub></p>
+      <p align="center"><sub><b><a href="https://openraiser.github.io/EduGraph/#/subject/mathematics/junior/books">2. Multi-Publisher Textbook Gallery (1,363 Real Covers) ↗</a></b><br>Browse PEP, BNU, Beijing, Hebei, Hunan, Jiangsu &amp; Shanghai editions with parsed TOCs and concept mappings.</sub></p>
     </td>
   </tr>
   <tr>
@@ -124,7 +133,7 @@ Also supports `npx skills add OpenRaiser/EduGraph`, `--claude`, `--codex`, `--pr
 
 ## Live A/B: Pure LLM vs + EduGraph
 
-General LLMs can solve K-12 problems, yet they do not know China's textbook sequence or national curriculum boundaries — often teaching higher-grade theorems too early or hallucinating standards when simulating students, building profiles, diagnosing gaps, or auditing lesson plans. Built as China's open counterpart to [Learning Commons](https://github.com/learning-commons-org), EduGraph packages **9,242 concepts, 6,674 acyclic prerequisites, 5,631 Chinese standards, and 2,067 multi-publisher textbooks** in a SHA-256-verified local archive (model-agnostic: works with DeepSeek, Claude, GPT, and Gemini).
+General LLMs can solve K-12 problems, yet they do not know China's textbook sequence or national curriculum boundaries — often teaching higher-grade theorems too early or hallucinating standards when simulating students, building profiles, diagnosing gaps, or auditing lesson plans. Built as China's open counterpart to [Learning Commons](https://github.com/learning-commons-org), EduGraph packages **9,242 concepts, 6,674 acyclic prerequisites, 5,631 Chinese standards, and 2,067 multi-publisher textbooks** in a SHA-256-verified local archive (plus 310 SmartEdu new editions online, 2,377 sources total; model-agnostic: works with DeepSeek, Claude, GPT, and Gemini).
 
 <p align="center">
   <a href="docs/USE_CASES.md">
@@ -190,7 +199,7 @@ npm run build && npm run dev          # Local web app at http://127.0.0.1:4173/E
 | **Curriculum Graph** | **18** subjects · **4** stages (`primary → university`) · **9,242** concepts · **1,717** topics · **6,674** acyclic `PREREQUISITE` · **10,644** `REFINES` |
 | **Standards & Resources** | **5,631** Chinese standard items (`13,956 COVERS`) · **20,215** explanations · **11,099** exercises · 100%-validated [JSON Schema](docs/schemas/k12-graph-v0.1.schema.json) |
 | **Multi-Publisher Textbooks** | **1,161** canonical volumes (`23,411 TEACHES`) + **2,067 / 2,067 (100%)** `ChinaTextbook` views (**1,405** parsed TOCs · **18,515** chapters · **1,279** real covers) |
-| **SmartEdu New-Edition Supplement** | **230** verified catalogs from [SmartEdu](https://basic.smartedu.cn/tchMaterial) (**229** 2022-standard 2024–2026 compulsory editions + **1** senior English · **9,264** printed TOC rows · **58** real covers · **2,297** total sources) |
+| **SmartEdu New-Edition Supplement** | **310** verified catalogs from [SmartEdu](https://basic.smartedu.cn/tchMaterial) (**309** 2022-standard 2024–2026 compulsory editions + **1** senior English · **11,605** printed TOC rows · **72** real covers · **2,377** total sources) |
 | **Student Agent Benchmark** | [student-agent/](student-agent/README.md): **8** students (G5–G12) · **2,880** answers · **394 / 480 (82.1%)** boundary adherence (incl. `unclear`) · **1,486 / 1,512 (98.3%)** style conformity · `npm run check` |
 | **StudentWorld Closed Loop** | [student-world.html](https://openraiser.github.io/EduGraph/student-world.html): **48** students (16 MBTI × 3 tiers) × **6** stages × **3** policies · **1,580** LLM calls · **1,989** MCP calls (864 simulate + 975 teach + 150 evaluate) |
 
@@ -199,19 +208,19 @@ npm run build && npm run dev          # Local web app at http://127.0.0.1:4173/E
 ```text
 EduGraph/
 ├── data/                 # Pinned v0.34.0 archive (.tar.gz + .sha256) & ChinaTextbook source views
-├── catalog-supplements/  # Build-time TOC supplements (ChinaTextbook outlines + 230 SmartEdu 2024–2026 new-edition textbooks)
+├── catalog-supplements/  # Build-time TOC supplements (ChinaTextbook outlines + 310 SmartEdu 2024–2026 new-edition textbooks)
 ├── scripts/        # SDK/CLI (edugraph.mjs, query.mjs), 9-tool MCP (mcp.mjs), setup-agent.mjs, StudentWorld runner (run-closed-loop-world.mjs)
 ├── skills/         # 5 Chinese pedagogy Agent Skills (Claude Code / Codex / npx skills add)
 ├── evaluators/     # Zero-dep evaluators (scope leak, scaffolding, alignment, student realism)
 ├── student-agent/  # Hash-pinned 8-student offline benchmark & verifier
-├── web/            # Unified Hierarchy Atlas, 1,279 covers, offline LaTeX, Student Sim & StudentWorld (student-world.html)
+├── web/            # Unified Hierarchy Atlas, 1,363 real covers, offline LaTeX, Student Sim & StudentWorld (student-world.html)
 ├── examples/       # Node ESM & stdlib Python recipes
 └── docs/ & tests/  # USE_CASES.md, SOURCES.md, JSON Schema, EVALUATORS.md, and full Node test suite
 ```
 
 **Acknowledgements**
 - **[TapXWorld/ChinaTextbook](https://github.com/TapXWorld/ChinaTextbook)** — Powers EduGraph's **2,067 / 2,067 (100%)** independent textbook views (`e2b3f622`: 1,405 parsed TOCs, 18,515 chapters, 5,750 mappings, 1,279 attributed covers).
-- **[SmartEdu National Platform](https://basic.smartedu.cn/tchMaterial)** — Provides official metadata, detail links, and printed TOC evidence for 230 newer 2022-standard textbooks (2024–2026 editions) in [catalog-supplements/smartedu-textbooks.json](catalog-supplements/smartedu-textbooks.json).
+- **[SmartEdu National Platform](https://basic.smartedu.cn/tchMaterial)** — Provides official metadata, detail links, and printed TOC evidence for 310 newer textbooks (309 2022-standard 2024–2026 compulsory editions + 1 senior English) in [catalog-supplements/smartedu-textbooks.json](catalog-supplements/smartedu-textbooks.json).
 - **[Learning Commons](https://github.com/learning-commons-org)** — Inspiration for pairing an open educational knowledge graph with MCP, Agent Skills, and evaluators.
 - **MOE Standards & Syllabi** — 2022 Compulsory / 2017–2020 Senior High standards and university syllabi attributed in [docs/SOURCES.md](docs/SOURCES.md).
 

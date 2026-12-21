@@ -59,7 +59,8 @@ test('a new grade uses its own course starts, while a saved manual choice within
   assert.equal(Object.keys(third).length,9);
   assert.equal(nameOf(third.mathematics),'从不同角度观察物体');
   assert.match(third.mathematics.volumeLabel,/三年级上册/);
-  assert.equal(nameOf(third.science),'水的沸腾');
+  assert.equal(nameOf(third.science),'天气观察');
+  assert.match(third.science.textbookId,/^jiaoke-202\d\.science\.primary\.g3-vol1$/);
   assert.notEqual(start(4).mathematics.key,third.mathematics.key);
   const math=catalogs.primary.mathematics;
   const manual=progressSearch(model,'mathematics',math,third.mathematics,'grade3','减法')[0].options[0].course;

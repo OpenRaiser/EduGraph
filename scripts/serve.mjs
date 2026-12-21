@@ -7,6 +7,7 @@ import { getApiStatus, generateStudentReply, analyzeStudentQuestion } from './st
 const repoRoot = path.resolve(fileURLToPath(new URL('../', import.meta.url)));
 const root = path.join(repoRoot, 'dist');
 const port = Number(process.env.PORT || 4173);
+const host = process.env.HOST || '127.0.0.1';
 
 async function loadLocalEnv() {
   try {
@@ -87,7 +88,8 @@ http.createServer(async (req, res) => {
     res.writeHead(404);
     res.end('Not found');
   }
-}).listen(port, '127.0.0.1', () => {
-  console.log(`EduGraph preview: http://127.0.0.1:${port}/EduGraph/`);
-  console.log(`Student Demo    : http://127.0.0.1:${port}/EduGraph/student-demo.html`);
+}).listen(port, host, () => {
+  const displayHost = host === '0.0.0.0' ? '127.0.0.1' : host;
+  console.log(`EduGraph preview: http://${displayHost}:${port}/EduGraph/`);
+  console.log(`Student Demo    : http://${displayHost}:${port}/EduGraph/student-demo.html`);
 });

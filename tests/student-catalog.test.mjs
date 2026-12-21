@@ -85,16 +85,23 @@ test('candidates are explicit only, sources use their own order and foreign link
 
 test('PE combined grades use student volumes only, never teacher guides', async () => {
   const pe = await books('physical-education/primary');
-  assert.equal(pe.length, 3);
+  assert.ok(pe.length >= 9, `Expected >=9 primary PE student volumes (3 legacy combined + 6 new 2022-standard PEP), got ${pe.length}`);
   assert.ok(pe.every(b => !b.title.includes('教师')));
+  const combined = pe.filter(b => b.grades?.length > 1);
+  assert.equal(combined.length, 3);
   for (const n of [1, 3, 5]) {
-    const start = defaultCourse(pe, 'grade' + n);
-    const end = defaultCourse(pe, 'grade' + (n + 1));
+    const start = defaultCourse(combined, 'grade' + n);
+    const end = defaultCourse(combined, 'grade' + (n + 1));
     assert.ok(start.textbookId);
     assert.equal(start.textbookId, end.textbookId);
-    assert.ok(pe.some(b => b.textbook_id === start.textbookId && supportsGrade(b, 'grade' + n)));
-    const book = pe.find(b => b.textbook_id === start.textbookId);
-    assert.equal(start.key, book.points.find(p => p.primary && p.unit === 1 && !p.alternative)?.node.key ?? null);
+    assert.ok(combined.some(b => b.textbook_id === start.textbookId && supportsGrade(b, 'grade' + n)));
+  }
+  for (let n = 1; n <= 6; n++) {
+    const cur = defaultCourse(pe, 'grade' + n);
+    assert.ok(cur.textbookId);
+    assert.ok(pe.some(b => b.textbook_id === cur.textbookId && supportsGrade(b, 'grade' + n)));
+    const book = pe.find(b => b.textbook_id === cur.textbookId);
+    assert.equal(cur.key, book.points.find(p => p.primary && p.unit === 1 && !p.alternative)?.node.key ?? null);
   }
 });
 
@@ -143,7 +150,10 @@ test('science and arts open a same-grade student edition when PEP is unavailable
     assert.equal(course.publisher, '教育科学出版社');
     assert.equal(book.grade, 'grade' + n);
     assert.equal(book.volume, 'vol1');
-    assert.equal(course.chapterId, book.chapters[0].id);
+    const chosen = book.chapters.find(ch => ch.id === course.chapterId);
+    assert.ok(chosen, 'opening chapter must belong to selected science book');
+    const unit1 = chosen.points.find(p => p.node.key === course.key)?.unit;
+    assert.ok(course.chapterId === book.chapters[0].id || unit1 === 1, 'opening must stay within unit 1');
     assert.doesNotMatch(course.label, /练习|活动手册|五四制/);
   }
   for (const n of [8, 9]) {

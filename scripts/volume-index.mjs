@@ -150,7 +150,7 @@ export function resolveVolumes({textbooks,sourceBooks,sourceLinks}) {
     let match=sameYear.length===1?sameYear[0]:null;
     if(!match && candidates.length===1) {
       const b=candidates[0];
-      if(!book.edition || !b.edition) match=b;
+      if(!book.edition || (!b.edition && book.source!=='smartedu_supplement')) match=b;
     }
     let row=match && records.get(match.textbook_id);
     const fileKey=/\.pdf(?:_merge_folder)?$/i.test(path)

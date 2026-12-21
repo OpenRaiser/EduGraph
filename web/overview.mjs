@@ -551,7 +551,7 @@ export function isSupplementaryTextbook(book){
 export function isNewStandardBook(book){
   if(!book)return false;
   const ey=Number(book.edition_year ?? (/^\d{4}$/.test(String(book.edition??''))?book.edition:0));
-  return Number(book.curriculum_standard_year)>=2022 || book.source==='smartedu_supplement' || ey>=2024;
+  return Number(book.curriculum_standard_year)>=2022 || ey>=2024;
 }
 
 function shelfEditionYear(book){
@@ -785,7 +785,7 @@ export function createOverviewController(options={}){
     spineEl.innerHTML=`
       <div class="sp-head">
         <button type="button" class="sp-root-btn${state.mode==='macro'?' active':''}" data-ov-home>
-          <span>全部 18 学科</span>
+          <span>全部 ${idx.subjects.length} 学科</span>
           <em>${num(idx.totalConcepts)}</em>
         </button>
       </div>
@@ -804,7 +804,7 @@ export function createOverviewController(options={}){
    */
   function renderZoomBar(){
     if(!zoomBarEl)return;
-    const crumbs=[`<button type="button" class="zb-crumb${state.mode==='macro'?' current':''}" data-ov-home><span class="zb-lvl">全景</span>18 学科</button>`];
+    const crumbs=[`<button type="button" class="zb-crumb${state.mode==='macro'?' current':''}" data-ov-home><span class="zb-lvl">全景</span>${idx.subjects.length} 学科</button>`];
     if(state.subject){
       const sLabel=SUBJECTS[state.subject]??state.subject;
       const grp=groupOf(state.subject);
@@ -987,15 +987,23 @@ export function createOverviewController(options={}){
       const labels=hasEmbedded?{chapters:res.catalogLabels??{}}:(typeof getCatalogLabels==='function'?await getCatalogLabels():{chapters:{}});
       const entries=sortShelfEntries(shelfEntries(unifiedVolumes(res),subject,stage,coverCatalog));
       const is54Entry=e=>e.book.school_system==='5-4'||/-ff\b|五[·•・]?四/.test([e.book.textbook_id,e.book.series,e.book.volume_label].join(' '));
+      const isSmartEduEntry=e=>e.book.source==='smartedu_supplement';
+      const isStd2022Entry=e=>Number(e.book.curriculum_standard_year)>=2022;
       const mainCount=entries.filter(e=>!isSupplementaryTextbook(e.book)).length;
-      const newStdCount=entries.filter(e=>isNewStandardBook(e.book)).length;
+      const smartEduCount=entries.filter(isSmartEduEntry).length;
+      const std2022Count=entries.filter(isStd2022Entry).length;
       const has54=entries.some(is54Entry);
       const has63=entries.some(e=>!is54Entry(e));
       const withCover=entries.filter(e=>e.cover).length,withCh=entries.filter(e=>e.chapters.length>0).length;
       const filterDefs=[
         {id:'all',label:`全部 (${entries.length})`,test:()=>true},
         ...(mainCount<entries.length?[{id:'main',label:`学生主教材 (${mainCount})`,test:e=>!isSupplementaryTextbook(e.book)}]:[]),
-        ...(newStdCount>0?[{id:'new',label:`2022 新课标 / 新版 (${newStdCount})`,test:e=>isNewStandardBook(e.book)}]:[]),
+        ...(smartEduCount>0&&std2022Count===smartEduCount
+          ?[{id:'smartedu',label:`国家平台 · 2022 课标 (${smartEduCount})`,test:isSmartEduEntry}]
+          :[
+            ...(smartEduCount>0?[{id:'smartedu',label:`国家平台 (${smartEduCount})`,test:isSmartEduEntry}]:[]),
+            ...(std2022Count>0?[{id:'std2022',label:`2022 课标 (${std2022Count})`,test:isStd2022Entry}]:[]),
+          ]),
         ...(has54&&has63?[{id:'6-3',label:'六三制',test:e=>!is54Entry(e)},{id:'5-4',label:'五四制',test:is54Entry}]:[]),
       ];
       let activeFilter='all';
@@ -1007,8 +1015,11 @@ export function createOverviewController(options={}){
           const subj=SUBJECTS[e.book.subject]??e.book.subject,vol=shelfTitle(e.book),pub=shelfPublisher(e.book);
           const fb=renderBookFallback(e.book,subj,vol,pub);
           const img=e.cover?`<img class="textbook-cover" src="${esc(e.cover.asset)}" alt="${esc(pub)} ${esc(vol)}" loading="lazy" decoding="async">`:'';
-          const badge=e.book.curriculum_standard_year>=2022?'<span class="meso-book-badge">2022 课标</span>'
-            :(e.book.source==='smartedu_supplement'?'<span class="meso-book-badge">国家平台核验</span>':'');
+          const badge=e.book.source==='smartedu_supplement'
+            ?(Number(e.book.curriculum_standard_year)>=2022
+              ?'<span class="meso-book-badge">国家平台 · 2022课标</span>'
+              :`<span class="meso-book-badge">国家平台 · ${e.book.curriculum_standard_year?`${e.book.curriculum_standard_year}课标`:'核验'}</span>`)
+            :(Number(e.book.curriculum_standard_year)>=2022?'<span class="meso-book-badge">2022 课标</span>':'');
           const versions=[shelfEdition(e.book),e.editions.length>1 && `${e.editions.length} 个版本`].filter(Boolean).join(' · ');
           const counts=shelfLinkSummary(e);
           return`<button type="button" class="meso-book-card" data-meso-book="${idxInAll}" title="${esc(pub)} ${esc(vol)} · ${counts}"><span class="meso-book-cover">${fb}${img}${badge}</span><span class="meso-book-info"><strong>${esc(vol)}</strong><small>${esc(pub)}</small>${versions?`<small>${esc(versions)}</small>`:''}<em>${e.chapters.length?`${e.chapters.length} 条目录`:'暂无目录'}</em></span></button>`;
@@ -1022,10 +1033,12 @@ export function createOverviewController(options={}){
         }
       };
       const filtersHtml=filterDefs.length>1?`<div class="bp-filters" role="group" aria-label="教材筛选">${filterDefs.map(f=>`<button type="button" class="bp-filter-btn${f.id===activeFilter?' active':''}" data-book-filter="${esc(f.id)}">${esc(f.label)}</button>`).join('')}</div>`:'';
-      const newSummary=newStdCount?` · ${num(newStdCount)} 册 2022 课标新版（国家中小学智慧教育平台）`:'';
+      const newSummary=smartEduCount
+        ?` · 含 ${num(smartEduCount)} 册国家中小学智慧教育平台新版${std2022Count?`（其中 ${num(std2022Count)} 册 2022 课标）`:''}`
+        :(std2022Count?` · 含 ${num(std2022Count)} 册 2022 课标新版`:'');
       stageEl.innerHTML=`<div class="books-panel">
         <div class="bp-head">
-          <div><h3>${esc(SUBJECTS[subject]??subject)} · ${esc(STAGES[stage]??stage)} 多版本教材书架</h3><p>共 ${num(entries.length)} 册 · ${num(withCover)} 册实拍封面 · ${num(withCh)} 册有目录${newSummary} · 主教材与最新已核验版本置顶，点击可查看目录与切换历史版本</p></div>
+          <div><h3>${esc(SUBJECTS[subject]??subject)} · ${esc(STAGES[stage]??stage)} 多版本教材书架</h3><p>共 ${num(entries.length)} 个卷册组 · ${num(withCover)} 册实拍封面 · ${num(withCh)} 册有目录${newSummary} · 主教材与最新已核验版本置顶，点击可查看目录与切换历史版本</p></div>
           ${filtersHtml}
         </div>
         <div class="meso-book-rail"></div>
@@ -1064,6 +1077,10 @@ export function createOverviewController(options={}){
     const volumeTotal=manifest.volumeIndex?.groups??c.textbooks;
     if(state.mode==='macro'){
       const visual=state.macroView==='constellation'?buildConstellationHtml(idx):buildMacroTreemapHtml(idx);
+      const ext=manifest.sourceViews?.externalSupplement??{};
+      const ext2022=ext.byStandardYear?.['2022']??0;
+      const totalSources=manifest.sourceViews?.counts?.source_views??volumeTotal;
+      const totalCovers=manifest.coverStats?.total??0;
       stageEl.innerHTML=`
         <div class="atlas-stage-head">
           <div class="ash-copy">
@@ -1073,8 +1090,10 @@ export function createOverviewController(options={}){
             <span><strong>${num(c.knowledge_points)}</strong> 知识点</span>
             <span><strong>${num(c.prerequisite_edges)}</strong> 先修</span>
             <span><strong>${num(c.standard_items)}</strong> 课标与主题</span>
-            <span><strong>${num(volumeTotal)}</strong> 教材卷册</span>
-            ${manifest.sourceViews?.externalSupplement?.books?`<span><strong>${num(manifest.sourceViews.externalSupplement.books)}</strong> 国家平台新版</span>`:''}
+            <span><strong>${num(volumeTotal)}</strong> 卷册组</span>
+            <span><strong>${num(totalSources)}</strong> 教材来源</span>
+            ${totalCovers?`<span><strong>${num(totalCovers)}</strong> 实拍封面</span>`:''}
+            ${ext.books?`<a class="ash-pill" href="#/subject/physics/junior/books" title="点击进入国家平台 2022 课标新版书架示例">国家平台新版 <strong>${num(ext.books)}</strong> 册${ext2022?` · ${num(ext2022)} 册 2022 课标`:''} ↗</a>`:''}
           </div>
         </div>
         <div class="atlas-stage-body">${visual}</div>

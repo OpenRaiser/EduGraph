@@ -68,7 +68,12 @@ sourceIndex.counts={...sourceIndex.releaseCounts,
   chapters:sourceIndex.releaseCounts.chapters+extra.chapters.length+external.chapters.length,
   with_catalog:sourceIndex.releaseCounts.with_catalog+extra.provenance.size-extra.additionalOutlines};
 sourceIndex.supplement={revision:supplement.revision,books:extra.provenance.size-external.provenance.size,chapters:extra.chapters.length,additionalOutlines:extra.additionalOutlines};
-sourceIndex.externalSupplement={provider:smarteduSupplement.provider,books:external.provenance.size,chapters:external.chapters.length};
+const smarteduByStandardYear=Object.create(null);
+for(const b of smarteduSupplement.books??[]){
+  const yr=String(b.curriculum_standard_year??'unknown');
+  smarteduByStandardYear[yr]=(smarteduByStandardYear[yr]??0)+1;
+}
+sourceIndex.externalSupplement={provider:smarteduSupplement.provider,books:external.provenance.size,chapters:external.chapters.length,byStandardYear:smarteduByStandardYear};
 console.log('Supplemental directories',sourceIndex.supplement,sourceIndex.externalSupplement);
 const publishedCovers=new Set(Object.values(coverCatalog.covers).map(c=>c.asset));
 await cp(path.join(root,'web'), out, {recursive:true,filter:sourcePath=>{
@@ -225,7 +230,9 @@ await json('data/standards.json',standards.map(s=>pick(s,['id','text','subject',
 const index = new InvertedIndex();
 for(const n of nodes) index.addDoc({key:n.key,name:n.name,aliases:n.aliases,levelPath:n.level_path});
 await json('data/search.json', index.serialize());
-await json('data/manifest.json',{version:manifest.graph_version,publication_status:release.publicationStatus??manifest.publication_status,expansion_status:release.expansionStatus??manifest.expansion_status,counts:manifest.counts,review_status:manifest.review_status,sourceViews:sourceIndex,chapterAlignment:alignment.stats,volumeIndex:resolved.stats,scopes:summary,defaultKey:nodes.find(n=>n.name==='分数'&&n.stage==='primary')?.key,generatedAt:new Date().toISOString()});
+const coverEntries=Object.values(coverCatalog.covers??{});
+const coverStats={total:coverEntries.length,smartedu:coverEntries.filter(c=>/basic\.smartedu\.cn/.test(c.source??'')).length};
+await json('data/manifest.json',{version:manifest.graph_version,publication_status:release.publicationStatus??manifest.publication_status,expansion_status:release.expansionStatus??manifest.expansion_status,counts:manifest.counts,review_status:manifest.review_status,sourceViews:sourceIndex,chapterAlignment:alignment.stats,volumeIndex:resolved.stats,coverStats,scopes:summary,defaultKey:nodes.find(n=>n.name==='分数'&&n.stage==='primary')?.key,generatedAt:new Date().toISOString()});
 const archive = path.join(out,'downloads',`edugraph-v${manifest.graph_version}.tar.gz`);
 await cp(pinnedArchive, archive);
 await writeFile(`${archive}.sha256`,`${pinnedDigest}  ${path.basename(archive)}\n`);

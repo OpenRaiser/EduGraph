@@ -16,9 +16,9 @@ import { createMcpHandler } from '../scripts/mcp.mjs';
 const readDist = async p => JSON.parse(await readFile(new URL('../dist/' + p, import.meta.url), 'utf8'));
 const readRepo = async p => JSON.parse(await readFile(new URL('../' + p, import.meta.url), 'utf8'));
 
-test('Phase A.1: all 230 SmartEdu editions resolve to 230 distinct default groups with zero editor/history collisions and zero inverted printing years', async () => {
+test('Phase A.1: all SmartEdu editions resolve to distinct default groups with zero editor/history collisions and zero inverted printing years', async () => {
   const smartedu = await readRepo('catalog-supplements/smartedu-textbooks.json');
-  assert.equal(smartedu.books.length, 230);
+  assert.ok(smartedu.books.length >= 310, `Expected >=310 SmartEdu books (230 Phase A + 80 Phase B), got ${smartedu.books.length}`);
   for (const b of smartedu.books) {
     if (Number.isInteger(b.edition_year) && Number.isInteger(b.printing_year)) {
       assert.ok(b.printing_year >= b.edition_year, `${b.textbook_id}: printing_year ${b.printing_year} < edition_year ${b.edition_year}`);
@@ -73,7 +73,7 @@ test('Phase A.1: all 230 SmartEdu editions resolve to 230 distinct default group
   }
   const collisions = [...groupToSmart.entries()].filter(([, list]) => list.length > 1);
   assert.deepEqual(collisions, [], 'No two SmartEdu editions should share the same volume group');
-  assert.equal(preferredSmart.size, 230, 'All 230 SmartEdu textbooks should be default cards in their respective groups');
+  assert.equal(preferredSmart.size, smartedu.books.length, 'All SmartEdu textbooks should be default cards in their respective groups');
 });
 
 test('Phase A.2: bookshelf prioritizes main textbooks and verified 2022-standard new editions ahead of old covers and supplements', async () => {
@@ -98,9 +98,14 @@ test('Phase A.2: bookshelf prioritizes main textbooks and verified 2022-standard
   await checkTopNew('english', 'primary');
   await checkTopNew('chinese', 'primary');
   await checkTopNew('mathematics', 'primary');
+  await checkTopNew('science', 'primary');
   await checkTopNew('english', 'junior');
   await checkTopNew('biology', 'junior');
   await checkTopNew('mathematics', 'junior');
+  await checkTopNew('physics', 'junior');
+  await checkTopNew('chemistry', 'junior');
+  await checkTopNew('geography', 'junior');
+  await checkTopNew('science', 'junior');
 });
 
 test('Phase A.3: 5-4 junior grade6 textbooks match junior 7-9 concepts while still blocking grade 8-9 concepts', async () => {

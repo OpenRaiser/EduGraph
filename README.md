@@ -18,9 +18,18 @@
   <a href="LICENSE-DATA"><img src="https://img.shields.io/badge/数据许可-CC_BY--SA_4.0-34507d?style=for-the-badge" alt="数据许可 CC BY-SA 4.0"></a>
 </p>
 
-[在线体验](#在线体验) · [AI 助手接入](#在你的-ai-助手中使用claude-code--codex--dsh--agy--workbuddy) · [单轮实测对比](#接入前后的实测对比) · [StudentWorld 闭环](#studentworld模拟学生辅助教学与教学评估) · [CLI 与开发](#cli评测与本地运行) · [引用](#引用)
+[最新动态](#最新动态) · [在线体验](#在线体验) · [AI 助手接入](#在你的-ai-助手中使用) · [单轮实测对比](#接入前后的实测对比) · [StudentWorld 闭环](#studentworld模拟学生辅助教学与教学评估) · [CLI 与开发](#cli评测与本地运行) · [引用](#引用)
 
 </div>
+
+---
+
+## 最新动态
+
+- **2026-12-21**：新增 **80** 册国家中小学智慧教育平台 2022 课标新版教材（覆盖人教初中物理/化学/地理、苏教初中生物/小学数学/小学科学、教科小学科学、浙教初中科学，以及人教体育、人美美术、人音音乐共 14 套系列，附原书目录与 14 张代表实拍封面）；平台补录总数达 **310** 册（309 册 2022 课标义教新版 + 1 册高中英语），在线教材库增至 **2,377** 个来源、**2,217** 个卷册组与 **1,363** 张实拍封面。
+- **2026-12-21**：升级多版本教材书架与 Web/CLI/MCP 一致性——修复 12 组跨主编与五四制合并冲突，上线学生主教材与 2022 课标新版置顶及多维筛选，五四制初中六年级自动章节对齐增至 127 条。
+- **2026-12-19**：首批补录 **230** 册国家中小学智慧教育平台新版电子教材目录，新增五四制学段支持与 58 张新版封面。
+- **2026-12-10**：发布 [**StudentWorld 48 人闭环课堂**](https://openraiser.github.io/EduGraph/student-world.html)，以同一张课纲底图同时驱动模拟学生、辅助教学与教学评估，并公开完整 Raw Trace。
 
 ---
 
@@ -36,7 +45,7 @@
     </td>
     <td width="50%" valign="top">
       <a href="https://openraiser.github.io/EduGraph/#/subject/mathematics/junior/books"><img src="docs/assets/textbooks-gallery-preview.webp" alt="多出版社实拍封面教材书架" /></a>
-      <p align="center"><sub><b><a href="https://openraiser.github.io/EduGraph/#/subject/mathematics/junior/books">2. 多版本实拍教材书架（1,349 张实拍封面）↗</a></b><br>同屏浏览人教、北师大、京版、冀教、湘教、苏科、沪科等版本，展开真实目录与知识点映射。</sub></p>
+      <p align="center"><sub><b><a href="https://openraiser.github.io/EduGraph/#/subject/mathematics/junior/books">2. 多版本实拍教材书架（1,363 张实拍封面）↗</a></b><br>同屏浏览人教、北师大、京版、冀教、湘教、苏科、沪科等版本，展开真实目录与知识点映射。</sub></p>
     </td>
   </tr>
   <tr>
@@ -124,7 +133,7 @@ npm --prefix EduGraph run setup:agent -- --all
 
 ## 接入前后的实测对比
 
-通用大模型会解题，但不了解中国各版教材的编排顺序与课标边界——常把高年级公式直接教给低年级学生，或在模拟学生、生成画像、诊断错因、核对课标时出错。EduGraph 对标 [Learning Commons](https://github.com/learning-commons-org)，将 **9,242 知识点、6,674 条无环先修关系、5,631 条中国新课标与 2,067 册多版本教材**打包为 SHA-256 校验的本地数据包（模型无关，可接 DeepSeek / Claude / GPT / Gemini）。
+通用大模型会解题，但不了解中国各版教材的编排顺序与课标边界——常把高年级公式直接教给低年级学生，或在模拟学生、生成画像、诊断错因、核对课标时出错。EduGraph 对标 [Learning Commons](https://github.com/learning-commons-org)，将 **9,242 知识点、6,674 条无环先修关系、5,631 条中国新课标与 2,067 册多版本教材**打包为 SHA-256 校验的本地数据包（在线版另叠加 310 册国家平台新版目录，共 2,377 个来源；模型无关，可接 DeepSeek / Claude / GPT / Gemini）。
 
 <p align="center">
   <a href="docs/USE_CASES.md">
@@ -190,7 +199,7 @@ npm run build && npm run dev          # 本地启动浏览器与学生模拟器�
 | **学科知识图谱** | **18** 学科 · **4** 学段（小初高大） · **9,242** 知识点 · **1,717** 主题 · **6,674** 无环 `PREREQUISITE` · **10,644** `REFINES` |
 | **课标与教学资源** | **5,631** 条中国新课标/大纲（`13,956 COVERS`） · **20,215** 讲解 · **11,099** 例题 · 100% 机检 [JSON Schema](docs/schemas/k12-graph-v0.1.schema.json) |
 | **多出版社教材** | **1,161** 规范卷册（`23,411 TEACHES`）+ **2,067 / 2,067（100%）** `ChinaTextbook` 视图（**1,405** 已析目录 · **18,515** 章节 · **1,279** 实拍封面） |
-| **国家平台新版补录** | **230** 册 [国家中小学智慧教育平台](https://basic.smartedu.cn/tchMaterial) 核验目录（含 **229** 册 2022 课标 2024–2026 义教新版 + **1** 册高中英语 · **9,264** 条原书目录 · **58** 张实拍封面，合并共 **2,297** 来源） |
+| **国家平台新版补录** | **310** 册 [国家中小学智慧教育平台](https://basic.smartedu.cn/tchMaterial) 核验目录（含 **309** 册 2022 课标 2024–2026 义教新版 + **1** 册高中英语 · **11,605** 条原书目录 · **72** 张实拍封面，合并共 **2,377** 来源） |
 | **模拟学生基准** | [student-agent/](student-agent/README.md)：**8** 名学生（五年级–高三）· **2,880** 作答 · **394 / 480（82.1%）** 范围遵守（含 `unclear`）· **1,486 / 1,512（98.3%）** 风格符合 · `npm run check` |
 | **StudentWorld 闭环轨迹** | [student-world.html](https://openraiser.github.io/EduGraph/student-world.html)：**48** 名初中生（16 MBTI × 3 基础）× **6** 关 × **3** 教法 · **1,580** 次真实 LLM 调用 · **1,989** 次 MCP 调用（864 模拟学生 + 975 辅助教学 + 150 教学评估） |
 
@@ -199,19 +208,19 @@ npm run build && npm run dev          # 本地启动浏览器与学生模拟器�
 ```text
 EduGraph/
 ├── data/                 # Git 锁定的 v0.34.0 发布包（.tar.gz + .sha256）与 ChinaTextbook 来源目录
-├── catalog-supplements/  # 构建期目录补录（ChinaTextbook 原书目录 + 国家中小学智慧教育平台 230 册新版教材）
+├── catalog-supplements/  # 构建期目录补录（ChinaTextbook 原书目录 + 国家中小学智慧教育平台 310 册新版教材）
 ├── scripts/        # SDK/CLI（edugraph.mjs、query.mjs）、9 工具 MCP（mcp.mjs）、setup-agent.mjs、StudentWorld 闭环模拟（run-closed-loop-world.mjs）
 ├── skills/         # 5 个中国教学场景 Agent Skills（兼容 Claude Code / Codex / npx skills add）
 ├── evaluators/     # 零依赖教学评测器（超纲泄露 / 脚手架 / 课标对齐 / 学生真实感）
 ├── student-agent/  # 哈希锁定的 8 学生离线基准与核验脚本
-├── web/            # 统一全层级图谱工作台、1,279 张封面、离线公式、学生模拟器与 StudentWorld 闭环课堂（student-world.html）
+├── web/            # 统一全层级图谱工作台、1,363 张实拍封面、离线公式、学生模拟器与 StudentWorld 闭环课堂（student-world.html）
 ├── examples/       # Node ESM 与 Python 标准库示例
 └── docs/ & tests/  # USE_CASES.md、SOURCES.md、JSON Schema、EVALUATORS.md 与全套单元测试
 ```
 
 **致谢**
 - **[TapXWorld/ChinaTextbook](https://github.com/TapXWorld/ChinaTextbook)** — 为 EduGraph 全 18 学科 **2,067 / 2,067（100%）** 独立教材目录视角（`e2b3f622`：1,405 册已析目录、18,515 条章节、5,750 条映射与 1,279 张实拍封面）提供开源来源。
-- **[国家中小学智慧教育平台（SmartEdu）](https://basic.smartedu.cn/tchMaterial)** — 为 [catalog-supplements/smartedu-textbooks.json](catalog-supplements/smartedu-textbooks.json) 提供 230 册 2022 课标修订新版（2024–2026 版）电子教材元数据、官方详情页与原书印刷目录依据。
+- **[国家中小学智慧教育平台（SmartEdu）](https://basic.smartedu.cn/tchMaterial)** — 为 [catalog-supplements/smartedu-textbooks.json](catalog-supplements/smartedu-textbooks.json) 提供 310 册新版电子教材（含 309 册 2022 课标修订 2024–2026 义教新版与 1 册高中英语）元数据、官方详情页与原书印刷目录依据。
 - **[Learning Commons](https://github.com/learning-commons-org)** — 提供了「开放教育知识图谱 + MCP + Agent Skills + Evaluators」基础设施范式参考。
 - **官方课标与高校大纲** — 教育部 2022 义教 / 2017–2020 高中课标及公开高校大纲，出处见 [docs/SOURCES.md](docs/SOURCES.md)。
 

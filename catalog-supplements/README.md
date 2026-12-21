@@ -3,7 +3,7 @@
 本目录在不改动受 SHA-256 校验保护的 `v0.34.0` 原始发布包前提下，提供两类构建期教材目录补录：
 
 1. **`china-textbook.json`**：取自 [ChinaTextbook 固定版本](https://github.com/TapXWorld/ChinaTextbook/tree/e2b3f62213c77bb8c33c5be355f97625ea1b8b61)，为已有来源补录原书章节标题、页码与证据。
-2. **`smartedu-textbooks.json`**：取自国家中小学智慧教育平台（[SmartEdu](https://basic.smartedu.cn/tchMaterial)，`tch_material` 快照 `493379552`），新增 **230** 册已核验原书目录（含 229 册依据 2022 年版义务教育课标修订的 2024–2026 版新教材与 1 册高中英语教材），保留 `curriculum_standard_year`、`edition_year`、`printing_year`、`school_system`、`isbn` 与平台官方详情页来源。
+2. **`smartedu-textbooks.json`**：取自国家中小学智慧教育平台（[SmartEdu](https://basic.smartedu.cn/tchMaterial)，`tch_material` 快照 `493379552`），新增 **310** 册已核验原书目录（含 309 册依据 2022 年版义务教育课标修订的 2024–2026 版新教材与 1 册高中英语教材），保留 `curriculum_standard_year`、`edition_year`、`printing_year`、`school_system`、`isbn` 与平台官方详情页来源。
 
 旧数据包、校验值和原有知识点关联保持原样。
 
