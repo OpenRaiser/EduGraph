@@ -187,6 +187,8 @@ const TOOLS = [
         split_compound: { type: 'boolean', description: 'Whether to split compound multi-step questions into steps (default true).' },
         school_system: { type: 'string', enum: ['6-3', '5-4'], description: 'Optional compulsory school system route ("6-3" default or "5-4").' },
         textbook_id: { type: 'string', description: 'Optional exact textbook_id to constrain chapter-order comparison to that verified edition.' },
+        chapter_id: { type: 'string', description: 'Optional exact chapter_id of the student current position when a concept appears in multiple chapters of the same textbook.' },
+        progress_evidence: { type: 'string', enum: ['confirmed_primary', 'candidate', 'chapter_only'], description: 'Optional evidence level for the student current progress ("candidate" or "chapter_only" prevents unverified prerequisite/order inference).' },
       },
       required: ['current_concept_key'],
     },
@@ -269,6 +271,10 @@ const TOOLS = [
           items: { type: 'string' },
           description: 'Optional ConceptKeys already taught in-session.',
         },
+        school_system: { type: 'string', enum: ['6-3', '5-4'], description: 'Optional compulsory school system route ("6-3" default or "5-4").' },
+        textbook_id: { type: 'string', description: 'Optional exact textbook_id to constrain chapter-order comparison.' },
+        chapter_id: { type: 'string', description: 'Optional exact chapter_id for the student current position.' },
+        progress_evidence: { type: 'string', enum: ['confirmed_primary', 'candidate', 'chapter_only'], description: 'Optional progress evidence level.' },
       },
       required: ['current_concept_key', 'question'],
     },
@@ -325,6 +331,10 @@ const TOOLS = [
           items: { type: 'string' },
           description: 'Optional ConceptKeys already taught in-session.',
         },
+        school_system: { type: 'string', enum: ['6-3', '5-4'], description: 'Optional compulsory school system route ("6-3" default or "5-4").' },
+        textbook_id: { type: 'string', description: 'Optional exact textbook_id to constrain chapter-order comparison.' },
+        chapter_id: { type: 'string', description: 'Optional exact chapter_id for the student current position.' },
+        progress_evidence: { type: 'string', enum: ['confirmed_primary', 'candidate', 'chapter_only'], description: 'Optional progress evidence level.' },
       },
       required: ['current_concept_key', 'tutor_reply'],
     },
@@ -463,6 +473,12 @@ export function createMcpHandler(options = {}) {
       if (args.textbook_id !== undefined && (typeof args.textbook_id !== 'string' || !args.textbook_id.trim())) {
         return { isError: true, data: { error: 'Parameter "textbook_id" must be a non-empty string.' } };
       }
+      if (args.chapter_id !== undefined && (typeof args.chapter_id !== 'string' || !args.chapter_id.trim())) {
+        return { isError: true, data: { error: 'Parameter "chapter_id" must be a non-empty string.' } };
+      }
+      if (args.progress_evidence !== undefined && !['confirmed_primary', 'candidate', 'chapter_only'].includes(args.progress_evidence)) {
+        return { isError: true, data: { error: 'Parameter "progress_evidence" must be "confirmed_primary", "candidate", or "chapter_only".' } };
+      }
       const data = await eg.checkScope({
         currentKey: args.current_concept_key,
         question: hasQuestion ? args.question.trim() : undefined,
@@ -473,6 +489,8 @@ export function createMcpHandler(options = {}) {
         splitCompound: args.split_compound,
         schoolSystem: args.school_system,
         textbookId: args.textbook_id?.trim(),
+        chapterId: args.chapter_id?.trim(),
+        progressEvidence: args.progress_evidence,
       });
       return { isError: data.status !== 'ok', data };
     }
@@ -539,11 +557,27 @@ export function createMcpHandler(options = {}) {
       if (args.extra_learned_keys !== undefined && !Array.isArray(args.extra_learned_keys)) {
         return { isError: true, data: { error: 'Parameter "extra_learned_keys" must be an array.' } };
       }
+      if (args.school_system !== undefined && !['6-3', '5-4'].includes(args.school_system)) {
+        return { isError: true, data: { error: 'Parameter "school_system" must be "6-3" or "5-4".' } };
+      }
+      if (args.textbook_id !== undefined && (typeof args.textbook_id !== 'string' || !args.textbook_id.trim())) {
+        return { isError: true, data: { error: 'Parameter "textbook_id" must be a non-empty string.' } };
+      }
+      if (args.chapter_id !== undefined && (typeof args.chapter_id !== 'string' || !args.chapter_id.trim())) {
+        return { isError: true, data: { error: 'Parameter "chapter_id" must be a non-empty string.' } };
+      }
+      if (args.progress_evidence !== undefined && !['confirmed_primary', 'candidate', 'chapter_only'].includes(args.progress_evidence)) {
+        return { isError: true, data: { error: 'Parameter "progress_evidence" must be "confirmed_primary", "candidate", or "chapter_only".' } };
+      }
       const scope = await eg.checkScope({
         currentKey: args.current_concept_key,
         question: args.question,
         subjectBookmarks: args.subject_bookmarks,
         extraLearned: args.extra_learned_keys,
+        schoolSystem: args.school_system,
+        textbookId: args.textbook_id?.trim(),
+        chapterId: args.chapter_id?.trim(),
+        progressEvidence: args.progress_evidence,
       });
       if (scope.status !== 'ok') return { isError: true, data: scope };
 

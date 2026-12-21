@@ -162,6 +162,7 @@ export function extractPlacements(shard, orderChapters) {
       volumeLabel: b.volume_label || b.volume || '',
       isFiveFour: ff,
       bookScore: bScore,
+      chapterId: ch.chapter_id ?? null,
       chapterIndex: idx,
       chapterTotal: total,
       chapterPct: pct,

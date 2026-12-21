@@ -53,7 +53,8 @@ export function renderBookFallback(book,subjectLabel,volumeText,publisherText=''
   const p=SUBJECT_PALETTES[book?.subject]??DEFAULT_PALETTE;
   const pubShort=String(publisherText||'').replace(/(?:出版集团|有限责任公司|有限公司|出版社)/g,'').slice(0,6);
   const volShort=String(volumeText||'').slice(0,12);
-  return`<span class="cover-fallback editorial" style="--cb-bg:${p.bg};--cb-a:${p.a};--cb-b:${p.b};--cb-c:${p.c}" aria-hidden="true"><span class="cf-spine"></span><span class="cf-band"><small>${esc(pubShort||'教材')}</small><strong>${esc(subjectLabel||'教材')}</strong></span><span class="cf-geo"></span><span class="cf-vol">${esc(volShort)}</span></span>`;
+  const edTag=[book?.curriculum_standard_year>=2022?'2022课标':'',/^\d{4}$/.test(String(book?.edition??''))?`${book.edition}版`:''].filter(Boolean).join('·');
+  return`<span class="cover-fallback editorial" style="--cb-bg:${p.bg};--cb-a:${p.a};--cb-b:${p.b};--cb-c:${p.c}" aria-hidden="true"><span class="cf-spine"></span><span class="cf-band"><small>${esc(pubShort||'教材')}</small><strong>${esc(subjectLabel||'教材')}</strong></span><span class="cf-geo"></span><span class="cf-vol">${esc(volShort)}</span>${edTag?`<span class="cf-ed">${esc(edTag)}</span>`:''}</span>`;
 }
 
 export function chapterCoverMeta(chapter,book,concepts,options={}){

@@ -27,10 +27,17 @@ const projectOrThemeTitle=(book,title,method)=>{
   if(book?.subject==='english' && method!=='subject' && /^(?:unit\s*\d+\b|starter\s*unit\s*\d+\b)/i.test(raw) && !/grammar|pronunciation|phonics|tense|clause|verb|noun|pronoun|语音|语法|时态|从句|词/i.test(raw))return true;
   return false;
 };
+const isFiveFourBook=b=>b?.school_system==='5-4'||/-ff\b|五[·•・]?四|54-/.test([b?.textbook_id,b?.series,b?.volume,b?.volume_label].join(' '));
 const gradeOK=(book,node)=>{
   const year=Number(book.grade?.replace('grade',''));
   const range=String(node.grade_band??'').match(/^(\d+)(?:[-~–](\d+))?$/);
-  return !year || !range || (year>=Number(range[1])&&year<=Number(range[2]??range[1]));
+  if(!year || !range)return true;
+  const lo=Number(range[1]), hi=Number(range[2]??range[1]);
+  if(year>=lo && year<=hi)return true;
+  // In China's 5-4 school system, Grade 6 is the first year of junior middle school,
+  // matching junior concepts whose 6-3 grade_band starts at Grade 7.
+  if(book.stage==='junior' && year===6 && isFiveFourBook(book) && node.stage==='junior' && lo===7)return true;
+  return false;
 };
 function terms(s) {
   const set=new Set();

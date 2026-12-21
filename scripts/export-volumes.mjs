@@ -63,16 +63,29 @@ for(const {subject,stage} of manifest.scopes) {
     if(titled.length && titled.every(d=>d.reference_only))stats.referenceTitlesOnly++;
     if(titled.includes(directories[0]) && directories[0].chapters.some(c=>!c.title?.trim()))
       stats.partiallyTitledPrimary++;
-    const {textbook_id,publisher,series,variant,grade,grades,volume,volume_label,edition,teacherGuide,sourceEdition}=book;
+    const {textbook_id,publisher,series,variant,grade,grades,volume,volume_label,edition,teacherGuide,sourceEdition,
+      curriculum_standard_year,edition_year,printing_year,school_system,isbn,smartedu_content_id,all_smartedu_ids,toc_verification}=book;
     group.editions.push({textbook_id,preferred,edition:edition??null,publisher,series,variant,grade,grades,
-      volume,volume_label,teacherGuide,sourceEdition,source_files:sourceFiles,directories});
+      volume,volume_label,teacherGuide,sourceEdition,
+      ...(curriculum_standard_year!==undefined?{curriculum_standard_year}:{}),
+      ...(edition_year!==undefined?{edition_year}:{}),
+      ...(printing_year!==undefined?{printing_year}:{}),
+      ...(school_system!==undefined?{school_system}:{}),
+      ...(isbn!==undefined?{isbn}:{}),
+      ...(smartedu_content_id!==undefined?{smartedu_content_id}:{}),
+      ...(all_smartedu_ids!==undefined?{all_smartedu_ids}:{}),
+      ...(toc_verification!==undefined?{toc_verification}:{}),
+      source_files:sourceFiles,directories});
   }
 }
 if(files.size!==stats.sources || books.size!==stats.volumes || groups.size!==stats.groups ||
    [...groups.values()].some(g=>!g.editions[0].preferred || g.editions.filter(e=>e.preferred).length!==1))
   throw Error('Volume export is incomplete');
 const data={release:manifest.version,project:'https://github.com/OpenRaiser/EduGraph',license:'CC BY-SA 4.0',
-  source:'https://github.com/TapXWorld/ChinaTextbook',stats,groups:[...groups.values()]};
+  source:'https://github.com/TapXWorld/ChinaTextbook',
+  providers:['ChinaTextbook','SmartEdu'],
+  sources:['https://github.com/TapXWorld/ChinaTextbook','https://basic.smartedu.cn/tchMaterial'],
+  stats,groups:[...groups.values()]};
 const file=process.argv[2];
 if(!file)throw Error('Usage: node scripts/export-volumes.mjs <output.json>');
 await writeFile(file,JSON.stringify(data,null,2)+'\n');

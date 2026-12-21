@@ -1341,16 +1341,26 @@ export async function openRelease(options = {}) {
     const rawSys = sOpts.schoolSystem ?? sOpts.school_system;
     const textbookFilter = typeof (sOpts.textbookId ?? sOpts.textbook_id) === 'string' && (sOpts.textbookId ?? sOpts.textbook_id).trim()
       ? (sOpts.textbookId ?? sOpts.textbook_id).trim() : null;
+    const chapterFilter = typeof (sOpts.chapterId ?? sOpts.chapter_id) === 'string' && (sOpts.chapterId ?? sOpts.chapter_id).trim()
+      ? (sOpts.chapterId ?? sOpts.chapter_id).trim() : null;
+    const rawEvidence = sOpts.progressEvidence ?? sOpts.progress_evidence;
+    const progressEvidence = ['confirmed_primary', 'candidate', 'chapter_only'].includes(rawEvidence) ? rawEvidence : null;
     const inferred54 = !rawSys && textbookFilter && /(?:-ff\b|54-|五[·•・]?四)/.test(textbookFilter);
     const schoolSystem = rawSys === '5-4' || inferred54 ? '5-4' : '6-3';
     const getPlacementsSync = node => {
       const list = node ? (placementCache.get(`${node.subject}/${node.stage}`)?.placements?.get(node.id) ?? null) : null;
-      if (!list || !textbookFilter) return list;
+      if (!list || (!textbookFilter && !chapterFilter)) return list;
+      if (chapterFilter && node.key === curNode.key) {
+        const byChap = list.filter(p => p.chapterId === chapterFilter && (!textbookFilter || p.textbookId === textbookFilter));
+        return byChap.length ? byChap : null;
+      }
+      if (!textbookFilter) return list;
       // Match exact textbook_id or same (publisher, series, edition, isFiveFour) family across semesters
       const exact = list.filter(p => p.textbookId === textbookFilter);
       if (exact.length) return exact;
       const curList = placementCache.get(`${curNode.subject}/${curNode.stage}`)?.placements?.get(curNode.id) ?? [];
-      const anchorBook = curList.find(p => p.textbookId === textbookFilter);
+      const anchorBook = curList.find(p => p.textbookId === textbookFilter && (!chapterFilter || p.chapterId === chapterFilter))
+        ?? curList.find(p => p.textbookId === textbookFilter);
       if (!anchorBook) return null;
       const family = list.filter(p => p.publisher === anchorBook.publisher && p.seriesKey === anchorBook.seriesKey
         && p.edition === anchorBook.edition && Boolean(p.isFiveFour) === Boolean(anchorBook.isFiveFour));
@@ -1358,6 +1368,21 @@ export async function openRelease(options = {}) {
     };
 
     const evaluated = pickedSteps.map(ps => {
+      if ((progressEvidence === 'candidate' || progressEvidence === 'chapter_only') && ps.key !== curNode.key && !extraLearned.has(ps.key)) {
+        return {
+          ...ps,
+          cmp: {
+            status: 'ambiguous',
+            relation: 'candidate_progress',
+            anchorKey: curNode.key,
+            usedCrossSubjectBookmark: false,
+            reason: '当前进度来自未核验的章节候选关联，不用于推断其他知识点的掌握或超纲情况，请先确认具体知识点。',
+            path: null,
+            bookCompare: null,
+            distance: null,
+          },
+        };
+      }
       const cmp = compareNodeToStudent({
         model: studentModel,
         adj,
@@ -1395,6 +1420,8 @@ export async function openRelease(options = {}) {
       current: summarizeNode(curNode),
       school_system: schoolSystem,
       ...(textbookFilter ? { textbook_id: textbookFilter } : {}),
+      ...(chapterFilter ? { chapter_id: chapterFilter } : {}),
+      ...(progressEvidence ? { progress_evidence: progressEvidence } : {}),
       subject_bookmarks: subjectBookmarks,
       allow,
       stop_before: stopBefore,

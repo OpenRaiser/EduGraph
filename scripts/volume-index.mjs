@@ -68,10 +68,26 @@ function sameVolume(a,b) {
   return Number(code[2])===ordinal;
 }
 
+const editorOf = b => {
+  const m = [b?.variant, b?.sourceEdition, b?.series].filter(Boolean).join(' ').match(/主编[：:]\s*([^）)，,、；;\s]+)/);
+  return m ? m[1] : null;
+};
+const historyTrack = b => {
+  if (b?.subject !== 'history') return null;
+  const text = [b?.volume_label, b?.series, b?.variant].filter(Boolean).join(' ');
+  if (text.includes('世界历史')) return 'world';
+  if (text.includes('中国历史')) return 'china';
+  return null;
+};
+
 function compatible(a,b) {
-  return a.subject===b.subject && a.stage===b.stage && a.publisher===b.publisher &&
-    is54(a)===is54(b) && (!a.grade || !b.grade || a.grade===b.grade) &&
-    sameVolume(a,b);
+  if (a.subject!==b.subject || a.stage!==b.stage || a.publisher!==b.publisher ||
+    is54(a)!==is54(b) || (a.grade && b.grade && a.grade!==b.grade) || !sameVolume(a,b)) return false;
+  const edA = editorOf(a), edB = editorOf(b);
+  if (edA && edB && edA !== edB) return false;
+  const htA = historyTrack(a), htB = historyTrack(b);
+  if (htA && htB && htA !== htB) return false;
+  return true;
 }
 
 function counterparts(book, path, links, textbooks) {
@@ -83,6 +99,11 @@ function counterparts(book, path, links, textbooks) {
   const allowed=new Set(links.map(series));
   let pool=textbooks.filter(b=>compatible(book,b) &&
     (allowed.size ? allowed.has(series(b)) : b.series===book.series));
+  const bookEditor = editorOf(book);
+  if (bookEditor) {
+    const sameEditor = pool.filter(b => editorOf(b) === bookEditor);
+    if (sameEditor.length) pool = sameEditor;
+  }
   if (path.includes('EEC')) pool=pool.filter(b=>b.variant?.includes('EEC'));
   if (path.includes('龚亚夫')) pool=pool.filter(b=>b.variant?.includes('龚亚夫'));
   if (path.includes('粤教粤人版')) pool=pool.filter(b=>series(b)==='yuejiao-yueren');

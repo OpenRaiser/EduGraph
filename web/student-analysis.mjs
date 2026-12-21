@@ -327,6 +327,10 @@ export function checkCourseScope({model,adj,state,targetKey,getPlacements}) {
       return {...noPath, status:'ambiguous', relation:'isolated',
         reason:'仅记录了当前知识点，没有其他知识点的学习记录。'};
     }
+    if (course?.candidate && anchor && targetKey!==anchor) {
+      return {...noPath, status:'ambiguous', relation:'candidate_progress',
+        reason:'当前进度来自未核验的章节候选关联，不用于推断其他知识点的掌握或超纲情况，请手选确认具体知识点。'};
+    }
     if (!anchor) return {...noPath, status:'ambiguous', relation:'missing',
       reason:(course?.label ? course.label + '。' : '') + '没有可核对的进度，请先确认教材或知识点。'};
   }

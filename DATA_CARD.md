@@ -30,6 +30,13 @@ Independent textbook catalog views are tracked separately under `source-views-v0
 | Catalog chapter nodes | 18,515 |
 | Chapter-to-Concept mappings | 5,750 |
 
+### Build-time catalog supplements (non-mutating)
+
+Without mutating the SHA-256-pinned `v0.34.0` archive above, `npm run build` merges audited TOC supplements from [catalog-supplements/](catalog-supplements/README.md):
+
+- **`catalog-supplements/china-textbook.json`**: restores printed TOCs for 499 existing `ChinaTextbook` source views (same pinned commit `e2b3f622`).
+- **`catalog-supplements/smartedu-textbooks.json`**: adds **230** verified textbooks from China's National Smart Education Platform ([SmartEdu](https://basic.smartedu.cn/tchMaterial), `tch_material` snapshot `493379552`), including **229** compulsory-education 2024–2026 editions revised under the 2022 National Curriculum Standards and **1** senior English volume (**9,264** printed TOC rows, **58** attributed covers), bringing the built site to **2,297** total textbook sources. Senior high textbooks follow the 2017/2020 National Curriculum Standards and are verified individually rather than re-labeled as 2024–2026 compulsory revisions.
+
 ## Provenance and review status
 
 EduGraph publishes review metadata transparently so downstream agents can weight evidence appropriately. **Automated or `machine_reviewed` status is distinct from human teacher review.** In addition, `uncertain: true` is an orthogonal boolean flag that may co-occur with any `review_status` (for example `review_status: "draft"` and `uncertain: true`).

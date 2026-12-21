@@ -190,6 +190,7 @@ npm run build && npm run dev          # Local web app at http://127.0.0.1:4173/E
 | **Curriculum Graph** | **18** subjects · **4** stages (`primary → university`) · **9,242** concepts · **1,717** topics · **6,674** acyclic `PREREQUISITE` · **10,644** `REFINES` |
 | **Standards & Resources** | **5,631** Chinese standard items (`13,956 COVERS`) · **20,215** explanations · **11,099** exercises · 100%-validated [JSON Schema](docs/schemas/k12-graph-v0.1.schema.json) |
 | **Multi-Publisher Textbooks** | **1,161** canonical volumes (`23,411 TEACHES`) + **2,067 / 2,067 (100%)** `ChinaTextbook` views (**1,405** parsed TOCs · **18,515** chapters · **1,279** real covers) |
+| **SmartEdu New-Edition Supplement** | **230** verified catalogs from [SmartEdu](https://basic.smartedu.cn/tchMaterial) (**229** 2022-standard 2024–2026 compulsory editions + **1** senior English · **9,264** printed TOC rows · **58** real covers · **2,297** total sources) |
 | **Student Agent Benchmark** | [student-agent/](student-agent/README.md): **8** students (G5–G12) · **2,880** answers · **394 / 480 (82.1%)** boundary adherence (incl. `unclear`) · **1,486 / 1,512 (98.3%)** style conformity · `npm run check` |
 | **StudentWorld Closed Loop** | [student-world.html](https://openraiser.github.io/EduGraph/student-world.html): **48** students (16 MBTI × 3 tiers) × **6** stages × **3** policies · **1,580** LLM calls · **1,989** MCP calls (864 simulate + 975 teach + 150 evaluate) |
 
@@ -197,7 +198,8 @@ npm run build && npm run dev          # Local web app at http://127.0.0.1:4173/E
 
 ```text
 EduGraph/
-├── data/           # Pinned v0.34.0 archive (.tar.gz + .sha256) & ChinaTextbook source views
+├── data/                 # Pinned v0.34.0 archive (.tar.gz + .sha256) & ChinaTextbook source views
+├── catalog-supplements/  # Build-time TOC supplements (ChinaTextbook outlines + 230 SmartEdu 2024–2026 new-edition textbooks)
 ├── scripts/        # SDK/CLI (edugraph.mjs, query.mjs), 9-tool MCP (mcp.mjs), setup-agent.mjs, StudentWorld runner (run-closed-loop-world.mjs)
 ├── skills/         # 5 Chinese pedagogy Agent Skills (Claude Code / Codex / npx skills add)
 ├── evaluators/     # Zero-dep evaluators (scope leak, scaffolding, alignment, student realism)
@@ -209,6 +211,7 @@ EduGraph/
 
 **Acknowledgements**
 - **[TapXWorld/ChinaTextbook](https://github.com/TapXWorld/ChinaTextbook)** — Powers EduGraph's **2,067 / 2,067 (100%)** independent textbook views (`e2b3f622`: 1,405 parsed TOCs, 18,515 chapters, 5,750 mappings, 1,279 attributed covers).
+- **[SmartEdu National Platform](https://basic.smartedu.cn/tchMaterial)** — Provides official metadata, detail links, and printed TOC evidence for 230 newer 2022-standard textbooks (2024–2026 editions) in [catalog-supplements/smartedu-textbooks.json](catalog-supplements/smartedu-textbooks.json).
 - **[Learning Commons](https://github.com/learning-commons-org)** — Inspiration for pairing an open educational knowledge graph with MCP, Agent Skills, and evaluators.
 - **MOE Standards & Syllabi** — 2022 Compulsory / 2017–2020 Senior High standards and university syllabi attributed in [docs/SOURCES.md](docs/SOURCES.md).
 

@@ -190,6 +190,7 @@ npm run build && npm run dev          # 本地启动浏览器与学生模拟器�
 | **学科知识图谱** | **18** 学科 · **4** 学段（小初高大） · **9,242** 知识点 · **1,717** 主题 · **6,674** 无环 `PREREQUISITE` · **10,644** `REFINES` |
 | **课标与教学资源** | **5,631** 条中国新课标/大纲（`13,956 COVERS`） · **20,215** 讲解 · **11,099** 例题 · 100% 机检 [JSON Schema](docs/schemas/k12-graph-v0.1.schema.json) |
 | **多出版社教材** | **1,161** 规范卷册（`23,411 TEACHES`）+ **2,067 / 2,067（100%）** `ChinaTextbook` 视图（**1,405** 已析目录 · **18,515** 章节 · **1,279** 实拍封面） |
+| **国家平台新版补录** | **230** 册 [国家中小学智慧教育平台](https://basic.smartedu.cn/tchMaterial) 核验目录（含 **229** 册 2022 课标 2024–2026 义教新版 + **1** 册高中英语 · **9,264** 条原书目录 · **58** 张实拍封面，合并共 **2,297** 来源） |
 | **模拟学生基准** | [student-agent/](student-agent/README.md)：**8** 名学生（五年级–高三）· **2,880** 作答 · **394 / 480（82.1%）** 范围遵守（含 `unclear`）· **1,486 / 1,512（98.3%）** 风格符合 · `npm run check` |
 | **StudentWorld 闭环轨迹** | [student-world.html](https://openraiser.github.io/EduGraph/student-world.html)：**48** 名初中生（16 MBTI × 3 基础）× **6** 关 × **3** 教法 · **1,580** 次真实 LLM 调用 · **1,989** 次 MCP 调用（864 模拟学生 + 975 辅助教学 + 150 教学评估） |
 
@@ -197,7 +198,8 @@ npm run build && npm run dev          # 本地启动浏览器与学生模拟器�
 
 ```text
 EduGraph/
-├── data/           # Git 锁定的 v0.34.0 发布包（.tar.gz + .sha256）与 ChinaTextbook 来源目录
+├── data/                 # Git 锁定的 v0.34.0 发布包（.tar.gz + .sha256）与 ChinaTextbook 来源目录
+├── catalog-supplements/  # 构建期目录补录（ChinaTextbook 原书目录 + 国家中小学智慧教育平台 230 册新版教材）
 ├── scripts/        # SDK/CLI（edugraph.mjs、query.mjs）、9 工具 MCP（mcp.mjs）、setup-agent.mjs、StudentWorld 闭环模拟（run-closed-loop-world.mjs）
 ├── skills/         # 5 个中国教学场景 Agent Skills（兼容 Claude Code / Codex / npx skills add）
 ├── evaluators/     # 零依赖教学评测器（超纲泄露 / 脚手架 / 课标对齐 / 学生真实感）
@@ -209,6 +211,7 @@ EduGraph/
 
 **致谢**
 - **[TapXWorld/ChinaTextbook](https://github.com/TapXWorld/ChinaTextbook)** — 为 EduGraph 全 18 学科 **2,067 / 2,067（100%）** 独立教材目录视角（`e2b3f622`：1,405 册已析目录、18,515 条章节、5,750 条映射与 1,279 张实拍封面）提供开源来源。
+- **[国家中小学智慧教育平台（SmartEdu）](https://basic.smartedu.cn/tchMaterial)** — 为 [catalog-supplements/smartedu-textbooks.json](catalog-supplements/smartedu-textbooks.json) 提供 230 册 2022 课标修订新版（2024–2026 版）电子教材元数据、官方详情页与原书印刷目录依据。
 - **[Learning Commons](https://github.com/learning-commons-org)** — 提供了「开放教育知识图谱 + MCP + Agent Skills + Evaluators」基础设施范式参考。
 - **官方课标与高校大纲** — 教育部 2022 义教 / 2017–2020 高中课标及公开高校大纲，出处见 [docs/SOURCES.md](docs/SOURCES.md)。
 

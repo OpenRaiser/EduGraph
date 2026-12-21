@@ -541,6 +541,45 @@ function buildNestedScopeTreemapHtml(idx,model,subject,stage,focusTopicKey=null)
   return`<div class="tm-canvas meso">${html}</div>`;
 }
 
+export function isSupplementaryTextbook(book){
+  if(!book)return false;
+  if(book.teacherGuide)return true;
+  const text=[book.series,book.volume_label,book.variant,book.sourceEdition].filter(Boolean).join(' ');
+  return /书法练习指导|学生活动手册|配套地理图册|地理图册|教师教学用书|教学用书|学生读本|活动手册|练习册|作业本|实验册|同步练习/.test(text);
+}
+
+export function isNewStandardBook(book){
+  if(!book)return false;
+  const ey=Number(book.edition_year ?? (/^\d{4}$/.test(String(book.edition??''))?book.edition:0));
+  return Number(book.curriculum_standard_year)>=2022 || book.source==='smartedu_supplement' || ey>=2024;
+}
+
+function shelfEditionYear(book){
+  if(Number.isInteger(book?.edition_year))return book.edition_year;
+  return /^\d{4}$/.test(String(book?.edition??''))?Number(book.edition):0;
+}
+
+function shelfVolRank(b){
+  const g=Number((String(b?.grade||'').match(/\d+/)||[])[0]||0),v=String(b?.volume||'');
+  const mm=v.match(/^m(\d+)$/),sm=v.match(/^sm(\d+)$/);
+  return g*1000+(mm?100+Number(mm[1]):sm?200+Number(sm[1]):v.startsWith('vol1')?10:v.startsWith('vol2')?20:30);
+}
+
+export function sortShelfEntries(entries){
+  const list=[...(entries??[])];
+  return list.sort((a,b)=>
+    Number(!isSupplementaryTextbook(b.book))-Number(!isSupplementaryTextbook(a.book))
+    || Number(isNewStandardBook(b.book))-Number(isNewStandardBook(a.book))
+    || Number(b.book.source==='smartedu_supplement')-Number(a.book.source==='smartedu_supplement')
+    || shelfEditionYear(b.book)-shelfEditionYear(a.book)
+    || Number(b.chapters.length>0)-Number(a.chapters.length>0)
+    || Number(Boolean(b.cover))-Number(Boolean(a.cover))
+    || String(a.book.publisher??'').localeCompare(String(b.book.publisher??''),'zh')
+    || shelfVolRank(a.book)-shelfVolRank(b.book)
+    || String(a.book.textbook_id??'').localeCompare(String(b.book.textbook_id??''),'en')
+  );
+}
+
 // A shelf card represents one volume across editions. Keep each edition's
 // chapters, concept links and covers together, even when the latest TOC is empty.
 export function shelfEntries(volumes,subject,stage,coverCatalog){
@@ -626,7 +665,11 @@ export function shelfDialogHtml(card,labels,nodes,version=0,directory=0){
   const link=sourceUrl(evidence??source??(directories.length===1?edition.sources?.[0]:null));
   const counts=shelfLinkSummary(directories[directory]);
   const choose=(key,name,choices,current)=>choices.length<2?'':`<label>${name}<select data-toc-${key} aria-label="${name}">${choices.map((text,i)=>`<option value="${i}"${i===current?' selected':''}>${esc(text)}</option>`).join('')}</select></label>`;
-  const versions=choose('version','教材版本',card.editions.map((e,i)=>(shelfEdition(e.book)||'版本 '+(i+1))+(i===0?'（默认）':'')),version);
+  const versions=choose('version','教材版本',card.editions.map((e,i)=>{
+    const base=shelfEdition(e.book)||'版本 '+(i+1);
+    const note=[e.book.curriculum_standard_year && `${e.book.curriculum_standard_year}课标`,/主编/.test(e.book.variant||e.book.sourceEdition||'')?(e.book.variant||e.book.sourceEdition):''].filter(Boolean).join(' · ');
+    return base+(note?` · ${note}`:'')+(i===0?'（默认）':'');
+  }),version);
   const hasTitles=d=>d.chapters.some(c=>labels?.chapters?.[c.chapter_id]?.title || c.display_title || c.title || c.name);
   function outlineName(d,i){
     if(labels && d.chapters.length && !hasTitles(d))return '章节序号';
@@ -942,32 +985,58 @@ export function createOverviewController(options={}){
       const res=hydrateCatalog(rawRes);
       const hasEmbedded=Array.isArray(rawRes?.directories)||Boolean(res.catalogLabels&&Object.keys(res.catalogLabels).length);
       const labels=hasEmbedded?{chapters:res.catalogLabels??{}}:(typeof getCatalogLabels==='function'?await getCatalogLabels():{chapters:{}});
-      const entries=shelfEntries(unifiedVolumes(res),subject,stage,coverCatalog);
-      const volRank=b=>{
-        const g=Number((String(b.grade||'').match(/\d+/)||[])[0]||0),v=String(b.volume||'');
-        const mm=v.match(/^m(\d+)$/),sm=v.match(/^sm(\d+)$/);
-        return g*1000+(mm?100+Number(mm[1]):sm?200+Number(sm[1]):v.startsWith('vol1')?10:v.startsWith('vol2')?20:30);
-      };
-      entries.sort((a,b)=>Number(Boolean(b.cover))-Number(Boolean(a.cover))||Number(b.chapters.length>0)-Number(a.chapters.length>0)||String(a.book.publisher??'').localeCompare(String(b.book.publisher??''),'zh')||volRank(a.book)-volRank(b.book));
+      const entries=sortShelfEntries(shelfEntries(unifiedVolumes(res),subject,stage,coverCatalog));
+      const is54Entry=e=>e.book.school_system==='5-4'||/-ff\b|五[·•・]?四/.test([e.book.textbook_id,e.book.series,e.book.volume_label].join(' '));
+      const mainCount=entries.filter(e=>!isSupplementaryTextbook(e.book)).length;
+      const newStdCount=entries.filter(e=>isNewStandardBook(e.book)).length;
+      const has54=entries.some(is54Entry);
+      const has63=entries.some(e=>!is54Entry(e));
       const withCover=entries.filter(e=>e.cover).length,withCh=entries.filter(e=>e.chapters.length>0).length;
-      const cardsHtml=entries.length?entries.map((e,i)=>{
-        const subj=SUBJECTS[e.book.subject]??e.book.subject,vol=shelfTitle(e.book),pub=shelfPublisher(e.book);
-        const fb=renderBookFallback(e.book,subj,vol,pub);
-        const img=e.cover?`<img class="textbook-cover" src="${esc(e.cover.asset)}" alt="${esc(pub)} ${esc(vol)}" loading="lazy" decoding="async">`:'';
-        const versions=[shelfEdition(e.book),e.editions.length>1 && `${e.editions.length} 个版本`].filter(Boolean).join(' · ');
-        const counts=shelfLinkSummary(e);
-        return`<button type="button" class="meso-book-card" data-meso-book="${i}" title="${esc(pub)} ${esc(vol)} · ${counts}"><span class="meso-book-cover">${fb}${img}</span><span class="meso-book-info"><strong>${esc(vol)}</strong><small>${esc(pub)}</small>${versions?`<small>${esc(versions)}</small>`:''}<em>${e.chapters.length?`${e.chapters.length} 条目录`:'暂无目录'}</em></span></button>`;
-      }).join(''):'<div class="empty-state">当前学段暂无收录教材</div>';
-
+      const filterDefs=[
+        {id:'all',label:`全部 (${entries.length})`,test:()=>true},
+        ...(mainCount<entries.length?[{id:'main',label:`学生主教材 (${mainCount})`,test:e=>!isSupplementaryTextbook(e.book)}]:[]),
+        ...(newStdCount>0?[{id:'new',label:`2022 新课标 / 新版 (${newStdCount})`,test:e=>isNewStandardBook(e.book)}]:[]),
+        ...(has54&&has63?[{id:'6-3',label:'六三制',test:e=>!is54Entry(e)},{id:'5-4',label:'五四制',test:is54Entry}]:[]),
+      ];
+      let activeFilter='all';
+      const renderCards=()=>{
+        const def=filterDefs.find(f=>f.id===activeFilter)??filterDefs[0];
+        const visible=entries.filter(def.test);
+        const cardsHtml=visible.length?visible.map(e=>{
+          const idxInAll=entries.indexOf(e);
+          const subj=SUBJECTS[e.book.subject]??e.book.subject,vol=shelfTitle(e.book),pub=shelfPublisher(e.book);
+          const fb=renderBookFallback(e.book,subj,vol,pub);
+          const img=e.cover?`<img class="textbook-cover" src="${esc(e.cover.asset)}" alt="${esc(pub)} ${esc(vol)}" loading="lazy" decoding="async">`:'';
+          const badge=e.book.curriculum_standard_year>=2022?'<span class="meso-book-badge">2022 课标</span>'
+            :(e.book.source==='smartedu_supplement'?'<span class="meso-book-badge">国家平台核验</span>':'');
+          const versions=[shelfEdition(e.book),e.editions.length>1 && `${e.editions.length} 个版本`].filter(Boolean).join(' · ');
+          const counts=shelfLinkSummary(e);
+          return`<button type="button" class="meso-book-card" data-meso-book="${idxInAll}" title="${esc(pub)} ${esc(vol)} · ${counts}"><span class="meso-book-cover">${fb}${img}${badge}</span><span class="meso-book-info"><strong>${esc(vol)}</strong><small>${esc(pub)}</small>${versions?`<small>${esc(versions)}</small>`:''}<em>${e.chapters.length?`${e.chapters.length} 条目录`:'暂无目录'}</em></span></button>`;
+        }).join(''):'<div class="empty-state">当前筛选下暂无收录教材</div>';
+        const rail=stageEl.querySelector('.meso-book-rail');
+        if(rail){
+          rail.innerHTML=cardsHtml;
+          for(const btn of rail.querySelectorAll('[data-meso-book]')){
+            btn.onclick=()=>openTocDialog(entries[Number(btn.dataset.mesoBook)],labels);
+          }
+        }
+      };
+      const filtersHtml=filterDefs.length>1?`<div class="bp-filters" role="group" aria-label="教材筛选">${filterDefs.map(f=>`<button type="button" class="bp-filter-btn${f.id===activeFilter?' active':''}" data-book-filter="${esc(f.id)}">${esc(f.label)}</button>`).join('')}</div>`:'';
+      const newSummary=newStdCount?` · ${num(newStdCount)} 册 2022 课标新版（国家中小学智慧教育平台）`:'';
       stageEl.innerHTML=`<div class="books-panel">
         <div class="bp-head">
-          <div><h3>${esc(SUBJECTS[subject]??subject)} · ${esc(STAGES[stage]??stage)} 多版本教材书架</h3><p>共 ${num(entries.length)} 册 · ${num(withCover)} 册实拍封面 · ${num(withCh)} 册有目录 · 同册优先展示最新已知版本，点击可查看目录与其他版本</p></div>
+          <div><h3>${esc(SUBJECTS[subject]??subject)} · ${esc(STAGES[stage]??stage)} 多版本教材书架</h3><p>共 ${num(entries.length)} 册 · ${num(withCover)} 册实拍封面 · ${num(withCh)} 册有目录${newSummary} · 主教材与最新已核验版本置顶，点击可查看目录与切换历史版本</p></div>
+          ${filtersHtml}
         </div>
-        <div class="meso-book-rail">${cardsHtml}</div>
+        <div class="meso-book-rail"></div>
       </div><dialog id="meso-toc-dialog" class="meso-toc-dialog"></dialog>`;
-
-      for(const btn of stageEl.querySelectorAll('[data-meso-book]')){
-        btn.onclick=()=>openTocDialog(entries[Number(btn.dataset.mesoBook)],labels);
+      renderCards();
+      for(const btn of stageEl.querySelectorAll('[data-book-filter]')){
+        btn.onclick=()=>{
+          activeFilter=btn.dataset.bookFilter;
+          for(const b of stageEl.querySelectorAll('[data-book-filter]'))b.classList.toggle('active',b===btn);
+          renderCards();
+        };
       }
     }catch(err){
       stageEl.innerHTML=`<div class="books-panel"><div class="empty-state">教材加载失败：${esc(err.message)}</div></div>`;
@@ -1005,6 +1074,7 @@ export function createOverviewController(options={}){
             <span><strong>${num(c.prerequisite_edges)}</strong> 先修</span>
             <span><strong>${num(c.standard_items)}</strong> 课标与主题</span>
             <span><strong>${num(volumeTotal)}</strong> 教材卷册</span>
+            ${manifest.sourceViews?.externalSupplement?.books?`<span><strong>${num(manifest.sourceViews.externalSupplement.books)}</strong> 国家平台新版</span>`:''}
           </div>
         </div>
         <div class="atlas-stage-body">${visual}</div>

@@ -144,6 +144,10 @@ export function compileExternalSupplements(external = {}) {
        !pdf_pages.length || !pdf_pages.every(positive) || !Array.isArray(items) || !items.length ||
        !Array.isArray(existing_textbook_ids))
       throw Error('Invalid external supplement record '+source_id);
+    if(Number.isInteger(edition_year) && Number.isInteger(printing_year) && printing_year<edition_year)
+      throw Error('Invalid printing_year < edition_year for '+source_id);
+    if(Array.isArray(all_content_ids) && all_content_ids.length && !all_content_ids.includes(content_id))
+      throw Error('Primary content_id missing from all_content_ids for '+source_id);
     seenSources.add(source_id);
     seenBooks.add(textbook_id);
     sourceBooks.push({

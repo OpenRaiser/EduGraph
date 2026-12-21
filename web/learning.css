@@ -943,6 +943,7 @@ sub.m-sub{bottom:-.24em}
 .cover-fallback.editorial .cf-band strong{font-size:11.5px;line-height:1.18;font-weight:700;letter-spacing:-.01em;color:#fffefa}
 .cover-fallback.editorial .cf-geo{position:absolute;right:-10px;bottom:14px;width:36px;height:36px;border-radius:50%;background:var(--cb-c,#c79a44);opacity:.26;pointer-events:none}
 .cover-fallback.editorial .cf-vol{position:relative;z-index:2;font-size:8.5px;line-height:1.2;padding:2px 4px;border-radius:3px;background:rgba(255,254,250,.14);color:var(--cb-a,#f4eee0);align-self:flex-start;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cover-fallback.editorial .cf-ed{position:relative;z-index:2;font-size:7.5px;line-height:1.15;padding:1.5px 4px;border-radius:3px;background:rgba(255,254,250,.22);color:var(--cb-a,#f4eee0);align-self:flex-start;letter-spacing:.2px;margin-top:2px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 /* ===== Unified Zoomable Hierarchy Atlas Shell (L0 -> L1 -> L2 -> L3) ===== */
 .atlas-shell[hidden],.atlas-stage[hidden],#explorer[hidden]{display:none!important}
@@ -1207,8 +1208,14 @@ sub.m-sub{bottom:-.24em}
 
 /* Books Shelf Panel & TOC Modal (L2 second tab) */
 .books-panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px 22px;overflow-y:auto;flex:1;min-height:0;display:flex;flex-direction:column;gap:16px}
+.bp-head{display:flex;flex-direction:column;gap:10px}
 .bp-head h3{font-family:var(--font-serif);margin:0 0 4px;font-size:18px;font-weight:650;color:var(--ink)}
 .bp-head p{margin:0;font-size:12.5px;color:var(--muted)}
+.bp-filters{display:flex;flex-wrap:wrap;gap:6px}
+.bp-filter-btn{padding:4px 10px;border-radius:999px;border:1px solid var(--line-strong);background:var(--page);color:var(--ink);font-size:11.5px;font-weight:550;cursor:pointer;transition:background .12s,color .12s,border-color .12s}
+.bp-filter-btn:hover{border-color:#1d1f1b;background:#fffefa}
+.bp-filter-btn.active{background:#1d1f1b;border-color:#1d1f1b;color:#fffefa}
+.meso-book-badge{position:absolute;top:5px;right:5px;z-index:3;padding:2px 5px;border-radius:4px;background:rgba(29,31,27,.86);color:#dff48e;font-size:9.5px;font-weight:650;line-height:1.2;letter-spacing:.2px;pointer-events:none}
 .meso-book-rail{display:grid;grid-template-columns:repeat(auto-fill,minmax(144px,1fr));gap:12px}
 .meso-book-card{display:flex;flex-direction:column;align-items:stretch;gap:8px;padding:10px;border-radius:12px;border:1px solid var(--line);background:var(--page);text-align:left;cursor:pointer;transition:border-color .14s,transform .14s,background .14s}
 .meso-book-card:hover{background:#fffefa;border-color:#1d1f1b;transform:translateY(-2px)}
