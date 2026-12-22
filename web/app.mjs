@@ -497,12 +497,16 @@ function populateAbout(){
     const relSources=sv.releaseCounts?.source_views??0;
     const extBooks=ext.books??0;
     const extChapters=ext.chapters??0;
+    const extIsbn=ext.withIsbn??0;
+    const autoAligned=ca.automatic??0;
     const quickBooks=[
+      ['#/subject/mathematics/primary/books','小学数学 · 人教/苏教 2024'],
+      ['#/subject/mathematics/junior/books','初中数学 · 人教 2024'],
+      ['#/subject/chinese/junior/books','初中语文 · 统编 2024'],
       ['#/subject/physics/junior/books','初中物理 · 人教 2024'],
       ['#/subject/chemistry/junior/books','初中化学 · 人教 2024'],
       ['#/subject/biology/junior/books','初中生物 · 苏教 2024'],
       ['#/subject/science/primary/books','小学科学 · 苏教/教科 2024'],
-      ['#/subject/mathematics/primary/books','小学数学 · 苏教/人教 2024'],
       ['#/subject/fine-arts/primary/books','小学美术 · 人美 2024'],
       ['#/subject/music/junior/books','初中音乐 · 人音 2024'],
     ];
@@ -511,14 +515,14 @@ function populateAbout(){
         <div>
           <div class="eyebrow">在线增强教材库 · BUILD-TIME SUPPLEMENT</div>
           <h2>多版本教材与 2022 新课标数据看板</h2>
-          <p>下载区提供 SHA-256 校验的 <code>v${esc(manifest.version??'')}</code> 不可变核心数据包；在线站点在构建期持续叠加国家中小学智慧教育平台核验的新版教材目录与封面预览。</p>
+          <p>下载区提供 SHA-256 校验的 <code>v${esc(manifest.version??'')}</code> 不可变核心数据包；在线站点在构建期持续叠加国家中小学智慧教育平台核验的新版教材目录、官方 ISBN 与封面预览。</p>
         </div>
       </div>
       <div class="about-lib-grid">
         <div class="about-lib-card">
           <strong>${num(totalSources)}</strong>
           <span>在线教材来源</span>
-          <small>${num(relSources)} ChinaTextbook + ${num(extBooks)} 国家平台新版</small>
+          <small>${num(relSources)} ChinaTextbook + ${num(extBooks)} 国家平台新版${extIsbn?`（${num(extIsbn)} 册含 ISBN）`:''}</small>
         </div>
         <div class="about-lib-card">
           <strong>${num(vi.volumes??0)}</strong>
@@ -528,7 +532,7 @@ function populateAbout(){
         <div class="about-lib-card">
           <strong>${num(ca.chapters??0)}</strong>
           <span>教材目录条目</span>
-          <small>含国家平台 ${num(extChapters)} 条原书目录${ext2022?`（${num(ext2022)} 册 2022 课标）`:''}</small>
+          <small>含国家平台 ${num(extChapters)} 条原书目录${ext2022?`（${num(ext2022)} 册 2022 课标）`:''}${autoAligned?` · ${num(autoAligned)} 条自动精确对齐`:''}</small>
         </div>
         <div class="about-lib-card">
           <strong>${num(cs.total??0)}</strong>

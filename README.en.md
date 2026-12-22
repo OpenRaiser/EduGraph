@@ -26,6 +26,7 @@ Open Chinese K-12 & university curriculum knowledge graph, interactive atlas, dy
 
 ## News
 
+- **2026-12-22**: Verified official **ISBN-13** metadata for all **18** PEP Mathematics and Tongbian Chinese (Grades 1–9, Vol. 1) 2024–2026 new-standard textbooks (bringing SmartEdu ISBN coverage to **156 / 310**) and fixed a printed-TOC typo on Grade 9 Chinese; upgraded math/Chinese chapter alignment, doubling `auto_matched` chapters across these 18 volumes (**222 → 448**, **+101.8%**), lifting site-wide `auto_matched` chapters to **7,588** (**+491**), and eliminating primary-math `neighbour` noise and primary/junior Chinese `parent` fallbacks; published 4 de-identified exam-coverage audits & `v0.35.0` roadmaps in [docs/audits/](docs/audits/README.md).
 - **2026-12-21**: Added **80** new 2022-standard SmartEdu textbooks across 14 series (PEP junior physics/chemistry/geography, Sujiao junior biology/primary math/primary science, Jiaoke primary science, Zhejiao junior science, plus PEP PE, Renmei fine arts, and Renyin music, with printed TOCs and 14 flagship covers). SmartEdu supplements now reach **310** textbooks (309 2022-standard compulsory editions + 1 senior English), bringing the live catalog to **2,377** sources, **2,217** volume groups, and **1,363** real covers.
 - **2026-12-21**: Upgraded multi-edition bookshelf sorting, 2022-standard filtering, and Web/CLI/MCP parity — fixed 12 cross-editor / 5-4 merge collisions and boosted 5-4 Grade-6 junior auto-alignment to 127 chapters.
 - **2026-12-19**: Onboarded the initial **230** SmartEdu new-edition textbook catalogs with 5-4 school-system support and 58 new covers.
@@ -200,7 +201,7 @@ npm run build && npm run dev          # Local web app at http://127.0.0.1:4173/E
 | **Curriculum Graph** | **18** subjects · **4** stages (`primary → university`) · **9,242** concepts · **1,717** topics · **6,674** acyclic `PREREQUISITE` · **10,644** `REFINES` |
 | **Standards & Resources** | **5,631** Chinese standard items (`13,956 COVERS`) · **20,215** explanations · **11,099** exercises · 100%-validated [JSON Schema](docs/schemas/k12-graph-v0.1.schema.json) |
 | **Multi-Publisher Textbooks** | **1,161** canonical volumes (`23,411 TEACHES`) + **2,067 / 2,067 (100%)** `ChinaTextbook` views (**1,405** parsed TOCs · **18,515** chapters · **1,291** attributed covers) |
-| **SmartEdu New-Edition Supplement** | **310** verified catalogs from [SmartEdu](https://basic.smartedu.cn/tchMaterial) (**309** 2022-standard 2024–2026 compulsory editions + **1** senior English · **11,605** printed TOC rows · **72** real covers · **2,377** total sources) |
+| **SmartEdu New-Edition Supplement** | **310** verified catalogs from [SmartEdu](https://basic.smartedu.cn/tchMaterial) (**309** 2022-standard 2024–2026 compulsory editions + **1** senior English · **11,605** printed TOC rows · **156** verified ISBN-13s · **72** real covers · **7,588** auto-matched chapters site-wide · **2,377** total sources) |
 | **Student Agent Benchmark** | [student-agent/](student-agent/README.md): **8** students (G5–G12) · **2,880** answers · **394 / 480 (82.1%)** boundary adherence (incl. `unclear`) · **1,486 / 1,512 (98.3%)** style conformity · `npm run check` |
 | **StudentWorld Closed Loop** | [student-world.html](https://openraiser.github.io/EduGraph/student-world.html): **48** students (16 MBTI × 3 tiers) × **6** stages × **3** policies · **1,580** LLM calls · **1,989** MCP calls (864 simulate + 975 teach + 150 evaluate) |
 
@@ -216,7 +217,7 @@ EduGraph/
 ├── student-agent/  # Hash-pinned 8-student offline benchmark & verifier
 ├── web/            # Unified Hierarchy Atlas, 1,363 real covers, offline LaTeX, Student Sim & StudentWorld (student-world.html)
 ├── examples/       # Node ESM & stdlib Python recipes
-└── docs/ & tests/  # USE_CASES.md, SOURCES.md, JSON Schema, EVALUATORS.md, and full Node test suite
+└── docs/ & tests/  # USE_CASES.md, SOURCES.md, audits/ (exam & v0.35.0 roadmaps), JSON Schema, EVALUATORS.md, and full Node test suite
 ```
 
 **Acknowledgements**

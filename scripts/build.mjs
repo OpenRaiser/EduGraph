@@ -69,11 +69,13 @@ sourceIndex.counts={...sourceIndex.releaseCounts,
   with_catalog:sourceIndex.releaseCounts.with_catalog+extra.provenance.size-extra.additionalOutlines};
 sourceIndex.supplement={revision:supplement.revision,books:extra.provenance.size-external.provenance.size,chapters:extra.chapters.length,additionalOutlines:extra.additionalOutlines};
 const smarteduByStandardYear=Object.create(null);
+let smarteduWithIsbn=0;
 for(const b of smarteduSupplement.books??[]){
   const yr=String(b.curriculum_standard_year??'unknown');
   smarteduByStandardYear[yr]=(smarteduByStandardYear[yr]??0)+1;
+  if(b.isbn)smarteduWithIsbn++;
 }
-sourceIndex.externalSupplement={provider:smarteduSupplement.provider,books:external.provenance.size,chapters:external.chapters.length,byStandardYear:smarteduByStandardYear};
+sourceIndex.externalSupplement={provider:smarteduSupplement.provider,books:external.provenance.size,chapters:external.chapters.length,withIsbn:smarteduWithIsbn,byStandardYear:smarteduByStandardYear};
 console.log('Supplemental directories',sourceIndex.supplement,sourceIndex.externalSupplement);
 const publishedCovers=new Set(Object.values(coverCatalog.covers).map(c=>c.asset));
 await cp(path.join(root,'web'), out, {recursive:true,filter:sourcePath=>{
