@@ -3,7 +3,7 @@
 const years = '一二三四五六七八九';
 const is54 = b => /-ff\b|五[·•・]?四|54-/.test([b.textbook_id,b.series,b.volume,b.volume_label].join(' '));
 const volume = b => b.volume?.replace(/-ff$/, '');
-const series = b => b.textbook_id.split('.')[0].replace(/-(?:\d{4}|ctg?[a-f\d]+)$/, '');
+const series = b => b.textbook_id.split('.')[0].replace(/-(?:\d{4}|ref|ctg?[a-f\d]+)$/, '');
 const rank = b => /^\d{4}$/.test(b.edition) ? Number(b.edition)
   : /^第[一二三四五六七八九]版$/.test(b.edition) ? years.indexOf(b.edition[1])+1 : 0;
 const family = b => JSON.stringify([b.subject,b.stage,b.publisher,series(b),b.series,b.variant,

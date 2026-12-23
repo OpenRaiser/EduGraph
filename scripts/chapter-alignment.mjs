@@ -55,6 +55,11 @@ const polarityInverted=(haystack,needle)=>{
   const prev=haystack[idx-1];
   return prev==='无'||prev==='非'||prev==='不'||prev==='未';
 };
+const compoundSplit=(haystack,needle)=>{
+  if(needle!=='数的意义')return false;
+  const idx=haystack.indexOf(needle);
+  return idx>0 && /[小分百负倒因倍整自然偶奇质合]/.test(haystack[idx-1]);
+};
 const byScore=(a,b)=>b.score-a.score||a.key.localeCompare(b.key,'en');
 function makeRanker(nodes,bodies) {
   const df=new Map(),docs=[],postings=new Map();
@@ -87,7 +92,7 @@ function makeRanker(nodes,bodies) {
       for(const w of q)if(weights.has(w)){strength+=idf(w)*weights.get(w);hit+=idf(w)}
       for(const w of p)context=Math.max(context,weights.get(w)??0);
       const eq=names.includes(title);
-      const inside=names.find(w=>w.length>=2 && title.includes(w)&&!polarityInverted(title,w)&&!baseWords.has(w)&&!avoidSingle.test(w));
+      const inside=names.find(w=>w.length>=2 && title.includes(w)&&!polarityInverted(title,w)&&!compoundSplit(title,w)&&!baseWords.has(w)&&!avoidSingle.test(w));
       const outer=names.find(w=>title.length>=2 && w.includes(title)&&!polarityInverted(w,title)&&!baseWords.has(title));
       const common=inside||outer;
       let score=eq?.99:inside?Math.min(.96,.76+.035*inside.length+.05*inside.length/title.length)
@@ -100,9 +105,10 @@ function makeRanker(nodes,bodies) {
       if(inside&&inside.length===2&&title.length>=7)score-=.09;
       if(inside&&inside.length===2&&/^(?:制作|评价|设计|改进)/.test(title))score-=.12;
       if(eq&&exact.get(title)?.length>1)score-=.15;
-      if(score>=.36)ranks.push({key:n.key,score,reason:eq?'标题与知识点名称或别名一致':inside?'标题含知识点名称':outer?'知识点名称包含章标题':'标题与知识点释义或主题相关',method:eq?'exact':inside?'name':outer?'phrase':'text'});
+      if(score>=.36)ranks.push({key:n.key,score,matched:eq?title:inside||null,reason:eq?'标题与知识点名称或别名一致':inside?'标题含知识点名称':outer?'知识点名称包含章标题':'标题与知识点释义或主题相关',method:eq?'exact':inside?'name':outer?'phrase':'text'});
     }
-    return ranks.sort(byScore);
+    const covered=ranks.filter(r=>(r.method==='exact'||r.method==='name')&&r.matched).map(r=>r.matched);
+    return ranks.filter(r=>!(r.method==='name'&&r.matched&&covered.some(long=>long.length>r.matched.length&&long.includes(r.matched)))).sort(byScore);
   };
 }
 

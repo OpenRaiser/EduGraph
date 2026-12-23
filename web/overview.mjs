@@ -692,7 +692,7 @@ export function shelfDialogHtml(card,labels,nodes,version=0,directory=0){
     const tags=mapped?`<div class="meso-toc-kps">${mapped}</div>`:'';
     return`<li class="lvl${Math.min(3,ch.level||1)}"><div class="meso-toc-row"><span>${esc(title)}</span>${ch.page_start?`<small>P.${ch.page_start}</small>`:''}</div>${tags}</li>`;
   }).join('')}</ol>`:'<p class="empty-state">暂未收录本版目录。</p>';
-  const stdInfo=[book.curriculum_standard_year && `${book.curriculum_standard_year} 新课标`,book.isbn && `ISBN ${book.isbn}`].filter(Boolean).join(' · ');
+  const stdInfo=[book.curriculum_standard_year && (book.curriculum_standard_year>=2022?`${book.curriculum_standard_year} 新课标`:`${book.curriculum_standard_year} 年版课标`),book.isbn && `ISBN ${book.isbn}`].filter(Boolean).join(' · ');
   return `<div class="dialog-header"><div class="meso-dlg-book"><span class="meso-book-cover sm">${fb}${img}</span>
     <div><div class="eyebrow">${esc([pub,STAGES[book.stage],shelfEdition(book),stdInfo].filter(Boolean).join(' · '))}</div>
     <h2>${esc(subj)} · ${esc(vol)}</h2>

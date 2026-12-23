@@ -1,11 +1,11 @@
 {
   "schema": 1,
   "provider": "regional_verified",
-  "description": "Verified regional/publisher textbook tables of contents supplementing gaps not covered by ChinaTextbook or SmartEdu tch_material, plus cross-checked TOC repairs for damaged legacy volumes (Shanghai Education Press, Shanghai Foreign Language Education Press, Juvenile & Children Publishing House, and 10 STEM TOC repairs cross-checked against renjiaoshe.com).",
+  "description": "Reference textbook tables of contents supplementing regional gaps not covered by ChinaTextbook or SmartEdu tch_material, plus cross-checked reference TOCs for 10 damaged legacy STEM volumes. Unverified edition/standard years and printed page numbers are intentionally omitted (null).",
   "books": [
     {
       "source_id": "regional-source-hujiao54-oxford-g1v1",
-      "textbook_id": "hujiao54-oxford-2013.english.primary.g1-vol1-ff",
+      "textbook_id": "hujiao54-oxford-ref.english.primary.g1-vol1-ff",
       "source_url": "https://www.renjiaoshe.com/jiaocai/2092.html",
       "source_revision": "regional-v1",
       "subject": "english",
@@ -13,9 +13,7 @@
       "publisher": "上海教育出版社",
       "series": "义务教育教科书（五·四学制）",
       "variant": "（牛津上海版）",
-      "edition": "2013",
-      "edition_year": 2013,
-      "curriculum_standard_year": 2011,
+      "edition": null,
       "school_system": "5-4",
       "grade": "grade1",
       "volume": "vol1-ff",
@@ -105,22 +103,22 @@
           "page_start": null
         },
         {
-          "title": "Project 1",
+          "title": "Project 1: Me",
           "level": 1,
           "page_start": null
         },
         {
-          "title": "Project 2",
+          "title": "Project 2: My family and my friend",
           "level": 1,
           "page_start": null
         },
         {
-          "title": "Project 3",
+          "title": "Project 3: Food",
           "level": 1,
           "page_start": null
         },
         {
-          "title": "Project 4",
+          "title": "Project 4: Animals I like",
           "level": 1,
           "page_start": null
         }
@@ -128,7 +126,7 @@
     },
     {
       "source_id": "regional-source-hujiao54-oxford-g1v2",
-      "textbook_id": "hujiao54-oxford-2013.english.primary.g1-vol2-ff",
+      "textbook_id": "hujiao54-oxford-ref.english.primary.g1-vol2-ff",
       "source_url": "https://www.renjiaoshe.com/jiaocai/2093.html",
       "source_revision": "regional-v1",
       "subject": "english",
@@ -136,9 +134,7 @@
       "publisher": "上海教育出版社",
       "series": "义务教育教科书（五·四学制）",
       "variant": "（牛津上海版）",
-      "edition": "2013",
-      "edition_year": 2013,
-      "curriculum_standard_year": 2011,
+      "edition": null,
       "school_system": "5-4",
       "grade": "grade1",
       "volume": "vol2-ff",
@@ -228,22 +224,22 @@
           "page_start": null
         },
         {
-          "title": "Project 1",
+          "title": "Project 1: In the park",
           "level": 1,
           "page_start": null
         },
         {
-          "title": "Project 2",
+          "title": "Project 2: Things I like",
           "level": 1,
           "page_start": null
         },
         {
-          "title": "Project 3",
+          "title": "Project 3: Weather and seasons",
           "level": 1,
           "page_start": null
         },
         {
-          "title": "Project 4",
+          "title": "Project 4: On New Year's Day",
           "level": 1,
           "page_start": null
         }
@@ -251,7 +247,7 @@
     },
     {
       "source_id": "regional-source-hujiao54-oxford-g2v1",
-      "textbook_id": "hujiao54-oxford-2013.english.primary.g2-vol1-ff",
+      "textbook_id": "hujiao54-oxford-ref.english.primary.g2-vol1-ff",
       "source_url": "https://www.renjiaoshe.com/jiaocai/2094.html",
       "source_revision": "regional-v1",
       "subject": "english",
@@ -259,9 +255,7 @@
       "publisher": "上海教育出版社",
       "series": "义务教育教科书（五·四学制）",
       "variant": "（牛津上海版）",
-      "edition": "2013",
-      "edition_year": 2013,
-      "curriculum_standard_year": 2011,
+      "edition": null,
       "school_system": "5-4",
       "grade": "grade2",
       "volume": "vol1-ff",
@@ -351,22 +345,22 @@
           "page_start": null
         },
         {
-          "title": "Project 1",
+          "title": "Project 1: Getting to know you",
           "level": 1,
           "page_start": null
         },
         {
-          "title": "Project 2",
+          "title": "Project 2: About my friend",
           "level": 1,
           "page_start": null
         },
         {
-          "title": "Project 3",
+          "title": "Project 3: Things I can see",
           "level": 1,
           "page_start": null
         },
         {
-          "title": "Project 4",
+          "title": "Project 4: The animal I like",
           "level": 1,
           "page_start": null
         }
@@ -374,7 +368,7 @@
     },
     {
       "source_id": "regional-source-hujiao54-oxford-g2v2",
-      "textbook_id": "hujiao54-oxford-2013.english.primary.g2-vol2-ff",
+      "textbook_id": "hujiao54-oxford-ref.english.primary.g2-vol2-ff",
       "source_url": "https://www.renjiaoshe.com/jiaocai/2095.html",
       "source_revision": "regional-v1",
       "subject": "english",
@@ -382,9 +376,7 @@
       "publisher": "上海教育出版社",
       "series": "义务教育教科书（五·四学制）",
       "variant": "（牛津上海版）",
-      "edition": "2013",
-      "edition_year": 2013,
-      "curriculum_standard_year": 2011,
+      "edition": null,
       "school_system": "5-4",
       "grade": "grade2",
       "volume": "vol2-ff",
@@ -474,22 +466,22 @@
           "page_start": null
         },
         {
-          "title": "Project 1",
+          "title": "Project 1: What can you hear?",
           "level": 1,
           "page_start": null
         },
         {
-          "title": "Project 2",
+          "title": "Project 2: Things I like",
           "level": 1,
           "page_start": null
         },
         {
-          "title": "Project 3",
+          "title": "Project 3: Seasons",
           "level": 1,
           "page_start": null
         },
         {
-          "title": "Project 4",
+          "title": "Project 4: Mother's Day",
           "level": 1,
           "page_start": null
         }
@@ -709,7 +701,7 @@
     },
     {
       "source_id": "regional-source-hujiaoy1-2013-g1v1",
-      "textbook_id": "hujiao-y1-2013.english.primary.g1-vol1",
+      "textbook_id": "hujiao-y1-ref.english.primary.g1-vol1",
       "source_url": "https://www.seph.com.cn/",
       "source_revision": "regional-v1",
       "subject": "english",
@@ -717,9 +709,7 @@
       "publisher": "上海教育出版社",
       "series": "义务教育教科书",
       "variant": "（一年级起点）",
-      "edition": "2013",
-      "edition_year": 2013,
-      "curriculum_standard_year": 2011,
+      "edition": null,
       "school_system": "6-3",
       "grade": "grade1",
       "volume": "vol1",
@@ -812,7 +802,7 @@
     },
     {
       "source_id": "regional-source-hujiaoy1-2013-g1v2",
-      "textbook_id": "hujiao-y1-2013.english.primary.g1-vol2",
+      "textbook_id": "hujiao-y1-ref.english.primary.g1-vol2",
       "source_url": "https://www.seph.com.cn/",
       "source_revision": "regional-v1",
       "subject": "english",
@@ -820,9 +810,7 @@
       "publisher": "上海教育出版社",
       "series": "义务教育教科书",
       "variant": "（一年级起点）",
-      "edition": "2013",
-      "edition_year": 2013,
-      "curriculum_standard_year": 2011,
+      "edition": null,
       "school_system": "6-3",
       "grade": "grade1",
       "volume": "vol2",
@@ -915,7 +903,7 @@
     },
     {
       "source_id": "regional-source-hujiaoy1-2013-g2v1",
-      "textbook_id": "hujiao-y1-2013.english.primary.g2-vol1",
+      "textbook_id": "hujiao-y1-ref.english.primary.g2-vol1",
       "source_url": "https://www.seph.com.cn/",
       "source_revision": "regional-v1",
       "subject": "english",
@@ -923,9 +911,7 @@
       "publisher": "上海教育出版社",
       "series": "义务教育教科书",
       "variant": "（一年级起点）",
-      "edition": "2013",
-      "edition_year": 2013,
-      "curriculum_standard_year": 2011,
+      "edition": null,
       "school_system": "6-3",
       "grade": "grade2",
       "volume": "vol1",
@@ -955,7 +941,7 @@
           "page_start": null
         },
         {
-          "title": "Module 2 Me, my family and friends",
+          "title": "Module 2 My family, my friends and me",
           "level": 1,
           "page_start": null
         },
@@ -995,7 +981,7 @@
           "page_start": null
         },
         {
-          "title": "Module 4 The natural world",
+          "title": "Module 4 The world around us",
           "level": 1,
           "page_start": null
         },
@@ -1018,7 +1004,7 @@
     },
     {
       "source_id": "regional-source-hujiaoy1-2013-g2v2",
-      "textbook_id": "hujiao-y1-2013.english.primary.g2-vol2",
+      "textbook_id": "hujiao-y1-ref.english.primary.g2-vol2",
       "source_url": "https://www.seph.com.cn/",
       "source_revision": "regional-v1",
       "subject": "english",
@@ -1026,9 +1012,7 @@
       "publisher": "上海教育出版社",
       "series": "义务教育教科书",
       "variant": "（一年级起点）",
-      "edition": "2013",
-      "edition_year": 2013,
-      "curriculum_standard_year": 2011,
+      "edition": null,
       "school_system": "6-3",
       "grade": "grade2",
       "volume": "vol2",
@@ -1053,7 +1037,7 @@
           "page_start": null
         },
         {
-          "title": "Unit 3 What can you hear?",
+          "title": "Unit 3 Can you hear a train?",
           "level": 2,
           "page_start": null
         },
@@ -1068,7 +1052,7 @@
           "page_start": null
         },
         {
-          "title": "Unit 5 My favourite food",
+          "title": "Unit 5 Food I like",
           "level": 2,
           "page_start": null
         },
@@ -1098,7 +1082,7 @@
           "page_start": null
         },
         {
-          "title": "Module 4 More things to learn",
+          "title": "Module 4 Things we enjoy",
           "level": 1,
           "page_start": null
         },
@@ -1121,7 +1105,7 @@
     },
     {
       "source_id": "regional-source-hujiao54-math-g3v2",
-      "textbook_id": "hujiao54-2013.mathematics.primary.g3-vol2-ff",
+      "textbook_id": "hujiao54-ref.mathematics.primary.g3-vol2-ff",
       "source_url": "https://www.renjiaoshe.com/jiaocai/108.html",
       "source_revision": "regional-v2",
       "subject": "mathematics",
@@ -1129,9 +1113,7 @@
       "publisher": "上海教育出版社",
       "series": "义务教育教科书（五·四学制）",
       "variant": null,
-      "edition": "2013",
-      "edition_year": 2013,
-      "curriculum_standard_year": 2011,
+      "edition": null,
       "school_system": "5-4",
       "grade": "grade3",
       "volume": "vol2-ff",
@@ -1329,7 +1311,7 @@
     },
     {
       "source_id": "regional-source-hujiao54-math-g4v2",
-      "textbook_id": "hujiao54-2013.mathematics.primary.g4-vol2-ff",
+      "textbook_id": "hujiao54-ref.mathematics.primary.g4-vol2-ff",
       "source_url": "https://www.renjiaoshe.com/jiaocai/110.html",
       "source_revision": "regional-v2",
       "subject": "mathematics",
@@ -1337,9 +1319,7 @@
       "publisher": "上海教育出版社",
       "series": "义务教育教科书（五·四学制）",
       "variant": null,
-      "edition": "2013",
-      "edition_year": 2013,
-      "curriculum_standard_year": 2011,
+      "edition": null,
       "school_system": "5-4",
       "grade": "grade4",
       "volume": "vol2-ff",
@@ -1512,7 +1492,7 @@
     },
     {
       "source_id": "regional-source-hujiao54-math-g5v2",
-      "textbook_id": "hujiao54-2013.mathematics.primary.g5-vol2-ff",
+      "textbook_id": "hujiao54-ref.mathematics.primary.g5-vol2-ff",
       "source_url": "https://www.renjiaoshe.com/jiaocai/112.html",
       "source_revision": "regional-v2",
       "subject": "mathematics",
@@ -1520,9 +1500,7 @@
       "publisher": "上海教育出版社",
       "series": "义务教育教科书（五·四学制）",
       "variant": null,
-      "edition": "2013",
-      "edition_year": 2013,
-      "curriculum_standard_year": 2011,
+      "edition": null,
       "school_system": "5-4",
       "grade": "grade5",
       "volume": "vol2-ff",
@@ -1715,7 +1693,7 @@
     },
     {
       "source_id": "regional-source-huadongshida-math-g7v2",
-      "textbook_id": "huadongshida-2013.mathematics.junior.g7-vol2",
+      "textbook_id": "huadongshida-ref.mathematics.junior.g7-vol2",
       "source_url": "https://www.renjiaoshe.com/jiaocai/619.html",
       "source_revision": "regional-v2",
       "subject": "mathematics",
@@ -1723,9 +1701,7 @@
       "publisher": "华东师范大学出版社",
       "series": "义务教育教科书",
       "variant": null,
-      "edition": "2013",
-      "edition_year": 2013,
-      "curriculum_standard_year": 2011,
+      "edition": null,
       "school_system": "6-3",
       "grade": "grade7",
       "volume": "vol2",
@@ -1842,7 +1818,7 @@
           "page_start": null
         },
         {
-          "title": "用二元一次方程解决几何问题",
+          "title": "用二元一次方程组解决几何问题",
           "level": 3,
           "page_start": null
         },
@@ -2065,7 +2041,7 @@
     },
     {
       "source_id": "regional-source-zhejiao-math-g9v2",
-      "textbook_id": "zhejiao-ref-2013.mathematics.junior.g9-vol2",
+      "textbook_id": "zhejiao-ref.mathematics.junior.g9-vol2",
       "source_url": "https://www.renjiaoshe.com/jiaocai/669.html",
       "source_revision": "regional-v2",
       "subject": "mathematics",
@@ -2073,9 +2049,7 @@
       "publisher": "浙江教育出版社",
       "series": "义务教育教科书",
       "variant": null,
-      "edition": "2013",
-      "edition_year": 2013,
-      "curriculum_standard_year": 2011,
+      "edition": null,
       "school_system": "6-3",
       "grade": "grade9",
       "volume": "vol2",
@@ -2165,7 +2139,7 @@
     },
     {
       "source_id": "regional-source-suke-math-g8v2",
-      "textbook_id": "suke-2013.mathematics.junior.g8-vol2",
+      "textbook_id": "suke-ref.mathematics.junior.g8-vol2",
       "source_url": "https://www.renjiaoshe.com/jiaocai/655.html",
       "source_revision": "regional-v2",
       "subject": "mathematics",
@@ -2173,9 +2147,7 @@
       "publisher": "江苏凤凰科学技术出版社",
       "series": "义务教育教科书",
       "variant": null,
-      "edition": "2013",
-      "edition_year": 2013,
-      "curriculum_standard_year": 2011,
+      "edition": null,
       "school_system": "6-3",
       "grade": "grade8",
       "volume": "vol2",
@@ -2415,7 +2387,7 @@
     },
     {
       "source_id": "regional-source-jijiao-math-g9v2",
-      "textbook_id": "jijiao-ref-2013.mathematics.junior.g9-vol2",
+      "textbook_id": "jijiao-ref.mathematics.junior.g9-vol2",
       "source_url": "https://www.renjiaoshe.com/jiaocai/629.html",
       "source_revision": "regional-v2",
       "subject": "mathematics",
@@ -2423,9 +2395,7 @@
       "publisher": "河北教育出版社",
       "series": "义务教育教科书",
       "variant": null,
-      "edition": "2013",
-      "edition_year": 2013,
-      "curriculum_standard_year": 2011,
+      "edition": null,
       "school_system": "6-3",
       "grade": "grade9",
       "volume": "vol2",
@@ -2487,17 +2457,17 @@
           "page_start": null
         },
         {
-          "title": "二次函数y=ax2的图像和性质",
+          "title": "二次函数y=ax²的图像和性质",
           "level": 3,
           "page_start": null
         },
         {
-          "title": "二次函数y=a(x-h)2+k的图像和性质",
+          "title": "二次函数y=a(x-h)²+k的图像和性质",
           "level": 3,
           "page_start": null
         },
         {
-          "title": "二次函数y=ax2+bx+c的图像和性质",
+          "title": "二次函数y=ax²+bx+c的图像和性质",
           "level": 3,
           "page_start": null
         },
@@ -2640,7 +2610,7 @@
     },
     {
       "source_id": "regional-source-beishida-guo-phys-g8all",
-      "textbook_id": "beishida-guo-2013.physics.junior.g8-volall",
+      "textbook_id": "beishida-guo-ref.physics.junior.g8-volall",
       "source_url": "https://www.renjiaoshe.com/jiaocai/543.html",
       "source_revision": "regional-v2",
       "subject": "physics",
@@ -2648,9 +2618,7 @@
       "publisher": "北京师范大学出版社",
       "series": "义务教育教科书",
       "variant": "（主编：郭玉英）",
-      "edition": "2013",
-      "edition_year": 2013,
-      "curriculum_standard_year": 2011,
+      "edition": null,
       "school_system": "6-3",
       "grade": "grade8",
       "volume": "volall",
@@ -2975,7 +2943,7 @@
     },
     {
       "source_id": "regional-source-hukejiyuejiao-phys-g9v1",
-      "textbook_id": "hukejiyuejiao-2013.physics.junior.g9-vol1",
+      "textbook_id": "hukejiyuejiao-ref.physics.junior.g9-vol1",
       "source_url": "https://www.renjiaoshe.com/jiaocai/552.html",
       "source_revision": "regional-v2",
       "subject": "physics",
@@ -2983,9 +2951,7 @@
       "publisher": "上海科学技术出版社",
       "series": "义务教育教科书",
       "variant": null,
-      "edition": "2013",
-      "edition_year": 2013,
-      "curriculum_standard_year": 2011,
+      "edition": null,
       "school_system": "6-3",
       "grade": "grade9",
       "volume": "vol1",
@@ -3130,7 +3096,7 @@
     },
     {
       "source_id": "regional-source-beishida-yan-phys-g8v1",
-      "textbook_id": "beishida-yan-2013.physics.junior.g8-vol1",
+      "textbook_id": "beishida-yan-ref.physics.junior.g8-vol1",
       "source_url": "https://www.renjiaoshe.com/jiaocai/545.html",
       "source_revision": "regional-v2",
       "subject": "physics",
@@ -3138,9 +3104,7 @@
       "publisher": "北京师范大学出版社",
       "series": "义务教育教科书",
       "variant": "（主编：闫金铎）",
-      "edition": "2013",
-      "edition_year": 2013,
-      "curriculum_standard_year": 2011,
+      "edition": null,
       "school_system": "6-3",
       "grade": "grade8",
       "volume": "vol1",
@@ -3295,7 +3259,7 @@
     },
     {
       "source_id": "regional-source-beishida-yan-phys-g8v2",
-      "textbook_id": "beishida-yan-2013.physics.junior.g8-vol2",
+      "textbook_id": "beishida-yan-ref.physics.junior.g8-vol2",
       "source_url": "https://www.renjiaoshe.com/jiaocai/546.html",
       "source_revision": "regional-v2",
       "subject": "physics",
@@ -3303,9 +3267,7 @@
       "publisher": "北京师范大学出版社",
       "series": "义务教育教科书",
       "variant": "（主编：闫金铎）",
-      "edition": "2013",
-      "edition_year": 2013,
-      "curriculum_standard_year": 2011,
+      "edition": null,
       "school_system": "6-3",
       "grade": "grade8",
       "volume": "vol2",
@@ -3460,7 +3422,7 @@
     },
     {
       "source_id": "regional-source-beishida-yan-phys-g9all",
-      "textbook_id": "beishida-yan-2013.physics.junior.g9-volall",
+      "textbook_id": "beishida-yan-ref.physics.junior.g9-volall",
       "source_url": "https://www.renjiaoshe.com/jiaocai/547.html",
       "source_revision": "regional-v2",
       "subject": "physics",
@@ -3468,9 +3430,7 @@
       "publisher": "北京师范大学出版社",
       "series": "义务教育教科书",
       "variant": "（主编：闫金铎）",
-      "edition": "2013",
-      "edition_year": 2013,
-      "curriculum_standard_year": 2011,
+      "edition": null,
       "school_system": "6-3",
       "grade": "grade9",
       "volume": "volall",
@@ -3705,7 +3665,7 @@
     },
     {
       "source_id": "regional-source-sukejiaoyu-bio-g8v1",
-      "textbook_id": "sukejiaoyu-2013.biology.junior.g8-vol1",
+      "textbook_id": "sukejiaoyu-ref.biology.junior.g8-vol1",
       "source_url": "https://www.renjiaoshe.com/jiaocai/598.html",
       "source_revision": "regional-v2",
       "subject": "biology",
@@ -3713,9 +3673,7 @@
       "publisher": "江苏凤凰科学技术出版社",
       "series": "义务教育教科书",
       "variant": null,
-      "edition": "2013",
-      "edition_year": 2013,
-      "curriculum_standard_year": 2011,
+      "edition": null,
       "school_system": "6-3",
       "grade": "grade8",
       "volume": "vol1",
@@ -3792,7 +3750,7 @@
           "page_start": null
         },
         {
-          "title": "第2节 绿色植物与生物圈中碳-氧平衡",
+          "title": "第2节 绿色植物与生物圈中的碳-氧平衡",
           "level": 3,
           "page_start": null
         },
@@ -3855,7 +3813,7 @@
     },
     {
       "source_id": "regional-source-hujiao54-oxford-g3v1",
-      "textbook_id": "hujiao54-oxford-2013.english.primary.g3-vol1-ff",
+      "textbook_id": "hujiao54-oxford-ref.english.primary.g3-vol1-ff",
       "source_url": "https://www.renjiaoshe.com/jiaocai/2096.html",
       "source_revision": "regional-v2",
       "subject": "english",
@@ -3863,9 +3821,7 @@
       "publisher": "上海教育出版社",
       "series": "义务教育教科书（五·四学制）",
       "variant": "（牛津上海版）",
-      "edition": "2013",
-      "edition_year": 2013,
-      "curriculum_standard_year": 2011,
+      "edition": null,
       "school_system": "5-4",
       "grade": "grade3",
       "volume": "vol1-ff",
@@ -3978,7 +3934,7 @@
     },
     {
       "source_id": "regional-source-hujiao54-oxford-g3v2",
-      "textbook_id": "hujiao54-oxford-2013.english.primary.g3-vol2-ff",
+      "textbook_id": "hujiao54-oxford-ref.english.primary.g3-vol2-ff",
       "source_url": "https://www.renjiaoshe.com/jiaocai/2097.html",
       "source_revision": "regional-v2",
       "subject": "english",
@@ -3986,9 +3942,7 @@
       "publisher": "上海教育出版社",
       "series": "义务教育教科书（五·四学制）",
       "variant": "（牛津上海版）",
-      "edition": "2013",
-      "edition_year": 2013,
-      "curriculum_standard_year": 2011,
+      "edition": null,
       "school_system": "5-4",
       "grade": "grade3",
       "volume": "vol2-ff",
@@ -4101,7 +4055,7 @@
     },
     {
       "source_id": "regional-source-hujiao54-oxford-g4v1",
-      "textbook_id": "hujiao54-oxford-2013.english.primary.g4-vol1-ff",
+      "textbook_id": "hujiao54-oxford-ref.english.primary.g4-vol1-ff",
       "source_url": "https://www.renjiaoshe.com/jiaocai/2098.html",
       "source_revision": "regional-v2",
       "subject": "english",
@@ -4109,9 +4063,7 @@
       "publisher": "上海教育出版社",
       "series": "义务教育教科书（五·四学制）",
       "variant": "（牛津上海版）",
-      "edition": "2013",
-      "edition_year": 2013,
-      "curriculum_standard_year": 2011,
+      "edition": null,
       "school_system": "5-4",
       "grade": "grade4",
       "volume": "vol1-ff",
@@ -4224,7 +4176,7 @@
     },
     {
       "source_id": "regional-source-hujiao54-oxford-g4v2",
-      "textbook_id": "hujiao54-oxford-2013.english.primary.g4-vol2-ff",
+      "textbook_id": "hujiao54-oxford-ref.english.primary.g4-vol2-ff",
       "source_url": "https://www.renjiaoshe.com/jiaocai/2099.html",
       "source_revision": "regional-v2",
       "subject": "english",
@@ -4232,9 +4184,7 @@
       "publisher": "上海教育出版社",
       "series": "义务教育教科书（五·四学制）",
       "variant": "（牛津上海版）",
-      "edition": "2013",
-      "edition_year": 2013,
-      "curriculum_standard_year": 2011,
+      "edition": null,
       "school_system": "5-4",
       "grade": "grade4",
       "volume": "vol2-ff",
@@ -4347,7 +4297,7 @@
     },
     {
       "source_id": "regional-source-hujiao54-oxford-g5v1",
-      "textbook_id": "hujiao54-oxford-2013.english.primary.g5-vol1-ff",
+      "textbook_id": "hujiao54-oxford-ref.english.primary.g5-vol1-ff",
       "source_url": "https://www.renjiaoshe.com/jiaocai/2100.html",
       "source_revision": "regional-v2",
       "subject": "english",
@@ -4355,9 +4305,7 @@
       "publisher": "上海教育出版社",
       "series": "义务教育教科书（五·四学制）",
       "variant": "（牛津上海版）",
-      "edition": "2013",
-      "edition_year": 2013,
-      "curriculum_standard_year": 2011,
+      "edition": null,
       "school_system": "5-4",
       "grade": "grade5",
       "volume": "vol1-ff",
@@ -4470,7 +4418,7 @@
     },
     {
       "source_id": "regional-source-hujiao54-oxford-g5v2",
-      "textbook_id": "hujiao54-oxford-2013.english.primary.g5-vol2-ff",
+      "textbook_id": "hujiao54-oxford-ref.english.primary.g5-vol2-ff",
       "source_url": "https://www.renjiaoshe.com/jiaocai/2101.html",
       "source_revision": "regional-v2",
       "subject": "english",
@@ -4478,9 +4426,7 @@
       "publisher": "上海教育出版社",
       "series": "义务教育教科书（五·四学制）",
       "variant": "（牛津上海版）",
-      "edition": "2013",
-      "edition_year": 2013,
-      "curriculum_standard_year": 2011,
+      "edition": null,
       "school_system": "5-4",
       "grade": "grade5",
       "volume": "vol2-ff",
@@ -4593,7 +4539,7 @@
     },
     {
       "source_id": "regional-source-hujiao54-oxford-g9v1",
-      "textbook_id": "hujiao54-oxford-2013.english.junior.g9-vol1-ff",
+      "textbook_id": "hujiao54-oxford-ref.english.junior.g9-vol1-ff",
       "source_url": "https://www.renjiaoshe.com/jiaocai/1932.html",
       "source_revision": "regional-v2",
       "subject": "english",
@@ -4601,9 +4547,7 @@
       "publisher": "上海教育出版社",
       "series": "义务教育教科书（五·四学制）",
       "variant": "（牛津上海版）",
-      "edition": "2013",
-      "edition_year": 2013,
-      "curriculum_standard_year": 2011,
+      "edition": null,
       "school_system": "5-4",
       "grade": "grade9",
       "volume": "vol1-ff",
@@ -4671,7 +4615,7 @@
     },
     {
       "source_id": "regional-source-hujiao54-oxford-g9v2",
-      "textbook_id": "hujiao54-oxford-2013.english.junior.g9-vol2-ff",
+      "textbook_id": "hujiao54-oxford-ref.english.junior.g9-vol2-ff",
       "source_url": "https://www.renjiaoshe.com/jiaocai/1933.html",
       "source_revision": "regional-v2",
       "subject": "english",
@@ -4679,9 +4623,7 @@
       "publisher": "上海教育出版社",
       "series": "义务教育教科书（五·四学制）",
       "variant": "（牛津上海版）",
-      "edition": "2013",
-      "edition_year": 2013,
-      "curriculum_standard_year": 2011,
+      "edition": null,
       "school_system": "5-4",
       "grade": "grade9",
       "volume": "vol2-ff",
@@ -4734,7 +4676,7 @@
     },
     {
       "source_id": "regional-source-shangwai54-newcentury-g3v2",
-      "textbook_id": "shangwai54-newcentury-2013.english.primary.g3-vol2-ff",
+      "textbook_id": "shangwai54-newcentury-ref.english.primary.g3-vol2-ff",
       "source_url": "https://www.renjiaoshe.com/jiaocai/2113.html",
       "source_revision": "regional-v2",
       "subject": "english",
@@ -4742,9 +4684,7 @@
       "publisher": "上海外语教育出版社",
       "series": "义务教育教科书（五·四学制）",
       "variant": "（新世纪版）",
-      "edition": "2013",
-      "edition_year": 2013,
-      "curriculum_standard_year": 2011,
+      "edition": null,
       "school_system": "5-4",
       "grade": "grade3",
       "volume": "vol2-ff",
@@ -4817,7 +4757,7 @@
     },
     {
       "source_id": "regional-source-shangwai54-newcentury-g4v1",
-      "textbook_id": "shangwai54-newcentury-2013.english.primary.g4-vol1-ff",
+      "textbook_id": "shangwai54-newcentury-ref.english.primary.g4-vol1-ff",
       "source_url": "https://www.renjiaoshe.com/jiaocai/2114.html",
       "source_revision": "regional-v2",
       "subject": "english",
@@ -4825,9 +4765,7 @@
       "publisher": "上海外语教育出版社",
       "series": "义务教育教科书（五·四学制）",
       "variant": "（新世纪版）",
-      "edition": "2013",
-      "edition_year": 2013,
-      "curriculum_standard_year": 2011,
+      "edition": null,
       "school_system": "5-4",
       "grade": "grade4",
       "volume": "vol1-ff",
@@ -4940,7 +4878,7 @@
     },
     {
       "source_id": "regional-source-shangwai54-newcentury-g4v2",
-      "textbook_id": "shangwai54-newcentury-2013.english.primary.g4-vol2-ff",
+      "textbook_id": "shangwai54-newcentury-ref.english.primary.g4-vol2-ff",
       "source_url": "https://www.renjiaoshe.com/jiaocai/2115.html",
       "source_revision": "regional-v2",
       "subject": "english",
@@ -4948,9 +4886,7 @@
       "publisher": "上海外语教育出版社",
       "series": "义务教育教科书（五·四学制）",
       "variant": "（新世纪版）",
-      "edition": "2013",
-      "edition_year": 2013,
-      "curriculum_standard_year": 2011,
+      "edition": null,
       "school_system": "5-4",
       "grade": "grade4",
       "volume": "vol2-ff",
@@ -5053,7 +4989,7 @@
     },
     {
       "source_id": "regional-source-shangwai54-newcentury-g5v1",
-      "textbook_id": "shangwai54-newcentury-2013.english.primary.g5-vol1-ff",
+      "textbook_id": "shangwai54-newcentury-ref.english.primary.g5-vol1-ff",
       "source_url": "https://www.renjiaoshe.com/jiaocai/2116.html",
       "source_revision": "regional-v2",
       "subject": "english",
@@ -5061,9 +4997,7 @@
       "publisher": "上海外语教育出版社",
       "series": "义务教育教科书（五·四学制）",
       "variant": "（新世纪版）",
-      "edition": "2013",
-      "edition_year": 2013,
-      "curriculum_standard_year": 2011,
+      "edition": null,
       "school_system": "5-4",
       "grade": "grade5",
       "volume": "vol1-ff",
@@ -5166,7 +5100,7 @@
     },
     {
       "source_id": "regional-source-shangwai54-newcentury-g9v1",
-      "textbook_id": "shangwai54-newcentury-2013.english.junior.g9-vol1-ff",
+      "textbook_id": "shangwai54-newcentury-ref.english.junior.g9-vol1-ff",
       "source_url": "https://www.renjiaoshe.com/jiaocai/1958.html",
       "source_revision": "regional-v2",
       "subject": "english",
@@ -5174,9 +5108,7 @@
       "publisher": "上海外语教育出版社",
       "series": "义务教育教科书（五·四学制）",
       "variant": "（新世纪版）",
-      "edition": "2013",
-      "edition_year": 2013,
-      "curriculum_standard_year": 2011,
+      "edition": null,
       "school_system": "5-4",
       "grade": "grade9",
       "volume": "vol1-ff",
@@ -5201,7 +5133,7 @@
           "page_start": null
         },
         {
-          "title": "Lesson Progress Check 1",
+          "title": "Progress Check 1",
           "level": 2,
           "page_start": null
         },
@@ -5226,7 +5158,7 @@
           "page_start": null
         },
         {
-          "title": "Lesson Progress Check 2",
+          "title": "Progress Check 2",
           "level": 2,
           "page_start": null
         },
@@ -5251,7 +5183,7 @@
           "page_start": null
         },
         {
-          "title": "Lesson Progress Check 3",
+          "title": "Progress Check 3",
           "level": 2,
           "page_start": null
         },
@@ -5271,7 +5203,7 @@
           "page_start": null
         },
         {
-          "title": "Lesson Progress Check 4",
+          "title": "Progress Check 4",
           "level": 2,
           "page_start": null
         }
@@ -5279,7 +5211,7 @@
     },
     {
       "source_id": "regional-source-shangwai54-newcentury-g9v2",
-      "textbook_id": "shangwai54-newcentury-2013.english.junior.g9-vol2-ff",
+      "textbook_id": "shangwai54-newcentury-ref.english.junior.g9-vol2-ff",
       "source_url": "https://www.renjiaoshe.com/jiaocai/1959.html",
       "source_revision": "regional-v2",
       "subject": "english",
@@ -5287,9 +5219,7 @@
       "publisher": "上海外语教育出版社",
       "series": "义务教育教科书（五·四学制）",
       "variant": "（新世纪版）",
-      "edition": "2013",
-      "edition_year": 2013,
-      "curriculum_standard_year": 2011,
+      "edition": null,
       "school_system": "5-4",
       "grade": "grade9",
       "volume": "vol2-ff",
@@ -5319,7 +5249,7 @@
           "page_start": null
         },
         {
-          "title": "Lesson Progress Check 1",
+          "title": "Progress Check 1",
           "level": 2,
           "page_start": null
         },
@@ -5339,12 +5269,12 @@
           "page_start": null
         },
         {
-          "title": "Lesson Progress Check 2",
+          "title": "Progress Check 2",
           "level": 2,
           "page_start": null
         },
         {
-          "title": "Unit General Revision",
+          "title": "General Revision",
           "level": 1,
           "page_start": null
         },
@@ -5382,7 +5312,7 @@
     },
     {
       "source_id": "regional-source-hushao54-art-g6v1",
-      "textbook_id": "hushao54-2013.fine-arts.junior.g6-vol1-ff",
+      "textbook_id": "hushao54-ref.fine-arts.junior.g6-vol1-ff",
       "source_url": "https://www.renjiaoshe.com/jiaocai/1202.html",
       "source_revision": "regional-v2",
       "subject": "fine-arts",
@@ -5390,9 +5320,7 @@
       "publisher": "少年儿童出版社",
       "series": "义务教育教科书（五·四学制）",
       "variant": "（沪少版）",
-      "edition": "2013",
-      "edition_year": 2013,
-      "curriculum_standard_year": 2011,
+      "edition": null,
       "school_system": "5-4",
       "grade": "grade6",
       "volume": "vol1-ff",
@@ -5510,7 +5438,7 @@
     },
     {
       "source_id": "regional-source-hushao54-art-g6v2",
-      "textbook_id": "hushao54-2013.fine-arts.junior.g6-vol2-ff",
+      "textbook_id": "hushao54-ref.fine-arts.junior.g6-vol2-ff",
       "source_url": "https://www.renjiaoshe.com/jiaocai/1203.html",
       "source_revision": "regional-v2",
       "subject": "fine-arts",
@@ -5518,9 +5446,7 @@
       "publisher": "少年儿童出版社",
       "series": "义务教育教科书（五·四学制）",
       "variant": "（沪少版）",
-      "edition": "2013",
-      "edition_year": 2013,
-      "curriculum_standard_year": 2011,
+      "edition": null,
       "school_system": "5-4",
       "grade": "grade6",
       "volume": "vol2-ff",
@@ -5638,7 +5564,7 @@
     },
     {
       "source_id": "regional-source-hushao54-art-g7v1",
-      "textbook_id": "hushao54-2013.fine-arts.junior.g7-vol1-ff",
+      "textbook_id": "hushao54-ref.fine-arts.junior.g7-vol1-ff",
       "source_url": "https://www.renjiaoshe.com/jiaocai/1204.html",
       "source_revision": "regional-v2",
       "subject": "fine-arts",
@@ -5646,9 +5572,7 @@
       "publisher": "少年儿童出版社",
       "series": "义务教育教科书（五·四学制）",
       "variant": "（沪少版）",
-      "edition": "2013",
-      "edition_year": 2013,
-      "curriculum_standard_year": 2011,
+      "edition": null,
       "school_system": "5-4",
       "grade": "grade7",
       "volume": "vol1-ff",
@@ -5761,7 +5685,7 @@
     },
     {
       "source_id": "regional-source-hushao54-art-g7v2",
-      "textbook_id": "hushao54-2013.fine-arts.junior.g7-vol2-ff",
+      "textbook_id": "hushao54-ref.fine-arts.junior.g7-vol2-ff",
       "source_url": "https://www.renjiaoshe.com/jiaocai/1205.html",
       "source_revision": "regional-v2",
       "subject": "fine-arts",
@@ -5769,9 +5693,7 @@
       "publisher": "少年儿童出版社",
       "series": "义务教育教科书（五·四学制）",
       "variant": "（沪少版）",
-      "edition": "2013",
-      "edition_year": 2013,
-      "curriculum_standard_year": 2011,
+      "edition": null,
       "school_system": "5-4",
       "grade": "grade7",
       "volume": "vol2-ff",

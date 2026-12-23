@@ -196,7 +196,7 @@ export function compileExternalSupplements(external = {}) {
 function checkedRegionalUrl(url, method, sourceId) {
   let parsed;
   try { parsed=new URL(url); } catch { throw Error('Invalid regional source URL '+sourceId); }
-  if(parsed.protocol!=='https:' || !regionalHosts.has(parsed.hostname) || parsed.username || parsed.password || parsed.hash)
+  if(parsed.protocol!=='https:' || !regionalHosts.has(parsed.hostname) || parsed.port || parsed.search || parsed.username || parsed.password || parsed.hash)
     throw Error('Unexpected regional source host '+sourceId);
   if(parsed.hostname==='www.renjiaoshe.com'){
     if(!/^\/jiaocai\/\d+\.html$/.test(parsed.pathname))
@@ -204,10 +204,13 @@ function checkedRegionalUrl(url, method, sourceId) {
     if(method!=='reference-toc')
       throw Error('Regional renjiaoshe source must use reference-toc '+sourceId);
   }
+  if(parsed.hostname==='www.seph.com.cn' && (parsed.pathname==='/' || !parsed.pathname) && method!=='reference-toc')
+    throw Error('Publisher homepage source must use reference-toc '+sourceId);
   return parsed.href;
 }
 
-const dirtyRegionalTitle=/&#\d+;|&(?:nbsp|emsp|ensp|bull|quot);|(?:课件|教案|试卷|学案|PPT)\s*下载|免费下载/i;
+const dirtyRegionalTitle=/&#(?:x[0-9a-f]+|\d+);|&(?:nbsp|emsp|ensp|bull|quot);|(?:课件|教案|试卷|学案|PPT)\s*下载|免费下载/i;
+const stageGradeBounds={primary:[1,6],junior:[6,9],senior:[10,12]};
 
 export function compileRegionalSupplements(regional = {}) {
   const {schema,provider,books=[]}=regional??{};
@@ -217,15 +220,22 @@ export function compileRegionalSupplements(regional = {}) {
   const sourceBooks=[],sourceLinks=[],chapters=[],labels=Object.create(null),provenance=new Map();
   for(const entry of books){
     const {source_id,textbook_id,source_url,source_revision='regional-v1',subject,stage,publisher,series,
-      variant=null,source_edition,edition,curriculum_standard_year,edition_year,printing_year,
+      variant=null,source_edition,edition=null,curriculum_standard_year,edition_year,printing_year,
       school_system,grade,volume,volume_label,isbn,existing_textbook_ids=[],method,pdf_pages=[],items}=entry;
+    const gradeNum=typeof grade==='string'?Number(grade.match(/^grade(\d+)$/)?.[1]):NaN;
+    const bounds=stageGradeBounds[stage];
+    const hasEdition=edition!==null && edition!==undefined;
     if(!/^regional-source-[a-z0-9-]+$/.test(source_id) || seenSources.has(source_id) ||
-       !/^[a-z0-9-]+-\d{4}\.[a-z-]+\.(?:primary|junior|senior)\.[a-z0-9-]+$/.test(textbook_id) || seenBooks.has(textbook_id) ||
+       !/^[a-z0-9-]+-(?:\d{4}|ref)\.[a-z-]+\.(?:primary|junior|senior)\.[a-z0-9-]+$/.test(textbook_id) || seenBooks.has(textbook_id) ||
        typeof publisher!=='string' || !publisher.trim() || typeof series!=='string' || !series.trim() ||
-       typeof subject!=='string' || !subject.trim() || !['primary','junior','senior'].includes(stage) ||
-       typeof grade!=='string' || !/^grade\d+$/.test(grade) || typeof volume!=='string' || !volume.trim() ||
-       typeof volume_label!=='string' || !volume_label.trim() || typeof edition!=='string' || !/^\d{4}$/.test(edition) ||
+       typeof subject!=='string' || !subject.trim() || !bounds ||
+       !Number.isInteger(gradeNum) || gradeNum<bounds[0] || gradeNum>bounds[1] ||
+       typeof volume!=='string' || !volume.trim() || typeof volume_label!=='string' || !volume_label.trim() ||
+       (hasEdition && (typeof edition!=='string' || !/^\d{4}$/.test(edition))) ||
+       (Number.isInteger(edition_year) && (!hasEdition || edition!==String(edition_year))) ||
        !['6-3','5-4'].includes(school_system) ||
+       (school_system==='5-4' && (!volume.endsWith('-ff') || !textbook_id.endsWith('-ff'))) ||
+       (school_system==='6-3' && (volume.endsWith('-ff') || textbook_id.endsWith('-ff'))) ||
        !regionalMethods.has(method) || !Array.isArray(pdf_pages) || !pdf_pages.every(positive) ||
        (method==='printed-toc' && !pdf_pages.length) ||
        !Array.isArray(items) || !items.length || !Array.isArray(existing_textbook_ids))
@@ -236,14 +246,16 @@ export function compileRegionalSupplements(regional = {}) {
     seenSources.add(source_id);
     seenBooks.add(textbook_id);
     sourceBooks.push({
-      type:'Textbook',textbook_id,publisher,series,variant:variant??null,edition,subject,stage,grade,volume,volume_label,
+      type:'Textbook',textbook_id,publisher,series,variant:variant??null,
+      ...(hasEdition?{edition}:{}),
+      subject,stage,grade,volume,volume_label,
       ...(source_edition?{sourceEdition:source_edition}:{}),
       ...(isbn?{isbn}:{}),
       ...(Number.isInteger(curriculum_standard_year)?{curriculum_standard_year}:{}),
       ...(Number.isInteger(edition_year)?{edition_year}:{}),
       ...(Number.isInteger(printing_year)?{printing_year}:{}),
       school_system,
-      toc_verification:'verified',
+      toc_verification:method==='printed-toc'?'verified':'reference',
       source:'regional_supplement',toc_completeness:'supplemented_outline',review_status:'supplemented'
     });
     sourceLinks.push({
