@@ -31,7 +31,7 @@ import {
 } from '../web/student-engine.mjs';
 import { verifyReleaseArchive } from './verify-public-site.mjs';
 import { resolveVolumes } from './volume-index.mjs';
-import { compileExternalSupplements } from './catalog-supplements.mjs';
+import { compileExternalSupplements, compileRegionalSupplements } from './catalog-supplements.mjs';
 
 const DEFAULT_ROOT = path.resolve(fileURLToPath(new URL('../', import.meta.url)));
 const ACTIVE_TEMP_DIRS = new Set();
@@ -597,18 +597,20 @@ export async function openRelease(options = {}) {
   async function loadSourceViews() {
     if (!sourceViewsCache) {
       const bookFiles = verifiedRelPaths.filter(rel => rel.startsWith('textbook-alignment/') && rel.endsWith('/textbooks.jsonl'));
-      const [books, chapters, teaches, links, batches, externalRaw] = await Promise.all([
+      const [books, chapters, teaches, links, batches, externalRaw, regionalRaw] = await Promise.all([
         ...['textbooks', 'chapters', 'teaches', 'source-links'].map(f => readJsonl(path.join(sourceViewsDir, `${f}.jsonl`))),
         Promise.all(bookFiles.map(rel => readJsonl(path.join(sourceDir, rel)))),
         readJson(path.join(root, 'catalog-supplements/smartedu-textbooks.json')).catch(() => null),
+        readJson(path.join(root, 'catalog-supplements/regional-textbooks.json')).catch(() => null),
       ]);
       const external = externalRaw ? compileExternalSupplements(externalRaw) : { sourceBooks: [], sourceLinks: [], chapters: [] };
+      const regional = regionalRaw ? compileRegionalSupplements(regionalRaw) : { sourceBooks: [], sourceLinks: [], chapters: [] };
       const textbooks = batches.flat();
-      const allSourceChapters = [...chapters, ...external.chapters];
+      const allSourceChapters = [...chapters, ...external.chapters, ...regional.chapters];
       const { sourceBooks, sourceLinks, volumes } = resolveVolumes({
         textbooks,
-        sourceBooks: [...books, ...external.sourceBooks],
-        sourceLinks: [...links, ...external.sourceLinks],
+        sourceBooks: [...books, ...external.sourceBooks, ...regional.sourceBooks],
+        sourceLinks: [...links, ...external.sourceLinks, ...regional.sourceLinks],
       });
       const bookById = new Map([...textbooks, ...sourceBooks].map(b => [b.textbook_id, b]));
       const volumeById = new Map(volumes.map(v => [v.bookId, v]));

@@ -498,6 +498,7 @@ function populateAbout(){
     const extBooks=ext.books??0;
     const extChapters=ext.chapters??0;
     const extIsbn=ext.withIsbn??0;
+    const regBooks=sv.regionalSupplement?.books??0;
     const autoAligned=ca.automatic??0;
     const quickBooks=[
       ['#/subject/mathematics/primary/books','小学数学 · 人教/苏教 2024'],
@@ -515,14 +516,14 @@ function populateAbout(){
         <div>
           <div class="eyebrow">在线增强教材库 · BUILD-TIME SUPPLEMENT</div>
           <h2>多版本教材与 2022 新课标数据看板</h2>
-          <p>下载区提供 SHA-256 校验的 <code>v${esc(manifest.version??'')}</code> 不可变核心数据包；在线站点在构建期持续叠加国家中小学智慧教育平台核验的新版教材目录、官方 ISBN 与封面预览。</p>
+          <p>下载区提供 SHA-256 校验的 <code>v${esc(manifest.version??'')}</code> 不可变核心数据包；在线站点在构建期持续叠加国家中小学智慧教育平台核验的新版教材目录、地方通用教材目录、官方 ISBN 与封面预览。</p>
         </div>
       </div>
       <div class="about-lib-grid">
         <div class="about-lib-card">
           <strong>${num(totalSources)}</strong>
           <span>在线教材来源</span>
-          <small>${num(relSources)} ChinaTextbook + ${num(extBooks)} 国家平台新版${extIsbn?`（${num(extIsbn)} 册含 ISBN）`:''}</small>
+          <small>${num(relSources)} ChinaTextbook + ${num(extBooks)} 国家平台新版${regBooks?` + ${num(regBooks)} 地方目录补充`:''}${extIsbn?`（${num(extIsbn)} 册含 ISBN）`:''}</small>
         </div>
         <div class="about-lib-card">
           <strong>${num(vi.volumes??0)}</strong>

@@ -29,6 +29,8 @@ test('Source catalogs are separate, bidirectionally linked, and retain uncertain
         const indexed=view.chapterConcepts[t.from].find(m=>{const n=graph.nodes[m.id];return n.key===t.to&&shards.get(`${n.subject}/${n.stage}`).concepts[m.id]?.sourceTeaches.some(x=>x.source_id===view.source_id&&x.from===t.from&&x.review_status===t.review_status&&x.uncertain===t.uncertain);});assert(indexed);}
       if(view.source_id.startsWith('smartedu-source-')){
         assert.match(view.source_url,/^https:\/\/basic\.smartedu\.cn\/tchMaterial\/detail\?contentType=assets_document&contentId=[0-9a-f-]{36}&catalogType=tchMaterial&subCatalog=dzjc$/);
+      }else if(view.source_id.startsWith('regional-source-')){
+        assert.match(view.source_url,/^https:\/\/(?:www\.renjiaoshe\.com\/(?:jiaocai\/\d+\.html|yingyu\/[a-z0-9-]+\/|yinyue\/[a-z0-9-]+\/)|www\.seph\.com\.cn\/)/);
       }else{
         assert.match(view.source_url,/^https:\/\/github\.com\/TapXWorld\/ChinaTextbook\/(blob|tree)\/[a-f0-9]{40}\//);
       }
@@ -38,7 +40,8 @@ test('Source catalogs are separate, bidirectionally linked, and retain uncertain
   assert.deepEqual(counts,manifest.sourceViews.counts);
   const publicLinks=(await readFile(path.join(sourceViewsDir,'source-links.jsonl'),'utf8')).trim().split('\n').map(JSON.parse);
   const externalBooks=JSON.parse(await readFile(new URL('../catalog-supplements/smartedu-textbooks.json',import.meta.url),'utf8')).books;
-  assert.deepEqual([...ids].sort(),[...publicLinks.map(l=>l.source_id),...externalBooks.map(b=>b.source_id)].sort());
+  const regionalBooks=JSON.parse(await readFile(new URL('../catalog-supplements/regional-textbooks.json',import.meta.url),'utf8')).books;
+  assert.deepEqual([...ids].sort(),[...publicLinks.map(l=>l.source_id),...externalBooks.map(b=>b.source_id),...regionalBooks.map(b=>b.source_id)].sort());
 });
 test('Public source files have intact checksums and contain only projected fields',async()=>{
   const index=JSON.parse(await readFile(path.join(sourceViewsDir,'index.json'),'utf8'));

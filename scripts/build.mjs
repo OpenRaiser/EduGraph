@@ -6,7 +6,7 @@ import {verifyPublicSite} from './verify-public-site.mjs';
 import {packCatalog} from '../web/textbook-views.mjs';
 import {alignChapters} from './chapter-alignment.mjs';
 import {indexSourceViews} from './source-view-shards.mjs';
-import {compileCatalogSupplements,compileExternalSupplements,restoreCatalogLabels} from './catalog-supplements.mjs';
+import {compileCatalogSupplements,compileExternalSupplements,compileRegionalSupplements,restoreCatalogLabels} from './catalog-supplements.mjs';
 import {resolveVolumes} from './volume-index.mjs';
 import {ensureVerifiedRelease} from './edugraph.mjs';
 
@@ -54,20 +54,23 @@ await mkdir(path.join(out,'downloads'),{recursive:true});
 const coverCatalog=await readJson(path.join(root,'web/assets/covers/catalog.json'));
 const supplement=await readJson(path.join(root,'catalog-supplements/china-textbook.json'));
 const smarteduSupplement=await readJson(path.join(root,'catalog-supplements/smartedu-textbooks.json'));
+const regionalSupplement=await readJson(path.join(root,'catalog-supplements/regional-textbooks.json'));
 const labelAsset=await readJson(path.join(root,'web/assets/catalog-labels.json'));
 const labels=labelAsset.chapters;
 const extra=compileCatalogSupplements({supplement,sourceLinks,sourceChapters,covers:coverCatalog,existingLabels:labels});
 const external=compileExternalSupplements(smarteduSupplement);
+const regional=compileRegionalSupplements(regionalSupplement);
 for(const [k,v] of external.provenance)extra.provenance.set(k,v);
-const combinedSourceBooks=[...sourceBooks,...external.sourceBooks];
-const combinedSourceLinks=[...sourceLinks,...external.sourceLinks];
+for(const [k,v] of regional.provenance)extra.provenance.set(k,v);
+const combinedSourceBooks=[...sourceBooks,...external.sourceBooks,...regional.sourceBooks];
+const combinedSourceLinks=[...sourceLinks,...external.sourceLinks,...regional.sourceLinks];
 // Keep the pinned release's checksums and counts separate from derived counts.
 sourceIndex.releaseCounts=sourceIndex.counts;
 sourceIndex.counts={...sourceIndex.releaseCounts,
-  source_views:sourceIndex.releaseCounts.source_views+external.sourceLinks.length,
-  chapters:sourceIndex.releaseCounts.chapters+extra.chapters.length+external.chapters.length,
+  source_views:sourceIndex.releaseCounts.source_views+external.sourceLinks.length+regional.sourceLinks.length,
+  chapters:sourceIndex.releaseCounts.chapters+extra.chapters.length+external.chapters.length+regional.chapters.length,
   with_catalog:sourceIndex.releaseCounts.with_catalog+extra.provenance.size-extra.additionalOutlines};
-sourceIndex.supplement={revision:supplement.revision,books:extra.provenance.size-external.provenance.size,chapters:extra.chapters.length,additionalOutlines:extra.additionalOutlines};
+sourceIndex.supplement={revision:supplement.revision,books:extra.provenance.size-external.provenance.size-regional.provenance.size,chapters:extra.chapters.length,additionalOutlines:extra.additionalOutlines};
 const smarteduByStandardYear=Object.create(null);
 let smarteduWithIsbn=0;
 for(const b of smarteduSupplement.books??[]){
@@ -76,7 +79,13 @@ for(const b of smarteduSupplement.books??[]){
   if(b.isbn)smarteduWithIsbn++;
 }
 sourceIndex.externalSupplement={provider:smarteduSupplement.provider,books:external.provenance.size,chapters:external.chapters.length,withIsbn:smarteduWithIsbn,byStandardYear:smarteduByStandardYear};
-console.log('Supplemental directories',sourceIndex.supplement,sourceIndex.externalSupplement);
+const regionalByStandardYear=Object.create(null);
+for(const b of regionalSupplement.books??[]){
+  const yr=String(b.curriculum_standard_year??'unknown');
+  regionalByStandardYear[yr]=(regionalByStandardYear[yr]??0)+1;
+}
+sourceIndex.regionalSupplement={provider:regionalSupplement.provider,books:regional.provenance.size,chapters:regional.chapters.length,byStandardYear:regionalByStandardYear};
+console.log('Supplemental directories',sourceIndex.supplement,sourceIndex.externalSupplement,sourceIndex.regionalSupplement);
 const publishedCovers=new Set(Object.values(coverCatalog.covers).map(c=>c.asset));
 await cp(path.join(root,'web'), out, {recursive:true,filter:sourcePath=>{
   const relative=path.relative(path.join(root,'web'),sourcePath).split(path.sep).join('/');
@@ -114,7 +123,7 @@ for(const [id,cover] of Object.entries(coverCatalog.covers)) {
 }
 await json('assets/covers/catalog.json',coverCatalog);
 
-for(const [id,label] of Object.entries({...extra.labels,...external.labels})){
+for(const [id,label] of Object.entries({...extra.labels,...external.labels,...regional.labels})){
   if(Object.hasOwn(labels,id))throw Error('Duplicate supplemental catalog label '+id);
   labels[id]=label;
 }
@@ -130,7 +139,7 @@ const [canonicalChapters,canonicalTeaches,definitions]=await Promise.all([
   loadRows('textbook-alignment','chapters.jsonl'),loadRows('textbook-alignment','teaches.jsonl'),
   loadRows('keypoints','keypoints.jsonl')
 ]);
-const sourceRows=sourceChapters.concat(extra.chapters,external.chapters);
+const sourceRows=sourceChapters.concat(extra.chapters,external.chapters,regional.chapters);
 const allChapters=[...canonicalChapters,...sourceRows];
 const chapterIdsInCatalog=new Set(allChapters.map(c=>c.chapter_id));
 for(const id of Object.keys(supplement.recovered_titles??{})){

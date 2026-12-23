@@ -161,9 +161,11 @@ test('all published volumes have chapter rows and new outlines keep their own ev
   assert.equal(editions.size,volumeIndex.volumes);
   const extBooks=sourceViews.externalSupplement?.books??0;
   const extChapters=sourceViews.externalSupplement?.chapters??0;
-  assert.equal(supplemented.size,sourceViews.supplement.books+extBooks);
-  assert.equal(titles.size,sourceViews.supplement.chapters+extChapters);
-  assert.equal(sourceViews.counts.source_views,sourceViews.releaseCounts.source_views+extBooks);
+  const regBooks=sourceViews.regionalSupplement?.books??0;
+  const regChapters=sourceViews.regionalSupplement?.chapters??0;
+  assert.equal(supplemented.size,sourceViews.supplement.books+extBooks+regBooks);
+  assert.equal(titles.size,sourceViews.supplement.chapters+extChapters+regChapters);
+  assert.equal(sourceViews.counts.source_views,sourceViews.releaseCounts.source_views+extBooks+regBooks);
   assert.equal(sourceViews.counts.teaches,sourceViews.releaseCounts.teaches+chapterAlignment.sourceEdges);
   assert.equal(sourceViews.counts.with_catalog,sourceViews.releaseCounts.with_catalog+supplemented.size-sourceViews.supplement.additionalOutlines);
   assert.equal(sourceViews.counts.chapters,sourceViews.releaseCounts.chapters+titles.size);

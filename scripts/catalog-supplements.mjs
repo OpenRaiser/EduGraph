@@ -1,6 +1,8 @@
 // Add printed directory evidence to empty ChinaTextbook source views.
 // Never synthesize teaching edges, edition matches, or progress points.
 const methods=new Set(['pdf-bookmarks','printed-toc','section-headings']);
+const regionalMethods=new Set(['reference-toc','publisher-toc','printed-toc']);
+const regionalHosts=new Set(['www.renjiaoshe.com','www.seph.com.cn']);
 const positive=n=>Number.isSafeInteger(n) && n>0;
 
 function filePath(url,revision) {
@@ -177,6 +179,76 @@ export function compileExternalSupplements(external = {}) {
       if(!positive(level) || level>parents.length+1 || typeof title!=='string' ||
          !title.trim() || title.length>240 || (page_start!==null && (!positive(page_start) || page_start<lastPage)))
         throw Error('Invalid external catalog chapter '+source_id+' at '+(i+1));
+      if(page_start!==null)lastPage=page_start;
+      parents.length=level-1;
+      order.length=level;
+      order[level-1]=(order[level-1]??0)+1;
+      const chapter_id=textbook_id+'.supplement.'+order.join('.');
+      chapters.push({type:'TextbookChapter',chapter_id,textbook_id,parent_id:parents.at(-1)??null,
+        level,order:order[level-1],page_start,uncertain:true});
+      labels[chapter_id]={title:title.trim()};
+      parents.push(chapter_id);
+    }
+  }
+  return {sourceBooks,sourceLinks,chapters,labels,provenance};
+}
+
+function checkedRegionalUrl(url, sourceId) {
+  let parsed;
+  try { parsed=new URL(url); } catch { throw Error('Invalid regional source URL '+sourceId); }
+  if(parsed.protocol!=='https:' || !regionalHosts.has(parsed.hostname) || parsed.username || parsed.password || parsed.hash)
+    throw Error('Unexpected regional source host '+sourceId);
+  if(parsed.hostname==='www.renjiaoshe.com' && !/^\/(?:jiaocai\/\d+\.html|yingyu\/[a-z0-9-]+\/|yinyue\/[a-z0-9-]+\/)$/.test(parsed.pathname))
+    throw Error('Unexpected renjiaoshe path '+sourceId);
+  return parsed.href;
+}
+
+export function compileRegionalSupplements(regional = {}) {
+  const {schema,provider,books=[]}=regional??{};
+  if(schema!==1 || provider!=='regional_verified' || !Array.isArray(books))
+    throw Error('Invalid regional catalog supplement');
+  const seenSources=new Set(),seenBooks=new Set();
+  const sourceBooks=[],sourceLinks=[],chapters=[],labels=Object.create(null),provenance=new Map();
+  for(const entry of books){
+    const {source_id,textbook_id,source_url,source_revision='regional-v1',subject,stage,publisher,series,
+      variant=null,source_edition,edition,curriculum_standard_year,edition_year,printing_year,
+      school_system,grade,volume,volume_label,isbn,existing_textbook_ids=[],method,pdf_pages=[],items}=entry;
+    if(!/^regional-source-[a-z0-9-]+$/.test(source_id) || seenSources.has(source_id) ||
+       !/^[a-z0-9-]+-\d{4}\.[a-z-]+\.(?:primary|junior|senior)\.[a-z0-9-]+$/.test(textbook_id) || seenBooks.has(textbook_id) ||
+       !regionalMethods.has(method) || !Array.isArray(pdf_pages) || !pdf_pages.every(positive) ||
+       (method==='printed-toc' && !pdf_pages.length) ||
+       !Array.isArray(items) || !items.length || !Array.isArray(existing_textbook_ids))
+      throw Error('Invalid regional supplement record '+source_id);
+    if(Number.isInteger(edition_year) && Number.isInteger(printing_year) && printing_year<edition_year)
+      throw Error('Invalid printing_year < edition_year for '+source_id);
+    const url=checkedRegionalUrl(source_url,source_id);
+    seenSources.add(source_id);
+    seenBooks.add(textbook_id);
+    sourceBooks.push({
+      type:'Textbook',textbook_id,publisher,series,variant:variant??null,edition,subject,stage,grade,volume,volume_label,
+      ...(source_edition?{sourceEdition:source_edition}:{}),
+      ...(isbn?{isbn}:{}),
+      ...(Number.isInteger(curriculum_standard_year)?{curriculum_standard_year}:{}),
+      ...(Number.isInteger(edition_year)?{edition_year}:{}),
+      ...(Number.isInteger(printing_year)?{printing_year}:{}),
+      ...(school_system==='6-3'||school_system==='5-4'?{school_system}:{}),
+      toc_verification:'verified',
+      source:'regional_supplement',toc_completeness:'supplemented_outline',review_status:'supplemented'
+    });
+    sourceLinks.push({
+      source_id,source_textbook_id:textbook_id,existing_textbook_ids,preferred_textbook_id:existing_textbook_ids[0]??null,
+      range_match_status:existing_textbook_ids.length?'edition_sibling':'source_only',
+      catalog_status:'supplemented',chapters:items.length,teaches:0,
+      source_url:url,source_revision
+    });
+    provenance.set(source_id,{provider:'regional_verified',source_url:url,method,pdf_pages:[...new Set(pdf_pages)].sort((a,b)=>a-b)});
+    const parents=[],order=[];
+    let lastPage=0;
+    for(const [i,item] of items.entries()){
+      const {title,level=1,page_start=null}=item;
+      if(!positive(level) || level>parents.length+1 || typeof title!=='string' ||
+         !title.trim() || title.length>240 || (page_start!==null && (!positive(page_start) || page_start<lastPage)))
+        throw Error('Invalid regional catalog chapter '+source_id+' at '+(i+1));
       if(page_start!==null)lastPage=page_start;
       parents.length=level-1;
       order.length=level;

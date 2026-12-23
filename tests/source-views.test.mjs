@@ -45,6 +45,8 @@ test('unknown editions and source URLs are displayed without invented metadata',
   assert.equal(sourceUrl({source_url:'javascript:alert(1)'}),null);
   assert.equal(sourceUrl({source_url:'https://example.com/ChinaTextbook/book'}),null);
   assert.equal(sourceUrl({source_url:'https://github.com/TapXWorld/ChinaTextbook/blob/hash/book.pdf'}),'https://github.com/TapXWorld/ChinaTextbook/blob/hash/book.pdf');
+  assert.equal(sourceUrl({source_url:'https://www.renjiaoshe.com/jiaocai/2092.html'}),'https://www.renjiaoshe.com/jiaocai/2092.html');
+  assert.equal(sourceUrl({source_url:'https://www.seph.com.cn/'}),'https://www.seph.com.cn/');
 });
 test('module textbooks do not invent a grade when none is specified',()=>{
   assert.equal(volumeLabel({grade:null,volume:'m1',volume_label:'必修1 数据与计算'}),'必修1 数据与计算');

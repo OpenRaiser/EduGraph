@@ -150,7 +150,7 @@ export function resolveVolumes({textbooks,sourceBooks,sourceLinks}) {
     let match=sameYear.length===1?sameYear[0]:null;
     if(!match && candidates.length===1) {
       const b=candidates[0];
-      if(!book.edition || (!b.edition && book.source!=='smartedu_supplement')) match=b;
+      if(!book.edition || (!b.edition && book.source!=='smartedu_supplement' && book.source!=='regional_supplement')) match=b;
     }
     let row=match && records.get(match.textbook_id);
     const fileKey=/\.pdf(?:_merge_folder)?$/i.test(path)
@@ -165,7 +165,8 @@ export function resolveVolumes({textbooks,sourceBooks,sourceLinks}) {
       // University courses include distinct languages, supplements and books
       // sharing a generic volume name. Only group explicitly identified series.
       const calculus=book.stage==='university' && path.match(/同济大学高等数学第[六七]版/);
-      const single=calculus ? 'tongji-calculus/'+book.volume+'/'+(/习题|指南|答案/.test(path)?'guide':'text') : book.textbook_id;
+      const single=calculus ? 'tongji-calculus/'+book.volume+'/'+(/习题|指南|答案/.test(path)?'guide':'text')
+        : book.source==='regional_supplement' ? family(book) : book.textbook_id;
       row=insert(book,key || single);
       if(key && book.edition)stats.distinctEditions++;
       if(key && !book.edition)stats.unresolvedEdition++;

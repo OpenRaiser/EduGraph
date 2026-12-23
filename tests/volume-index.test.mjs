@@ -40,7 +40,8 @@ test('high school module numbers are local to compulsory and selective series',(
 test('all canonical IDs and original files survive once, with a single default per edition group', async()=>{
   const original=await lines('source-links');
   const external=JSON.parse(await readFile(new URL('../catalog-supplements/smartedu-textbooks.json',import.meta.url),'utf8')).books;
-  const expectedIds=[...original.map(s=>s.source_id),...external.map(b=>b.source_id)].sort();
+  const regional=JSON.parse(await readFile(new URL('../catalog-supplements/regional-textbooks.json',import.meta.url),'utf8')).books;
+  const expectedIds=[...original.map(s=>s.source_id),...external.map(b=>b.source_id),...regional.map(b=>b.source_id)].sort();
   assert.equal(books.length,manifest.counts.textbooks);
   assert.deepEqual(sources.map(s=>s.source_id).sort(),expectedIds);
   assert.ok(books.every(b=>byId.has(b.textbook_id)));

@@ -68,6 +68,8 @@ export function sourceUrl(view){
     if(url.protocol!=='https:')return null;
     if(url.hostname==='github.com'&&url.pathname.startsWith('/TapXWorld/ChinaTextbook/'))return url.href;
     if(url.hostname==='basic.smartedu.cn'&&url.pathname==='/tchMaterial/detail')return url.href;
+    if(url.hostname==='www.renjiaoshe.com'&&/^\/(?:jiaocai\/\d+\.html|yingyu\/[a-z0-9-]+\/|yinyue\/[a-z0-9-]+\/)$/.test(url.pathname))return url.href;
+    if(url.hostname==='www.seph.com.cn')return url.href;
     return null;
   }catch{return null;}
 }
@@ -76,9 +78,9 @@ export function sourceUrl(view){
 // page of a chapter. Keep them separate from chapter.page_start.
 export function supplementLabel(supplement) {
   if(!supplement)return '';
-  const method={'pdf-bookmarks':'PDF 书签','printed-toc':'原书目录','section-headings':'正文标题'}[supplement.method];
+  const method={'pdf-bookmarks':'PDF 书签','printed-toc':'原书目录','section-headings':'正文标题','reference-toc':'公开目录核验','publisher-toc':'出版社目录'}[supplement.method];
   const ranges=[];
-  for(const p of supplement.pdf_pages){
+  for(const p of supplement.pdf_pages??[]){
     const last=ranges.at(-1);
     if(last && p===last[1]+1)last[1]=p;
     else ranges.push([p,p]);
