@@ -4,7 +4,7 @@
 
 1. **`china-textbook.json`**：取自 [ChinaTextbook 固定版本](https://github.com/TapXWorld/ChinaTextbook/tree/e2b3f62213c77bb8c33c5be355f97625ea1b8b61)，为已有来源补录原书章节标题、页码与证据。
 2. **`smartedu-textbooks.json`**：取自国家中小学智慧教育平台（[SmartEdu](https://basic.smartedu.cn/tchMaterial)，`tch_material` 快照 `493379552`），新增 **310** 册已核验原书目录（含 309 册依据 2022 年版义务教育课标修订的 2024–2026 版新教材与 1 册高中英语教材），在原书版权页有载时保留 `curriculum_standard_year`、`edition_year`、`printing_year`、`school_system`、`isbn` 与平台官方详情页来源。
-3. **`regional-textbooks.json`**：针对 `ChinaTextbook` 与国家平台 `tch_material` 未覆盖的地方通用教材（如上海教育出版社小学 1–2 年级英语五·四学制《牛津上海版》与六·三学制《一年级起点》），按公开目录核验方式补录 **12** 册目录（**168** 条章节，合并为 8 个卷册组；未查得印刷页码或版权页 ISBN 时显式留空，不伪造页码或平台 ID）。
+3. **`regional-textbooks.json`**：针对 `ChinaTextbook` 与国家平台 `tch_material` 未覆盖的地方通用教材（沪教版小学 1–2 年级英语五·四/六·三两套、沪教五·四制小学数学三至五下、上海五·四制牛津/新世纪英语过渡版、沪少版五·四制美术六七年级）及 10 册已有理科残缺/乱码目录，参考 [教师之家（renjiaoshe.com）](https://www.renjiaoshe.com/) 单册课文目录并经人工复核清洗，补录与修复共 **43** 册目录（**976** 条章节；强制校验单册链接、去重、无 HTML 实体与资源下载噪声，未查得印刷页码或版权页 ISBN 时显式留空）。
 
 旧数据包、校验值和原有知识点关联保持原样。
 

@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "provider": "regional_verified",
-  "description": "Verified regional/publisher primary English textbook tables of contents supplementing gaps not covered by ChinaTextbook or SmartEdu tch_material (Shanghai Education Press Grade 1-2: 5-4 Oxford Shanghai Edition & 6-3 Starting from Grade 1).",
+  "description": "Verified regional/publisher textbook tables of contents supplementing gaps not covered by ChinaTextbook or SmartEdu tch_material, plus cross-checked TOC repairs for damaged legacy volumes (Shanghai Education Press, Shanghai Foreign Language Education Press, Juvenile & Children Publishing House, and 10 STEM TOC repairs cross-checked against renjiaoshe.com).",
   "books": [
     {
       "source_id": "regional-source-hujiao54-oxford-g1v1",
@@ -24,26 +24,106 @@
       "method": "reference-toc",
       "pdf_pages": [],
       "items": [
-        { "title": "Module 1 Getting to know you", "level": 1, "page_start": null },
-        { "title": "Unit 1 Greetings", "level": 2, "page_start": null },
-        { "title": "Unit 2 My classmates", "level": 2, "page_start": null },
-        { "title": "Unit 3 My face", "level": 2, "page_start": null },
-        { "title": "Module 2 Me, my family and friends", "level": 1, "page_start": null },
-        { "title": "Unit 1 My abilities", "level": 2, "page_start": null },
-        { "title": "Unit 2 My family", "level": 2, "page_start": null },
-        { "title": "Unit 3 My friends", "level": 2, "page_start": null },
-        { "title": "Module 3 Places and activities", "level": 1, "page_start": null },
-        { "title": "Unit 1 In the classroom", "level": 2, "page_start": null },
-        { "title": "Unit 2 In the fruit shop", "level": 2, "page_start": null },
-        { "title": "Unit 3 In the restaurant", "level": 2, "page_start": null },
-        { "title": "Module 4 The natural world", "level": 1, "page_start": null },
-        { "title": "Unit 1 On the farm", "level": 2, "page_start": null },
-        { "title": "Unit 2 In the zoo", "level": 2, "page_start": null },
-        { "title": "Unit 3 In the park", "level": 2, "page_start": null },
-        { "title": "Project 1", "level": 1, "page_start": null },
-        { "title": "Project 2", "level": 1, "page_start": null },
-        { "title": "Project 3", "level": 1, "page_start": null },
-        { "title": "Project 4", "level": 1, "page_start": null }
+        {
+          "title": "Module 1 Getting to know you",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Unit 1 Greetings",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Unit 2 My classmates",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Unit 3 My face",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Module 2 Me, my family and friends",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Unit 1 My abilities",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Unit 2 My family",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Unit 3 My friends",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Module 3 Places and activities",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Unit 1 In the classroom",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Unit 2 In the fruit shop",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Unit 3 In the restaurant",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Module 4 The natural world",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Unit 1 On the farm",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Unit 2 In the zoo",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Unit 3 In the park",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Project 1",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Project 2",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Project 3",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Project 4",
+          "level": 1,
+          "page_start": null
+        }
       ]
     },
     {
@@ -67,26 +147,106 @@
       "method": "reference-toc",
       "pdf_pages": [],
       "items": [
-        { "title": "Module 1 Using my five senses", "level": 1, "page_start": null },
-        { "title": "Unit 1 Look and see", "level": 2, "page_start": null },
-        { "title": "Unit 2 Listen and hear", "level": 2, "page_start": null },
-        { "title": "Unit 3 Taste and smell", "level": 2, "page_start": null },
-        { "title": "Module 2 My favourite things", "level": 1, "page_start": null },
-        { "title": "Unit 1 Toys I like", "level": 2, "page_start": null },
-        { "title": "Unit 2 Food I like", "level": 2, "page_start": null },
-        { "title": "Unit 3 Drinks I like", "level": 2, "page_start": null },
-        { "title": "Module 3 Things around us", "level": 1, "page_start": null },
-        { "title": "Unit 1 Seasons", "level": 2, "page_start": null },
-        { "title": "Unit 2 Weather", "level": 2, "page_start": null },
-        { "title": "Unit 3 Clothes", "level": 2, "page_start": null },
-        { "title": "Module 4 Things we do", "level": 1, "page_start": null },
-        { "title": "Unit 1 Activities", "level": 2, "page_start": null },
-        { "title": "Unit 2 New Year's Day", "level": 2, "page_start": null },
-        { "title": "Unit 3 Story time", "level": 2, "page_start": null },
-        { "title": "Project 1", "level": 1, "page_start": null },
-        { "title": "Project 2", "level": 1, "page_start": null },
-        { "title": "Project 3", "level": 1, "page_start": null },
-        { "title": "Project 4", "level": 1, "page_start": null }
+        {
+          "title": "Module 1 Using my five senses",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Unit 1 Look and see",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Unit 2 Listen and hear",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Unit 3 Taste and smell",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Module 2 My favourite things",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Unit 1 Toys I like",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Unit 2 Food I like",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Unit 3 Drinks I like",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Module 3 Things around us",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Unit 1 Seasons",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Unit 2 Weather",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Unit 3 Clothes",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Module 4 Things we do",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Unit 1 Activities",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Unit 2 New Year's Day",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Unit 3 Story time",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Project 1",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Project 2",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Project 3",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Project 4",
+          "level": 1,
+          "page_start": null
+        }
       ]
     },
     {
@@ -110,26 +270,106 @@
       "method": "reference-toc",
       "pdf_pages": [],
       "items": [
-        { "title": "Module 1 Getting to know you", "level": 1, "page_start": null },
-        { "title": "Unit 1 Hello", "level": 2, "page_start": null },
-        { "title": "Unit 2 I'm Danny", "level": 2, "page_start": null },
-        { "title": "Unit 3 A new classmate", "level": 2, "page_start": null },
-        { "title": "Module 2 Me, my family and friends", "level": 1, "page_start": null },
-        { "title": "Unit 1 I can swim", "level": 2, "page_start": null },
-        { "title": "Unit 2 That's my family", "level": 2, "page_start": null },
-        { "title": "Unit 3 My hair is short", "level": 2, "page_start": null },
-        { "title": "Module 3 Places and activities", "level": 1, "page_start": null },
-        { "title": "Unit 1 In the children's garden", "level": 2, "page_start": null },
-        { "title": "Unit 2 In my room", "level": 2, "page_start": null },
-        { "title": "Unit 3 In the kitchen", "level": 2, "page_start": null },
-        { "title": "Module 4 The natural world", "level": 1, "page_start": null },
-        { "title": "Unit 1 In the sky", "level": 2, "page_start": null },
-        { "title": "Unit 2 In the forest", "level": 2, "page_start": null },
-        { "title": "Unit 3 In the street", "level": 2, "page_start": null },
-        { "title": "Project 1", "level": 1, "page_start": null },
-        { "title": "Project 2", "level": 1, "page_start": null },
-        { "title": "Project 3", "level": 1, "page_start": null },
-        { "title": "Project 4", "level": 1, "page_start": null }
+        {
+          "title": "Module 1 Getting to know you",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Unit 1 Hello",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Unit 2 I'm Danny",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Unit 3 A new classmate",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Module 2 Me, my family and friends",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Unit 1 I can swim",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Unit 2 That's my family",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Unit 3 My hair is short",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Module 3 Places and activities",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Unit 1 In the children's garden",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Unit 2 In my room",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Unit 3 In the kitchen",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Module 4 The natural world",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Unit 1 In the sky",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Unit 2 In the forest",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Unit 3 In the street",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Project 1",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Project 2",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Project 3",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Project 4",
+          "level": 1,
+          "page_start": null
+        }
       ]
     },
     {
@@ -153,26 +393,106 @@
       "method": "reference-toc",
       "pdf_pages": [],
       "items": [
-        { "title": "Module 1 Using my five senses", "level": 1, "page_start": null },
-        { "title": "Unit 1 What can you see?", "level": 2, "page_start": null },
-        { "title": "Unit 2 Touch and feel", "level": 2, "page_start": null },
-        { "title": "Unit 3 What can you hear?", "level": 2, "page_start": null },
-        { "title": "Module 2 My favourite things", "level": 1, "page_start": null },
-        { "title": "Unit 1 Things I like doing", "level": 2, "page_start": null },
-        { "title": "Unit 2 My favourite food", "level": 2, "page_start": null },
-        { "title": "Unit 3 Animals I like", "level": 2, "page_start": null },
-        { "title": "Module 3 Things around us", "level": 1, "page_start": null },
-        { "title": "Unit 1 The four seasons", "level": 2, "page_start": null },
-        { "title": "Unit 2 Rules", "level": 2, "page_start": null },
-        { "title": "Unit 3 My clothes", "level": 2, "page_start": null },
-        { "title": "Module 4 More things to learn", "level": 1, "page_start": null },
-        { "title": "Unit 1 Activities", "level": 2, "page_start": null },
-        { "title": "Unit 2 Mother's Day", "level": 2, "page_start": null },
-        { "title": "Unit 3 Story time", "level": 2, "page_start": null },
-        { "title": "Project 1", "level": 1, "page_start": null },
-        { "title": "Project 2", "level": 1, "page_start": null },
-        { "title": "Project 3", "level": 1, "page_start": null },
-        { "title": "Project 4", "level": 1, "page_start": null }
+        {
+          "title": "Module 1 Using my five senses",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Unit 1 What can you see?",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Unit 2 Touch and feel",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Unit 3 What can you hear?",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Module 2 My favourite things",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Unit 1 Things I like doing",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Unit 2 My favourite food",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Unit 3 Animals I like",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Module 3 Things around us",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Unit 1 The four seasons",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Unit 2 Rules",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Unit 3 My clothes",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Module 4 More things to learn",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Unit 1 Activities",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Unit 2 Mother's Day",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Unit 3 Story time",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Project 1",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Project 2",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Project 3",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Project 4",
+          "level": 1,
+          "page_start": null
+        }
       ]
     },
     {
@@ -196,12 +516,36 @@
       "method": "reference-toc",
       "pdf_pages": [],
       "items": [
-        { "title": "Unit 1 What is your family like?", "level": 1, "page_start": null },
-        { "title": "Unit 2 How are you today?", "level": 1, "page_start": null },
-        { "title": "Unit 3 What do you take to school?", "level": 1, "page_start": null },
-        { "title": "Unit 4 What can you do?", "level": 1, "page_start": null },
-        { "title": "Unit 5 What is your favourite animal?", "level": 1, "page_start": null },
-        { "title": "Unit 6 What colours can you see?", "level": 1, "page_start": null }
+        {
+          "title": "Unit 1 What is your family like?",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Unit 2 How are you today?",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Unit 3 What do you take to school?",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Unit 4 What can you do?",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Unit 5 What is your favourite animal?",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Unit 6 What colours can you see?",
+          "level": 1,
+          "page_start": null
+        }
       ]
     },
     {
@@ -225,12 +569,36 @@
       "method": "reference-toc",
       "pdf_pages": [],
       "items": [
-        { "title": "Unit 1 What food do you like?", "level": 1, "page_start": null },
-        { "title": "Unit 2 What do we do in the classroom?", "level": 1, "page_start": null },
-        { "title": "Unit 3 How do we play?", "level": 1, "page_start": null },
-        { "title": "Unit 4 Which season do you like?", "level": 1, "page_start": null },
-        { "title": "Unit 5 What do you know about fruit?", "level": 1, "page_start": null },
-        { "title": "Unit 6 How do animals grow?", "level": 1, "page_start": null }
+        {
+          "title": "Unit 1 What food do you like?",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Unit 2 What do we do in the classroom?",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Unit 3 How do we play?",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Unit 4 Which season do you like?",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Unit 5 What do you know about fruit?",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Unit 6 How do animals grow?",
+          "level": 1,
+          "page_start": null
+        }
       ]
     },
     {
@@ -254,12 +622,36 @@
       "method": "reference-toc",
       "pdf_pages": [],
       "items": [
-        { "title": "Unit 1 What can you do with your five senses?", "level": 1, "page_start": null },
-        { "title": "Unit 2 What do you like about your family?", "level": 1, "page_start": null },
-        { "title": "Unit 3 What is your favourite toy?", "level": 1, "page_start": null },
-        { "title": "Unit 4 What is around your home?", "level": 1, "page_start": null },
-        { "title": "Unit 5 What do you like about farms?", "level": 1, "page_start": null },
-        { "title": "Unit 6 How do people celebrate the Mid-Autumn Festival?", "level": 1, "page_start": null }
+        {
+          "title": "Unit 1 What can you do with your five senses?",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Unit 2 What do you like about your family?",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Unit 3 What is your favourite toy?",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Unit 4 What is around your home?",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Unit 5 What do you like about farms?",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Unit 6 How do people celebrate the Mid-Autumn Festival?",
+          "level": 1,
+          "page_start": null
+        }
       ]
     },
     {
@@ -283,12 +675,36 @@
       "method": "reference-toc",
       "pdf_pages": [],
       "items": [
-        { "title": "Unit 1 What is fun about food?", "level": 1, "page_start": null },
-        { "title": "Unit 2 How can we keep clean?", "level": 1, "page_start": null },
-        { "title": "Unit 3 What do you do in school clubs?", "level": 1, "page_start": null },
-        { "title": "Unit 4 How are people and animals different?", "level": 1, "page_start": null },
-        { "title": "Unit 5 Who is your hero?", "level": 1, "page_start": null },
-        { "title": "Unit 6 Why should we be honest?", "level": 1, "page_start": null }
+        {
+          "title": "Unit 1 What is fun about food?",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Unit 2 How can we keep clean?",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Unit 3 What do you do in school clubs?",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Unit 4 How are people and animals different?",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Unit 5 Who is your hero?",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Unit 6 Why should we be honest?",
+          "level": 1,
+          "page_start": null
+        }
       ]
     },
     {
@@ -312,22 +728,86 @@
       "method": "reference-toc",
       "pdf_pages": [],
       "items": [
-        { "title": "Module 1 Getting to know you", "level": 1, "page_start": null },
-        { "title": "Unit 1 Hello", "level": 2, "page_start": null },
-        { "title": "Unit 2 My classmates", "level": 2, "page_start": null },
-        { "title": "Unit 3 My face", "level": 2, "page_start": null },
-        { "title": "Module 2 My family, my friends and me", "level": 1, "page_start": null },
-        { "title": "Unit 4 I can sing", "level": 2, "page_start": null },
-        { "title": "Unit 5 My family", "level": 2, "page_start": null },
-        { "title": "Unit 6 My friends", "level": 2, "page_start": null },
-        { "title": "Module 3 Places and activities", "level": 1, "page_start": null },
-        { "title": "Unit 7 Let's count", "level": 2, "page_start": null },
-        { "title": "Unit 8 Apples, please", "level": 2, "page_start": null },
-        { "title": "Unit 9 May I have a pie?", "level": 2, "page_start": null },
-        { "title": "Module 4 The world around us", "level": 1, "page_start": null },
-        { "title": "Unit 10 On the farm", "level": 2, "page_start": null },
-        { "title": "Unit 11 In the zoo", "level": 2, "page_start": null },
-        { "title": "Unit 12 In the park", "level": 2, "page_start": null }
+        {
+          "title": "Module 1 Getting to know you",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Unit 1 Hello",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Unit 2 My classmates",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Unit 3 My face",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Module 2 My family, my friends and me",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Unit 4 I can sing",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Unit 5 My family",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Unit 6 My friends",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Module 3 Places and activities",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Unit 7 Let's count",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Unit 8 Apples, please",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Unit 9 May I have a pie?",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Module 4 The world around us",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Unit 10 On the farm",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Unit 11 In the zoo",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Unit 12 In the park",
+          "level": 2,
+          "page_start": null
+        }
       ]
     },
     {
@@ -351,22 +831,86 @@
       "method": "reference-toc",
       "pdf_pages": [],
       "items": [
-        { "title": "Module 1 Using my five senses", "level": 1, "page_start": null },
-        { "title": "Unit 1 Look and see", "level": 2, "page_start": null },
-        { "title": "Unit 2 Listen and hear", "level": 2, "page_start": null },
-        { "title": "Unit 3 Taste and smell", "level": 2, "page_start": null },
-        { "title": "Module 2 My favourite things", "level": 1, "page_start": null },
-        { "title": "Unit 4 Toys I like", "level": 2, "page_start": null },
-        { "title": "Unit 5 Food I like", "level": 2, "page_start": null },
-        { "title": "Unit 6 Drinks I like", "level": 2, "page_start": null },
-        { "title": "Module 3 Things around us", "level": 1, "page_start": null },
-        { "title": "Unit 7 Seasons", "level": 2, "page_start": null },
-        { "title": "Unit 8 Weather", "level": 2, "page_start": null },
-        { "title": "Unit 9 Clothes", "level": 2, "page_start": null },
-        { "title": "Module 4 Things we enjoy", "level": 1, "page_start": null },
-        { "title": "Unit 10 Activities", "level": 2, "page_start": null },
-        { "title": "Unit 11 New Year's Day", "level": 2, "page_start": null },
-        { "title": "Unit 12 A boy and a wolf", "level": 2, "page_start": null }
+        {
+          "title": "Module 1 Using my five senses",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Unit 1 Look and see",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Unit 2 Listen and hear",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Unit 3 Taste and smell",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Module 2 My favourite things",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Unit 4 Toys I like",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Unit 5 Food I like",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Unit 6 Drinks I like",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Module 3 Things around us",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Unit 7 Seasons",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Unit 8 Weather",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Unit 9 Clothes",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Module 4 Things we enjoy",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Unit 10 Activities",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Unit 11 New Year's Day",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Unit 12 A boy and a wolf",
+          "level": 2,
+          "page_start": null
+        }
       ]
     },
     {
@@ -390,22 +934,86 @@
       "method": "reference-toc",
       "pdf_pages": [],
       "items": [
-        { "title": "Module 1 Getting to know you", "level": 1, "page_start": null },
-        { "title": "Unit 1 Good morning", "level": 2, "page_start": null },
-        { "title": "Unit 2 I'm Danny", "level": 2, "page_start": null },
-        { "title": "Unit 3 Are you Alice?", "level": 2, "page_start": null },
-        { "title": "Module 2 Me, my family and friends", "level": 1, "page_start": null },
-        { "title": "Unit 4 Can you swim?", "level": 2, "page_start": null },
-        { "title": "Unit 5 That's my family", "level": 2, "page_start": null },
-        { "title": "Unit 6 My hair is short", "level": 2, "page_start": null },
-        { "title": "Module 3 Places and activities", "level": 1, "page_start": null },
-        { "title": "Unit 7 In the playground", "level": 2, "page_start": null },
-        { "title": "Unit 8 In my room", "level": 2, "page_start": null },
-        { "title": "Unit 9 Dinner is ready", "level": 2, "page_start": null },
-        { "title": "Module 4 The natural world", "level": 1, "page_start": null },
-        { "title": "Unit 10 In the sky", "level": 2, "page_start": null },
-        { "title": "Unit 11 In the forest", "level": 2, "page_start": null },
-        { "title": "Unit 12 In the street", "level": 2, "page_start": null }
+        {
+          "title": "Module 1 Getting to know you",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Unit 1 Good morning",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Unit 2 I'm Danny",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Unit 3 Are you Alice?",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Module 2 Me, my family and friends",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Unit 4 Can you swim?",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Unit 5 That's my family",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Unit 6 My hair is short",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Module 3 Places and activities",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Unit 7 In the playground",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Unit 8 In my room",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Unit 9 Dinner is ready",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Module 4 The natural world",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Unit 10 In the sky",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Unit 11 In the forest",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Unit 12 In the street",
+          "level": 2,
+          "page_start": null
+        }
       ]
     },
     {
@@ -429,22 +1037,4859 @@
       "method": "reference-toc",
       "pdf_pages": [],
       "items": [
-        { "title": "Module 1 Using my five senses", "level": 1, "page_start": null },
-        { "title": "Unit 1 What can you see?", "level": 2, "page_start": null },
-        { "title": "Unit 2 Touch and feel", "level": 2, "page_start": null },
-        { "title": "Unit 3 What can you hear?", "level": 2, "page_start": null },
-        { "title": "Module 2 My favourite things", "level": 1, "page_start": null },
-        { "title": "Unit 4 Things I like doing", "level": 2, "page_start": null },
-        { "title": "Unit 5 My favourite food", "level": 2, "page_start": null },
-        { "title": "Unit 6 Animals I like", "level": 2, "page_start": null },
-        { "title": "Module 3 Things around us", "level": 1, "page_start": null },
-        { "title": "Unit 7 The four seasons", "level": 2, "page_start": null },
-        { "title": "Unit 8 Traffic rules", "level": 2, "page_start": null },
-        { "title": "Unit 9 My clothes", "level": 2, "page_start": null },
-        { "title": "Module 4 More things to learn", "level": 1, "page_start": null },
-        { "title": "Unit 10 Activities", "level": 2, "page_start": null },
-        { "title": "Unit 11 Book Day", "level": 2, "page_start": null },
-        { "title": "Unit 12 A girl and three bears", "level": 2, "page_start": null }
+        {
+          "title": "Module 1 Using my five senses",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Unit 1 What can you see?",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Unit 2 Touch and feel",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Unit 3 What can you hear?",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Module 2 My favourite things",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Unit 4 Things I like doing",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Unit 5 My favourite food",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Unit 6 Animals I like",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Module 3 Things around us",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Unit 7 The four seasons",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Unit 8 Traffic rules",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Unit 9 My clothes",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Module 4 More things to learn",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Unit 10 Activities",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Unit 11 Book Day",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Unit 12 A girl and three bears",
+          "level": 2,
+          "page_start": null
+        }
+      ]
+    },
+    {
+      "source_id": "regional-source-hujiao54-math-g3v2",
+      "textbook_id": "hujiao54-2013.mathematics.primary.g3-vol2-ff",
+      "source_url": "https://www.renjiaoshe.com/jiaocai/108.html",
+      "source_revision": "regional-v2",
+      "subject": "mathematics",
+      "stage": "primary",
+      "publisher": "上海教育出版社",
+      "series": "义务教育教科书（五·四学制）",
+      "variant": null,
+      "edition": "2013",
+      "edition_year": 2013,
+      "curriculum_standard_year": 2011,
+      "school_system": "5-4",
+      "grade": "grade3",
+      "volume": "vol2-ff",
+      "volume_label": "三年级下册（五·四学制）",
+      "existing_textbook_ids": [],
+      "method": "reference-toc",
+      "pdf_pages": [],
+      "items": [
+        {
+          "title": "一、复习与提高",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "小复习",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "带小括号的四则运算",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "面积的估测（1）",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "平方分米",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "组合图形的面积",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "二、用两位数乘除",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "速度、时间、路程",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "整十数与两位数相乘",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "两位数与两位数相乘",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "两位数与三位数相乘",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "整十数除两、三位数",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "两位数除两、三位数",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "两位数除多位数",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "小练习",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "三、统计",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "条形统计图（二）",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "四、分数的初步认识（一）",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "整体与部分",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "几分之一",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "几分之几",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "五、计算器",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "从算筹到计算器",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "计算器",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "使用计算器计算",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "六、几何小实践",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "周长",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "长方形、正方形的周长",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "七、整理与提高",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "乘与除",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "分数",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "解决问题",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "周长与面积",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "数学广场——谁围出的面积最大",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "数学广场——搭配",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "数学广场——数苹果",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "数学广场——放苹果",
+          "level": 2,
+          "page_start": null
+        }
+      ]
+    },
+    {
+      "source_id": "regional-source-hujiao54-math-g4v2",
+      "textbook_id": "hujiao54-2013.mathematics.primary.g4-vol2-ff",
+      "source_url": "https://www.renjiaoshe.com/jiaocai/110.html",
+      "source_revision": "regional-v2",
+      "subject": "mathematics",
+      "stage": "primary",
+      "publisher": "上海教育出版社",
+      "series": "义务教育教科书（五·四学制）",
+      "variant": null,
+      "edition": "2013",
+      "edition_year": 2013,
+      "curriculum_standard_year": 2011,
+      "school_system": "5-4",
+      "grade": "grade4",
+      "volume": "vol2-ff",
+      "volume_label": "四年级下册（五·四学制）",
+      "existing_textbook_ids": [],
+      "method": "reference-toc",
+      "pdf_pages": [],
+      "items": [
+        {
+          "title": "一、复习与提高",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "四则运算",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "整数的运算性质",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "看谁算得巧",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "解决问题（1）",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "二、小数的认识与加减法",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "生活中的小数",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "小数的意义",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "你知道吗",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "小数的大小比较",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "小数的性质",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "小练习（1）",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "小数点移动",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "小数加减法",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "小数加减法的应用",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "小练习（2）",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "三、统计",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "折线统计图的认识",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "折线统计图的画法",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "四、几何小实践",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "垂直",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "平行",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "小练习（3）",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "你知道吗",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "五、整理与提高",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "解决问题（2）",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "小数与近似数",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "垂直与平行",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "数学广场——用多功能三角尺画垂线与平行线",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "数学广场——五舍六入",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "数学广场——计算比赛场次",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "数学广场——位置的表示方法",
+          "level": 2,
+          "page_start": null
+        }
+      ]
+    },
+    {
+      "source_id": "regional-source-hujiao54-math-g5v2",
+      "textbook_id": "hujiao54-2013.mathematics.primary.g5-vol2-ff",
+      "source_url": "https://www.renjiaoshe.com/jiaocai/112.html",
+      "source_revision": "regional-v2",
+      "subject": "mathematics",
+      "stage": "primary",
+      "publisher": "上海教育出版社",
+      "series": "义务教育教科书（五·四学制）",
+      "variant": null,
+      "edition": "2013",
+      "edition_year": 2013,
+      "curriculum_standard_year": 2011,
+      "school_system": "5-4",
+      "grade": "grade5",
+      "volume": "vol2-ff",
+      "volume_label": "五年级下册（五·四学制）",
+      "existing_textbook_ids": [],
+      "method": "reference-toc",
+      "pdf_pages": [],
+      "items": [
+        {
+          "title": "一、复习与提高",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "小数的四则混合运算",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "方程",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "面积的估测（2）",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "自然数",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "二、正数和负数的初步认识",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "正数和负数",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "数轴",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "三、简易方程（二）",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "列方程解决问题（三）",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "列方程解决问题（四）",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "四、几何小实践",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "体积",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "立方厘米、立方分米、立方米",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "长方体与正方体的认识",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "长方体与正方体的体积",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "组合体的体积",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "正方体、长方体的展开图",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "正方体、长方体的表面积",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "小练习",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "表面积的变化",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "体积与容积",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "体积与重量",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "五、可能性",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "可能性",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "可能性的大小",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "可能情况的个数",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "六、总复习",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "数与运算",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "练习一",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "方程与代数",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "练习二",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "图形与几何",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "练习三",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "统计初步",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "练习四",
+          "level": 2,
+          "page_start": null
+        }
+      ]
+    },
+    {
+      "source_id": "regional-source-huadongshida-math-g7v2",
+      "textbook_id": "huadongshida-2013.mathematics.junior.g7-vol2",
+      "source_url": "https://www.renjiaoshe.com/jiaocai/619.html",
+      "source_revision": "regional-v2",
+      "subject": "mathematics",
+      "stage": "junior",
+      "publisher": "华东师范大学出版社",
+      "series": "义务教育教科书",
+      "variant": null,
+      "edition": "2013",
+      "edition_year": 2013,
+      "curriculum_standard_year": 2011,
+      "school_system": "6-3",
+      "grade": "grade7",
+      "volume": "vol2",
+      "volume_label": "七年级下册",
+      "existing_textbook_ids": [
+        "huadongshida-2022.mathematics.junior.g7-vol2"
+      ],
+      "method": "reference-toc",
+      "pdf_pages": [],
+      "items": [
+        {
+          "title": "第6章 一元一次方程",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "6.1 从实际问题到方程",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "6.2 解一元一次方程",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "等式的性质与方程的简单变形",
+          "level": 3,
+          "page_start": null
+        },
+        {
+          "title": "去括号解一元一次方程",
+          "level": 3,
+          "page_start": null
+        },
+        {
+          "title": "去分母解一元一次方程",
+          "level": 3,
+          "page_start": null
+        },
+        {
+          "title": "6.3 实践与探索",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "几何类应用问题",
+          "level": 3,
+          "page_start": null
+        },
+        {
+          "title": "经济类应用问题",
+          "level": 3,
+          "page_start": null
+        },
+        {
+          "title": "工程类应用问题",
+          "level": 3,
+          "page_start": null
+        },
+        {
+          "title": "小结",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "复习题",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "第7章 一次方程组",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "7.1 二元一次方程组和它的解",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "7.2 二元一次方程组的解法",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "代入法解二元一次方程组",
+          "level": 3,
+          "page_start": null
+        },
+        {
+          "title": "加减法解二元一次方程组",
+          "level": 3,
+          "page_start": null
+        },
+        {
+          "title": "选用适当方法解二元一次方程组",
+          "level": 3,
+          "page_start": null
+        },
+        {
+          "title": "7.3 三元一次方程组及其解法",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "7.4 实践与探索",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "用二元一次方程组解决配套问题",
+          "level": 3,
+          "page_start": null
+        },
+        {
+          "title": "用二元一次方程解决几何问题",
+          "level": 3,
+          "page_start": null
+        },
+        {
+          "title": "小结",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "复习题",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "第8章 一元一次不等式",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "8.1 认识不等式",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "8.2 解一元一次不等式",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "不等式的解集",
+          "level": 3,
+          "page_start": null
+        },
+        {
+          "title": "不等式的简单变形",
+          "level": 3,
+          "page_start": null
+        },
+        {
+          "title": "解一元一次不等式",
+          "level": 3,
+          "page_start": null
+        },
+        {
+          "title": "8.3 一元一次不等式组",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "小结",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "复习题",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "综合实践 球赛出线问题",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "第9章 多边形",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "9.1 三角形",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "认识三角形",
+          "level": 3,
+          "page_start": null
+        },
+        {
+          "title": "三角形的内角和与外角和",
+          "level": 3,
+          "page_start": null
+        },
+        {
+          "title": "三角形的三边关系",
+          "level": 3,
+          "page_start": null
+        },
+        {
+          "title": "9.2 多边形的内角和与外角和",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "多边形的内角和",
+          "level": 3,
+          "page_start": null
+        },
+        {
+          "title": "多边形的外角和",
+          "level": 3,
+          "page_start": null
+        },
+        {
+          "title": "9.3 用正多边形铺设地面",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "用相同的正多边形铺设地面",
+          "level": 3,
+          "page_start": null
+        },
+        {
+          "title": "用多种正多边形铺设地面",
+          "level": 3,
+          "page_start": null
+        },
+        {
+          "title": "小结",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "复习题",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "第10章 轴对称、平移与旋转",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "10.1 轴对称",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "生活中的轴对称",
+          "level": 3,
+          "page_start": null
+        },
+        {
+          "title": "轴对称的再认识",
+          "level": 3,
+          "page_start": null
+        },
+        {
+          "title": "画轴对称图形",
+          "level": 3,
+          "page_start": null
+        },
+        {
+          "title": "设计轴对称图案",
+          "level": 3,
+          "page_start": null
+        },
+        {
+          "title": "10.2 平移",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "图形的平移",
+          "level": 3,
+          "page_start": null
+        },
+        {
+          "title": "平移的特征",
+          "level": 3,
+          "page_start": null
+        },
+        {
+          "title": "10.3 旋转",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "图形的旋转",
+          "level": 3,
+          "page_start": null
+        },
+        {
+          "title": "旋转的特征",
+          "level": 3,
+          "page_start": null
+        },
+        {
+          "title": "旋转对称图形",
+          "level": 3,
+          "page_start": null
+        },
+        {
+          "title": "10.4 中心对称",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "10.5 图形的全等",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "小结",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "复习题",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "综合与实践 图案设计",
+          "level": 2,
+          "page_start": null
+        }
+      ]
+    },
+    {
+      "source_id": "regional-source-zhejiao-math-g9v2",
+      "textbook_id": "zhejiao-ref-2013.mathematics.junior.g9-vol2",
+      "source_url": "https://www.renjiaoshe.com/jiaocai/669.html",
+      "source_revision": "regional-v2",
+      "subject": "mathematics",
+      "stage": "junior",
+      "publisher": "浙江教育出版社",
+      "series": "义务教育教科书",
+      "variant": null,
+      "edition": "2013",
+      "edition_year": 2013,
+      "curriculum_standard_year": 2011,
+      "school_system": "6-3",
+      "grade": "grade9",
+      "volume": "vol2",
+      "volume_label": "九年级下册",
+      "existing_textbook_ids": [
+        "zhejiao-2013.mathematics.junior.g9-vol2"
+      ],
+      "method": "reference-toc",
+      "pdf_pages": [],
+      "items": [
+        {
+          "title": "第1章 解直角三角形",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "1.1 锐角三角函数",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "1.2 锐角三角函数的计算",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "1.3 解直角三角形",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "课题学习 会徽中的数学",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "第2章 直线与圆的位置关系",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "2.1 直线与圆的位置关系",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "2.2 切线长定理",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "2.3 三角形的内切圆",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "第3章 投影和三视图",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "3.1 投影",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "3.2 简单几何体的三视图",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "阅读材料 立体图的一种画法",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "3.3 由三视图描述几何体",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "3.4 简单几何体的表面展开图",
+          "level": 2,
+          "page_start": null
+        }
+      ]
+    },
+    {
+      "source_id": "regional-source-suke-math-g8v2",
+      "textbook_id": "suke-2013.mathematics.junior.g8-vol2",
+      "source_url": "https://www.renjiaoshe.com/jiaocai/655.html",
+      "source_revision": "regional-v2",
+      "subject": "mathematics",
+      "stage": "junior",
+      "publisher": "江苏凤凰科学技术出版社",
+      "series": "义务教育教科书",
+      "variant": null,
+      "edition": "2013",
+      "edition_year": 2013,
+      "curriculum_standard_year": 2011,
+      "school_system": "6-3",
+      "grade": "grade8",
+      "volume": "vol2",
+      "volume_label": "八年级下册",
+      "existing_textbook_ids": [
+        "suke-2022.mathematics.junior.g8-vol2"
+      ],
+      "method": "reference-toc",
+      "pdf_pages": [],
+      "items": [
+        {
+          "title": "第7章 数据的收集、整理、描述",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "7.1 普查与抽样调查",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "7.2 统计表、统计图的选用",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "7.3 频数与频率",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "7.4 频数分布表和频数分布直方图",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "数学活动 丢弃了多少塑料袋",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "小结与思考",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "第8章 认识概率",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "8.1 确定事件与随机事件",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "8.2 可能性的大小",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "8.3 频率与概率",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "数学活动 摸球实验",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "小结与思考",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "第9章 中心对称图形—平行四边形",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "9.1 图形的旋转",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "9.2 中心对称与中心对称图形",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "9.3 平行四边形",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "9.4 矩形、菱形、正方形",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "矩形",
+          "level": 3,
+          "page_start": null
+        },
+        {
+          "title": "菱形",
+          "level": 3,
+          "page_start": null
+        },
+        {
+          "title": "正方形",
+          "level": 3,
+          "page_start": null
+        },
+        {
+          "title": "9.5 三角形的中位线",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "数学活动 设计对称图案",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "小结与思考",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "第10章 分式",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "10.1 分式",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "10.2 分式的基本性质",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "10.3 分式的加减",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "10.4 分式的乘除",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "10.5 分式方程",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "数学活动 分式游戏",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "小结与思考",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "第11章 反比例函数",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "11.1 反比例函数",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "11.2 反比例函数的图象与性质",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "11.3 用反比例函数解决问题",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "数学活动 反比例函数实例调查",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "小结与思考",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "第12章 二次根式",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "12.1 二次根式",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "12.2 二次根式的乘除",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "12.3 二次根式的加减",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "数学活动 画画·算算",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "小结与思考",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "课题学习 心率的调查",
+          "level": 2,
+          "page_start": null
+        }
+      ]
+    },
+    {
+      "source_id": "regional-source-jijiao-math-g9v2",
+      "textbook_id": "jijiao-ref-2013.mathematics.junior.g9-vol2",
+      "source_url": "https://www.renjiaoshe.com/jiaocai/629.html",
+      "source_revision": "regional-v2",
+      "subject": "mathematics",
+      "stage": "junior",
+      "publisher": "河北教育出版社",
+      "series": "义务教育教科书",
+      "variant": null,
+      "edition": "2013",
+      "edition_year": 2013,
+      "curriculum_standard_year": 2011,
+      "school_system": "6-3",
+      "grade": "grade9",
+      "volume": "vol2",
+      "volume_label": "九年级下册",
+      "existing_textbook_ids": [
+        "jijiao-2013.mathematics.junior.g9-vol2"
+      ],
+      "method": "reference-toc",
+      "pdf_pages": [],
+      "items": [
+        {
+          "title": "第二十九章 直线与圆的位置关系",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "29.1 点与圆的位置关系",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "29.2 直线与圆的位置关系",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "29.3 切线的性质和判定",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "29.4 切线长定理",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "29.5 正多边形与圆",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "回顾与反思",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "第三十章 二次函数",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "30.1 二次函数",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "30.2 二次函数的图像和性质",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "二次函数y=ax2的图像和性质",
+          "level": 3,
+          "page_start": null
+        },
+        {
+          "title": "二次函数y=a(x-h)2+k的图像和性质",
+          "level": 3,
+          "page_start": null
+        },
+        {
+          "title": "二次函数y=ax2+bx+c的图像和性质",
+          "level": 3,
+          "page_start": null
+        },
+        {
+          "title": "30.3 由不共线三点的坐标确定二次函数",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "30.4 二次函数的应用",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "二次函数的一般应用",
+          "level": 3,
+          "page_start": null
+        },
+        {
+          "title": "二次函数求实际问题中的最值",
+          "level": 3,
+          "page_start": null
+        },
+        {
+          "title": "已知函数值求自变量",
+          "level": 3,
+          "page_start": null
+        },
+        {
+          "title": "30.5 二次函数与一元二次方程的关系",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "回顾与反思",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "第三十一章 随机事件的概率",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "31.1 确定事件和随机事件",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "31.2 随机事件的概率",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "概率的含义",
+          "level": 3,
+          "page_start": null
+        },
+        {
+          "title": "通过游戏进一步理解概率的意义",
+          "level": 3,
+          "page_start": null
+        },
+        {
+          "title": "31.3 用频率估计概率",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "频率的稳定性",
+          "level": 3,
+          "page_start": null
+        },
+        {
+          "title": "频率与概率的关系",
+          "level": 3,
+          "page_start": null
+        },
+        {
+          "title": "31.4 用列举法求简单事件的概率",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "列表法",
+          "level": 3,
+          "page_start": null
+        },
+        {
+          "title": "树形图法",
+          "level": 3,
+          "page_start": null
+        },
+        {
+          "title": "回顾与反思",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "第三十二章 投影与视图",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "32.1 投影",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "32.2 视图",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "简单物体的视图",
+          "level": 3,
+          "page_start": null
+        },
+        {
+          "title": "组合体的视图",
+          "level": 3,
+          "page_start": null
+        },
+        {
+          "title": "由视图描述几何体",
+          "level": 3,
+          "page_start": null
+        },
+        {
+          "title": "32.3 直棱柱和圆锥的侧面展开图",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "回顾与反思",
+          "level": 2,
+          "page_start": null
+        }
+      ]
+    },
+    {
+      "source_id": "regional-source-beishida-guo-phys-g8all",
+      "textbook_id": "beishida-guo-2013.physics.junior.g8-volall",
+      "source_url": "https://www.renjiaoshe.com/jiaocai/543.html",
+      "source_revision": "regional-v2",
+      "subject": "physics",
+      "stage": "junior",
+      "publisher": "北京师范大学出版社",
+      "series": "义务教育教科书",
+      "variant": "（主编：郭玉英）",
+      "edition": "2013",
+      "edition_year": 2013,
+      "curriculum_standard_year": 2011,
+      "school_system": "6-3",
+      "grade": "grade8",
+      "volume": "volall",
+      "volume_label": "八年级全一册",
+      "existing_textbook_ids": [
+        "beishida-guo-ctd31a4a5d.physics.junior.g8-volall"
+      ],
+      "method": "reference-toc",
+      "pdf_pages": [],
+      "items": [
+        {
+          "title": "走进物理世界",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "第一章 常见的运动",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "一、长度和时间的测量",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "二、机械运动",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "三、比较运动的快慢",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "四、学生实验：测量速度",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "五、声音的产生和传播",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "六、乐音和噪声",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "七、超声波及其应用",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "课外探究 水杯琴",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "第二章 质量和密度",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "一、质量及其测量",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "二、学生实验：测量质量",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "三、物质的密度及其应用",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "四、学生实验：测量密度",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "第三章 运动和力",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "一、力",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "二、力的测量",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "三、重力",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "四、二力平衡",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "五、滑动摩擦力",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "六、运动和力的关系",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "课外探究 防滑运动鞋",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "第四章 压强与浮力",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "一、压力 压强",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "二、探究液体压强",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "三、连通器",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "四、大气压强",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "五、流体的压强与流速",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "六、浮力",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "七、物体的浮沉条件",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "第五章 简单机械",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "一、杠杆",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "二、学生实验：探究杠杆",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "三、滑轮",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "课外探究 变速自行车",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "第六章 功和能",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "一、功",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "二、功率",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "三、功的原理",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "四、机械能",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "第七章 热现象",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "一、温度 温度计",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "二、熔化和凝固",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "三、汽化和液化",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "四、升华和凝华",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "五、物质结构的微观模型",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "六、内能 能量转化",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "七、比热容",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "八、燃料 能源与环保",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "九、热机",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "第八章 光现象",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "一、光的传播",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "二、学生实验：探究光的反射规律",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "三、学生实验：探究平面镜成像",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "四、探究光的折射现象",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "五、透镜",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "六、学生实验：探究凸透镜成像",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "七、生活中的透镜",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "八、眼睛和眼镜",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "九、物体的颜色",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "课外探究 门镜",
+          "level": 2,
+          "page_start": null
+        }
+      ]
+    },
+    {
+      "source_id": "regional-source-hukejiyuejiao-phys-g9v1",
+      "textbook_id": "hukejiyuejiao-2013.physics.junior.g9-vol1",
+      "source_url": "https://www.renjiaoshe.com/jiaocai/552.html",
+      "source_revision": "regional-v2",
+      "subject": "physics",
+      "stage": "junior",
+      "publisher": "上海科学技术出版社",
+      "series": "义务教育教科书",
+      "variant": null,
+      "edition": "2013",
+      "edition_year": 2013,
+      "curriculum_standard_year": 2011,
+      "school_system": "6-3",
+      "grade": "grade9",
+      "volume": "vol1",
+      "volume_label": "九年级上册",
+      "existing_textbook_ids": [
+        "hukejiyuejiao-2022.physics.junior.g9-vol1"
+      ],
+      "method": "reference-toc",
+      "pdf_pages": [],
+      "items": [
+        {
+          "title": "第十一章 机械功与机械能",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "11.1 怎样才叫做功",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "11.2 怎样比较做功的快慢",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "11.3 如何提高机械效率",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "11.4 认识动能和势能",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "第十二章 内能与热机",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "12.1 认识内能",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "12.2 热量与热值",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "12.3 研究物质的比热容",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "12.4 热机与社会发展",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "第十三章 探究简单电路",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "13.1 从闪电谈起",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "13.2 电路的组成和连接方式",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "13.3 怎样认识和测量电流",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "13.4 探究串、并联电路中的电流",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "13.5 怎样认识和测量电压",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "13.6 探究串、并联电路中的电压",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "第十四章 探究欧姆定律",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "14.1 怎样认识电阻",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "14.2 探究欧姆定律",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "14.3 欧姆定律的应用",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "第十五章 电能与电功率",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "15.1 电能与电功",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "15.2 认识电功率",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "15.3 怎样使用电器正常工作",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "15.4 探究焦耳定律",
+          "level": 2,
+          "page_start": null
+        }
+      ]
+    },
+    {
+      "source_id": "regional-source-beishida-yan-phys-g8v1",
+      "textbook_id": "beishida-yan-2013.physics.junior.g8-vol1",
+      "source_url": "https://www.renjiaoshe.com/jiaocai/545.html",
+      "source_revision": "regional-v2",
+      "subject": "physics",
+      "stage": "junior",
+      "publisher": "北京师范大学出版社",
+      "series": "义务教育教科书",
+      "variant": "（主编：闫金铎）",
+      "edition": "2013",
+      "edition_year": 2013,
+      "curriculum_standard_year": 2011,
+      "school_system": "6-3",
+      "grade": "grade8",
+      "volume": "vol1",
+      "volume_label": "八年级上册",
+      "existing_textbook_ids": [
+        "beishida-yan-cte6c29f35.physics.junior.g8-vol1"
+      ],
+      "method": "reference-toc",
+      "pdf_pages": [],
+      "items": [
+        {
+          "title": "走进物理世界",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "第一章 物态及其变化",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "一、物态变化 温度",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "二、熔化和凝固",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "三、汽化和液化",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "四、升华和凝华",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "五、生活和技术中的物态变化",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "第二章 物质世界的尺度、质量和密度",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "一、物体的尺度及其测量",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "二、物体的质量及其测量",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "三、学生实验：探究——物质的密度",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "四、新材料及其应用",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "第三章 物质的简单运动",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "一、运动与静止",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "二、探究——比较物体运动的快慢",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "*三、平均速度与瞬时速度",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "四、平均速度的测量",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "第四章 声现象",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "一、声音的产生与传播",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "二、乐音",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "三、噪声与环保",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "四、声现象在科技中的应用",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "第五章 光现象",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "一、光的传播",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "二、光的反射",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "三、学生实验：探究——平面镜成像的特点",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "四、光的折射",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "五、物体的颜色",
+          "level": 2,
+          "page_start": null
+        }
+      ]
+    },
+    {
+      "source_id": "regional-source-beishida-yan-phys-g8v2",
+      "textbook_id": "beishida-yan-2013.physics.junior.g8-vol2",
+      "source_url": "https://www.renjiaoshe.com/jiaocai/546.html",
+      "source_revision": "regional-v2",
+      "subject": "physics",
+      "stage": "junior",
+      "publisher": "北京师范大学出版社",
+      "series": "义务教育教科书",
+      "variant": "（主编：闫金铎）",
+      "edition": "2013",
+      "edition_year": 2013,
+      "curriculum_standard_year": 2011,
+      "school_system": "6-3",
+      "grade": "grade8",
+      "volume": "vol2",
+      "volume_label": "八年级下册",
+      "existing_textbook_ids": [
+        "beishida-yan-ct992acfab.physics.junior.g8-vol2"
+      ],
+      "method": "reference-toc",
+      "pdf_pages": [],
+      "items": [
+        {
+          "title": "第六章 常见的光学仪器",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "一、透镜",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "二、学生实验：探究——凸透镜成像",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "三、生活中的透镜",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "四、眼睛和眼镜",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "第七章 运动和力",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "一、力",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "二、弹力 力的测量",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "三、重力",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "*四、同一直线上二力的合成",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "五、二力平衡",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "六、学生实验：探究——摩擦力的大小与什么有关",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "七、牛顿第一定律",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "第八章 压强与浮力",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "一、压强",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "二、液体内部的压强",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "三、连通器",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "四、大气压强",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "五、学生实验：探究——影响浮力大小的因素",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "六、物体的浮沉条件",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "七、飞机为什么能上天",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "第九章 机械和功",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "一、杠杆",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "二、滑轮",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "三、功",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "四、功率",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "五、探究——使用机械是否省功",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "六、测滑轮组的机械效率",
+          "level": 2,
+          "page_start": null
+        }
+      ]
+    },
+    {
+      "source_id": "regional-source-beishida-yan-phys-g9all",
+      "textbook_id": "beishida-yan-2013.physics.junior.g9-volall",
+      "source_url": "https://www.renjiaoshe.com/jiaocai/547.html",
+      "source_revision": "regional-v2",
+      "subject": "physics",
+      "stage": "junior",
+      "publisher": "北京师范大学出版社",
+      "series": "义务教育教科书",
+      "variant": "（主编：闫金铎）",
+      "edition": "2013",
+      "edition_year": 2013,
+      "curriculum_standard_year": 2011,
+      "school_system": "6-3",
+      "grade": "grade9",
+      "volume": "volall",
+      "volume_label": "九年级全一册",
+      "existing_textbook_ids": [
+        "beishida-yan-ctc05d7029.physics.junior.g9-volall"
+      ],
+      "method": "reference-toc",
+      "pdf_pages": [],
+      "items": [
+        {
+          "title": "第十章 机械能、内能及其转化",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "一、机械能",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "二、内能",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "三、探究——物质的比热容",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "四、热机",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "五、火箭",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "六、燃料的利用和环境保护",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "第十一章 简单电路",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "一、认识电路",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "二、学生实验：组装电路",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "三、电荷",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "四、电流",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "五、电压",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "六、不同物质的导电性能",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "七、探究——影响导体电阻大小的因素",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "八、变阻器",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "第十二章 欧姆定律",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "一、学生实验：探究——电流与电压、电阻的关系",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "二、根据欧姆定律测量导体的电阻",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "*三、串、并联电路中的电阻关系",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "四、欧姆定律的应用",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "第十三章 电功和电功率",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "一、电能和电功",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "二、电功率",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "三、学生实验：探究——小灯泡的电功率",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "四、电流的热效应",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "五、家庭电路",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "六、安全用电",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "第十四章 磁现象",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "一、简单磁现象",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "二、磁场",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "三、电流的磁场",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "四、电磁铁及其应用",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "五、磁场对通电导线的作用力",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "六、直流电动机",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "七、学生实验：探究——产生感应电流的条件",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "第十五章 怎样传递信息——通信技术简介",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "一、电磁波",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "二、广播和电视",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "三、现代通信技术及发展前景",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "第十六章 粒子和宇宙",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "一、探索微观世界的历程",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "二、浩瀚的宇宙",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "三、能源：危机与希望",
+          "level": 2,
+          "page_start": null
+        }
+      ]
+    },
+    {
+      "source_id": "regional-source-sukejiaoyu-bio-g8v1",
+      "textbook_id": "sukejiaoyu-2013.biology.junior.g8-vol1",
+      "source_url": "https://www.renjiaoshe.com/jiaocai/598.html",
+      "source_revision": "regional-v2",
+      "subject": "biology",
+      "stage": "junior",
+      "publisher": "江苏凤凰科学技术出版社",
+      "series": "义务教育教科书",
+      "variant": null,
+      "edition": "2013",
+      "edition_year": 2013,
+      "curriculum_standard_year": 2011,
+      "school_system": "6-3",
+      "grade": "grade8",
+      "volume": "vol1",
+      "volume_label": "八年级上册",
+      "existing_textbook_ids": [
+        "sukejiaoyu-2022.biology.junior.g8-vol1"
+      ],
+      "method": "reference-toc",
+      "pdf_pages": [],
+      "items": [
+        {
+          "title": "第6单元 生命活动的调节和生态系统的稳定",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "第15章 人体内平衡的维持",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "第1节 人体内物质的运输",
+          "level": 3,
+          "page_start": null
+        },
+        {
+          "title": "第2节 人体内废物的排出",
+          "level": 3,
+          "page_start": null
+        },
+        {
+          "title": "第16章 人体生命活动的调节",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "第1节 人体的神经调节",
+          "level": 3,
+          "page_start": null
+        },
+        {
+          "title": "第2节 人体对信息的感知",
+          "level": 3,
+          "page_start": null
+        },
+        {
+          "title": "第3节 人体的激素调节",
+          "level": 3,
+          "page_start": null
+        },
+        {
+          "title": "第17章 动物的运动与行为",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "第1节 人体的运动",
+          "level": 3,
+          "page_start": null
+        },
+        {
+          "title": "第2节 动物的行为",
+          "level": 3,
+          "page_start": null
+        },
+        {
+          "title": "第18章 生态系统的稳定",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "第1节 绿色植物与生物圈的水循环",
+          "level": 3,
+          "page_start": null
+        },
+        {
+          "title": "第2节 绿色植物与生物圈中碳-氧平衡",
+          "level": 3,
+          "page_start": null
+        },
+        {
+          "title": "第3节 生态系统的自我调节",
+          "level": 3,
+          "page_start": null
+        },
+        {
+          "title": "第7单元 生命的延续与进化",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "第19章 植物的生殖和发育",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "第1节 植物的生殖",
+          "level": 3,
+          "page_start": null
+        },
+        {
+          "title": "第2节 植物的生长发育",
+          "level": 3,
+          "page_start": null
+        },
+        {
+          "title": "第20章 动物的生殖和发育",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "第1节 动物的生殖",
+          "level": 3,
+          "page_start": null
+        },
+        {
+          "title": "第2节 动物的发育",
+          "level": 3,
+          "page_start": null
+        },
+        {
+          "title": "第21章 人的生殖和发育",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "第1节 人的生殖",
+          "level": 3,
+          "page_start": null
+        },
+        {
+          "title": "第2节 人的个体发育",
+          "level": 3,
+          "page_start": null
+        }
+      ]
+    },
+    {
+      "source_id": "regional-source-hujiao54-oxford-g3v1",
+      "textbook_id": "hujiao54-oxford-2013.english.primary.g3-vol1-ff",
+      "source_url": "https://www.renjiaoshe.com/jiaocai/2096.html",
+      "source_revision": "regional-v2",
+      "subject": "english",
+      "stage": "primary",
+      "publisher": "上海教育出版社",
+      "series": "义务教育教科书（五·四学制）",
+      "variant": "（牛津上海版）",
+      "edition": "2013",
+      "edition_year": 2013,
+      "curriculum_standard_year": 2011,
+      "school_system": "5-4",
+      "grade": "grade3",
+      "volume": "vol1-ff",
+      "volume_label": "三年级第一学期（3A·五·四学制）",
+      "existing_textbook_ids": [],
+      "method": "reference-toc",
+      "pdf_pages": [],
+      "items": [
+        {
+          "title": "Module 1 Getting to know you",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Unit 1 How are you?",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Unit 2 What's your name?",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Unit 3 How old are you?",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Module 2 Me, my family and friends",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Unit 1 My friends",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Unit 2 My family",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Unit 3 About me",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Module 3 Places and activities",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Unit 1 My school",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Unit 2 Shopping",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Unit 3 In the park",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Module 4 The natural world",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Unit 1 Insects",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Unit 2 On the farm",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Unit 3 Plants",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Project 1: About me",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Project 2: About my family",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Project 3: My school",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Project 4: Insects",
+          "level": 1,
+          "page_start": null
+        }
+      ]
+    },
+    {
+      "source_id": "regional-source-hujiao54-oxford-g3v2",
+      "textbook_id": "hujiao54-oxford-2013.english.primary.g3-vol2-ff",
+      "source_url": "https://www.renjiaoshe.com/jiaocai/2097.html",
+      "source_revision": "regional-v2",
+      "subject": "english",
+      "stage": "primary",
+      "publisher": "上海教育出版社",
+      "series": "义务教育教科书（五·四学制）",
+      "variant": "（牛津上海版）",
+      "edition": "2013",
+      "edition_year": 2013,
+      "curriculum_standard_year": 2011,
+      "school_system": "5-4",
+      "grade": "grade3",
+      "volume": "vol2-ff",
+      "volume_label": "三年级第二学期（3B·五·四学制）",
+      "existing_textbook_ids": [],
+      "method": "reference-toc",
+      "pdf_pages": [],
+      "items": [
+        {
+          "title": "Module 1 Using my five senses",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Unit 1 Seeing and hearing",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Unit 2 Touching and feeling",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Unit 3 Tasting and smelling",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Module 2 My favourite things",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Unit 1 Animals",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Unit 2 Toys",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Unit 3 Clothes",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Module 3 Things around us",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Unit 1 Shapes",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Unit 2 Colours",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Unit 3 Seasons",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Module 4 More things to learn",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Unit 1 My body",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Unit 2 Children's Day",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Unit 3 Story time",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Project 1: My five senses",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Project 2: My favourite things",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Project 3: The four seasons",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Project 4: My Children's Day",
+          "level": 1,
+          "page_start": null
+        }
+      ]
+    },
+    {
+      "source_id": "regional-source-hujiao54-oxford-g4v1",
+      "textbook_id": "hujiao54-oxford-2013.english.primary.g4-vol1-ff",
+      "source_url": "https://www.renjiaoshe.com/jiaocai/2098.html",
+      "source_revision": "regional-v2",
+      "subject": "english",
+      "stage": "primary",
+      "publisher": "上海教育出版社",
+      "series": "义务教育教科书（五·四学制）",
+      "variant": "（牛津上海版）",
+      "edition": "2013",
+      "edition_year": 2013,
+      "curriculum_standard_year": 2011,
+      "school_system": "5-4",
+      "grade": "grade4",
+      "volume": "vol1-ff",
+      "volume_label": "四年级第一学期（4A·五·四学制）",
+      "existing_textbook_ids": [],
+      "method": "reference-toc",
+      "pdf_pages": [],
+      "items": [
+        {
+          "title": "Module 1 Getting to know you",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Unit 1 Meeting new people",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Unit 2 Abilities",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Unit 3 How do you feel?",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Module 2 Me, my family and friends",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Unit 1 Jill's family",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Unit 2 Jobs",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Unit 3 I have a friend",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Module 3 Places and activities",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Unit 1 In our school",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Unit 2 Around my home",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Unit 3 In the shop",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Module 4 The natural world",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Unit 1 A visit to a farm",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Unit 2 At Century Park",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Unit 3 Weather",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Project 1: My new friends",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Project 2: My family",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Project 3: My everyday life",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Project 4: The natural world",
+          "level": 1,
+          "page_start": null
+        }
+      ]
+    },
+    {
+      "source_id": "regional-source-hujiao54-oxford-g4v2",
+      "textbook_id": "hujiao54-oxford-2013.english.primary.g4-vol2-ff",
+      "source_url": "https://www.renjiaoshe.com/jiaocai/2099.html",
+      "source_revision": "regional-v2",
+      "subject": "english",
+      "stage": "primary",
+      "publisher": "上海教育出版社",
+      "series": "义务教育教科书（五·四学制）",
+      "variant": "（牛津上海版）",
+      "edition": "2013",
+      "edition_year": 2013,
+      "curriculum_standard_year": 2011,
+      "school_system": "5-4",
+      "grade": "grade4",
+      "volume": "vol2-ff",
+      "volume_label": "四年级第二学期（4B·五·四学制）",
+      "existing_textbook_ids": [],
+      "method": "reference-toc",
+      "pdf_pages": [],
+      "items": [
+        {
+          "title": "Module 1 Using my five senses",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Unit 1 What can you smell and taste?",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Unit 2 How does it feel?",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Unit 3 Look at the shadow!",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Module 2 My favourite things",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Unit 1 Sports",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Unit 2 Cute animals",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Unit 3 Home life",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Module 3 Things around us",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Unit 1 Sounds",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Unit 2 Time",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Unit 3 Days of the week",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Module 4 More things to learn",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Unit 1 A Music class",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Unit 2 Festivals in China",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Unit 3 Story time",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Project 1: An outing",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Project 2: Sports clubs",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Project 3: My home life",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Project 4: Festivals in China",
+          "level": 1,
+          "page_start": null
+        }
+      ]
+    },
+    {
+      "source_id": "regional-source-hujiao54-oxford-g5v1",
+      "textbook_id": "hujiao54-oxford-2013.english.primary.g5-vol1-ff",
+      "source_url": "https://www.renjiaoshe.com/jiaocai/2100.html",
+      "source_revision": "regional-v2",
+      "subject": "english",
+      "stage": "primary",
+      "publisher": "上海教育出版社",
+      "series": "义务教育教科书（五·四学制）",
+      "variant": "（牛津上海版）",
+      "edition": "2013",
+      "edition_year": 2013,
+      "curriculum_standard_year": 2011,
+      "school_system": "5-4",
+      "grade": "grade5",
+      "volume": "vol1-ff",
+      "volume_label": "五年级第一学期（5A·五·四学制）",
+      "existing_textbook_ids": [],
+      "method": "reference-toc",
+      "pdf_pages": [],
+      "items": [
+        {
+          "title": "Module 1 Getting to know you",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Unit 1 My birthday",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Unit 2 My way to school",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Unit 3 My future",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Module 2 Me, my family and friends",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Unit 1 Grandparents",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Unit 2 Friends",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Unit 3 Moving home",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Module 3 Places and activities",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Unit 1 Around the city",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Unit 2 Buying new clothes",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Unit 3 Seeing the doctor",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Module 4 The natural world",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Unit 1 Water",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Unit 2 Wind",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Unit 3 Fire",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Project 1: A birthday party",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Project 2: My new home",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Project 3: How do I get there?",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Project 4: Visiting a fire station",
+          "level": 1,
+          "page_start": null
+        }
+      ]
+    },
+    {
+      "source_id": "regional-source-hujiao54-oxford-g5v2",
+      "textbook_id": "hujiao54-oxford-2013.english.primary.g5-vol2-ff",
+      "source_url": "https://www.renjiaoshe.com/jiaocai/2101.html",
+      "source_revision": "regional-v2",
+      "subject": "english",
+      "stage": "primary",
+      "publisher": "上海教育出版社",
+      "series": "义务教育教科书（五·四学制）",
+      "variant": "（牛津上海版）",
+      "edition": "2013",
+      "edition_year": 2013,
+      "curriculum_standard_year": 2011,
+      "school_system": "5-4",
+      "grade": "grade5",
+      "volume": "vol2-ff",
+      "volume_label": "五年级第二学期（5B·五·四学制）",
+      "existing_textbook_ids": [],
+      "method": "reference-toc",
+      "pdf_pages": [],
+      "items": [
+        {
+          "title": "Module 1 Using my five senses",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Unit 1 What a mess!",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Unit 2 Watch it grow!",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Unit 3 How noisy!",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Module 2 My favourite things",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Unit 1 Food and drinks",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Unit 2 Films",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Unit 3 School subjects",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Module 3 Things around us",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Unit 1 Signs",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Unit 2 Weather",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Unit 3 Changes",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Module 4 More things to learn",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Unit 1 Museums",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Unit 2 Western holidays",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Unit 3 Story time",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Project 1: A science project",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Project 2: A group talent show",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Project 3: Our school",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Project 4: Visiting a museum",
+          "level": 1,
+          "page_start": null
+        }
+      ]
+    },
+    {
+      "source_id": "regional-source-hujiao54-oxford-g9v1",
+      "textbook_id": "hujiao54-oxford-2013.english.junior.g9-vol1-ff",
+      "source_url": "https://www.renjiaoshe.com/jiaocai/1932.html",
+      "source_revision": "regional-v2",
+      "subject": "english",
+      "stage": "junior",
+      "publisher": "上海教育出版社",
+      "series": "义务教育教科书（五·四学制）",
+      "variant": "（牛津上海版）",
+      "edition": "2013",
+      "edition_year": 2013,
+      "curriculum_standard_year": 2011,
+      "school_system": "5-4",
+      "grade": "grade9",
+      "volume": "vol1-ff",
+      "volume_label": "九年级第一学期（9A·五·四学制）",
+      "existing_textbook_ids": [],
+      "method": "reference-toc",
+      "pdf_pages": [],
+      "items": [
+        {
+          "title": "Module 1 Myths, traditions and opinions",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Unit 1 Ancient Greece",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Unit 2 Traditional skills",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Unit 3 Pets",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Module 2 Computers vs humans",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Unit 4 Computers",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Unit 5 The human brain",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Module 3 Fighting crime",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Unit 6 Detectives",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Unit 7 Escaping from kidnappers",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Project: Making a class book Our Cartoon Friends",
+          "level": 1,
+          "page_start": null
+        }
+      ]
+    },
+    {
+      "source_id": "regional-source-hujiao54-oxford-g9v2",
+      "textbook_id": "hujiao54-oxford-2013.english.junior.g9-vol2-ff",
+      "source_url": "https://www.renjiaoshe.com/jiaocai/1933.html",
+      "source_revision": "regional-v2",
+      "subject": "english",
+      "stage": "junior",
+      "publisher": "上海教育出版社",
+      "series": "义务教育教科书（五·四学制）",
+      "variant": "（牛津上海版）",
+      "edition": "2013",
+      "edition_year": 2013,
+      "curriculum_standard_year": 2011,
+      "school_system": "5-4",
+      "grade": "grade9",
+      "volume": "vol2-ff",
+      "volume_label": "九年级第二学期（9B·五·四学制）",
+      "existing_textbook_ids": [],
+      "method": "reference-toc",
+      "pdf_pages": [],
+      "items": [
+        {
+          "title": "Module 1 Environment and life",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Unit 1 Saving the Earth",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Unit 2 Life in the future",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Module 2 Recreation and entertainment",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Unit 3 Going places",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Unit 4 All about films and TV",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Unit 5 A story by Mark Twain",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Project: City of the future",
+          "level": 1,
+          "page_start": null
+        }
+      ]
+    },
+    {
+      "source_id": "regional-source-shangwai54-newcentury-g3v2",
+      "textbook_id": "shangwai54-newcentury-2013.english.primary.g3-vol2-ff",
+      "source_url": "https://www.renjiaoshe.com/jiaocai/2113.html",
+      "source_revision": "regional-v2",
+      "subject": "english",
+      "stage": "primary",
+      "publisher": "上海外语教育出版社",
+      "series": "义务教育教科书（五·四学制）",
+      "variant": "（新世纪版）",
+      "edition": "2013",
+      "edition_year": 2013,
+      "curriculum_standard_year": 2011,
+      "school_system": "5-4",
+      "grade": "grade3",
+      "volume": "vol2-ff",
+      "volume_label": "三年级下册（五·四学制）",
+      "existing_textbook_ids": [],
+      "method": "reference-toc",
+      "pdf_pages": [],
+      "items": [
+        {
+          "title": "Unit 1 Is it fun at school?",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Unit 2 Let's go out and play",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Unit 3 You naughty little thing!",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Unit 4 \"On\" or \"no\"",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Unit 5 She's got everything beautiful for us",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Unit 6 We've got a lot of fun in the playroom",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Unit 7 Carnations for my mother",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Unit 8 I like picture books",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Unit 9 A fruit salad",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Unit 10 Musical chairs",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Unit 11 TV news",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Unit 12 A bird",
+          "level": 1,
+          "page_start": null
+        }
+      ]
+    },
+    {
+      "source_id": "regional-source-shangwai54-newcentury-g4v1",
+      "textbook_id": "shangwai54-newcentury-2013.english.primary.g4-vol1-ff",
+      "source_url": "https://www.renjiaoshe.com/jiaocai/2114.html",
+      "source_revision": "regional-v2",
+      "subject": "english",
+      "stage": "primary",
+      "publisher": "上海外语教育出版社",
+      "series": "义务教育教科书（五·四学制）",
+      "variant": "（新世纪版）",
+      "edition": "2013",
+      "edition_year": 2013,
+      "curriculum_standard_year": 2011,
+      "school_system": "5-4",
+      "grade": "grade4",
+      "volume": "vol1-ff",
+      "volume_label": "四年级上册（五·四学制）",
+      "existing_textbook_ids": [],
+      "method": "reference-toc",
+      "pdf_pages": [],
+      "items": [
+        {
+          "title": "Unit 1 Teachers' Day",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Unit 2 My new school",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Unit 3 Getting ready for a picnic",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Reading 1 Go for an outing",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Unit 4 That clock doesn't work!",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Unit 5 When is your birthday?",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Unit 6 Norman's room",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Reading 2 Norman's toys",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Unit 7 A pretty girl",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Unit 8 Give me the corn",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Unit 9 The tiger and the fox",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Reading 3 Mike's pet",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Unit 10 Let's go to the cinema",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Unit 11 In the fruit shop",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Unit 12 Beautiful butterflies",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Reading 4 Does Dennis like watching TV?",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Projects",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Project 1 Making a paper jet",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Project 2 Making a fruit salad",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Project 3 Making a butterfly kite",
+          "level": 2,
+          "page_start": null
+        }
+      ]
+    },
+    {
+      "source_id": "regional-source-shangwai54-newcentury-g4v2",
+      "textbook_id": "shangwai54-newcentury-2013.english.primary.g4-vol2-ff",
+      "source_url": "https://www.renjiaoshe.com/jiaocai/2115.html",
+      "source_revision": "regional-v2",
+      "subject": "english",
+      "stage": "primary",
+      "publisher": "上海外语教育出版社",
+      "series": "义务教育教科书（五·四学制）",
+      "variant": "（新世纪版）",
+      "edition": "2013",
+      "edition_year": 2013,
+      "curriculum_standard_year": 2011,
+      "school_system": "5-4",
+      "grade": "grade4",
+      "volume": "vol2-ff",
+      "volume_label": "四年级下册（五·四学制）",
+      "existing_textbook_ids": [],
+      "method": "reference-toc",
+      "pdf_pages": [],
+      "items": [
+        {
+          "title": "Unit 1 A new classmate",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Unit 2 Calendars",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Unit 3 Where's Norman's ticket?",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Reading 1 A leap day",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Unit 4 What's going on?",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Unit 5 The noisy band",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Unit 6 How does it feel?",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Reading 2 The terrible noise",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Unit 7 What about yours?",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Unit 8 What's the weather like?",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Unit 9 What are you going to do?",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Reading 3 Weather",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Unit 10 It is going to rain tomorrow",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Unit 11 My tail",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Unit 12 Sandy's homework",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Reading 4 The lion and the mouse",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Project 1 Make a leaf picture",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Project 2 Make a snowman",
+          "level": 1,
+          "page_start": null
+        }
+      ]
+    },
+    {
+      "source_id": "regional-source-shangwai54-newcentury-g5v1",
+      "textbook_id": "shangwai54-newcentury-2013.english.primary.g5-vol1-ff",
+      "source_url": "https://www.renjiaoshe.com/jiaocai/2116.html",
+      "source_revision": "regional-v2",
+      "subject": "english",
+      "stage": "primary",
+      "publisher": "上海外语教育出版社",
+      "series": "义务教育教科书（五·四学制）",
+      "variant": "（新世纪版）",
+      "edition": "2013",
+      "edition_year": 2013,
+      "curriculum_standard_year": 2011,
+      "school_system": "5-4",
+      "grade": "grade5",
+      "volume": "vol1-ff",
+      "volume_label": "五年级上册（五·四学制）",
+      "existing_textbook_ids": [],
+      "method": "reference-toc",
+      "pdf_pages": [],
+      "items": [
+        {
+          "title": "Unit 1 School rules",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Unit 2 A letter from Tommy's pen pal, Bella",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Reading 1 Andy eats too much!",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Unit 3 Sports and health",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Unit 4 No one is perfect",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Reading 2 Dogs at work",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Unit 5 Grandpa's house",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Unit 6 A story about the Wright brothers",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Reading 3 Mr Watt and Mr Knott",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Unit 7 Mingming's diary",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Unit 8 A note to Mum and Dad",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Reading 4 The cat and the fox",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Unit 9 The weather report",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Unit 10 The sun and the wind",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Reading 5 A game you should not play",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Projects",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Project 1 Let's make a clock",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Project 2 Let's make Christmas bells",
+          "level": 2,
+          "page_start": null
+        }
+      ]
+    },
+    {
+      "source_id": "regional-source-shangwai54-newcentury-g9v1",
+      "textbook_id": "shangwai54-newcentury-2013.english.junior.g9-vol1-ff",
+      "source_url": "https://www.renjiaoshe.com/jiaocai/1958.html",
+      "source_revision": "regional-v2",
+      "subject": "english",
+      "stage": "junior",
+      "publisher": "上海外语教育出版社",
+      "series": "义务教育教科书（五·四学制）",
+      "variant": "（新世纪版）",
+      "edition": "2013",
+      "edition_year": 2013,
+      "curriculum_standard_year": 2011,
+      "school_system": "5-4",
+      "grade": "grade9",
+      "volume": "vol1-ff",
+      "volume_label": "九年级上册（五·四学制）",
+      "existing_textbook_ids": [],
+      "method": "reference-toc",
+      "pdf_pages": [],
+      "items": [
+        {
+          "title": "Unit One International Visits",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Lesson 1 Travelling by Air",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Lesson 2 Receiving a Visitor",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Lesson Progress Check 1",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Unit Two Post and Communications",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Lesson 1 At the Post Office",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Lesson 2 News from a School Broadcasting Station",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Lesson 3 Bell and His Telephone",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Lesson Progress Check 2",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Unit Three Science and Technology",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Lesson 1 Water",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Lesson 2 A Geography Lesson",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Lesson 3 Owning a Car",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Lesson Progress Check 3",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Unit Four Student Life",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Lesson 1 School Uniforms",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Lesson 2 Spending Habits",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Lesson Progress Check 4",
+          "level": 2,
+          "page_start": null
+        }
+      ]
+    },
+    {
+      "source_id": "regional-source-shangwai54-newcentury-g9v2",
+      "textbook_id": "shangwai54-newcentury-2013.english.junior.g9-vol2-ff",
+      "source_url": "https://www.renjiaoshe.com/jiaocai/1959.html",
+      "source_revision": "regional-v2",
+      "subject": "english",
+      "stage": "junior",
+      "publisher": "上海外语教育出版社",
+      "series": "义务教育教科书（五·四学制）",
+      "variant": "（新世纪版）",
+      "edition": "2013",
+      "edition_year": 2013,
+      "curriculum_standard_year": 2011,
+      "school_system": "5-4",
+      "grade": "grade9",
+      "volume": "vol2-ff",
+      "volume_label": "九年级下册（五·四学制）",
+      "existing_textbook_ids": [],
+      "method": "reference-toc",
+      "pdf_pages": [],
+      "items": [
+        {
+          "title": "Unit One Values",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Lesson 1 What Are Good Friends?",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Lesson 2 Volunteering Is Great!",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Lesson 3 George Washington and the Cherry Tree",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Lesson Progress Check 1",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Unit Two Changes in Life",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Lesson 1 My Task Is to Report the Changes in Education",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Lesson 2 Life in the Future",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Lesson Progress Check 2",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Unit General Revision",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "Lesson 1",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Lesson 2",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Lesson 3",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Lesson 4",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Lesson 5",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "Lesson 6",
+          "level": 2,
+          "page_start": null
+        }
+      ]
+    },
+    {
+      "source_id": "regional-source-hushao54-art-g6v1",
+      "textbook_id": "hushao54-2013.fine-arts.junior.g6-vol1-ff",
+      "source_url": "https://www.renjiaoshe.com/jiaocai/1202.html",
+      "source_revision": "regional-v2",
+      "subject": "fine-arts",
+      "stage": "junior",
+      "publisher": "少年儿童出版社",
+      "series": "义务教育教科书（五·四学制）",
+      "variant": "（沪少版）",
+      "edition": "2013",
+      "edition_year": 2013,
+      "curriculum_standard_year": 2011,
+      "school_system": "5-4",
+      "grade": "grade6",
+      "volume": "vol1-ff",
+      "volume_label": "六年级上册（五·四学制）",
+      "existing_textbook_ids": [],
+      "method": "reference-toc",
+      "pdf_pages": [],
+      "items": [
+        {
+          "title": "漫步美术天地",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "寻找奇妙的点",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "体会线的韵律",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "感悟色彩与情感",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "（参考课题1）色彩的感觉与联想",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "（参考课题2）色彩的对比与调和",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "我们喜爱卡通",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "（参考课题1）漫画形象设计（含四格漫画）",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "（参考课题2）实景卡通",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "一目了然的信息",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "（参考课题1）字体设计",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "（参考课题2）封面设计",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "土与火的结晶",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "（参考课题1）感受陶艺的魅力",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "（参考课题2）我的陶艺作品",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "我们的小舞台",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "（参考课题1）头饰（面具）设计与制作",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "（参考课题2）木偶的制作",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "“像”与“不像”",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "（参考课题1）绘画中的“像”与“不像”",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "（参考课题2）我的自画像",
+          "level": 2,
+          "page_start": null
+        }
+      ]
+    },
+    {
+      "source_id": "regional-source-hushao54-art-g6v2",
+      "textbook_id": "hushao54-2013.fine-arts.junior.g6-vol2-ff",
+      "source_url": "https://www.renjiaoshe.com/jiaocai/1203.html",
+      "source_revision": "regional-v2",
+      "subject": "fine-arts",
+      "stage": "junior",
+      "publisher": "少年儿童出版社",
+      "series": "义务教育教科书（五·四学制）",
+      "variant": "（沪少版）",
+      "edition": "2013",
+      "edition_year": 2013,
+      "curriculum_standard_year": 2011,
+      "school_system": "5-4",
+      "grade": "grade6",
+      "volume": "vol2-ff",
+      "volume_label": "六年级下册（五·四学制）",
+      "existing_textbook_ids": [],
+      "method": "reference-toc",
+      "pdf_pages": [],
+      "items": [
+        {
+          "title": "构图与形式",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "（参考课题1）构图的奥秘",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "（参考课题2）中国画的构图",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "观察与视点",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "探索黑白灰之美",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "装饰的秩序之美",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "（参考课题1）单独纹样",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "（参考课题2）连续纹样",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "产品造型设计",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "（参考课题1）产品造型设计",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "（参考课题2）椅子的设计",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "简洁热烈的剪纸",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "（参考课题1）民间剪纸",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "（参考课题2）现代剪纸",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "凸版画的艺术魅力",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "（参考课题1）纸版画",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "（参考课题2）综合版画",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "变废品为艺术品",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "（参考课题1）变废品为艺术品",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "（参考课题2）有创意的立体造型",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "设计会动的玩具",
+          "level": 1,
+          "page_start": null
+        }
+      ]
+    },
+    {
+      "source_id": "regional-source-hushao54-art-g7v1",
+      "textbook_id": "hushao54-2013.fine-arts.junior.g7-vol1-ff",
+      "source_url": "https://www.renjiaoshe.com/jiaocai/1204.html",
+      "source_revision": "regional-v2",
+      "subject": "fine-arts",
+      "stage": "junior",
+      "publisher": "少年儿童出版社",
+      "series": "义务教育教科书（五·四学制）",
+      "variant": "（沪少版）",
+      "edition": "2013",
+      "edition_year": 2013,
+      "curriculum_standard_year": 2011,
+      "school_system": "5-4",
+      "grade": "grade7",
+      "volume": "vol1-ff",
+      "volume_label": "七年级上册（五·四学制）",
+      "existing_textbook_ids": [],
+      "method": "reference-toc",
+      "pdf_pages": [],
+      "items": [
+        {
+          "title": "具象与抽象",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "绘画色彩的表现",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "（参考课题1）绘画色彩的表现",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "（参考课题2）铅笔淡彩",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "画面中的空间",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "（参考课题1）远近的奥秘",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "（参考课题2）我的梦幻空间",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "灿烂的书法艺术",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "（参考课题1）感悟中国书法",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "（参考课题2）走进篆刻艺术",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "策划校园文化活动",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "（参考课题1）标志设计",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "（参考课题2）校园招贴画设计",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "（参考课题3）吉祥物设计",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "为商品设计包装",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "（参考课题1）商品包装设计",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "（参考课题2）礼品包装设计",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "乡情浓郁的扎染",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "在平面与立体之间",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "展示我们的成果",
+          "level": 1,
+          "page_start": null
+        }
+      ]
+    },
+    {
+      "source_id": "regional-source-hushao54-art-g7v2",
+      "textbook_id": "hushao54-2013.fine-arts.junior.g7-vol2-ff",
+      "source_url": "https://www.renjiaoshe.com/jiaocai/1205.html",
+      "source_revision": "regional-v2",
+      "subject": "fine-arts",
+      "stage": "junior",
+      "publisher": "少年儿童出版社",
+      "series": "义务教育教科书（五·四学制）",
+      "variant": "（沪少版）",
+      "edition": "2013",
+      "edition_year": 2013,
+      "curriculum_standard_year": 2011,
+      "school_system": "5-4",
+      "grade": "grade7",
+      "volume": "vol2-ff",
+      "volume_label": "七年级下册（五·四学制）",
+      "existing_textbook_ids": [],
+      "method": "reference-toc",
+      "pdf_pages": [],
+      "items": [
+        {
+          "title": "美术家如何创作",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "（参考课题1）美术创作的表现与再现",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "（参考课题2）像大师一样画自己",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "用明暗塑造立体",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "诗情画意的中国画",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "（参考课题1）山水画",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "（参考课题2）花鸟画",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "绚丽多姿的服装",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "（参考课题1）服装设计",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "（参考课题2）环保时装秀",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "质朴的民间玩具",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "（参考课题1）泥塑玩具",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "（参考课题2）民间工艺",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "凹版画的魅力",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "（参考课题1）学做凹版画",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "（参考课题2）套色版画",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "充满形式美的立体构成",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "（参考课题1）线的立体构成",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "（参考课题2）纸的立体构成",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "营造和谐的家园",
+          "level": 1,
+          "page_start": null
+        },
+        {
+          "title": "（参考课题1）建筑的类型与欣赏",
+          "level": 2,
+          "page_start": null
+        },
+        {
+          "title": "（参考课题2）室内空间设计",
+          "level": 2,
+          "page_start": null
+        }
       ]
     }
   ]

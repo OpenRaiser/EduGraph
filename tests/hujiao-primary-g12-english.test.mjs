@@ -38,9 +38,14 @@ test('compileRegionalSupplements enforces schema, allowlisted hosts, and non-dec
 
   for (const mutate of [
     b => { b.source_url = 'https://evil.example/toc.html'; },
+    b => { b.source_url = 'https://www.renjiaoshe.com/yingyu/niujinshanghaiban/'; },
+    b => { b.method = 'publisher-toc'; },
     b => { b.source_id = 'bad-id'; },
     b => { b.printing_year = 2020; },
     b => { b.items = []; },
+    b => { b.items = [{ title: 'Unit 1 &#8195; Hello', level: 1, page_start: null }]; },
+    b => { b.items = [{ title: '课件下载', level: 1, page_start: null }]; },
+    b => { b.items = [{ title: 'Unit 1 Hello', level: 1, page_start: null }, { title: 'Unit 1 Hello', level: 1, page_start: null }]; },
     b => { b.method = 'printed-toc'; b.pdf_pages = []; },
   ]) {
     const copy = structuredClone(valid);
@@ -119,4 +124,70 @@ test('Shanghai Education Press (沪教版) Grade 1-2 English includes both 5-4 O
     sourceIds.has('hujiao-y1-2024.english.primary.g1-vol1'),
     'CLI resources() should surface 6-3 Year-1-Start Grade 1 English in unified_volumes and source_catalogs',
   );
+});
+
+test('P0/P1 regional supplements cover Hujiao 5-4 math, STEM TOC repairs, Shanghai 5-4 English, and Hushao 5-4 fine arts', async () => {
+  const byScope = async scope => {
+    const shard = hydrateCatalog(await readDist(`data/resources/${scope}.json`));
+    return new Map(unifiedVolumes(shard).map(v => [v.book.textbook_id, v]));
+  };
+
+  // P0: Hujiao 5-4 primary math G3-G5 Vol 2
+  const mathPrimary = await byScope('mathematics/primary');
+  for (const id of [
+    'hujiao54-2013.mathematics.primary.g3-vol2-ff',
+    'hujiao54-2013.mathematics.primary.g4-vol2-ff',
+    'hujiao54-2013.mathematics.primary.g5-vol2-ff',
+  ]) {
+    const v = mathPrimary.get(id);
+    assert.ok(v?.preferred, `Missing P0 5-4 primary math ${id}`);
+    assert.equal(v.book.school_system, '5-4');
+    assert.ok(v.chapters.length >= 30);
+  }
+
+  // P1: STEM damaged TOC repairs (10 books)
+  const mathJunior = await byScope('mathematics/junior');
+  assert.equal(mathJunior.get('huadongshida-2013.mathematics.junior.g7-vol2')?.groupId, 'huadongshida-2022.mathematics.junior.g7-vol2');
+  assert.equal(mathJunior.get('suke-2013.mathematics.junior.g8-vol2')?.groupId, 'suke-2022.mathematics.junior.g8-vol2');
+  assert.equal(mathJunior.get('zhejiao-2013.mathematics.junior.g9-vol2')?.chapters.length, 15);
+  assert.equal(mathJunior.get('jijiao-2013.mathematics.junior.g9-vol2')?.chapters.length, 40);
+
+  const physJunior = await byScope('physics/junior');
+  for (const [id, minCh] of [
+    ['beishida-guo-2013.physics.junior.g8-volall', 60],
+    ['beishida-yan-2013.physics.junior.g8-vol1', 25],
+    ['beishida-yan-2013.physics.junior.g8-vol2', 25],
+    ['beishida-yan-2013.physics.junior.g9-volall', 40],
+  ]) {
+    const v = physJunior.get(id);
+    assert.ok(v?.preferred, `${id} should be preferred clean TOC over undated broken stub`);
+    assert.ok(v.chapters.length >= minCh, `${id} expected >=${minCh} chapters`);
+  }
+  assert.equal(physJunior.get('hukejiyuejiao-2013.physics.junior.g9-vol1')?.groupId, 'hukejiyuejiao-2022.physics.junior.g9-vol1');
+
+  const bioJunior = await byScope('biology/junior');
+  assert.equal(bioJunior.get('sukejiaoyu-2013.biology.junior.g8-vol1')?.groupId, 'sukejiaoyu-2022.biology.junior.g8-vol1');
+
+  // P1: Oxford Shanghai 3A-5B & 9A-9B + New Century 5-4 English + Hushao 5-4 Fine Arts
+  const engPrimary = await byScope('english/primary');
+  assert.equal(engPrimary.get('hujiao54-oxford-2013.english.primary.g3-vol1-ff')?.groupId, 'hujiao54-2024.english.primary.g3-vol1-ff');
+  assert.ok(engPrimary.get('hujiao54-oxford-2013.english.primary.g3-vol2-ff')?.preferred);
+  assert.ok(engPrimary.get('shangwai54-newcentury-2013.english.primary.g3-vol2-ff')?.preferred);
+  assert.ok(engPrimary.get('shangwai54-newcentury-2013.english.primary.g5-vol1-ff')?.preferred);
+
+  const engJunior = await byScope('english/junior');
+  assert.ok(engJunior.get('hujiao54-oxford-2013.english.junior.g9-vol1-ff')?.preferred);
+  assert.ok(engJunior.get('shangwai54-newcentury-2013.english.junior.g9-vol2-ff')?.preferred);
+
+  const artJunior = await byScope('fine-arts/junior');
+  for (const id of [
+    'hushao54-2013.fine-arts.junior.g6-vol1-ff',
+    'hushao54-2013.fine-arts.junior.g6-vol2-ff',
+    'hushao54-2013.fine-arts.junior.g7-vol1-ff',
+    'hushao54-2013.fine-arts.junior.g7-vol2-ff',
+  ]) {
+    const v = artJunior.get(id);
+    assert.ok(v?.preferred, `Missing Hushao 5-4 fine arts ${id}`);
+    assert.equal(v.book.school_system, '5-4');
+  }
 });

@@ -31,5 +31,5 @@
 | Probability & stats | [NCUT 概率论与数理统计 I](https://jwc.ncut.edu.cn/DG7029501.pdf) |
 | Discrete math (XXU) | [XXU 离散数学](https://sx.xxu.edu.cn/13Xlisanshuxue-1512105903.pdf) |
 | Discrete math (UCAS) | [UCAS 离散数学](https://jwba.ucas.ac.cn/sc/course/courseplan/233692) |
-| Textbook catalog | [TapXWorld/ChinaTextbook](https://github.com/TapXWorld/ChinaTextbook/tree/e2b3f62213c77bb8c33c5be355f97625ea1b8b61) · [SmartEdu Digital Textbooks](https://basic.smartedu.cn/tchMaterial) · [NBrangerF/China-Textbook-New](https://github.com/NBrangerF/China-Textbook-New) (reference index for 80 2022-standard volumes) |
+| Textbook catalog | [TapXWorld/ChinaTextbook](https://github.com/TapXWorld/ChinaTextbook/tree/e2b3f62213c77bb8c33c5be355f97625ea1b8b61) · [SmartEdu Digital Textbooks](https://basic.smartedu.cn/tchMaterial) · [NBrangerF/China-Textbook-New](https://github.com/NBrangerF/China-Textbook-New) (reference index for 80 2022-standard volumes) · [教师之家 (renjiaoshe.com)](https://www.renjiaoshe.com/) (public single-volume TOC references for regional supplements and STEM TOC repairs) |
 | Cover previews | [NOTICE](../web/assets/covers/NOTICE.txt) · [catalog.json](../web/assets/covers/catalog.json) |
