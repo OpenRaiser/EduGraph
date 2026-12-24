@@ -14,25 +14,39 @@
   <a href="https://openraiser.github.io/EduGraph/"><img src="https://img.shields.io/badge/知识图谱浏览器-在线体验-1d1f1b?style=for-the-badge&amp;logo=githubpages&amp;logoColor=dff48e" alt="在线体验 EduGraph 知识图谱浏览器"></a>
   <a href="https://openraiser.github.io/EduGraph/student-demo.html"><img src="https://img.shields.io/badge/动态学生模拟器-在线体验-228260?style=for-the-badge&amp;logo=githubpages&amp;logoColor=ffffff" alt="在线体验动态学生模拟器"></a>
   <a href="https://openraiser.github.io/EduGraph/student-world.html"><img src="https://img.shields.io/badge/StudentWorld-48人闭环课堂-5b468f?style=for-the-badge&amp;logo=githubpages&amp;logoColor=ffffff" alt="在线体验 StudentWorld 48 人闭环课堂"></a>
+  <a href="https://github.com/OpenRaiser/HigherEduGraph"><img src="https://img.shields.io/badge/姊妹项目-HigherEduGraph_本硕博-1f4e8c?style=for-the-badge&amp;logo=github&amp;logoColor=ffffff" alt="姊妹项目 HigherEduGraph"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/代码许可-Apache_2.0-4d5148?style=for-the-badge" alt="代码许可 Apache 2.0"></a>
   <a href="LICENSE-DATA"><img src="https://img.shields.io/badge/数据许可-CC_BY--SA_4.0-34507d?style=for-the-badge" alt="数据许可 CC BY-SA 4.0"></a>
 </p>
 
-[最新动态](#最新动态) · [在线体验](#在线体验) · [AI 助手接入](#在你的-ai-助手中使用) · [单轮实测对比](#接入前后的实测对比) · [StudentWorld 闭环](#studentworld模拟学生辅助教学与教学评估) · [CLI 与开发](#cli评测与本地运行) · [引用](#引用)
+[双图谱生态](#openraiser-教育知识图谱生态) · [最新动态](#最新动态) · [在线体验](#在线体验) · [AI 助手接入](#在你的-ai-助手中使用) · [单轮实测对比](#接入前后的实测对比) · [StudentWorld 闭环](#studentworld模拟学生辅助教学与教学评估) · [CLI 与开发](#cli评测与本地运行) · [引用](#引用)
 
 </div>
 
 ---
 
+## OpenRaiser 教育知识图谱生态
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <b>EduGraph（当前仓库）</b> · <code>K-12 · 大学基础</code><br>
+      面向中国小初高大课程体系与教学 Agent：<b>9,242</b> 知识点、<b>5,631</b> 条课标、<b>2,420</b> 多版本教材来源、动态学生模拟器与 StudentWorld 闭环课堂。<br><br>
+      <a href="https://openraiser.github.io/EduGraph/"><b>在线图谱 ↗</b></a> · <a href="https://openraiser.github.io/EduGraph/student-world.html"><b>StudentWorld ↗</b></a>
+    </td>
+    <td width="50%" valign="top">
+      <b><a href="https://github.com/OpenRaiser/HigherEduGraph">HigherEduGraph（姊妹项目）</a></b> · <code>本硕博 · 科研 Agent</code><br>
+      面向本科、硕士、博士高等教育与科研推理（<code>v1.2.0</code>）：<b>10</b> 大学科、<b>123</b> 个规范分支、<b>3,560</b> 活跃规范概念（3,673 视图），零环强先修 DAG、方法适用边界与反例及零依赖 CLI/MCP。<br><br>
+      <a href="https://github.com/OpenRaiser/HigherEduGraph"><b>GitHub 仓库 ↗</b></a> · <a href="https://openraiser.github.io/HigherEduGraph/#/overview"><b>在线全景浏览 ↗</b></a>
+    </td>
+  </tr>
+</table>
+
 ## 最新动态
 
-- **2026-12-23**：新增地方通用教材参考目录补录层（`catalog-supplements/regional-textbooks.json`）并加固准入门禁——首批补录与修复共 **43** 册（**976** 条目录）：含上海教育出版社小学 1–2 年级英语两套全册（五·四学制《牛津上海版》1A–2B 与六·三学制《一年级起点》2024–2026 新课标版 + 经典 12-Unit 版）、**沪教五·四制小学数学**三至五年级下册（3 册）、**上海五·四制英语过渡版**（牛津上海版 3A–5B/9A–9B 8 册 + 上外教新世纪版 6 册）、**沪少版五·四制美术**六七年级（4 册），以及 **10** 册理科已有残缺/乱码目录的参考目录修复（华师/浙教/苏科/冀教数学、北师大郭玉英与闫金铎/沪科粤教物理、苏科生物）；全站自动精确对齐增至 **7,835** 条（**+247**），在线教材库增至 **2,420** 个来源、**2,243** 个卷册组。
-- **2026-12-22**：完成 2024–2026 新课标数语教材核验与章节对齐引擎升级——为人教版数学（G1–G9 上册）与统编版语文（G1–G9 上册）共 **18** 册补全官方核验 **ISBN-13**（国家平台补录含 ISBN 达 **156 / 310** 册）并修正九上语文印刷目录缺字；18 册自动精确对齐章节由 **222 → 448**（**+101.8%**），全站 `auto_matched` 增至 **7,588** 条（**+491**），小学数学 `neighbour` 噪声与小初语文 `parent` 回退全部清零；同步公开 4 份脱敏考情覆盖与 `v0.35.0` 演进路线图（[docs/audits/](docs/audits/README.md)）。
-- **2026-12-21**：新增 **80** 册国家中小学智慧教育平台 2022 课标新版教材（覆盖人教初中物理/化学/地理、苏教初中生物/小学数学/小学科学、教科小学科学、浙教初中科学，以及人教体育、人美美术、人音音乐共 14 套系列，附原书目录与 14 张代表实拍封面）；平台补录总数达 **310** 册（309 册 2022 课标义教新版 + 1 册高中英语），在线教材库增至 **2,377** 个来源、**2,217** 个卷册组与 **1,363** 张实拍封面。
-- **2026-12-21**：升级多版本教材书架与 Web/CLI/MCP 一致性——修复 12 组跨主编与五四制合并冲突，上线学生主教材与 2022 课标新版置顶及多维筛选，五四制初中六年级自动章节对齐增至 127 条。
-- **2026-12-19**：首批补录 **230** 册国家中小学智慧教育平台新版电子教材目录，新增五四制学段支持与 58 张新版封面。
-- **2026-12-17**：姊妹项目 [**HigherEduGraph**](https://github.com/OpenRaiser/HigherEduGraph)（`v1.2.0`）正式开源！面向本硕博高等教育与科研推理 Agent，覆盖 10 大学科、123 个规范分支与 3,673 个概念视图（3,560 个活跃规范概念），提供零环强先修 DAG、方法适用边界与反例及零依赖 CLI/MCP，欢迎体验[**在线全景**](https://openraiser.github.io/HigherEduGraph/#/overview)。
-- **2026-12-10**：发布 [**StudentWorld 48 人闭环课堂**](https://openraiser.github.io/EduGraph/student-world.html)，以同一张课纲底图同时驱动模拟学生、辅助教学与教学评估，并公开完整 Raw Trace。
+- **2026-12-23**：教材库扩容至 **2,420** 来源（SmartEdu **310** 册新版 + 地方参考目录 **43** 册、**156** 册官方 ISBN-13、**1,363** 张实拍封面），全站自动精确对齐提升至 **7,835** 条（[演进审计](docs/audits/README.md)）。
+- **2026-12-17**：姊妹项目 [**HigherEduGraph**](https://github.com/OpenRaiser/HigherEduGraph)（`v1.2.0`）正式开源，面向本硕博高等教育与科研推理 Agent（[**在线全景 ↗**](https://openraiser.github.io/HigherEduGraph/#/overview)）。
+- **2026-12-10**：发布 [**StudentWorld 48 人闭环课堂**](https://openraiser.github.io/EduGraph/student-world.html)，以同一张课纲底图驱动模拟学生、辅助教学与教学评估，并公开完整 Raw Trace。
 
 ---
 

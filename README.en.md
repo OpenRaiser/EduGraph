@@ -14,24 +14,38 @@ Open Chinese K-12 & university curriculum knowledge graph, interactive atlas, dy
   <a href="https://openraiser.github.io/EduGraph/"><img src="https://img.shields.io/badge/Knowledge_Atlas-Try_Online-1d1f1b?style=for-the-badge&amp;logo=githubpages&amp;logoColor=dff48e" alt="Try EduGraph Knowledge Atlas Online"></a>
   <a href="https://openraiser.github.io/EduGraph/student-demo.html"><img src="https://img.shields.io/badge/Student_Simulator-Try_Online-228260?style=for-the-badge&amp;logo=githubpages&amp;logoColor=ffffff" alt="Try Dynamic Student Simulator Online"></a>
   <a href="https://openraiser.github.io/EduGraph/student-world.html"><img src="https://img.shields.io/badge/StudentWorld-48--Agent_Classroom-5b468f?style=for-the-badge&amp;logo=githubpages&amp;logoColor=ffffff" alt="Try StudentWorld 48-Agent Closed-Loop Classroom Online"></a>
+  <a href="https://github.com/OpenRaiser/HigherEduGraph"><img src="https://img.shields.io/badge/Sister_Project-HigherEduGraph-1f4e8c?style=for-the-badge&amp;logo=github&amp;logoColor=ffffff" alt="Sister Project: HigherEduGraph"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/Code-Apache_2.0-4d5148?style=for-the-badge" alt="Code License: Apache 2.0"></a>
   <a href="LICENSE-DATA"><img src="https://img.shields.io/badge/Data-CC_BY--SA_4.0-34507d?style=for-the-badge" alt="Data License: CC BY-SA 4.0"></a>
 </p>
 
-[News](#news) · [Live Web Apps](#live-web-apps) · [AI Agents](#use-in-your-ai-agent) · [Live A/B Tests](#live-ab-pure-llm-vs--edugraph) · [StudentWorld Loop](#studentworld-simulate-teach-evaluate) · [CLI & Dev](#cli-evaluators--local-dev) · [Citation](#citation)
+[Ecosystem](#openraiser-curriculum-graph-ecosystem) · [News](#news) · [Live Web Apps](#live-web-apps) · [AI Agents](#use-in-your-ai-agent) · [Live A/B Tests](#live-ab-pure-llm-vs--edugraph) · [StudentWorld Loop](#studentworld-simulate-teach-evaluate) · [CLI & Dev](#cli-evaluators--local-dev) · [Citation](#citation)
 
 </div>
 
 ---
 
+## OpenRaiser Curriculum Graph Ecosystem
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <b>EduGraph (This Repo)</b> · <code>K-12 &amp; Foundation</code><br>
+      Chinese K-12 &amp; foundation university curriculum infrastructure: <b>9,242</b> concepts, <b>5,631</b> standards, <b>2,420</b> textbook sources, Dynamic Student Simulator, and StudentWorld.<br><br>
+      <a href="https://openraiser.github.io/EduGraph/"><b>Live Atlas ↗</b></a> · <a href="https://openraiser.github.io/EduGraph/student-world.html"><b>StudentWorld ↗</b></a>
+    </td>
+    <td width="50%" valign="top">
+      <b><a href="https://github.com/OpenRaiser/HigherEduGraph">HigherEduGraph (Sister Project)</a></b> · <code>UG · MS · PhD &amp; Research</code><br>
+      Higher-education &amp; scientific reasoning graph (<code>v1.2.0</code>): <b>10</b> disciplines, <b>123</b> canonical branches, <b>3,560</b> active concepts (3,673 views), strong-prerequisite DAGs, method boundaries &amp; counterexamples, and zero-dep CLI/MCP.<br><br>
+      <a href="https://github.com/OpenRaiser/HigherEduGraph"><b>GitHub Repo ↗</b></a> · <a href="https://openraiser.github.io/HigherEduGraph/#/overview"><b>Interactive Atlas ↗</b></a>
+    </td>
+  </tr>
+</table>
+
 ## News
 
-- **2026-12-23**: Added a hardened regional reference-TOC supplement layer (`catalog-supplements/regional-textbooks.json`), onboarding **43** reference catalogs (**976** TOC rows): Shanghai Education Press Grades 1–2 English (both 5-4 Oxford & 6-3 Year-1-Start 2024–2026 + classic 12-unit), **Hujiao 5-4 primary math** (G3–G5 Vol. 2, 3 vols), **Shanghai 5-4 English transitional editions** (Oxford Shanghai 3A–5B/9A–9B, 8 vols + SFLEP New Century, 6 vols), **Hushao 5-4 fine arts** (G6–G7, 4 vols), plus **10** reference TOC repairs for damaged legacy STEM volumes (Huadong Shida / Zhejiao / Suke / Jijiao math, BNU Guo & Yan / Huke-Yuejiao physics, Suke biology); site-wide `auto_matched` chapters rose to **7,835** (**+247**), bringing the live catalog to **2,420** sources and **2,243** volume groups.
-- **2026-12-22**: Verified official **ISBN-13** metadata for all **18** PEP Mathematics and Tongbian Chinese (Grades 1–9, Vol. 1) 2024–2026 new-standard textbooks (bringing SmartEdu ISBN coverage to **156 / 310**) and fixed a printed-TOC typo on Grade 9 Chinese; upgraded math/Chinese chapter alignment, doubling `auto_matched` chapters across these 18 volumes (**222 → 448**, **+101.8%**), lifting site-wide `auto_matched` chapters to **7,588** (**+491**), and eliminating primary-math `neighbour` noise and primary/junior Chinese `parent` fallbacks; published 4 de-identified exam-coverage audits & `v0.35.0` roadmaps in [docs/audits/](docs/audits/README.md).
-- **2026-12-21**: Added **80** new 2022-standard SmartEdu textbooks across 14 series (PEP junior physics/chemistry/geography, Sujiao junior biology/primary math/primary science, Jiaoke primary science, Zhejiao junior science, plus PEP PE, Renmei fine arts, and Renyin music, with printed TOCs and 14 flagship covers). SmartEdu supplements now reach **310** textbooks (309 2022-standard compulsory editions + 1 senior English), bringing the live catalog to **2,377** sources, **2,217** volume groups, and **1,363** real covers.
-- **2026-12-21**: Upgraded multi-edition bookshelf sorting, 2022-standard filtering, and Web/CLI/MCP parity — fixed 12 cross-editor / 5-4 merge collisions and boosted 5-4 Grade-6 junior auto-alignment to 127 chapters.
-- **2026-12-19**: Onboarded the initial **230** SmartEdu new-edition textbook catalogs with 5-4 school-system support and 58 new covers.
-- **2026-12-17**: Open-sourced our sister project [**HigherEduGraph**](https://github.com/OpenRaiser/HigherEduGraph) (`v1.2.0`) for undergraduate, master's, and doctoral education & scientific reasoning agents — 10 disciplines, 123 canonical branches, 3,673 concept views (3,560 active canonical concepts), acyclic strong-prerequisite DAGs, method applicability boundaries & counterexamples, zero-dep CLI/MCP, and an [**interactive web atlas**](https://openraiser.github.io/HigherEduGraph/#/overview).
+- **2026-12-23**: Expanded the live textbook library to **2,420** sources (**310** SmartEdu new editions + **43** regional reference catalogs, **156** verified ISBN-13s, **1,363** real covers) with **7,835** `auto_matched` chapters site-wide ([Audits](docs/audits/README.md)).
+- **2026-12-17**: Open-sourced our sister project [**HigherEduGraph**](https://github.com/OpenRaiser/HigherEduGraph) (`v1.2.0`) for undergraduate, graduate, and scientific reasoning agents ([**Interactive Atlas ↗**](https://openraiser.github.io/HigherEduGraph/#/overview)).
 - **2026-12-10**: Launched [**StudentWorld 48-Agent Closed-Loop Classroom**](https://openraiser.github.io/EduGraph/student-world.html), powering student simulation, tutoring assistance, and tutor evaluation on one curriculum graph with full Raw Traces.
 
 ---
