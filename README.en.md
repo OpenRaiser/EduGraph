@@ -27,20 +27,13 @@ Open Chinese K-12 & university curriculum knowledge graph, interactive atlas, dy
 
 ## OpenRaiser Curriculum Graph Ecosystem
 
-<table>
-  <tr>
-    <td width="50%" valign="top">
-      <b>EduGraph (This Repo)</b> · <code>K-12 &amp; Foundation</code><br>
-      Chinese K-12 &amp; foundation university curriculum infrastructure: <b>9,242</b> concepts, <b>5,631</b> standards, <b>2,420</b> textbook sources, Dynamic Student Simulator, and StudentWorld.<br><br>
-      <a href="https://openraiser.github.io/EduGraph/"><b>Live Atlas ↗</b></a> · <a href="https://openraiser.github.io/EduGraph/student-world.html"><b>StudentWorld ↗</b></a>
-    </td>
-    <td width="50%" valign="top">
-      <b><a href="https://github.com/OpenRaiser/HigherEduGraph">HigherEduGraph (Sister Project)</a></b> · <code>UG · MS · PhD &amp; Research</code><br>
-      Higher-education &amp; scientific reasoning graph (<code>v1.2.0</code>): <b>10</b> disciplines, <b>123</b> canonical branches, <b>3,560</b> active concepts (3,673 views), strong-prerequisite DAGs, method boundaries &amp; counterexamples, and zero-dep CLI/MCP.<br><br>
-      <a href="https://github.com/OpenRaiser/HigherEduGraph"><b>GitHub Repo ↗</b></a> · <a href="https://openraiser.github.io/HigherEduGraph/#/overview"><b>Interactive Atlas ↗</b></a>
-    </td>
-  </tr>
-</table>
+<p align="center">
+  <a href="https://openraiser.github.io/EduGraph/"><img src="docs/assets/eco-edugraph-en.svg" alt="EduGraph — K-12 &amp; Foundation University Curriculum Graph" width="49%" /></a>
+  <a href="https://github.com/OpenRaiser/HigherEduGraph"><img src="docs/assets/eco-higheredugraph-en.svg" alt="HigherEduGraph — Sister Project for UG, MS, PhD &amp; Scientific Reasoning Agents" width="49%" /></a>
+</p>
+<p align="center">
+  <sub><b>EduGraph</b>: <a href="https://openraiser.github.io/EduGraph/">Live Atlas ↗</a> · <a href="https://openraiser.github.io/EduGraph/student-world.html">StudentWorld ↗</a> &nbsp;&nbsp;|&nbsp;&nbsp; <b>HigherEduGraph (Sister Project)</b>: <a href="https://github.com/OpenRaiser/HigherEduGraph">GitHub Repo ↗</a> · <a href="https://openraiser.github.io/HigherEduGraph/#/overview">Interactive Atlas ↗</a></sub>
+</p>
 
 ## News
 

@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="630" height="218" viewBox="0 0 630 218" role="img" aria-label="EduGraph — K-12 与大学基础课程知识图谱">
+  <defs>
+    <pattern id="dots-eg" width="16" height="16" patternUnits="userSpaceOnUse">
+      <circle cx="1" cy="1" r="1" fill="#1d1f1b" opacity="0.05"/>
+    </pattern>
+  </defs>
+
+  <rect x="1" y="1" width="628" height="216" rx="18" fill="#faf9f5" stroke="#e4e1d7" stroke-width="1.5"/>
+  <rect x="360" y="10" width="258" height="110" rx="12" fill="url(#dots-eg)"/>
+
+  <!-- Subtle editorial DAG watermark -->
+  <g opacity="0.14" stroke="#228260" stroke-width="1.5" fill="none">
+    <line x1="486" y1="36" x2="536" y2="54"/>
+    <line x1="536" y1="54" x2="588" y2="34"/>
+    <circle cx="486" cy="36" r="5" fill="#228260"/>
+    <circle cx="536" cy="54" r="5" fill="#228260"/>
+    <circle cx="588" cy="34" r="5" fill="#228260"/>
+  </g>
+
+  <g font-family="'PingFang SC','Noto Sans CJK SC','Microsoft YaHei',Inter,-apple-system,BlinkMacSystemFont,sans-serif">
+    <!-- Title + Stage Pill -->
+    <text x="26" y="47" fill="#1d1f1b" font-size="28" font-weight="700" letter-spacing="-0.8">EduGraph<tspan fill="#228260">.</tspan></text>
+    <rect x="172" y="25" width="70" height="22" rx="11" fill="#fffefa" stroke="#dfdcd1"/>
+    <text x="207" y="40" text-anchor="middle" fill="#5f6359" font-size="11" font-weight="600">当前仓库</text>
+
+    <rect x="470" y="23" width="134" height="26" rx="13" fill="#ebf6f0" stroke="#c3e3d3"/>
+    <circle cx="485" cy="36" r="3.5" fill="#228260"/>
+    <text x="543" y="40.5" text-anchor="middle" fill="#228260" font-size="11.5" font-weight="700">K-12 · 大学基础</text>
+
+    <!-- Tagline -->
+    <text x="26" y="75" fill="#5f6359" font-size="13.5" font-weight="500">面向中国小初高大课程体系、多版本教材与教学 Agent 的开源知识底座</text>
+
+    <!-- 3 Stat Chips -->
+    <g transform="translate(26 92)">
+      <rect x="0" y="0" width="184" height="62" rx="11" fill="#fffefa" stroke="#e4e1d7"/>
+      <text x="16" y="29" fill="#1d1f1b" font-size="21" font-weight="700">9,242</text>
+      <text x="16" y="48" fill="#5f6359" font-size="11.5" font-weight="500">核心知识点 · 18 学科</text>
+
+      <rect x="197" y="0" width="184" height="62" rx="11" fill="#fffefa" stroke="#e4e1d7"/>
+      <text x="213" y="29" fill="#1d1f1b" font-size="21" font-weight="700">5,631</text>
+      <text x="213" y="48" fill="#5f6359" font-size="11.5" font-weight="500">中国新课标与大纲</text>
+
+      <rect x="394" y="0" width="184" height="62" rx="11" fill="#fffefa" stroke="#e4e1d7"/>
+      <text x="410" y="29" fill="#1d1f1b" font-size="21" font-weight="700">2,420</text>
+      <text x="410" y="48" fill="#5f6359" font-size="11.5" font-weight="500">多版本教材来源</text>
+    </g>
+
+    <!-- Bottom Feature + CTA -->
+    <text x="26" y="188" fill="#5f6359" font-size="12" font-weight="500">动态学生模拟器 · StudentWorld 闭环 · 9 MCP 工具</text>
+    <rect x="466" y="168" width="138" height="30" rx="8" fill="#1d1f1b"/>
+    <text x="535" y="187.5" text-anchor="middle" fill="#dff48e" font-size="12" font-weight="700">进入在线图谱 ↗</text>
+  </g>
+</svg>

@@ -27,7 +27,7 @@
 
     <text x="50" y="128" fill="#1d1f1b" font-size="66" font-weight="700" letter-spacing="-2">EduGraph<tspan fill="#228260" letter-spacing="0">.</tspan></text>
     <text x="54" y="168" fill="#1d1f1b" font-size="20.5" font-weight="700" letter-spacing="-0.2">Open Curriculum Graph for Chinese Education AI</text>
-    <text x="54" y="196" fill="#5f6359" font-size="13.5">18 subjects · Primary → Junior → Senior → University · 310 SmartEdu New Editions</text>
+    <text x="54" y="196" fill="#5f6359" font-size="13.5">18 subjects · Primary → Junior → Senior → University · 310 SmartEdu + 43 Regional</text>
     <text x="54" y="217" fill="#5f6359" font-size="13.5">Knowledge Explorer · Student Simulator · 9 MCP Tools · 5 Skills</text>
 
     <!-- 4 Exact v0.34.0 Stat Cards -->

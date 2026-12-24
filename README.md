@@ -27,20 +27,13 @@
 
 ## OpenRaiser 教育知识图谱生态
 
-<table>
-  <tr>
-    <td width="50%" valign="top">
-      <b>EduGraph（当前仓库）</b> · <code>K-12 · 大学基础</code><br>
-      面向中国小初高大课程体系与教学 Agent：<b>9,242</b> 知识点、<b>5,631</b> 条课标、<b>2,420</b> 多版本教材来源、动态学生模拟器与 StudentWorld 闭环课堂。<br><br>
-      <a href="https://openraiser.github.io/EduGraph/"><b>在线图谱 ↗</b></a> · <a href="https://openraiser.github.io/EduGraph/student-world.html"><b>StudentWorld ↗</b></a>
-    </td>
-    <td width="50%" valign="top">
-      <b><a href="https://github.com/OpenRaiser/HigherEduGraph">HigherEduGraph（姊妹项目）</a></b> · <code>本硕博 · 科研 Agent</code><br>
-      面向本科、硕士、博士高等教育与科研推理（<code>v1.2.0</code>）：<b>10</b> 大学科、<b>123</b> 个规范分支、<b>3,560</b> 活跃规范概念（3,673 视图），零环强先修 DAG、方法适用边界与反例及零依赖 CLI/MCP。<br><br>
-      <a href="https://github.com/OpenRaiser/HigherEduGraph"><b>GitHub 仓库 ↗</b></a> · <a href="https://openraiser.github.io/HigherEduGraph/#/overview"><b>在线全景浏览 ↗</b></a>
-    </td>
-  </tr>
-</table>
+<p align="center">
+  <a href="https://openraiser.github.io/EduGraph/"><img src="docs/assets/eco-edugraph-zh.svg" alt="EduGraph — K-12 与大学基础课程知识图谱" width="49%" /></a>
+  <a href="https://github.com/OpenRaiser/HigherEduGraph"><img src="docs/assets/eco-higheredugraph-zh.svg" alt="HigherEduGraph — 姊妹项目：本硕博高等教育与科研推理知识图谱" width="49%" /></a>
+</p>
+<p align="center">
+  <sub><b>EduGraph</b>：<a href="https://openraiser.github.io/EduGraph/">在线图谱 ↗</a> · <a href="https://openraiser.github.io/EduGraph/student-world.html">StudentWorld ↗</a> &nbsp;&nbsp;|&nbsp;&nbsp; <b>HigherEduGraph（姊妹项目）</b>：<a href="https://github.com/OpenRaiser/HigherEduGraph">GitHub 仓库 ↗</a> · <a href="https://openraiser.github.io/HigherEduGraph/#/overview">在线全景浏览 ↗</a></sub>
+</p>
 
 ## 最新动态
 
